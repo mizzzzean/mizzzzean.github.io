@@ -389,7 +389,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208171859';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208172744';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -548,7 +548,7 @@ const demoApi = (() => {
     return [
       L({ gender:'f', pass_brand:'epic', pass_product:'Epic Pass', resorts:['Vail','Breckenridge','Keystone','Beaver Creek'], city:'Denver 80202', nickname:'Lily', wechat:'lily_ski_demo', price:60, notes:'丹佛市区当面交接，可提前一天取卡。' },
         [A(1),A(2),A(3),R(4,'小周',60,200,true),A(8),A(9),A(10),A(15),A(16)]),
-      L({ gender:'m', pass_brand:'ikon', pass_product:'Ikon Full Pass', resorts:[], city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', price:55, price_weekend:65, notes:'UW 附近自取。' },
+      L({ gender:'m', pass_brand:'ikon', pass_product:'Ikon Full Pass', resorts:[], city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', price:55, price_weekend:65, notes:'UW 附近自取。押金 $5。', notes_weekend:'UW 附近自取。押金 $10。' },
         [A(1),R(2,'Amy',55),A(6),A(7),A(13),A(14)]),
       L({ gender:'f', pass_brand:'ikon', pass_product:'Ikon Base Pass', resorts:['Banff Sunshine','Lake Louise','Mt. Norquay'], city:'Bellevue 98004', nickname:'Momo', wechat:'momo_demo', price:250, currency:'RMB' },
         [A(2),A(3),A(9),A(10),A(16),A(17)]),
@@ -792,15 +792,16 @@ function cardHTML(l){
   const t = todayStr();
   const av = (l.available_days||[]).filter(d => d >= t && curWeek.includes(d));   // 只显示正在看的这一周
   const hasPrice = hasNum(l.price); const shown = hasPrice ? priceOn(l, filters.date) : null;
+  const note = filters.date && isWeekend(filters.date) && l.notes_weekend ? l.notes_weekend : l.notes;   // 选了周六周日就显示周末备注
   const wkend = hasPrice && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price);
   return `<article class="tk">
     <div class="tk-main">
       <div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(shortName(l))}</span>${genBadge(l)}</div>
-      ${l.notes ? `<div class="note">${esc(l.notes)}</div>` : ''}
+      ${note ? `<div class="note">${esc(note)}</div>` : ''}
       ${guest ? `<div class="days">${L('登录后看可租日期', 'Sign in to see open dates')}</div>` : `<div class="days">${wk === 0 ? L('本周可租', 'Open this week') : wk === 1 ? L('下周可租', 'Open next week') : L('当周可租', 'Open that week')} ${av.map(d => d === filters.date ? `<b>${wd(d)}</b>` : wd(d)).join(' ')}</div>`}
       ${guest ? '' : `<div class="who"><b>${esc(l.nickname)}</b>${l.city ? ` · ${esc(l.city)}` : ''}</div>`}
     </div>
-    <div class="tk-stub">${guest ? `<div><div class="pu" style="font-size:12px">${L('登录后<br>看价格', 'Sign in<br>for price')}</div></div><button class="go" data-login="1">${L('登录', 'Sign in')}</button></div><div class="cslot"></div></article>` : `<div>${hasPrice ? `${wkend && !(filters.date && isWeekend(filters.date)) ? `<div class="pu wk1">${L('周中特惠', 'Midweek deal')}</div>` : ''}<div class="p">${money(l, shown)}</div><div class="pu">${l.currency}${L(' / 天', ' / day')}</div>${wkend ? `<div class="pu wk2">${filters.date && isWeekend(filters.date) ? L('周中特惠 ', 'Midweek deal ') + money(l, l.price) : L('周末 ', 'Weekends ') + money(l, l.price_weekend)}</div>` : ''}` : `<div class="pu" style="font-size:12px">${L('价格<br>再聊', 'Price<br>to discuss')}</div>`}</div>
+    <div class="tk-stub">${guest ? `<div><div class="pu" style="font-size:12px">${L('登录后<br>看价格', 'Sign in<br>for price')}</div></div><button class="go" data-login="1">${L('登录', 'Sign in')}</button></div><div class="cslot"></div></article>` : `<div>${hasPrice ? `${wkend && !(filters.date && isWeekend(filters.date)) ? `<div class="pu wk1">${L('周中特惠', 'Midweek deal')}</div>` : ''}<div class="p">${money(l, shown)}</div><div class="pu">${l.currency}${L(' / 天', ' / day')}</div>` : `<div class="pu" style="font-size:12px">${L('价格<br>再聊', 'Price<br>to discuss')}</div>`}</div>
       <div class="stub-btns">${l.is_mine ? '' : `<button class="go" data-book="${esc(l.id)}">${T_BOOK()}</button>`}${l.is_mine ? `<a class="go alt" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : ''}</div></div>
     <div class="cslot"></div></article>`}`;
 }
