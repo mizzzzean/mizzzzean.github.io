@@ -211,6 +211,7 @@ details.more[open] summary::after{content:"  －"}
 .rec .mid{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec .amt{text-align:right;font-family:var(--mono)}
 .badge{font-size:11px;font-weight:800;border-radius:4px;padding:1px 6px}
+.tk-stub .wk2{margin-top:4px;font-weight:800;color:var(--ink);white-space:nowrap}
 .badge.gd{background:var(--soft);color:var(--ink);margin-left:6px;vertical-align:3px;white-space:nowrap}
 .gtabs{display:flex;gap:8px;margin-top:12px}
 .gtabs button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px;color:var(--muted);cursor:pointer}
@@ -387,7 +388,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208151712';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208152537';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -546,7 +547,7 @@ const demoApi = (() => {
     return [
       L({ gender:'f', pass_brand:'epic', pass_product:'Epic Pass', resorts:['Vail','Breckenridge','Keystone','Beaver Creek'], city:'Denver 80202', nickname:'Lily', wechat:'lily_ski_demo', price:60, notes:'丹佛市区当面交接，可提前一天取卡。' },
         [A(1),A(2),A(3),R(4,'小周',60,200,true),A(8),A(9),A(10),A(15),A(16)]),
-      L({ gender:'m', pass_brand:'ikon', pass_product:'Ikon Full Pass', resorts:[], city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', price:55, notes:'UW 附近自取。' },
+      L({ gender:'m', pass_brand:'ikon', pass_product:'Ikon Full Pass', resorts:[], city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', price:55, price_weekend:65, notes:'UW 附近自取。' },
         [A(1),R(2,'Amy',55),A(6),A(7),A(13),A(14)]),
       L({ gender:'f', pass_brand:'ikon', pass_product:'Ikon Base Pass', resorts:['Banff Sunshine','Lake Louise','Mt. Norquay'], city:'Bellevue 98004', nickname:'Momo', wechat:'momo_demo', price:250, currency:'RMB' },
         [A(2),A(3),A(9),A(10),A(16),A(17)]),
@@ -565,7 +566,7 @@ const demoApi = (() => {
     if (!['m', 'f'].includes(p.gender)) throw new Error('请选男或女');
     if (!p.nickname?.trim()) throw new Error('请填写称呼');
     if (!p.wechat && !p.instagram && !p.xhs) throw new Error('微信、Instagram、小红书至少填一个');
-    return { ...p, price: p.price === '' || p.price == null ? null : Number(p.price) };
+    return { ...p, price: p.price === '' || p.price == null ? null : Number(p.price), price_weekend: p.price_weekend === '' || p.price_weekend == null ? null : Number(p.price_weekend) };
   };
   const num = v => v === '' || v == null ? null : Number(v);
   const cleanDays = days => days.map(x => ({ ...x, price:num(x.price), deposit_amount:num(x.deposit_amount) }));
@@ -592,7 +593,7 @@ const demoApi = (() => {
       const all = store.get(RKEY) || []; all.push({ id:rid(), listing_id:id, pass_product:l.pass_product, nickname:l.nickname, reason:String(reason).slice(0, 300), reporter_email:session.email, created_at:now() }); store.set(RKEY, all); return wait(null); },
     async adminReports(pw){ chkPw(pw); return wait((store.get(RKEY) || []).slice().reverse()); },
     async adminCloseReport(pw, id){ chkPw(pw); store.set(RKEY, (store.get(RKEY) || []).filter(r => r.id !== id)); return wait(null); },
-    async listGuest(){ const t = todayStr(); return wait(load().filter(l => l.status === 'active' && l.days.some(x => x.status === 'available' && x.day >= t)).map(pub).map(({ wechat, instagram, xhs, price, currency, notes, available_days, nickname, city, ...rest }) => rest).sort((a,b) => b.updated_at.localeCompare(a.updated_at))); },
+    async listGuest(){ const t = todayStr(); return wait(load().filter(l => l.status === 'active' && l.days.some(x => x.status === 'available' && x.day >= t)).map(pub).map(({ wechat, instagram, xhs, price, price_weekend, currency, notes, available_days, nickname, city, ...rest }) => rest).sort((a,b) => b.updated_at.localeCompare(a.updated_at))); },
     async listPublic(){ me(); return wait(load().filter(l => l.status === 'active').map(pub).sort((a,b) => b.updated_at.localeCompare(a.updated_at))); },
     async myListings(){ const u = me(); return wait(load().filter(l => l.owner === u).map(full).sort((a,b) => b.created_at.localeCompare(a.created_at))); },
     async create(listing, days, website){ if (website) throw new Error('提交失败'); const all = load();
@@ -607,7 +608,7 @@ const demoApi = (() => {
       hit.forEach(x => Object.assign(x, { status:'pending', booked_by:u, booker_email:session.email, note:String(note || '').slice(0, 200), booked_at:now() }));
       save(all); return wait(null); },
     async myBookings(){ const u = me(); const out = [];
-      load().forEach(l => l.days.forEach(d => { if ((d.status === 'booked' || d.status === 'pending') && d.booked_by === u) out.push({ listing_id:l.id, day:d.day, status:d.status, note:d.note, pass_brand:l.pass_brand, pass_product:l.pass_product, nickname:l.nickname, city:l.city, price:l.price, currency:l.currency, ...(d.status === 'booked' ? { wechat:l.wechat, instagram:l.instagram, xhs:l.xhs } : {}) }); }));
+      load().forEach(l => l.days.forEach(d => { if ((d.status === 'booked' || d.status === 'pending') && d.booked_by === u) out.push({ listing_id:l.id, day:d.day, status:d.status, note:d.note, pass_brand:l.pass_brand, pass_product:l.pass_product, nickname:l.nickname, city:l.city, price:l.price, price_weekend:l.price_weekend, currency:l.currency, ...(d.status === 'booked' ? { wechat:l.wechat, instagram:l.instagram, xhs:l.xhs } : {}) }); }));
       return wait(out.sort((a,b) => a.day.localeCompare(b.day))); },
     async cancelBooking(id, day){ const u = me(); const all = load(); const l = all.find(x => x.id === id); const d = l && l.days.find(x => x.day === day && (x.status === 'booked' || x.status === 'pending'));
       if (!d || (d.booked_by !== u && l.owner !== u)) throw new Error('找不到这个预约');
@@ -726,14 +727,18 @@ async function viewFind(){
   renderFind();
   drawMyBookings();
 }
-const priceText = b => b.price != null && b.price !== '' ? ' · ' + sym(b.currency) + Number(b.price).toFixed(0) + L(' / 天', ' / day') : '';
+const hasNum = v => v != null && v !== '';
+const isWeekend = day => { const g = parseYmd(day).getDay(); return g === 0 || g === 6; };
+const priceOn = (l, day) => day && isWeekend(day) && hasNum(l.price_weekend) ? l.price_weekend : l.price;   // 周六周日用周末价
+const money = (l, v) => sym(l.currency) + Number(v).toFixed(0);
+const priceText0 = b => b.price != null && b.price !== '' ? ' · ' + sym(b.currency) + Number(b.price).toFixed(0) + L(' / 天', ' / day') : '';
 async function drawMyBookings(){
   const box = $('#myBk'); if (!box || guest) return;
   let bs = []; try { bs = await api.myBookings(); } catch { return; }
   const t = todayStr(); bs = bs.filter(b => b.day >= t);
   if (!bs.length) { box.innerHTML = ''; return; }
   box.innerHTML = `<section class="sec" style="margin-top:14px"><h3>${L(`我的预约 · ${bs.length} 天`, `My bookings · ${bs.length} ${bs.length === 1 ? 'day' : 'days'}`)}</h3>${bs.map(b => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(b.day)}</span><b>${esc(b.pass_product || BRAND[b.pass_brand])}</b> <span class="badge ${b.status === 'booked' ? 'g' : 'p'}">${b.status === 'booked' ? L('已确认', 'Confirmed') : L('等对方同意', 'Waiting for a yes')}</span>
-      <small>${esc(b.nickname)}${b.city ? ' · ' + esc(b.city) : ''}${priceText(b)}</small>
+      <small>${esc(b.nickname)}${b.city ? ' · ' + esc(b.city) : ''}${priceText0({ ...b, price:priceOn(b, b.day) })}</small>
       <small>${b.status === 'booked' ? contacts().filter(([k]) => b[k]).map(([k, n]) => n + ' ' + esc(b[k])).join(' · ') : L('对方同意后，这里会显示联系方式', 'Their contact shows here once they say yes')}</small></div>
       <button class="btn sm" data-cancel="${esc(b.listing_id)}|${b.day}">${L('取消', 'Cancel')}</button></div>`).join('')}</section>`;
   box.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
@@ -785,7 +790,8 @@ function renderFind(){
 function cardHTML(l){
   const t = todayStr();
   const av = (l.available_days||[]).filter(d => d >= t && curWeek.includes(d));   // 只显示正在看的这一周
-  const hasPrice = l.price != null && l.price !== '';
+  const hasPrice = hasNum(l.price); const shown = hasPrice ? priceOn(l, filters.date) : null;
+  const wkend = hasPrice && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price);
   return `<article class="tk">
     <div class="tk-main">
       <div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(shortName(l))}</span>${genBadge(l)}</div>
@@ -793,7 +799,7 @@ function cardHTML(l){
       ${guest ? `<div class="days">${L('登录后看可租日期', 'Sign in to see open dates')}</div>` : `<div class="days">${wk === 0 ? L('本周可租', 'Open this week') : wk === 1 ? L('下周可租', 'Open next week') : L('当周可租', 'Open that week')} ${av.map(d => d === filters.date ? `<b>${wd(d)}</b>` : wd(d)).join(' ')}</div>`}
       ${guest ? '' : `<div class="who"><b>${esc(l.nickname)}</b>${l.city ? ` · ${esc(l.city)}` : ''}</div>`}
     </div>
-    <div class="tk-stub">${guest ? `<div><div class="pu" style="font-size:12px">${L('登录后<br>看价格', 'Sign in<br>for price')}</div></div><button class="go" data-login="1">${L('登录', 'Sign in')}</button></div><div class="cslot"></div></article>` : `<div>${hasPrice ? `<div class="p">${sym(l.currency)}${Number(l.price).toFixed(0)}</div><div class="pu">${l.currency}${L(' / 天', ' / day')}</div>` : `<div class="pu" style="font-size:12px">${L('价格<br>再聊', 'Price<br>to discuss')}</div>`}</div>
+    <div class="tk-stub">${guest ? `<div><div class="pu" style="font-size:12px">${L('登录后<br>看价格', 'Sign in<br>for price')}</div></div><button class="go" data-login="1">${L('登录', 'Sign in')}</button></div><div class="cslot"></div></article>` : `<div>${hasPrice ? `<div class="p">${money(l, shown)}</div><div class="pu">${l.currency}${L(' / 天', ' / day')}</div>${wkend ? `<div class="pu wk2">${filters.date && isWeekend(filters.date) ? L('平时 ', 'Weekdays ') + money(l, l.price) : L('周末 ', 'Weekends ') + money(l, l.price_weekend)}</div>` : ''}` : `<div class="pu" style="font-size:12px">${L('价格<br>再聊', 'Price<br>to discuss')}</div>`}</div>
       <div class="stub-btns">${l.is_mine ? '' : `<button class="go" data-book="${esc(l.id)}">${T_BOOK()}</button>`}${l.is_mine ? `<a class="go alt" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : ''}</div></div>
     <div class="cslot"></div></article>`}`;
 }
@@ -808,14 +814,15 @@ function toggleBook(btn){
   const av = (l.available_days || []).filter(d => d >= t && curWeek.includes(d));
   const picked = new Set(filters.date && av.includes(filters.date) ? [filters.date] : []);
   slot.innerHTML = `<div class="bk"><b>${L('选要预约的日期', 'Pick your dates')}</b>
-    <div class="chips">${av.map(d => `<button type="button" class="pill ${picked.has(d) ? 'on' : ''}" data-d="${d}">${md(d)} ${wd(d)}</button>`).join('')}</div>
+    <div class="chips">${av.map(d => `<button type="button" class="pill ${picked.has(d) ? 'on' : ''}" data-d="${d}">${md(d)} ${wd(d)}${hasNum(l.price) && hasNum(l.price_weekend) ? ' · ' + money(l, priceOn(l, d)) : ''}</button>`).join('')}</div>
     <b style="display:block;margin-top:12px">${L('去哪个雪场', 'Which resort')}</b>
     <input type="text" id="bkResort" maxlength="40" style="margin-top:8px" placeholder="${L('比如 Crystal Mountain', 'e.g. Crystal Mountain')}">
     <input type="text" id="bkNote" maxlength="150" style="margin-top:8px" placeholder="${L('留句话（选填）', 'Leave a note (optional)')}">
     <button class="btn or block" id="bkGo" style="margin-top:10px"></button><div class="err" id="bkErr"></div>
     <div class="nt">${L('提交后对方会收到邮件。对方同意了才算数，同意后你就能看到联系方式。', 'They get an email. It counts once they say yes, and then you can see how to reach them.')}</div></div>`;
   const go = $('#bkGo', slot);
-  const label = () => { go.textContent = picked.size ? L(`提交预约 ${picked.size} 天`, `Request ${picked.size} ${picked.size === 1 ? 'day' : 'days'}`) : L('先选日期', 'Pick dates first'); go.disabled = !picked.size; };
+  const label = () => { const tot = hasNum(l.price) && picked.size ? ' · ' + money(l, [...picked].reduce((a, d) => a + Number(priceOn(l, d)), 0)) : '';
+    go.textContent = picked.size ? L(`提交预约 ${picked.size} 天`, `Request ${picked.size} ${picked.size === 1 ? 'day' : 'days'}`) + tot : L('先选日期', 'Pick dates first'); go.disabled = !picked.size; };
   slot.querySelectorAll('[data-d]').forEach(c => c.onclick = () => { const d = c.dataset.d; picked.has(d) ? picked.delete(d) : picked.add(d); c.classList.toggle('on', picked.has(d)); label(); });
   label();
   go.onclick = async () => {
@@ -1102,6 +1109,7 @@ function formHTML(l, mode){
     <section class="sec"><h3>${L('03 · 价格和交接', '03 · Price and handoff')}</h3>
       <div class="two"><input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="${L('每天价格，不填=私聊', 'Price per day, blank = ask')}" value="${l.price ?? ''}">
       <select name="currency" id="currency" class="inp"><option ${l.currency==='USD'?'selected':''}>USD</option><option ${l.currency==='RMB'?'selected':''}>RMB</option></select></div>
+      <div class="field" style="margin-top:10px"><input type="number" name="price_weekend" id="price_weekend" min="0" step="1" inputmode="numeric" placeholder="${L('周六周日每天价格，不填=和平时一样', 'Sat and Sun price per day, blank = same')}" value="${l.price_weekend ?? ''}"></div>
       <div class="field"><label for="city">${L('交接城市和 zip code', 'Handoff city and zip code')}</label><input type="text" id="city" name="city" maxlength="60" placeholder="" value="${esc(l.city)}"></div>
       <details class="more" style="margin-top:14px" ${l.notes ? 'open' : ''}><summary>${L('备注（选填）', 'Notes (optional)')}</summary>
         <div class="field" style="margin-bottom:0"><textarea id="notes" name="notes" maxlength="500" placeholder="${L('交接方式、取还卡时间、押金要求…', 'Handoff, pickup and return times, deposit…')}">${esc(l.notes)}</textarea></div>
@@ -1182,13 +1190,15 @@ function bindForm(root, l, mode, onSubmit){
     if (!st.gender) { err.textContent = L('选一下男还是女', 'Pick men or women'); $('#genChips', root).scrollIntoView({ block:'center' }); return; }
     const data = { pass_brand:st.brand, pass_product:st.product, gender:st.gender, resorts:[],
       city:f.city.value.trim(), nickname:f.nickname.value.trim(), wechat:f.wechat.value.trim(), instagram:f.instagram.value.trim(), xhs:f.xhs.value.trim(),
-      price:f.price.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
+      price:f.price.value.trim(), price_weekend:f.price_weekend.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
     const t = todayStr();
     const days = [...st.days.values()].filter(d => d.day >= t).map(d => ({ day:d.day, status:'available', renter:'', price:null, deposit:false, deposit_amount:null, deposit_back:false, note:'' }));
     const fail = m => { err.textContent = emsg(m); err.scrollIntoView({ behavior:'smooth', block:'center' }); };
     if (!data.nickname) return fail('请填写称呼');
     if (!data.wechat && !data.instagram && !data.xhs) return fail('微信、Instagram、小红书至少填一个');
     if (data.price && !(Number(data.price) >= 0)) return fail('金额请填数字');
+    if (data.price_weekend && !(Number(data.price_weekend) >= 0)) return fail('金额请填数字');
+    if (data.price_weekend && !data.price) return fail(L('先填平时的价格，再填周末价', 'Fill in the regular price before the weekend price'));
     if (isNew && !days.length) return fail(L('请在日历上至少点一天可租的日子', 'Tap at least one open day on the calendar'));
     const ag = $('#agree', root); if (ag && !ag.checked) return fail(L('请先勾选同意隐私政策和免责声明', 'Please tick the box to agree first'));
     const btn = $('button[type=submit]', f); btn.disabled = true; btn.textContent = L('保存中…', 'Saving…');
