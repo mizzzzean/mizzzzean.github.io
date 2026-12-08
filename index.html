@@ -381,7 +381,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208143414';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208143818';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -555,7 +555,7 @@ const demoApi = (() => {
   const full = l => { const { owner, ...rest } = l; const o = JSON.parse(JSON.stringify(rest)); o.days.forEach(d => delete d.booked_by); return o; };
   const keepBooked = (l, days) => { const b = (l.days || []).filter(d => d.status === 'booked' || d.status === 'pending'); const taken = new Set(b.map(d => d.day)); return [...cleanDays(days).filter(d => !taken.has(d.day)), ...b]; };
   const clean = p => {
-    if (!['m', 'f'].includes(p.gender)) throw new Error('请选男卡或女卡');
+    if (!['m', 'f'].includes(p.gender)) throw new Error('请选男或女');
     if (!p.nickname?.trim()) throw new Error('请填写称呼');
     if (!p.wechat && !p.instagram && !p.xhs) throw new Error('微信、Instagram、小红书至少填一个');
     return { ...p, price: p.price === '' || p.price == null ? null : Number(p.price) };
@@ -650,7 +650,7 @@ function setBar(which){
   $('#barSlot').innerHTML = which ? `<a class="fab" href="#/new" aria-label="${L('发布雪卡', 'Post a pass')}">＋</a>` : '';
 }
 const prodLabel = p => (lang === 'zh' && PROD_ZH[p]) || p;
-const GEN = g => g === 'm' ? L('男卡', 'Men’s') : g === 'f' ? L('女卡', 'Women’s') : '';
+const GEN = g => g === 'm' ? L('男', 'Men') : g === 'f' ? L('女', 'Women') : '';
 const genBadge = l => l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '';
 const brandName = l => prodLabel(l.pass_product) || BRAND[l.pass_brand];
 
@@ -737,7 +737,7 @@ function renderFind(){
   const tabs = () => {
     $('#tabs').innerHTML = [['all', L('全部', 'All')],['ikon','IKON'],['epic','EPIC'],['summit','SQ']].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}">${n}</button>`).join('');
     $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
-    $('#gtabs').innerHTML = [['all', L('男女都看', 'Any')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
+    $('#gtabs').innerHTML = [['all', L('全部', 'All')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
     $('#gtabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filters.gender = b.dataset.g; renderFind(); });
   };
   const n张 = n => L(`${n} 张`, `${n}`);
@@ -818,13 +818,13 @@ function toggleBook(btn){
 function alertSheet(done, b0, d0, g0){ let brand = BRAND[b0] ? b0 : 'ikon', gender = g0 === 'm' || g0 === 'f' ? g0 : ''; const day0 = d0 && d0 >= tomorrowStr() ? d0 : tomorrowStr();
     const sh = openSheet(L('有卡了告诉我', 'Tell me when a pass opens'), L('说说你想要什么。有合适的卡挂出来，就发邮件告诉你。', 'Say what you are looking for. When a pass fits, we email you.'), `
       <div class="field"><label>${L('哪种卡', 'Which pass')}</label><div class="opts" style="grid-template-columns:repeat(3,1fr)">${optHTML('data-b', 'ikon', 'Ikon', brand === 'ikon')}${optHTML('data-b', 'epic', 'Epic', brand === 'epic')}${optHTML('data-b', 'summit', 'SQ', brand === 'summit')}</div></div>
-      <div class="field"><label>${L('男卡还是女卡', 'Men’s or women’s')}</label><div class="opts">${optHTML('data-g', 'm', GEN('m'), gender === 'm')}${optHTML('data-g', 'f', GEN('f'), gender === 'f')}</div></div>
+      <div class="field"><label>${L('男 / 女', 'Men / Women')}</label><div class="opts">${optHTML('data-g', 'm', GEN('m'), gender === 'm')}${optHTML('data-g', 'f', GEN('f'), gender === 'f')}</div></div>
       <div class="field"><label for="alDay">${L('哪一天', 'Which day')}</label><input type="date" id="alDay" min="${tomorrowStr()}" value="${day0}"></div>
       <button class="btn dark block" id="alGo">${L('保存提醒', 'Save alert')}</button><div class="err" id="alErr"></div>`);
     sh.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { brand = b.dataset.b; sh.querySelectorAll('[data-b]').forEach(x => x.classList.toggle('on', x === b)); });
     sh.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gender = b.dataset.g; sh.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); });
     $('#alGo', sh).onclick = async () => { const day = $('#alDay', sh).value;
-      if (!gender) return $('#alErr', sh).textContent = L('选一下要男卡还是女卡', 'Pick men’s or women’s pass');
+      if (!gender) return $('#alErr', sh).textContent = L('选一下男还是女', 'Pick men or women');
       if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
       try { await api.addAlert(brand, day, gender); closeSheet(); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
       catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; }
@@ -1164,7 +1164,7 @@ function bindForm(root, l, mode, onSubmit){
 
   f.onsubmit = async e => {
     e.preventDefault(); const err = $('#ferr', root); err.textContent = '';
-    if (!st.gender) { err.textContent = L('选一下是男卡还是女卡', 'Pick men’s or women’s pass'); $('#genChips', root).scrollIntoView({ block:'center' }); return; }
+    if (!st.gender) { err.textContent = L('选一下男还是女', 'Pick men or women'); $('#genChips', root).scrollIntoView({ block:'center' }); return; }
     const data = { pass_brand:st.brand, pass_product:st.product, gender:st.gender, resorts:[],
       city:f.city.value.trim(), nickname:f.nickname.value.trim(), wechat:f.wechat.value.trim(), instagram:f.instagram.value.trim(), xhs:f.xhs.value.trim(),
       price:f.price.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
