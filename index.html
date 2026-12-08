@@ -376,7 +376,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208135533';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208135731';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 
 /* ================= 卡种和语言 ================= */
@@ -784,15 +784,20 @@ function toggleBook(btn){
   const picked = new Set(filters.date && av.includes(filters.date) ? [filters.date] : []);
   slot.innerHTML = `<div class="bk"><b>${L('选要预约的日期', 'Pick your dates')}</b>
     <div class="chips">${av.map(d => `<button type="button" class="pill ${picked.has(d) ? 'on' : ''}" data-d="${d}">${md(d)} ${wd(d)}</button>`).join('')}</div>
-    <input type="text" id="bkNote" maxlength="200" placeholder="${L('留句话（选填）', 'Leave a note (optional)')}">
+    <b style="display:block;margin-top:12px">${L('去哪个雪场', 'Which resort')}</b>
+    <input type="text" id="bkResort" maxlength="40" style="margin-top:8px" placeholder="${L('比如 Crystal Mountain', 'e.g. Crystal Mountain')}">
+    <input type="text" id="bkNote" maxlength="150" style="margin-top:8px" placeholder="${L('留句话（选填）', 'Leave a note (optional)')}">
     <button class="btn or block" id="bkGo" style="margin-top:10px"></button><div class="err" id="bkErr"></div>
     <div class="nt">${L('提交后对方会收到邮件。对方同意了才算数，同意后你就能看到联系方式。', 'They get an email. It counts once they say yes, and then you can see how to reach them.')}</div></div>`;
   const go = $('#bkGo', slot);
   const label = () => { go.textContent = picked.size ? L(`提交预约 ${picked.size} 天`, `Request ${picked.size} ${picked.size === 1 ? 'day' : 'days'}`) : L('先选日期', 'Pick dates first'); go.disabled = !picked.size; };
   slot.querySelectorAll('[data-d]').forEach(c => c.onclick = () => { const d = c.dataset.d; picked.has(d) ? picked.delete(d) : picked.add(d); c.classList.toggle('on', picked.has(d)); label(); });
   label();
-  go.onclick = async () => { go.disabled = true; go.textContent = L('预约中…', 'Sending…');
-    try { await api.book(l.id, [...picked].sort(), $('#bkNote', slot).value.trim()); cache = null; toast(DEMO ? L('已提交，等对方同意（预览模式不会真的发邮件）', 'Sent. Waiting for a yes (preview mode sends no real email)') : L('已提交，等对方同意', 'Sent. Waiting for a yes')); viewFind(); }
+  go.onclick = async () => {
+    const resort = $('#bkResort', slot).value.trim(), words = $('#bkNote', slot).value.trim();
+    if (!resort) { $('#bkErr', slot).textContent = L('写一下去哪个雪场吧', 'Tell them which resort you are heading to'); $('#bkResort', slot).focus(); return; }
+    $('#bkErr', slot).textContent = ''; go.disabled = true; go.textContent = L('预约中…', 'Sending…');
+    try { await api.book(l.id, [...picked].sort(), L('去 ', 'Going to ') + resort + (words ? '；' + words : '')); cache = null; toast(DEMO ? L('已提交，等对方同意（预览模式不会真的发邮件）', 'Sent. Waiting for a yes (preview mode sends no real email)') : L('已提交，等对方同意', 'Sent. Waiting for a yes')); viewFind(); }
     catch (ex) { $('#bkErr', slot).textContent = emsg(ex.message); label(); } };
 }
 /* ================= 我有卡 ================= */
@@ -989,7 +994,7 @@ const POLICY = () => L([
     '没登录的访客：只能看到有哪些卡，看不到称呼、城市、日期、价格和联系方式。',
     '登录用户：还能看到称呼、交接城市、可租日期、价格和备注。',
     '联系方式：只有对方同意了你的预约之后，你才能看到对方的联系方式。',
-    '你预约时，对方能看到你的邮箱和留言。除此之外，你的邮箱不会显示给别人。',
+    '你预约时，对方能看到你的邮箱、要去的雪场和留言。除此之外，你的邮箱不会显示给别人。',
     '头像、常驻城市、提醒和 AI 助手钥匙只有你自己能看到。',
     '举报只有管理员能看到，被举报的人不会知道是谁举报的。']],
   ['邮件', ['我们只发四种邮件：登录验证码、有人预约了你的卡、你的预约被同意了、你设了提醒的卡出现了。后三种可以在「我的资料」里关掉。没有广告邮件。']],
