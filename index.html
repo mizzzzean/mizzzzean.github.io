@@ -375,6 +375,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
+const BUILD = '20261208134005';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 
 /* ================= 卡种和语言 ================= */
@@ -1237,6 +1238,17 @@ function route(){
   if (h.startsWith('edit/')) { const id = decodeURIComponent(h.slice(5)); try { history.replaceState(null, '', location.pathname + location.search + '#/me'); } catch {} viewMe(); return editSheet(id); }
   return viewFind();
 }
+/* 浏览器会把旧页面存 10 分钟。这里每次打开都问一下线上的版本号，不一样就换一个地址重新加载，绕开旧的存货 */
+async function checkBuild(){
+  if (DEMO || BUILD === 'dev' || document.querySelector('.sheet-bg')) return;
+  try {
+    const r = await fetch('version.txt?t=' + Date.now(), { cache:'no-store' }); if (!r.ok) return;
+    const v = (await r.text()).trim();
+    if (!/^[0-9]{6,20}$/.test(v) || v === BUILD || store.sget('bim_build_try') === v) return;
+    store.sset('bim_build_try', v);
+    location.replace(location.pathname + '?v=' + v + location.hash);
+  } catch {}
+}
 let oauthErr = '';
 async function boot(){
   const h = location.hash.slice(1);
@@ -1250,6 +1262,7 @@ async function boot(){
   }
   window.addEventListener('hashchange', route);
   route();
+  checkBuild(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkBuild(); });
   if (session) loadProfile().then(() => { const b = $('#meBtn'); if (b) b.innerHTML = avatarHTML(); });
 }
 boot();
