@@ -264,7 +264,9 @@ body.signin .app{max-width:440px;min-height:100vh;min-height:100svh;display:flex
 .top-r{display:flex;align-items:center;gap:8px}
 .me{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .me.lg{font-size:12px;letter-spacing:.04em}
-.me.av{width:34px;padding:0;border-radius:50%;overflow:hidden;font-size:15px}
+.me-w{position:relative;display:inline-flex}
+.me-dot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#E5322D;border:2px solid var(--band, #10261F);box-sizing:border-box;pointer-events:none}
+.me.av{width:40px;height:40px;min-width:40px;font-size:17px;padding:0;border-radius:50%;overflow:hidden;font-size:15px}
 .me.av img,.pf-av img{width:100%;height:100%;object-fit:cover;display:block}
 .si{position:relative}
 .si-lang{position:absolute;top:0;right:4px}
@@ -389,7 +391,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208173515';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208175216';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -481,8 +483,8 @@ const auth = {
     return session.access_token;
   },
 };
-function saveSession(s){ session = s; setGuest(false); cache = null; store.set('snowpass_session', s); return s; }
-function signOut(){ session = null; store.set('snowpass_session', null); store.sset('snowpass_email', null); setProfile(null); cache = null; location.hash = '#/'; route(); }
+function saveSession(s){ session = s; setGuest(false); cache = null; store.set('snowpass_session', s); setTimeout(() => refreshDot(), 0); return s; }
+function signOut(){ session = null; pendN = 0; pendAt = 0; store.set('snowpass_session', null); store.sset('snowpass_email', null); setProfile(null); cache = null; location.hash = '#/'; route(); }
 
 /* 个人资料：名字和头像。没设名字时用 Google 名字或邮箱前半段；没头像时显示名字首字母大写 */
 let profile = store.get('snowpass_profile') || {};
@@ -633,6 +635,12 @@ const demoApi = (() => {
   };
 })();
 const api = DEMO ? demoApi : realApi;
+// 头像右上角的小红点：自己的雪卡里有人申请预约、还没点同意
+let pendN = 0, pendAt = 0;
+const setDot = mine => { const t = todayStr(); pendN = (mine || []).reduce((a, l) => a + (l.days || []).filter(d => d.status === 'pending' && d.day >= t).length, 0); pendAt = Date.now();
+  document.querySelectorAll('#meDot').forEach(e => e.hidden = !pendN); };
+{ const raw = api.myListings.bind(api); api.myListings = async () => { const r = await raw(); setDot(r); return r; }; }
+const refreshDot = force => { if (!session) { pendN = 0; return; } if (!force && Date.now() - pendAt < 30000) return; pendAt = Date.now(); api.myListings().catch(() => {}); };
 
 /* ================= 公共片段 ================= */
 const ERR_EN = {
@@ -655,7 +663,7 @@ const footerHTML = () => `<footer class="legal">
 const demoNote = () => DEMO ? `<div class="demo">${L('预览模式：数据只存在你自己的浏览器里，随便点。', 'Preview mode: data stays in your own browser, so tap around freely.')}</div>` : '';
 const langBtn = () => `<button class="me lg" data-lang aria-label="${L('Switch to English', '切换到中文')}">${L('EN', '中文')}</button>`;
 const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
-const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${session ? `<a class="me av" id="meBtn" href="#/me" aria-label="${L('我的资料', 'My profile')}">${avatarHTML()}</a>` : guest ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
+const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${session ? `<span class="me-w"><a class="me av" id="meBtn" href="#/me" aria-label="${L('我的资料', 'My profile')}">${avatarHTML()}</a><i class="me-dot" id="meDot" ${pendN ? '' : 'hidden'}></i></span>` : guest ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
 const band = inner => `<header class="band">${topHTML()}${inner || ''}</header>`;
 const RIDGE = `<svg class="ridge" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 L46 30 L70 38 L118 8 L150 26 L176 18 L214 44 L250 22 L282 32 L318 4 L352 28 L376 20 L400 34" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M118 8 L106 14 L118 13 L128 17 Z M318 4 L306 11 L318 10 L329 13 Z" fill="currentColor"/></svg>`;
 function bindTop(){
@@ -1320,10 +1328,12 @@ async function boot(){
     try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch {}
   }
   window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', () => refreshDot());
   // 游客按浏览器/手机的返回：从主页直接回到登录页
   window.addEventListener('popstate', e => { if (guest && !(e.state && e.state.g) && /^#?\/?$/.test(location.hash)) { setGuest(false); cache = null; route(); } });
   route();
-  checkBuild(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkBuild(); });
+  checkBuild(); document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkBuild(); refreshDot(); } });
+  refreshDot(true);
   if (session) loadProfile().then(() => { const b = $('#meBtn'); if (b) b.innerHTML = avatarHTML(); });
 }
 boot();
