@@ -382,7 +382,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208144350';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208144441';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -783,7 +783,7 @@ function cardHTML(l){
     <div class="tk-main">
       <div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(shortName(l))}</span>${genBadge(l)}</div>
       ${l.notes ? `<div class="note">${esc(l.notes)}</div>` : ''}
-      ${guest ? `<div class="days">${L('登录后看可租日期', 'Sign in to see open dates')}</div>` : `<div class="days">${L('可租', 'Open')} ${av.map(d => d === filters.date ? `<b>${md(d)}</b>` : md(d)).join(' ')}</div>`}
+      ${guest ? `<div class="days">${L('登录后看可租日期', 'Sign in to see open dates')}</div>` : `<div class="days">${L('可租', 'Open')} ${av.map(d => d === filters.date ? `<b>${wd(d)}</b>` : wd(d)).join(' ')}</div>`}
       ${guest ? '' : `<div class="who"><b>${esc(l.nickname)}</b>${l.city ? ` · ${esc(l.city)}` : ''}</div>`}
     </div>
     <div class="tk-stub">${guest ? `<div><div class="pu" style="font-size:12px">${L('登录后<br>看价格', 'Sign in<br>for price')}</div></div><button class="go" data-login="1">${L('登录', 'Sign in')}</button></div><div class="cslot"></div></article>` : `<div>${hasPrice ? `<div class="p">${sym(l.currency)}${Number(l.price).toFixed(0)}</div><div class="pu">${l.currency}${L(' / 天', ' / day')}</div>` : `<div class="pu" style="font-size:12px">${L('价格<br>再聊', 'Price<br>to discuss')}</div>`}</div>
