@@ -1,22 +1,37 @@
-alter table listings add column if not exists notes_weekend text;
+-- 管理员密码试错限制：连续错 5 次，锁 15 分钟。用 sequence 记数，因为报错会回滚普通表的写入，sequence 不会
+create sequence if not exists admin_fail_n minvalue 0 start 0;
+create sequence if not exists admin_fail_at minvalue 0 start 0;
+revoke all on sequence admin_fail_n, admin_fail_at from anon, authenticated;
 
-drop view if exists public_listings;
-create view public_listings as   -- 没有联系方式：对方同意预约后，才在 my_bookings 里给
-select l.id, l.pass_brand, l.pass_product, l.gender, l.resorts, l.city, l.nickname,
-       l.price, l.price_weekend, l.currency, l.notes, l.notes_weekend,
-       l.created_at, l.updated_at,
-       coalesce((select array_agg(d.day order by d.day) from listing_days d
-                 where d.listing_id = l.id and d.status = 'available'
-                   and d.day >= current_date - 1), '{}') as available_days,
-       coalesce(l.owner_id = auth.uid(), false) as is_mine, l.pinned
-from listings l
-where l.status = 'active';
+create or replace function _check_admin(pw text) returns void
+language plpgsql security definer set search_path = public as $$
+declare c admin_config; n bigint; at bigint; t bigint := floor(extract(epoch from clock_timestamp()));
+begin
+  select last_value into n from admin_fail_n;
+  select last_value into at from admin_fail_at;
+  if n >= 5 and t - at < 900 then raise exception '试错次数太多，请 15 分钟后再试'; end if;
+  select * into c from admin_config where id = 1;
+  if c is null then raise exception '管理员密码还没有设置'; end if;
+  if pw is null or _hash(c.pw_salt || pw) <> c.pw_hash then
+    perform setval('admin_fail_n', case when t - at >= 900 then 1 else n + 1 end);
+    perform setval('admin_fail_at', t);
+    perform pg_sleep(1);
+    raise exception '管理员密码错误';
+  end if;
+  if n > 0 then perform setval('admin_fail_n', 0); end if;
+end $$;
 
-revoke all on public_listings from anon, authenticated;   -- Supabase 会自动给新表/视图全部权限，先收回，只留“看”
-grant select on public_listings to authenticated;
+create or replace function set_admin_password(pw text) returns text
+language plpgsql security definer set search_path = public as $$
+declare s text := _new_token();
+begin
+  if length(pw) < 4 then raise exception '密码至少 4 位'; end if;
+  insert into admin_config(id, pw_hash, pw_salt) values (1, _hash(s || pw), s)
+  on conflict (id) do update set pw_hash = excluded.pw_hash, pw_salt = excluded.pw_salt;
+  perform setval('admin_fail_n', 0);
+  return '管理员密码已设置';
+end $$;
+revoke all on function set_admin_password(text) from public, anon, authenticated;
 
-update listings set notes = replace(notes, '押金 $10', '押金 $5'), notes_weekend = notes where pinned and notes like '押金 $10%';
-
-notify pgrst, 'reload schema';
-
-select gender, price, price_weekend, notes, notes_weekend from listings order by created_at;
+select (select last_value from admin_fail_n) as n, (select count(*) from admin_config) as has_pw,
+       has_function_privilege('anon', 'set_admin_password(text)', 'execute') as anon_can_set;
