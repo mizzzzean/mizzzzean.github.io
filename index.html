@@ -382,7 +382,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208145415';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208150318';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -685,7 +685,7 @@ function viewSignIn(){
       </div>`;
     oauthErr = '';
     bindTop();
-    $('#guestGo').onclick = () => { setGuest(true); cache = null; location.hash = '#/'; route(); };
+    $('#guestGo').onclick = () => { setGuest(true); cache = null; try { if (!(history.state && history.state.g)) history.pushState({ g:1 }, '', location.pathname + location.search + '#/'); } catch { location.hash = '#/'; } route(); };
     if (step === 'email') {
       if ($('#googleGo')) $('#googleGo').onclick = async () => { try { await auth.google(); if (DEMO) route(); } catch (ex) { $('#err').textContent = emsg(ex.message); } };
       $('#f1').onsubmit = async e => { e.preventDefault(); email = $('#email').value.trim().toLowerCase();
@@ -710,13 +710,13 @@ let cache = null;
 async function viewFind(){
   setBar('find');
   const app = $('#app');
-  app.innerHTML = band(guest ? '' : `<div class="wk"><button id="wkPrev" aria-label="${L('上一周', 'Previous week')}">‹</button><b id="wkl"></b><button id="wkNext" aria-label="${L('下一周', 'Next week')}">›</button></div><div class="dates week" id="strip" aria-label="${L('按日期查看', 'Browse by date')}"></div>`)
+  app.innerHTML = band(guest ? `<button type="button" class="back" id="guestBack" style="cursor:pointer;font-family:inherit;margin-bottom:14px">‹ ${L('返回', 'Back')}</button>` : `<div class="wk"><button id="wkPrev" aria-label="${L('上一周', 'Previous week')}">‹</button><b id="wkl"></b><button id="wkNext" aria-label="${L('下一周', 'Next week')}">›</button></div><div class="dates week" id="strip" aria-label="${L('按日期查看', 'Browse by date')}"></div>`)
     + `${demoNote()}${guest ? `<div class="demo" style="border-style:solid">${L('游客模式：', 'Guest mode: ')}<button class="linkbtn" id="guestLogin">${L('登录', 'Sign in')}</button>${L('后可以看日期和价格，还能直接预约。', ' to see dates and prices, and to book.')}</div>` : ''}<div class="tabs" id="tabs"></div><div class="gtabs" id="gtabs"></div>
     <div id="myBk"></div>
     <div class="listhead"><b id="lh"></b></div>
     <div id="list"><div class="empty">${L('加载中…', 'Loading…')}</div></div>${footerHTML()}`;
   bindTop();
-  if (guest) $('#guestLogin').onclick = toSignIn;
+  if (guest) { $('#guestLogin').onclick = toSignIn; $('#guestBack').onclick = toSignIn; }
   try { cache = guest ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty">${esc(emsg(e.message))}</div>`; return; }
   renderFind();
   drawMyBookings();
@@ -1299,6 +1299,8 @@ async function boot(){
     try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch {}
   }
   window.addEventListener('hashchange', route);
+  // 游客按浏览器/手机的返回：从主页直接回到登录页
+  window.addEventListener('popstate', e => { if (guest && !(e.state && e.state.g) && /^#?\/?$/.test(location.hash)) { setGuest(false); cache = null; route(); } });
   route();
   checkBuild(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkBuild(); });
   if (session) loadProfile().then(() => { const b = $('#meBtn'); if (b) b.innerHTML = avatarHTML(); });
