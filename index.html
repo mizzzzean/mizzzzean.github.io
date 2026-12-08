@@ -238,6 +238,8 @@ footer.legal a{color:var(--muted)}
 }
 /* 登录页：整页墨绿 */
 body.signin{background:var(--band)}
+/* 折叠屏合上、展开竖着拿：宽度在手机和平板之间，深色顶栏也要铺满整个宽度 */
+@media (max-width:759px){ .app{max-width:none} }
 body.signin .app{max-width:440px;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:0;padding-bottom:0}
 .si{color:var(--band-ink);padding:36px 4px}
 .si-word{font-weight:900;font-stretch:125%;font-size:clamp(24px,7.6vw,34px);letter-spacing:.01em;display:flex;align-items:center;gap:12px;justify-content:center;margin-top:34px}
@@ -253,7 +255,7 @@ body.signin .app{max-width:440px;min-height:100vh;min-height:100svh;display:flex
 .si .linkbtn{color:var(--band-ink)}
 .si .err{color:#FFB199}
 /* 登录页一屏放完：矮屏幕把间距收紧，不用上下滑 */
-@media (max-height:760px){ .si{padding:14px 4px} .si-word{margin-top:8px} .si .ridge{height:36px;margin:10px 0 0} .si-tag{margin:8px 0 4px} .si .title{margin-top:14px} .si .or-line{margin:10px 0} .si .si-foot{margin-top:12px} }
+@media (max-height:760px){ .si{padding:14px 4px} .si-word{margin-top:40px} .si .ridge{height:36px;margin:10px 0 0} .si-tag{margin:8px 0 4px} .si .title{margin-top:14px} .si .or-line{margin:10px 0} .si .si-foot{margin-top:12px} }
 @media (max-height:620px){ .si{padding:8px 4px} .si-word{margin-top:34px} .si .ridge{display:none} .si-tag{font-size:19px;margin:6px 0 2px} .si .title{margin-top:8px} .si .field{margin-top:8px} .si .btn{min-height:44px;padding-top:10px;padding-bottom:10px} .si .demo{display:none} .si .or-line{margin:6px 0} .si .si-foot{margin-top:8px} }
 .badge.p{background:var(--orange-soft);color:var(--orange)}
 /* 右上角：语言 + 头像 */
@@ -385,7 +387,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208150524';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208150728';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
