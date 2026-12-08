@@ -45,8 +45,8 @@ a{color:inherit}
 .word::before{content:"";width:10px;height:10px;background:var(--orange);transform:rotate(45deg)}
 .me{border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--band-ink);border-radius:8px;height:34px;min-width:34px;padding:0 10px;font-weight:800;font-size:13px;cursor:pointer}
 .band h1{color:var(--band-ink)}
-.me-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.me-head h1{margin:10px 14px 6px 0;text-align:right}
+.me-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.me-head h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;text-align:center}
 .band .sub{color:var(--band-muted)}
 .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:18px}
 .band .eyebrow{color:var(--band-muted)}
@@ -289,7 +289,7 @@ a.go{display:block;text-align:center;text-decoration:none}
 .pcard .ridge{position:absolute;left:0;right:0;bottom:0;width:100%;height:56px;color:var(--band-muted);opacity:.28;pointer-events:none}
 .pc-row{display:flex;gap:16px;align-items:center;position:relative}
 .pc-av{position:relative;flex:none}
-.pc-av .pf-av{width:72px;height:72px;font-size:30px;background:var(--orange);color:var(--orange-ink)}
+.pc-av .pf-av{width:92px;height:92px;font-size:38px;background:var(--orange);color:var(--orange-ink)}
 .pc-edit{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:50%;border:2px solid var(--band);background:var(--band-ink);color:var(--band);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .pc-name{font-size:23px;font-weight:900;line-height:1.2;word-break:break-word}
 .pc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -391,7 +391,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208175638';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208175717';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
