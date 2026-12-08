@@ -391,7 +391,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208175413';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208175638';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -1113,6 +1113,7 @@ function formHTML(l, mode){
   l = l || { pass_brand:'ikon', pass_product:'Ikon Full Pass', resorts:[], currency:'USD', nickname: mode === 'new' ? displayName() : '', city: mode === 'new' ? (profile.base || '') : '' };
   const isNew = mode === 'new' || mode === 'admin-new';
   return `<form id="lf" novalidate>
+    <section class="sec" id="bkSec" hidden><h3>${L('收到的预约', 'Requests')}</h3><div id="bkList"></div></section>
     <section class="sec"><h3>${L('01 · 你的卡', '01 · Your pass')}</h3>
       <div class="chips">${['ikon','epic','summit'].map(b => `<button type="button" class="pill ${l.pass_brand===b?'on':''}" data-brand="${b}">${BRAND[b]}</button>`).join('')}</div>
       <div class="chips" id="prodChips" style="margin-top:8px"></div>
@@ -1136,7 +1137,6 @@ function formHTML(l, mode){
       <div id="editCal"></div>
       <div class="legend"><span><i style="background:var(--ok-soft)"></i>${L('可租', 'Open')}</span><span><i style="background:var(--ink)"></i>${L('有人预约', 'Requested')}</span></div>
     </section>
-    <section class="sec" id="bkSec" hidden><h3>${L('收到的预约', 'Requests')}</h3><div id="bkList"></div></section>
     <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
     ${mode === 'new' ? `<label class="check" style="margin:6px 4px"><input type="checkbox" id="agree"> <span>${L('我已阅读并同意<a href="#/privacy" target="_blank" rel="noopener">隐私政策和免责声明</a>。', 'I have read and agree to the <a href="#/privacy" target="_blank" rel="noopener">privacy policy and disclaimer</a>.')}</span></label>` : ''}
     <div class="err" id="ferr"></div>
