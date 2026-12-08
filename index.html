@@ -377,7 +377,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208140240';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208140411';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 
 /* ================= 卡种和语言 ================= */
@@ -759,7 +759,8 @@ function renderFind(){
   $('#lh').textContent = `${filters.date ? fmtDay(filters.date) : wk === 0 ? L('本周', 'This week') : wk === 1 ? L('下周', 'Next week') : range} · ${L(`${shown.length} 张可租`, `${shown.length} available`)}`;
   $('#list').innerHTML = shown.length ? shown.map(cardHTML).join('') : `<div class="empty">${filters.date ? L('这天暂时没有卡，换一天看看', 'Nothing on this day. Try another one') : L('这一周暂时没有卡，看看下一周', 'Nothing this week. Try the next one')}</div>`;
   $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => toggleBook(b));
-  $('#list').insertAdjacentHTML('beforeend', `<p class="hint" style="text-align:center;margin:16px 0 0">${L('想要的那天没卡？', 'No pass on the day you want?')} <a href="#/me">${L('设个提醒', 'Set an alert')}</a>${L('，有卡了发邮件告诉你。', ' and we will email you when one shows up.')}</p>`);
+  $('#list').insertAdjacentHTML('beforeend', `<p class="hint" style="text-align:center;margin:16px 0 0">${L('想要的那天没卡？', 'No pass on the day you want?')} <button type="button" class="linkbtn" id="homeAl">${L('设个提醒', 'Set an alert')}</button>${L('，有卡了发邮件告诉你。', ' and we will email you when one shows up.')}</p>`);
+  $('#homeAl').onclick = () => guest ? toSignIn() : alertSheet(null, filters.brand, filters.date);
 }
 function cardHTML(l){
   const t = todayStr();
@@ -804,6 +805,16 @@ function toggleBook(btn){
     try { await api.book(l.id, [...picked].sort(), L('去 ', 'Going to ') + resort + (words ? '；' + words : '')); cache = null; toast(DEMO ? L('已提交，等对方同意（预览模式不会真的发邮件）', 'Sent. Waiting for a yes (preview mode sends no real email)') : L('已提交，等对方同意', 'Sent. Waiting for a yes')); viewFind(); }
     catch (ex) { $('#bkErr', slot).textContent = emsg(ex.message); label(); } };
 }
+function alertSheet(done, b0, d0){ let brand = BRAND[b0] ? b0 : 'ikon'; const day0 = d0 && d0 >= tomorrowStr() ? d0 : tomorrowStr();
+    const sh = openSheet(L('有卡了告诉我', 'Tell me when a pass opens'), L('说说你想要什么。有合适的卡挂出来，就发邮件告诉你。', 'Say what you are looking for. When a pass fits, we email you.'), `
+      <div class="field"><label>${L('哪种卡', 'Which pass')}</label><div class="opts" style="grid-template-columns:repeat(3,1fr)">${optHTML('data-b', 'ikon', 'Ikon', brand === 'ikon')}${optHTML('data-b', 'epic', 'Epic', brand === 'epic')}${optHTML('data-b', 'summit', 'SQ', brand === 'summit')}</div></div>
+      <div class="field"><label for="alDay">${L('哪一天', 'Which day')}</label><input type="date" id="alDay" min="${tomorrowStr()}" value="${day0}"></div>
+      <button class="btn dark block" id="alGo">${L('保存提醒', 'Save alert')}</button><div class="err" id="alErr"></div>`);
+    sh.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { brand = b.dataset.b; sh.querySelectorAll('[data-b]').forEach(x => x.classList.toggle('on', x === b)); });
+    $('#alGo', sh).onclick = async () => { const day = $('#alDay', sh).value;
+      if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
+      try { await api.addAlert(brand, day); closeSheet(); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
+      catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; }
 /* ================= 我有卡 ================= */
 function mineListHTML(mine){
   const t = todayStr();
@@ -933,16 +944,7 @@ async function viewMe(){
     $('#alCnt').textContent = L(`${as.length} 个提醒`, `${as.length} ${as.length === 1 ? 'alert' : 'alerts'}`);
     $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => `<div class="bkrow"><div class="mid"><span class="dt2">${mdy(a.day)}</span><b>${esc(BRAND[a.pass_product] || a.pass_product || '')}</b>${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}</div><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`).join('')}</div>` : '';
     $('#alList').querySelectorAll('[data-al]').forEach(b => b.onclick = async () => { try { await api.deleteAlert(b.dataset.al); drawAlerts(); } catch (ex) { toast(emsg(ex.message)); } }); };
-  $('#alNew').onclick = () => { let brand = 'ikon';
-    const sh = openSheet(L('有卡了告诉我', 'Tell me when a pass opens'), L('说说你想要什么。有合适的卡挂出来，就发邮件告诉你。', 'Say what you are looking for. When a pass fits, we email you.'), `
-      <div class="field"><label>${L('哪种卡', 'Which pass')}</label><div class="opts" style="grid-template-columns:repeat(3,1fr)">${optHTML('data-b', 'ikon', 'Ikon', true)}${optHTML('data-b', 'epic', 'Epic', false)}${optHTML('data-b', 'summit', 'SQ', false)}</div></div>
-      <div class="field"><label for="alDay">${L('哪一天', 'Which day')}</label><input type="date" id="alDay" min="${tomorrowStr()}" value="${tomorrowStr()}"></div>
-      <button class="btn dark block" id="alGo">${L('保存提醒', 'Save alert')}</button><div class="err" id="alErr"></div>`);
-    sh.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { brand = b.dataset.b; sh.querySelectorAll('[data-b]').forEach(x => x.classList.toggle('on', x === b)); });
-    $('#alGo', sh).onclick = async () => { const day = $('#alDay', sh).value;
-      if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
-      try { await api.addAlert(brand, day); closeSheet(); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); drawAlerts(); }
-      catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; };
+  $('#alNew').onclick = () => alertSheet(drawAlerts);
   drawAlerts();
 
   // ---- AI 助手密钥 ----
