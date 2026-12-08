@@ -389,7 +389,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208172823';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208173515';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -441,8 +441,15 @@ function setGuest(v){ guest = v; store.sset('snowpass_guest', v ? '1' : null); }
 function toSignIn(){ setGuest(false); cache = null; location.hash = '#/'; route(); }
 const auth = {
   async send(email){
-    if (DEMO) return;
+    // 同一个邮箱 60 秒内只发一次验证码（服务器那边也有同样的限制）
+    const k = 'bim_otp_' + String(email).trim().toLowerCase(); let last = 0;
+    try { last = Number(localStorage.getItem(k)) || 0; } catch (e) {}
+    const left = Math.ceil((last + 60000 - Date.now()) / 1000);
+    if (left > 0) return;   // 刚发过：不再发，直接让用户去填刚才那个验证码
+    const mark = () => { try { localStorage.setItem(k, Date.now()); } catch (e) {} };
+    if (DEMO) return mark();
     const r = await fetch(`${SUPABASE_URL}/auth/v1/otp`, { method:'POST', headers:{ apikey:SUPABASE_ANON_KEY, 'Content-Type':'application/json' }, body: JSON.stringify({ email, create_user:true }) });
+    if (r.ok) mark();
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(r.status === 429 ? L('发得太频繁了，请稍等一会儿再试', 'Too many tries. Wait a bit and try again') : L('验证码发送失败，请检查邮箱', 'Could not send the code. Check the email address')); }
   },
   async verify(email, code){
