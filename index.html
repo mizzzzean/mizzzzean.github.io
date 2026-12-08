@@ -281,9 +281,9 @@ a.go{display:block;text-align:center;text-decoration:none}
 .pc-name{font-size:23px;font-weight:900;line-height:1.2;word-break:break-word}
 .pc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pcard .chip{font-size:12px;font-weight:800;background:var(--band-tile);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;word-break:break-all}
-.pc-rec{display:flex;gap:34px;margin-top:20px;position:relative;font-size:17px;font-weight:800;color:var(--band-ink)}
-.pc-rec span{display:flex;align-items:baseline;gap:8px}
-.pc-rec b{font-family:var(--mono);font-weight:500;font-size:42px;line-height:1;color:var(--band-ink)}
+.pc-rec{display:flex;gap:26px;margin-top:18px;position:relative;font-size:14px;font-weight:800;color:var(--band-ink)}
+.pc-rec span{display:flex;align-items:baseline;gap:6px}
+.pc-rec b{font-family:var(--mono);font-weight:500;font-size:28px;line-height:1;color:var(--band-ink)}
 .pc-link{color:var(--band-ink);margin-top:14px;position:relative;font-size:13.5px}
 .ms{margin:30px 0 0}
 .ms-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -316,6 +316,7 @@ a.go{display:block;text-align:center;text-decoration:none}
 .pcard .chip.add{cursor:pointer;color:var(--band-ink);border-style:dashed;font-family:inherit}
 /* 底部弹出的面板 */
 .ms.sm2{margin-top:24px}
+.ms:not(.sm2) + .ms.sm2{margin-top:56px}
 .ms.sm2 .ms-h h2{font-size:16px}
 .ms.sm2 .hint{font-size:12.5px;margin:4px 0 8px}
 .ms.sm2 .softbtn{font-size:13.5px;padding:10px 16px}
@@ -376,7 +377,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208135731';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208135832';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 
 /* ================= 卡种和语言 ================= */
