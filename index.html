@@ -4,246 +4,1260 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F2A20">
-<title>ZZ的雪卡</title>
-<meta name="description" content="ZZ 的两张 Ikon Full Pass，看看哪天 available。">
+<title>BeforeItMelts</title>
+<meta name="description" content="嘘，山上下雪了">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BeforeItMelts">
+<meta property="og:title" content="BeforeItMelts">
+<meta property="og:description" content="嘘，山上下雪了">
+<meta property="og:url" content="https://beforeitmelts.fyi/">
+<meta property="og:image" content="https://beforeitmelts.fyi/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Mono:wght@400;500&display=swap">
 <style>
-/* 单列手机页：墨绿顶部，雪白底，橙色只给按钮；每张卡是一张缆车票 */
+/* 雪场缆车票的感觉：松林墨绿 + 雪地白 + 巡逻橙。卡片像一张缆车票（右边撕票口），雪场用雪道标志（● 无限次 / ◆ 限天数） */
 :root{
-  --bg:#F2F4F1; --card:#FFFFFF; --ink:#0F2A20; --muted:#5E6B65; --faint:#98A39E; --line:#DCE2DE; --soft:#E9EDEA;
-  --band:#0F2A20; --band-ink:#F2F4F1; --band-muted:#9FB3A9; --band-tile:rgba(242,244,241,.08);
-  --orange:#FF5A1F; --orange-ink:#FFFFFF; --ok:#1E8A4B; --ok-soft:#DEF1E4;
+  --bg:#F7F2E8; --card:#FFFCF5; --ink:#0F2A20; --muted:#666A5E; --faint:#A39F92;
+  --line:#E3DCCD; --soft:#EFE8DA;
+  --band:#0F2A20; --band-ink:#F8F1E4; --band-muted:#A9B3A2; --band-tile:rgba(248,241,228,.08);
+  --orange:#FF5A1F; --orange-ink:#FFF8EC; --orange-soft:#FFE6D6;
+  --ok:#1E8A4B; --ok-soft:#DEF1E4; --danger:#C2261B;
   --display:"Archivo",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
   --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0B1411; --card:#13201B; --ink:#E6EEE9; --muted:#94A49C; --faint:#5F6F68; --line:#22342D; --soft:#1A2A24;
+    --bg:#0B1411; --card:#13201B; --ink:#E6EEE9; --muted:#94A49C; --faint:#5F6F68;
+    --line:#22342D; --soft:#1A2A24;
     --band:#07110D; --band-ink:#E6EEE9; --band-muted:#7E948A; --band-tile:rgba(230,238,233,.07);
-    --orange:#FF6B33; --orange-ink:#FFFFFF; --ok:#5BC98A; --ok-soft:#163323; color-scheme:dark;
+    --orange:#FF6B33; --orange-ink:#FFFFFF; --orange-soft:#3A1E12;
+    --ok:#5BC98A; --ok-soft:#163323; --danger:#F07167; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0B1411; --card:#13201B; --ink:#E6EEE9; --muted:#94A49C; --faint:#5F6F68; --line:#22342D; --soft:#1A2A24;
+  --bg:#0B1411; --card:#13201B; --ink:#E6EEE9; --muted:#94A49C; --faint:#5F6F68;
+  --line:#22342D; --soft:#1A2A24;
   --band:#07110D; --band-ink:#E6EEE9; --band-muted:#7E948A; --band-tile:rgba(230,238,233,.07);
-  --orange:#FF6B33; --orange-ink:#FFFFFF; --ok:#5BC98A; --ok-soft:#163323; color-scheme:dark;
+  --orange:#FF6B33; --orange-ink:#FFFFFF; --orange-soft:#3A1E12;
+  --ok:#5BC98A; --ok-soft:#163323; --danger:#F07167; color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--display)}
-button{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
 :focus-visible{outline:2px solid var(--orange);outline-offset:2px}
-.app{max-width:460px;margin:0 auto;padding:0 max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px))}
-.band{background:var(--band);color:var(--band-ink);margin:calc(-1 * env(safe-area-inset-top, 0px)) calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px))}
-.word{font-weight:900;font-stretch:125%;font-size:16px;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px}
-.word::before{content:"";width:9px;height:9px;background:var(--orange);transform:rotate(45deg)}
-.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--band-muted);margin-top:22px}
-h1{font-size:32px;line-height:1.15;font-weight:900;margin:14px 0 4px;text-wrap:balance}
-.sub{color:var(--band-muted);font-size:14px;margin:0}
-.wk{margin-top:16px}
-.wk-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.wk-head b{font-family:var(--mono);font-weight:500;font-size:14px;letter-spacing:.04em}
-.wk-head button{border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--band-ink);width:36px;height:32px;border-radius:8px;font-size:18px;font-weight:800;cursor:pointer}
-.wk-head button:disabled{opacity:.25;cursor:default}
-.wk-key{margin:8px 0 0;font-size:11.5px;color:var(--band-muted)}
-.wkgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.dt{border:0;border-radius:8px;background:var(--band-tile);color:var(--band-ink);padding:6px 0 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.app{max-width:460px;margin:0 auto;min-height:100vh;padding:0 max(16px, env(safe-area-inset-right, 0px)) 110px max(16px, env(safe-area-inset-left, 0px))}
+.app.nobar{padding-bottom:40px}
+/* 顶部深色带 */
+.band{background:var(--band);color:var(--band-ink);margin:0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px));margin-top:calc(-1 * env(safe-area-inset-top, 0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.word{font-weight:900;font-stretch:125%;font-size:18px;letter-spacing:.02em;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.word::before{content:"";width:10px;height:10px;background:var(--orange);transform:rotate(45deg)}
+.me{border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--band-ink);border-radius:8px;height:34px;min-width:34px;padding:0 10px;font-weight:800;font-size:13px;cursor:pointer}
+.band h1{color:var(--band-ink)}
+.band .sub{color:var(--band-muted)}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:18px}
+.band .eyebrow{color:var(--band-muted)}
+h1{font-size:28px;line-height:1.18;font-weight:900;letter-spacing:-.01em;margin:6px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);font-size:14px;margin:0}
+/* 日期票根 */
+.dates{display:flex;gap:6px;overflow-x:auto;margin:14px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:0 max(16px, env(safe-area-inset-right, 0px)) 2px max(16px, env(safe-area-inset-left, 0px));scrollbar-width:none}
+.dates::-webkit-scrollbar{display:none}
+.dt{flex:none;width:54px;border:0;border-radius:8px;background:var(--band-tile);color:var(--band-ink);padding:7px 0 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
 .dt small{font-size:11px;color:var(--band-muted)}
-.dt b{font-family:var(--mono);font-size:18px;line-height:1.15;font-weight:500}
-.dt i{font-style:normal;font-size:10px;color:var(--band-muted);white-space:nowrap}
-.dt.full i{color:var(--orange)}
-.dt.past{opacity:.3;cursor:default}
+.dt b{font-family:var(--mono);font-size:20px;line-height:1.1}
+.dt i{font-style:normal;font-size:10.5px;color:var(--band-muted)}
+.dt.all{width:62px}
+.dt.all b{font-family:var(--display);font-size:15px;font-weight:800;line-height:1.5}
 .dt.on{background:var(--orange);color:var(--orange-ink)}
-.dt.on small,.dt.on i{color:var(--orange-ink);opacity:.9}
-.head{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 4px;gap:10px}
-.head b{font-size:17px;font-weight:900}
-.head span{font-size:12px;color:var(--muted)}
-.tk{position:relative;display:grid;grid-template-columns:1fr 92px;background:var(--card);border-radius:12px;margin:10px 0;border:1px solid var(--line)}
-.tk::before,.tk::after{content:"";position:absolute;right:83px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.dt.on small,.dt.on i{color:var(--orange-ink);opacity:.85}
+/* 筛选 */
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-top:14px}
+.tabs button{border:0;background:none;padding:10px 0;font-weight:800;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px;letter-spacing:.02em}
+.tabs button.on{color:var(--ink);border-color:var(--orange)}
+.frow{display:flex;gap:8px;margin-top:10px}
+.frow select{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 10px;font-size:14px;font-weight:600}
+.frow select.country{flex:0 0 auto}
+.listhead{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 4px;gap:10px}
+.listhead b{font-size:17px;font-weight:900}
+.key{font-size:12px;color:var(--muted);display:flex;gap:10px;white-space:nowrap}
+/* 雪道标志 */
+.mk{display:inline-block;width:9px;height:9px;flex:none;vertical-align:1px;margin-right:5px}
+.mk.u{background:var(--ok);border-radius:50%}
+.mk.l{background:var(--ink);transform:rotate(45deg) scale(.9)}
+.mk.x{background:var(--faint);border-radius:2px}
+/* 缆车票卡片 */
+.tk{position:relative;display:grid;grid-template-columns:1fr 108px;background:var(--card);border-radius:12px;margin:10px 0;border:1px solid var(--line)}
+.tk::before,.tk::after{content:"";position:absolute;right:99px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
 .tk::before{top:-10px;clip-path:inset(50% 0 0 0)}
 .tk::after{bottom:-10px;clip-path:inset(0 0 50% 0)}
-.tk.off{opacity:.45}
-.main{padding:14px 12px 14px 14px;min-width:0}
-.stub{border-left:2px dashed var(--line);padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
-.brand{display:inline-block;font-weight:900;font-stretch:125%;font-size:10.5px;letter-spacing:.12em;border:1.5px solid var(--ink);border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:3px}
-.prod{font-weight:900;font-size:22px}
-.who{font-size:13px;color:var(--muted);margin-top:2px}
-.state{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:800;border-radius:4px;padding:2px 8px;background:var(--ok-soft);color:var(--ok)}
-.state.no{background:var(--soft);color:var(--muted)}
-.days{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.7}
-.days b{color:var(--ink);font-weight:500;background:var(--ok-soft);border-radius:3px;padding:0 3px}
-.p{font-family:var(--mono);font-size:24px;font-weight:500;line-height:1}
-.pu{font-size:10.5px;color:var(--muted);letter-spacing:.04em}
-.sec{background:var(--card);border-radius:12px;border:1px solid var(--line);padding:16px;margin:14px 0}
-.sec h3{margin:0 0 10px;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.c{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
-.c:last-of-type{border-bottom:0}
-.c b{font-family:var(--mono);font-weight:500;word-break:break-all}
-.btn{border:1px solid var(--ink);border-radius:8px;padding:6px 12px;font-weight:800;font-size:13px;cursor:pointer;background:transparent}
-.tip{border-left:3px solid var(--orange);padding:4px 0 4px 10px;font-size:13px;margin-top:10px;color:var(--muted)}
-details summary{cursor:pointer;font-weight:800;font-size:14px;list-style:none}
-details summary::-webkit-details-marker{display:none}
-details summary::after{content:"  ＋";color:var(--orange)}
-details[open] summary::after{content:"  －"}
-.rg{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);margin:14px 0 6px}
-.rs{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;font-weight:600}
-.rs span{white-space:nowrap}
-.mk{display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:1px}
-.mk.u{background:var(--ok);border-radius:50%}
-.mk.l{background:var(--ink);transform:rotate(45deg)}
+.tk-main{padding:14px 12px 14px 14px;min-width:0}
+.tk-stub{border-left:2px dashed var(--line);padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;text-align:center}
+.brand{display:inline-block;font-weight:900;font-stretch:125%;font-size:10.5px;letter-spacing:.12em;border:1.5px solid var(--ink);border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:2px}
+.prod{font-weight:900;font-size:18px;letter-spacing:-.01em}
+.res{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13px;font-weight:600}
+.res span{white-space:nowrap}
+.res em{font-style:normal;font-weight:500;color:var(--muted);font-size:11.5px;margin-left:3px}
+.days{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+.days b{color:var(--ink);font-weight:500}
+.who{font-size:13px;color:var(--muted);margin-top:8px}
+.who b{color:var(--ink)}
+.note{font-size:13px;margin-top:6px}
+.p{font-family:var(--mono);font-size:22px;font-weight:500;line-height:1}
+.pu{font-size:10.5px;color:var(--muted);margin-top:3px;letter-spacing:.04em}
+.go{border:0;background:var(--orange);color:var(--orange-ink);font-weight:800;font-size:13.5px;border-radius:8px;padding:9px 0;width:100%;cursor:pointer}
+.cslot{grid-column:1 / -1}
+.go.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink);padding:7.5px 0}
+.stub-btns{display:grid;gap:6px;width:100%}
+.bk{margin:0 12px 12px;border-top:1px dashed var(--line);padding-top:10px;font-size:14px}
+.bk .chips{margin-top:8px}
+.bk input[type=text]{width:100%;margin-top:10px}
+.bk .nt{font-size:12.5px;color:var(--muted);margin-top:8px}
+.bkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:10px 2px;font-size:13.5px}
+.bkrow:last-child{border-bottom:0}
+.bkrow .dt2{font-family:var(--mono);margin-right:8px}
+.bkrow .mid{min-width:0;flex:1}
+.bkrow small{display:block;color:var(--muted);word-break:break-all}
+.contact{margin:0 12px 12px;border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:8px;font-size:14px}
+.contact .c{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.contact .c b{font-family:var(--mono);font-weight:500;word-break:break-all}
+.contact .nt{font-size:12.5px;color:var(--muted)}
+/* 通用 */
+.card{background:var(--card);border-radius:12px;border:1px solid var(--line);padding:16px;margin:12px 0}
+.row1{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.kicker{font-size:12px;color:var(--muted);font-weight:600}
+.title{font-size:19px;font-weight:900;line-height:1.25;margin-top:2px}
+.meta{font-size:13px;color:var(--muted);margin-top:6px}
+.empty{text-align:center;color:var(--muted);padding:36px 12px}
+.btn{border:1.5px solid var(--ink);border-radius:10px;padding:9px 16px;font-weight:800;font-size:14px;cursor:pointer;background:transparent;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--ink)}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.or{background:var(--orange);border-color:var(--orange);color:var(--orange-ink)}
+.btn.block{width:100%;padding:14px 16px;font-size:16px}
+.btn.sm{padding:6px 10px;font-size:13px;border-width:1px}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.5}
+.pill{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.pill.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.demo{border:1px dashed var(--orange);color:var(--orange);border-radius:8px;padding:7px 10px;font-size:12.5px;margin-top:12px}
+.band .demo{margin-top:12px}
+/* 底部 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:0 max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px))}
+.tabbar .in{max-width:460px;margin:0 auto;display:grid;grid-template-columns:1fr 84px 1fr;align-items:end;height:62px}
+.tabbar a{text-decoration:none;text-align:center;font-weight:800;font-size:14px;color:var(--muted);padding:0 0 12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar a.on{color:var(--ink)}
+.tabbar a.on::before{content:"";width:22px;height:3px;background:var(--orange);border-radius:2px;margin-bottom:6px}
+.tabbar a:not(.on)::before{content:"";width:22px;height:3px;margin-bottom:6px}
+.tabbar .plus{align-self:center;justify-self:center;width:58px;height:58px;margin-top:-26px;border-radius:50%;background:var(--orange);color:var(--orange-ink);font-size:30px;font-weight:400;line-height:1;padding:0;justify-content:center;box-shadow:0 6px 16px rgba(255,90,31,.35)}
+.tabbar .plus::before{display:none}
+.tabbar .plus span{font-size:10px;font-weight:800;margin-top:-2px}
+/* 登录 */
+.hero{padding:22px 0 8px;position:relative;overflow:hidden}
+.hero h1{font-size:34px;line-height:1.15;margin-top:10px}
+.hero .ridge{display:block;width:100%;height:44px;margin-top:16px;opacity:.5}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-size:13px;font-weight:800}
+input[type=text],input[type=email],input[type=number],input[type=password],input[type=date],textarea,select.inp{width:100%;min-width:0;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 13px;font-size:16px}
+input:focus,textarea:focus,select.inp:focus{outline:none;border-color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+.code{letter-spacing:10px;font-size:24px !important;text-align:center;font-family:var(--mono)}
+.err{color:var(--danger);font-size:13.5px;margin-top:8px;min-height:1px}
 .hint{font-size:12.5px;color:var(--muted)}
-.empty{text-align:center;color:var(--muted);padding:28px 12px}
-.rules{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
-.rules .must{display:grid;gap:6px;font-size:14.5px;font-weight:800}
-.rules .must div::before{content:"";display:inline-block;width:7px;height:7px;background:var(--orange);transform:rotate(45deg);margin-right:9px;vertical-align:2px}
-.rules details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
-.pg{margin-top:12px}
-.pg h4{margin:0 0 4px;font-size:13.5px;font-weight:900}
-.pg p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.7}
-.pg b{color:var(--ink);font-family:var(--mono);font-weight:500}
-footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.65}
-footer p{margin:0 0 8px}
-.fun{border:1.5px dashed var(--ink);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink);margin-bottom:16px}
-.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none}
+.linkbtn{background:none;border:0;padding:0;font-weight:800;text-decoration:underline;cursor:pointer;font-size:13px}
+/* 表单 */
+.back{display:inline-flex;align-items:center;gap:4px;font-weight:800;text-decoration:none;font-size:14px;padding:10px 0 0;color:var(--band-muted)}
+.sec{background:var(--card);border-radius:12px;border:1px solid var(--line);padding:16px;margin:12px 0}
+.sec h3{margin:0 0 12px;font-size:12px;font-family:var(--mono);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.ctc{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center;margin-top:8px}
+.ctc label{font-size:14px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 104px;gap:8px}
+.tip{border-left:3px solid var(--orange);padding:6px 0 6px 10px;font-size:13px;margin-top:12px;color:var(--muted)}
+details.more summary{cursor:pointer;font-weight:800;font-size:14px;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"  ＋";color:var(--orange)}
+details.more[open] summary::after{content:"  －"}
+.rlist{display:grid;gap:4px;margin-top:6px}
+.ritem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;background:var(--soft);font-size:14px;cursor:pointer}
+.ritem input{width:18px;height:18px;flex:none;accent-color:var(--orange)}
+.ritem .nm{flex:1;min-width:0;font-weight:700}
+.ritem .ac{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ritem.off{opacity:.45}
+.rgh{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);margin:14px 0 0}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;cursor:pointer}
+.check input{width:18px;height:18px;flex:none;margin-top:2px;accent-color:var(--orange)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* 日历 */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-head b{font-size:15px;font-weight:900}
+.cal-head button{border:1.5px solid var(--line);background:var(--card);width:34px;height:34px;border-radius:8px;font-weight:900;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{font-size:11px;color:var(--muted);text-align:center;font-family:var(--mono)}
+.cal .d{border:0;background:var(--soft);border-radius:6px;min-height:46px;padding:4px 1px;font-family:var(--mono);font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cal .d .n{font-family:var(--display);font-size:9.5px;font-weight:700;line-height:1.1;margin-top:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.cal .d.empty{background:none;cursor:default}
+.cal .d.past{opacity:.3;cursor:default}
+.cal .d.past.av,.cal .d.past.rt{opacity:.55;cursor:pointer}
+.cal .d.av{background:var(--ok-soft);color:var(--ok)}
+.cal .d.rt{background:var(--ink);color:var(--bg)}
+.cal .d.sel{outline:2.5px solid var(--orange);outline-offset:-2px}
+.cal .d.today{text-decoration:underline}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.dayedit{margin-top:12px;border:1.5px solid var(--ink);border-radius:10px;padding:12px}
+.dayedit .hd{display:flex;justify-content:space-between;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.grid2 label{font-size:12px;color:var(--muted);font-weight:700;display:grid;gap:4px}
+.grid2 input{padding:9px 11px;font-size:15px;border-radius:8px}
+/* 出租记录 */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 12px}
+.stat{background:var(--card);padding:10px 12px}
+.stat b{display:block;font-family:var(--mono);font-size:20px;font-weight:500}
+.stat span{font-size:12px;color:var(--muted)}
+.rec{display:grid}
+.rec button{all:unset;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding:10px 2px;font-size:13.5px}
+.rec .dt2{font-family:var(--mono)}
+.rec .mid{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec .amt{text-align:right;font-family:var(--mono)}
+.badge{font-size:11px;font-weight:800;border-radius:4px;padding:1px 6px}
+.badge.w{background:var(--orange-soft);color:var(--orange)}.badge.g{background:var(--ok-soft);color:var(--ok)}.badge.h{background:var(--soft);color:var(--muted)}
+.mine-stats{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.mine-stats b{color:var(--ink);font-family:var(--mono);font-weight:500}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));background:var(--card);border-top:1px solid var(--line)}
+.savebar .in{max-width:460px;margin:0 auto}
+/* 页底 */
+footer.legal{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.65}
+.fun{border:1.5px dashed var(--ink);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink);margin-bottom:16px;line-height:1.65}
+footer.legal p{margin:0 0 8px}
+footer.legal a{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;font-weight:800;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 @media (prefers-reduced-motion: reduce){ .toast{transition:none} }
+@media (min-width:760px){
+  .app{max-width:820px;padding-left:32px;padding-right:32px}
+  .band{margin-left:-32px;margin-right:-32px;padding-left:32px;padding-right:32px;border-radius:0 0 18px 18px}
+  .tk{grid-template-columns:1fr 150px}
+  .tk::before,.tk::after{right:141px}
+  .tk-main{padding:18px 18px 18px 20px}
+  .tabbar .in,.savebar .in{max-width:560px}
+}
+/* 登录页：整页墨绿 */
+body.signin{background:var(--band)}
+body.signin .app{max-width:440px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.si{color:var(--band-ink);padding:36px 4px}
+.si-word{font-weight:900;font-stretch:125%;font-size:clamp(24px,7.6vw,34px);letter-spacing:.01em;display:flex;align-items:center;gap:12px;justify-content:center;margin-top:34px}
+.si-word::before{content:"";flex:none;width:13px;height:13px;background:var(--orange);transform:rotate(45deg)}
+.si .ridge{display:block;width:100%;height:48px;margin:20px 0 4px;color:var(--band-muted);opacity:.7}
+.si-tag{font-size:clamp(22px,6.2vw,25px);font-weight:900;line-height:1.3;margin:14px 0 6px;text-align:center}
+.si .title{font-size:16px;margin-top:28px}
+.si .hint{color:var(--band-muted)}
+.si input[type=text],.si input[type=email]{background:var(--band-tile);border-color:rgba(255,255,255,.18);color:var(--band-ink)}
+.si input:focus{border-color:var(--orange)}
+.si input::placeholder{color:var(--band-muted)}
+.si .btn.ghost{border-color:rgba(255,255,255,.3);color:var(--band-ink);margin-top:12px}
+.si .linkbtn{color:var(--band-ink)}
+.si .err{color:#FFB199}
+.badge.p{background:var(--orange-soft);color:var(--orange)}
+/* 右上角：语言 + 头像 */
+.top-r{display:flex;align-items:center;gap:8px}
+.me{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.me.lg{font-size:12px;letter-spacing:.04em}
+.me.av{width:34px;padding:0;border-radius:50%;overflow:hidden;font-size:15px}
+.me.av img,.pf-av img{width:100%;height:100%;object-fit:cover;display:block}
+.si{position:relative}
+.si-lang{position:absolute;top:0;right:4px}
+.si-foot{text-align:center;font-size:12px;margin:22px 0 0}
+.si-foot a,.si .si-guest{color:var(--band-muted);font-size:12px;font-weight:600}
+.si .btn.gg{background:var(--card);border-color:var(--card);color:#1F1F1F;margin-top:12px;gap:10px}
+.or-line{display:flex;align-items:center;gap:12px;color:var(--band-muted);font-size:12.5px;margin:16px 0 12px}
+.or-line::before,.or-line::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.18)}
+/* 我的资料 */
+.pf{display:flex;align-items:center;gap:16px}
+.pf-av{flex:none;width:84px;height:84px;border-radius:50%;overflow:hidden;background:var(--band);color:var(--band-ink);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900}
+.pf-btns{display:grid;gap:8px;justify-items:start}
+.pf-btns .btn{cursor:pointer}
+.pf-list .card{background:var(--soft);border:0;margin:0 0 8px}
+#lf{padding-bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
+[hidden]{display:none !important}
+/* 我：一张墨绿的资料卡，其余部分不用框，标题 + 一颗软按钮 */
+a.go{display:block;text-align:center;text-decoration:none}
+.pcard{position:relative;overflow:hidden;background:var(--band);color:var(--band-ink);border-radius:20px;padding:20px 20px 18px;margin:16px 0 6px}
+.pcard .ridge{position:absolute;left:0;right:0;bottom:0;width:100%;height:56px;color:var(--band-muted);opacity:.28;pointer-events:none}
+.pc-row{display:flex;gap:16px;align-items:center;position:relative}
+.pc-av{position:relative;flex:none}
+.pc-av .pf-av{width:72px;height:72px;font-size:30px;background:var(--orange);color:var(--orange-ink)}
+.pc-edit{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:50%;border:2px solid var(--band);background:var(--band-ink);color:var(--band);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.pc-name{font-size:23px;font-weight:900;line-height:1.2;word-break:break-word}
+.pc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pcard .chip{font-size:12px;font-weight:800;background:var(--band-tile);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;word-break:break-all}
+.pc-rec{display:flex;gap:34px;margin-top:20px;position:relative;font-size:17px;font-weight:800;color:var(--band-ink)}
+.pc-rec span{display:flex;align-items:baseline;gap:8px}
+.pc-rec b{font-family:var(--mono);font-weight:500;font-size:42px;line-height:1;color:var(--band-ink)}
+.pc-link{color:var(--band-ink);margin-top:14px;position:relative;font-size:13.5px}
+.ms{margin:30px 0 0}
+.ms-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ms-h h2{margin:0;font-size:19px;font-weight:900}
+.ms-h span{font-size:12.5px;color:var(--muted);font-weight:700}
+.ms .hint{font-size:13.5px;margin:6px 0 10px;display:block}
+.softbtn{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:999px;background:var(--soft);color:var(--ink);font-weight:800;font-size:15px;padding:13px 18px;cursor:pointer;text-decoration:none}
+.softbtn.sm{width:auto;padding:8px 16px;font-size:13.5px}
+.wcard{background:var(--card);border-radius:16px;padding:6px 16px;margin:0 0 10px;box-shadow:0 1px 0 var(--line)}
+.wcard > b{display:block;padding:10px 0 2px;font-size:14.5px}
+.klinks{display:flex;gap:18px;padding:6px 0 10px}
+.linkbtn.red{color:var(--danger)}
+.pf-list .card{background:var(--card);border:0;border-radius:16px;margin:0 0 10px;box-shadow:0 1px 0 var(--line)}
+.rows{margin-top:34px;border-top:1px solid var(--line)}
+.rowi{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.rowi b{font-size:15px}
+.sw{cursor:pointer}
+.sw b{display:block}
+.sw small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;word-break:break-word}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw i{flex:none;width:46px;height:28px;border-radius:999px;background:var(--faint);position:relative;transition:background .15s}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#FFFCF5;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked + i{background:var(--orange)}
+.sw input:checked + i::after{transform:translateX(18px)}
+.sw input:focus-visible + i{outline:2px solid var(--orange);outline-offset:2px}
+.keybox{font-family:var(--mono);font-size:13.5px;background:var(--soft);border-radius:14px;padding:14px;word-break:break-all;margin:14px 0 10px}
+.me-foot{font-size:13px;color:var(--muted);margin:18px 0 0}
+.me-foot .linkbtn{font-weight:600;color:var(--muted)}
+.tag{display:inline-block;vertical-align:3px;margin-left:8px;font-size:12px;font-weight:800;text-decoration:none;background:var(--orange-soft);color:var(--orange);border-radius:999px;padding:3px 10px}
+.pcard .chip.add{cursor:pointer;color:var(--band-ink);border-style:dashed;font-family:inherit}
+/* 底部弹出的面板 */
+.sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(10,20,16,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:relative;width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:26px 20px calc(24px + env(safe-area-inset-bottom, 0px));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){ .sheet{animation:none} }
+.sheet .grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:40px;height:4px;border-radius:2px;background:var(--line)}
+.sheet h2{margin:0;font-size:22px;font-weight:900;padding-right:44px}
+.sheet-x{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:0;background:var(--soft);cursor:pointer;font-size:14px}
+.sheet .field label{color:var(--muted)}
+.ed-top{display:flex;gap:16px;align-items:center;margin-top:16px}
+.ed-top .pf-av{width:72px;height:72px;font-size:30px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px;font-weight:800;font-size:15px;cursor:pointer;text-align:left}
+.opt i{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--faint)}
+.opt.on{background:var(--band);border-color:var(--band);color:var(--band-ink)}
+.opt.on i{border-color:var(--band-ink);background:var(--band-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%230F2A20' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.sheet input[type=date]{width:100%}
+@media (min-width:760px){ .sheet-bg{align-items:center} .sheet{border-radius:24px} }
+/* 一周一周的日期 */
+.wk{display:flex;align-items:center;justify-content:space-between;margin-top:14px;color:var(--band-ink)}
+.wk b{font-size:14px;font-weight:800}
+.wk button{width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--band-ink);font-size:18px;font-weight:900;cursor:pointer}
+.wk button:disabled{opacity:.3;cursor:default}
+.dates.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;overflow:visible;margin:10px 0 0;padding:0}
+.dates.week .dt{width:auto}
+.dt.none b,.dt.none small{opacity:.55}
+.dt.gone{opacity:.3;cursor:default}
+/* 发布按钮 */
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:20;width:58px;height:58px;border-radius:50%;background:var(--orange);color:var(--orange-ink);font-size:30px;line-height:1;text-decoration:none;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(255,90,31,.35)}
+select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237D8A84' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.rp{float:right;font-weight:600;font-size:12px;color:var(--faint);text-decoration:none}
+.al-form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.al-form input[type=date]{padding:10px 8px;font-size:15px}
+.al-form select.inp{padding-top:10px;padding-bottom:10px;font-size:15px}
+@media (max-width:420px){ .al-form{grid-template-columns:1fr 1fr} .al-form .btn{grid-column:1 / -1} }
+/* 隐私政策 */
+.policy{font-size:14.5px;line-height:1.75;padding:8px 2px 30px}
+.policy h2{font-size:12px;font-family:var(--mono);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:26px 0 8px}
+.policy p{margin:0 0 10px}
+footer.legal a{font-weight:700}
 </style>
 </head>
 <body>
-<!--
-  ===== 雪卡数据：Claude 按 ZZ 的要求修改这一段 =====
-  默认每天都可以租。unavailable 里写不可以的日期（YYYY-MM-DD），租出去或自己要用的日子都加进去。
-  价格：周一到周五 weekday，周六周日 weekend。
--->
-<script id="data" type="application/json">
-{
-  "price": {
-    "weekday": 35,
-    "weekend": 40,
-    "currency": "USD"
-  },
-  "wechat": "Mizzzzzean_",
-  "passes": [
-    {
-      "label": "男卡",
-      "unavailable": [
-        "2026-12-05",
-        "2026-12-06",
-        "2026-12-07"
-      ]
-    },
-    {
-      "label": "女卡",
-      "unavailable": [
-        "2026-12-05",
-        "2026-12-06",
-        "2026-12-10",
-        "2026-12-12",
-        "2026-12-17",
-        "2026-12-18",
-        "2026-12-19",
-        "2026-12-20",
-        "2026-12-21",
-        "2026-12-22",
-        "2026-12-23",
-        "2026-12-24",
-        "2026-12-25",
-        "2026-12-27",
-        "2027-01-02"
-      ]
-    }
-  ]
-}
-</script>
-
-<div class="app">
-  <header class="band">
-    <h1>ZZ的雪卡</h1>
-    <p class="sub">Ikon Full Pass · 男卡 / 女卡</p>
-    <div class="wk"><div class="wk-head"><button id="prev" aria-label="上一周">‹</button><b id="wkl"></b><button id="next" aria-label="下一周">›</button></div><div class="wkgrid" id="strip" aria-label="选日期"></div></div>
-    <p class="wk-key">格子下面写的是当天 available 的卡：男 / 女</p>
-  </header>
-
-  <div class="head"><b id="lh"></b><span id="ph"></span></div>
-  <div id="list"></div>
-
-  <section class="rules">
-    <div class="must"><div>不出 sq/alpental</div><div>押金 $10，拿到卡后补剩下部分即可</div></div>
-    <details><summary>更多价格和规则</summary>
-      <div class="pg"><h4>Ikon Full</h4><p>西雅图 UW 98105 自取</p></div>
-      <div class="pg"><h4>cm</h4><p>周末 <b>$40</b> / 天，周中 <b>$35</b> / 天<br>前一天取，当天晚上归还</p></div>
-      <div class="pg"><h4>cm package</h4><p><b>$105</b> / 3 天，<b>$220</b> / 7 天<br>4–6 天每天 <b>+$30</b><br>前一天取，当天晚上归还</p></div>
-      <div class="pg"><h4>外滑 unlimited 雪场</h4><p>同 package<br>limited 雪场会酌情加一点<br>支持前一天取，结束的第二天还</p></div>
-    </details>
-  </section>
-
-  <section class="sec"><h3>微信</h3><div id="contact"></div>
-    <div class="tip">加微信请备注「租雪卡」，说想租哪天、男卡还是女卡。</div></section>
-
-  <footer>
-    <div class="fun">不许举报我，举报我的一辈子滑不到粉雪 + 刻滑摸不到地 + 公园平花出不了活，到了雪场发现装备没带全。<br>祝您滑雪不受伤</div>
-    <p><b>免责声明</b></p>
-    <p>本页面仅展示个人雪卡的 availability 信息，不构成任何承诺或担保。</p>
-    <p>Ikon Pass 是实名个人卡，官方条款禁止转借、出租或转让。使用他人雪卡可能导致雪卡被没收、账户被封，甚至承担法律责任。联系或租用即表示你了解这些风险，相关后果由你自行承担。</p>
-    <p>本页面与 Alterra Mountain Company 及任何雪场无关。</p>
-  </footer>
-</div>
+<div class="app" id="app"></div>
+<div id="barSlot"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const DATA = JSON.parse(document.getElementById('data').textContent);
-const WD = ['日','一','二','三','四','五','六'];
+/* ================= 配置 =================
+   接好 Supabase 后，把下面两项换成你自己项目的值
+   （Supabase 后台 → Project Settings → API）。
+   留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
+const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
+const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
+
+/* ================= 卡种和语言 ================= */
+const PRODUCTS = {
+  ikon: ['Ikon Full Pass', 'Ikon Base Pass'],
+  epic: ['Epic Pass', 'Epic Local Pass'],
+};
+const BRAND = { epic:'Epic', ikon:'Ikon' };
+let lang = (() => { try { return localStorage.getItem('bim_lang') === 'en' ? 'en' : 'zh'; } catch { return 'zh'; } })();
+const L = (zh, en) => lang === 'en' ? en : zh;
+function setLang(v){ lang = v; try { localStorage.setItem('bim_lang', v); } catch {} route(); }
+const contacts = () => [ ['wechat', L('微信', 'WeChat')], ['instagram', 'Instagram'], ['xhs', L('小红书', 'RedNote')] ];
+const WD = () => L(['日','一','二','三','四','五','六'], ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']);
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+
+/* ================= 工具 ================= */
 const pad = n => String(n).padStart(2,'0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const todayStr = () => ymd(new Date());
+const parseYmd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const md = s => { const d = parseYmd(s); return `${d.getMonth()+1}/${d.getDate()}`; };
+const wd = s => L('周', '') + WD()[parseYmd(s).getDay()];
+const fmtDay = s => `${md(s)} ${wd(s)}`;
+const monthKey = d => ({ y:d.getFullYear(), m:d.getMonth() });
+const $ = (s, el=document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const $ = s => document.querySelector(s);
-function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600); }
+const sym = c => c === 'RMB' ? '¥' : '$';
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1800); }
 async function copy(text){
-  try { await navigator.clipboard.writeText(text); toast('已复制'); }
-  catch { const i = document.createElement('textarea'); i.value = text; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); toast('已复制'); } catch { toast('请长按手动复制'); } i.remove(); }
+  try { await navigator.clipboard.writeText(text); toast(L('已复制', 'Copied')); }
+  catch { const i=document.createElement('textarea'); i.value=text; document.body.appendChild(i); i.select(); try{document.execCommand('copy'); toast(L('已复制', 'Copied'));}catch{toast(L('复制失败，请长按手动复制', 'Could not copy. Press and hold to copy it yourself'));} i.remove(); }
 }
-const now = new Date();
-const todayS = ymd(now);
-const monday = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
-const firstWeek = monday(now);
-const MAXW = 20;
-let wk = 0;
-const isWeekend = d => [0, 6].includes(parse(d).getDay());
-const priceOf = d => isWeekend(d) ? DATA.price.weekend : DATA.price.weekday;
-const free = (p, d) => !p.unavailable.includes(d);
-let sel = todayS;
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  sget(k){ try { return sessionStorage.getItem(k); } catch { return null; } },
+  sset(k,v){ try { v==null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k,v); } catch {} },
+};
 
-function render(){
-  const start = new Date(firstWeek); start.setDate(start.getDate() + wk * 7);
-  const week = Array.from({ length: 7 }, (_, i) => ymd(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)));
-  const md = d => { const x = parse(d); return `${x.getMonth()+1}/${x.getDate()}`; };
-  $('#wkl').textContent = wk === 0 ? `本周 ${md(week[0])}–${md(week[6])}` : wk === 1 ? `下周 ${md(week[0])}–${md(week[6])}` : `${md(week[0])}–${md(week[6])}`;
-  $('#prev').disabled = wk === 0; $('#next').disabled = wk >= MAXW;
-  $('#strip').innerHTML = week.map(d => {
-    const x = parse(d); const past = d < todayS; const open = DATA.passes.filter(p => free(p, d));
-    const tag = past ? '' : open.length ? open.map(p => p.label[0]).join(' ') : '—';
-    const top = d === todayS ? '今天' : '周' + WD[x.getDay()];
-    return `<button class="dt ${sel===d?'on':''} ${past?'past':''} ${!past && !open.length?'full':''}" data-d="${d}" ${past?'disabled':''}><small>${top}</small><b>${x.getDate()}</b><i>${tag || '&nbsp;'}</i></button>`;
-  }).join('');
-  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { sel = b.dataset.d; render(); });
-  const x = parse(sel);
-  $('#lh').textContent = `${x.getMonth()+1}月${x.getDate()}日 周${WD[x.getDay()]}`;
-  $('#ph').textContent = isWeekend(sel) ? '周末价' : '周中价';
-  $('#list').innerHTML = DATA.passes.map(p => { const ok = free(p, sel);
-    return `<article class="tk ${ok ? '' : 'off'}">
-      <div class="main"><div class="prod">${esc(p.label)}</div><div class="who">Ikon Full Pass</div>
-        <span class="state ${ok ? '' : 'no'}">${ok ? 'Available' : 'Not available'}</span></div>
-      <div class="stub"><div class="p">$${priceOf(sel)}</div><div class="pu">${esc(DATA.price.currency)} / 天</div></div>
-    </article>`; }).join('');
+/* ================= 登录 ================= */
+const DEMO = !SUPABASE_URL;
+let session = store.get('snowpass_session');
+let guest = !session && store.sget('snowpass_guest') === '1';
+function setGuest(v){ guest = v; store.sset('snowpass_guest', v ? '1' : null); }
+function toSignIn(){ setGuest(false); cache = null; location.hash = '#/'; route(); }
+const auth = {
+  async send(email){
+    if (DEMO) return;
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/otp`, { method:'POST', headers:{ apikey:SUPABASE_ANON_KEY, 'Content-Type':'application/json' }, body: JSON.stringify({ email, create_user:true }) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(r.status === 429 ? L('发得太频繁了，请稍等一会儿再试', 'Too many tries. Wait a bit and try again') : L('验证码发送失败，请检查邮箱', 'Could not send the code. Check the email address')); }
+  },
+  async verify(email, code){
+    if (DEMO) { if (!/^\d{6}$/.test(code)) throw new Error(L('请输入 6 位数字', 'Enter 6 digits')); return saveSession({ email, uid:'demo:' + email, access_token:'demo', refresh_token:'demo', expires_at:Date.now()/1000 + 1e9 }); }
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/verify`, { method:'POST', headers:{ apikey:SUPABASE_ANON_KEY, 'Content-Type':'application/json' }, body: JSON.stringify({ type:'email', email, token:code }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(L('验证码不对或已过期，请重新获取', 'That code is wrong or expired. Get a new one'));
+    return saveSession({ email, uid:j.user?.id, access_token:j.access_token, refresh_token:j.refresh_token, expires_at:j.expires_at || (Date.now()/1000 + (j.expires_in || 3600)) });
+  },
+  // Google 登录：真站跳去 Google，回来时地址里带着登录凭证（见 boot）
+  async google(){
+    if (DEMO) return saveSession({ email:'demo.google@gmail.com', uid:'demo:google', gname:'Demo Rider', access_token:'demo', refresh_token:'demo', expires_at:Date.now()/1000 + 1e9 });
+    location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin + location.pathname)}`;
+  },
+  async fromOAuth(q){
+    const access_token = q.get('access_token');
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers:{ apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${access_token}` } });
+    if (!r.ok) throw new Error(L('Google 登录没有成功，请再试一次', 'Google sign-in did not go through. Please try again'));
+    const u = await r.json(); const m = u.user_metadata || {};
+    return saveSession({ email:u.email, uid:u.id, gname:m.full_name || m.name || '', access_token, refresh_token:q.get('refresh_token'), expires_at:Date.now()/1000 + Number(q.get('expires_in') || 3600) });
+  },
+  async token(){
+    if (!session) throw new Error('请先登录');
+    if (DEMO || session.expires_at - 60 > Date.now()/1000) return session.access_token;
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, { method:'POST', headers:{ apikey:SUPABASE_ANON_KEY, 'Content-Type':'application/json' }, body: JSON.stringify({ refresh_token: session.refresh_token }) });
+    if (!r.ok) { signOut(); throw new Error(L('登录已过期，请重新登录', 'Your sign-in expired. Please sign in again')); }
+    const j = await r.json();
+    saveSession({ ...session, access_token:j.access_token, refresh_token:j.refresh_token, expires_at:j.expires_at || (Date.now()/1000 + (j.expires_in || 3600)) });
+    return session.access_token;
+  },
+};
+function saveSession(s){ session = s; setGuest(false); cache = null; store.set('snowpass_session', s); return s; }
+function signOut(){ session = null; store.set('snowpass_session', null); store.sset('snowpass_email', null); setProfile(null); cache = null; location.hash = '#/'; route(); }
+
+/* 个人资料：名字和头像。没设名字时用 Google 名字或邮箱前半段；没头像时显示名字首字母大写 */
+let profile = store.get('snowpass_profile') || {};
+function setProfile(p){ profile = p || {}; store.set('snowpass_profile', p && session ? { ...p, uid:session.uid } : null); }
+if (session && profile.uid !== session.uid) profile = {};
+const displayName = () => profile.name || session?.gname || (session?.email || '').split('@')[0] || '?';
+const initial = () => ([...displayName()][0] || '?').toUpperCase();
+async function loadProfile(){ if (!session) return; try { setProfile(await api.getProfile() || {}); } catch {} }
+
+/* ================= 后端：Supabase ================= */
+const supa = {
+  async headers(){ const t = await auth.token(); return { apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${t}`, 'Content-Type':'application/json' }; },
+  async get(path){
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: await this.headers() });
+    if (!r.ok) throw new Error(L('加载失败，请刷新重试', 'Could not load. Refresh and try again'));
+    return r.json();
+  },
+  async rpc(fn, body, anon){
+    const headers = anon ? { apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type':'application/json' } : await this.headers();
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method:'POST', headers, body: JSON.stringify(body) });
+    const txt = await r.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch {}
+    if (!r.ok) throw new Error((data && data.message) || '');
+    return data;
+  },
+};
+const realApi = {
+  listPublic: () => supa.get('public_listings?select=*&order=pinned.desc,updated_at.desc'),
+  listGuest: async () => { const r = await fetch(`${SUPABASE_URL}/rest/v1/guest_listings?select=*&order=pinned.desc,updated_at.desc`, { headers:{ apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}` } }); if (!r.ok) throw new Error(L('加载失败，请刷新重试', 'Could not load. Refresh and try again')); return r.json(); },
+  myListings: () => supa.rpc('my_listings', {}),
+  getProfile: () => supa.rpc('my_profile', {}),
+  setEmailOn: v => supa.rpc('set_email_on', { v }),
+  myAlerts: () => supa.rpc('my_alerts', {}),
+  addAlert: (pass_product, day) => supa.rpc('add_alert', { pass_product, day }),
+  deleteAlert: alert_id => supa.rpc('delete_alert', { alert_id }),
+  report: (listing_id, reason) => supa.rpc('report_listing', { listing_id, reason }),
+  adminReports: pw => supa.rpc('admin_reports', { pw }, true),
+  adminCloseReport: (pw, report_id) => supa.rpc('admin_close_report', { pw, report_id }, true),
+  saveProfile: (name, avatar, ride, base) => supa.rpc('save_profile', { name, avatar, ride, base }),
+  myKey: () => supa.rpc('my_api_key', {}),
+  createKey: () => supa.rpc('create_api_key', {}),
+  setKeyOn: v => supa.rpc('set_api_key_active', { v }),
+  book: (listing_id, days, note) => supa.rpc('book_days', { listing_id, days, note }),
+  myBookings: () => supa.rpc('my_bookings', {}),
+  cancelBooking: (listing_id, day) => supa.rpc('cancel_booking', { listing_id, day }),
+  approveBooking: (listing_id, day) => supa.rpc('approve_booking', { listing_id, day }),
+  create: (listing, days, website) => supa.rpc('create_listing', { listing, days, website }),
+  update: (listing_id, listing, days) => supa.rpc('update_listing', { listing_id, listing, days }),
+  setStatus: (listing_id, new_status) => supa.rpc('set_listing_status', { listing_id, new_status }),
+  remove: listing_id => supa.rpc('delete_listing', { listing_id }),
+  adminList: pw => supa.rpc('admin_list', { pw }, true),
+  adminCreate: (pw, listing, days) => supa.rpc('admin_create', { pw, listing, days }, true),
+  adminUpdate: (pw, listing_id, listing, days) => supa.rpc('admin_update', { pw, listing_id, listing, days }, true),
+  adminSetStatus: (pw, listing_id, new_status) => supa.rpc('admin_set_status', { pw, listing_id, new_status }, true),
+  adminDelete: (pw, listing_id) => supa.rpc('admin_delete', { pw, listing_id }, true),
+};
+
+/* ================= 后端：预览模式（存在浏览器里）================= */
+const DEMO_PW = 'demo1234';
+const demoApi = (() => {
+  const KEY = 'snowpass_demo_v6', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
+  const rid = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  const now = () => new Date().toISOString();
+  function seed(){
+    const t = new Date(); const d = n => ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate()+n));
+    const A = n => ({ day:d(n), status:'available' });
+    const R = (n, renter, price, dep, back) => ({ day:d(n), status:'rented', renter, price, deposit:!!dep, deposit_amount:dep || null, deposit_back:!!back, note:'' });
+    const L = (o, days) => ({ id:rid(), owner:'demo:someone', status:'active', created_by:'holder', created_at:now(), updated_at:now(),
+      pass_product:'', resorts:[], city:'', price:null, currency:'USD', notes:'', wechat:'', instagram:'', xhs:'', ...o, days });
+    return [
+      L({ pass_brand:'epic', pass_product:'Epic Pass', resorts:['Vail','Breckenridge','Keystone','Beaver Creek'], city:'Denver 80202', nickname:'Lily', wechat:'lily_ski_demo', price:60, notes:'丹佛市区当面交接，可提前一天取卡。' },
+        [A(1),A(2),A(3),R(4,'小周',60,200,true),A(8),A(9),A(10),A(15),A(16)]),
+      L({ pass_brand:'ikon', pass_product:'Ikon Full Pass', resorts:[], city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', price:55, notes:'UW 附近自取。' },
+        [A(1),R(2,'Amy',55),A(6),A(7),A(13),A(14)]),
+      L({ pass_brand:'ikon', pass_product:'Ikon Base Pass', resorts:['Banff Sunshine','Lake Louise','Mt. Norquay'], city:'Bellevue 98004', nickname:'Momo', wechat:'momo_demo', price:250, currency:'RMB' },
+        [A(2),A(3),A(9),A(10),A(16),A(17)]),
+      L({ pass_brand:'epic', pass_product:'Epic Local Pass', resorts:['Whistler Blackcomb','Stevens Pass'], city:'Salt Lake City 84101', nickname:'Kevin', instagram:'kevin.shreds', price:65, notes:'周中优先，节假日卡用不了。' },
+        [A(1),A(3),A(4),A(9),A(23),A(24)]),
+    ];
+  }
+  const load = () => store.get(KEY) || (() => { const s = seed(); store.set(KEY, s); return s; })();
+  const save = all => store.set(KEY, all);
+  const pub = l => { const { owner, days, ...rest } = l; const t = todayStr();
+    const { wechat, instagram, xhs, ...open } = rest;
+    return { ...open, is_mine: !!session && owner === session.uid, available_days: days.filter(x => x.status === 'available' && x.day >= t).map(x => x.day).sort() }; };
+  const full = l => { const { owner, ...rest } = l; const o = JSON.parse(JSON.stringify(rest)); o.days.forEach(d => delete d.booked_by); return o; };
+  const keepBooked = (l, days) => { const b = (l.days || []).filter(d => d.status === 'booked' || d.status === 'pending'); const taken = new Set(b.map(d => d.day)); return [...cleanDays(days).filter(d => !taken.has(d.day)), ...b]; };
+  const clean = p => {
+    if (!p.nickname?.trim()) throw new Error('请填写称呼');
+    if (!p.wechat && !p.instagram && !p.xhs) throw new Error('微信、Instagram、小红书至少填一个');
+    return { ...p, price: p.price === '' || p.price == null ? null : Number(p.price) };
+  };
+  const num = v => v === '' || v == null ? null : Number(v);
+  const cleanDays = days => days.map(x => ({ ...x, price:num(x.price), deposit_amount:num(x.deposit_amount) }));
+  const wait = v => new Promise(r => setTimeout(() => r(v), 80));
+  const me = () => { if (!session) throw new Error('请先登录'); return session.uid; };
+  const mine = (all, id) => { const l = all.find(x => x.id === id && x.owner === me()); if (!l) throw new Error('找不到这张卡'); return l; };
+  const chkPw = pw => { if (pw !== DEMO_PW) throw new Error('管理员密码错误（预览模式密码：demo1234）'); };
+  return {
+    async getProfile(){ return wait((store.get(PKEY) || {})[me()] || {}); },
+    async saveProfile(name, avatar, ride, base){ const all = store.get(PKEY) || {}; all[me()] = { ...all[me()], name:String(name).slice(0, 30), avatar:avatar || '', ride:ride || '', base:String(base || '').slice(0, 60) }; store.set(PKEY, all); return wait(null); },
+    async myKey(){ const k = (store.get(PKEY) || {})[me()]?.key; return wait(k ? { prefix:k.prefix, active:k.active } : null); },
+    async createKey(){ const all = store.get(PKEY) || {}; const key = 'bim_' + rid().slice(0, 24); all[me()] = { ...all[me()], key:{ prefix:key.slice(0, 8), active:true } }; store.set(PKEY, all); return wait(key); },
+    async setKeyOn(v){ const all = store.get(PKEY) || {}; if (all[me()]?.key) all[me()].key.active = !!v; store.set(PKEY, all); return wait(null); },
+    async setEmailOn(v){ const all = store.get(PKEY) || {}; all[me()] = { ...all[me()], email_on:!!v }; store.set(PKEY, all); return wait(null); },
+    async myAlerts(){ const u = me(), t = todayStr(); return wait((store.get(AKEY) || []).filter(a => a.user === u && a.day >= t).sort((a,b) => a.day.localeCompare(b.day))); },
+    async addAlert(pass_product, day){ const u = me(); const all = store.get(AKEY) || [];
+      if (day <= todayStr()) throw new Error('请选明天或以后的日期');
+      if (all.some(a => a.user === u && a.day === day && a.pass_product === pass_product)) throw new Error('这个提醒已经有了');
+      if (all.filter(a => a.user === u).length >= 20) throw new Error('提醒太多了，先删掉几个');
+      all.push({ id:rid(), user:u, pass_product:pass_product || '', day }); store.set(AKEY, all); return wait(null); },
+    async deleteAlert(id){ const u = me(); store.set(AKEY, (store.get(AKEY) || []).filter(a => !(a.id === id && a.user === u))); return wait(null); },
+    async report(id, reason){ me(); const l = load().find(x => x.id === id); if (!l) throw new Error('找不到这张卡');
+      const all = store.get(RKEY) || []; all.push({ id:rid(), listing_id:id, pass_product:l.pass_product, nickname:l.nickname, reason:String(reason).slice(0, 300), reporter_email:session.email, created_at:now() }); store.set(RKEY, all); return wait(null); },
+    async adminReports(pw){ chkPw(pw); return wait((store.get(RKEY) || []).slice().reverse()); },
+    async adminCloseReport(pw, id){ chkPw(pw); store.set(RKEY, (store.get(RKEY) || []).filter(r => r.id !== id)); return wait(null); },
+    async listGuest(){ const t = todayStr(); return wait(load().filter(l => l.status === 'active' && l.days.some(x => x.status === 'available' && x.day >= t)).map(pub).map(({ wechat, instagram, xhs, price, currency, notes, available_days, nickname, city, ...rest }) => rest).sort((a,b) => b.updated_at.localeCompare(a.updated_at))); },
+    async listPublic(){ me(); return wait(load().filter(l => l.status === 'active').map(pub).sort((a,b) => b.updated_at.localeCompare(a.updated_at))); },
+    async myListings(){ const u = me(); return wait(load().filter(l => l.owner === u).map(full).sort((a,b) => b.created_at.localeCompare(a.created_at))); },
+    async create(listing, days, website){ if (website) throw new Error('提交失败'); const all = load();
+      const l = { id:rid(), owner:me(), status:'active', created_by:'holder', created_at:now(), updated_at:now(), ...clean(listing), days:cleanDays(days) };
+      all.push(l); save(all); return wait(l.id); },
+    async update(id, listing, days){ const all = load(); const l = mine(all, id); Object.assign(l, clean(listing), { days:keepBooked(l, days), updated_at:now() }); save(all); return wait(null); },
+    async book(id, days, note){ const u = me(); const all = load(); const l = all.find(x => x.id === id && x.status === 'active');
+      if (!l) throw new Error('找不到这张卡'); if (l.owner === u) throw new Error('不能预约自己的卡');
+      if (!days.length) throw new Error('请先选日期');
+      const hit = days.map(d => l.days.find(x => x.day === d && x.status === 'available'));
+      if (hit.some(x => !x)) throw new Error('有的日期刚被别人约走了，请刷新再选');
+      hit.forEach(x => Object.assign(x, { status:'pending', booked_by:u, booker_email:session.email, note:String(note || '').slice(0, 200), booked_at:now() }));
+      save(all); return wait(null); },
+    async myBookings(){ const u = me(); const out = [];
+      load().forEach(l => l.days.forEach(d => { if ((d.status === 'booked' || d.status === 'pending') && d.booked_by === u) out.push({ listing_id:l.id, day:d.day, status:d.status, note:d.note, pass_brand:l.pass_brand, pass_product:l.pass_product, nickname:l.nickname, city:l.city, price:l.price, currency:l.currency, ...(d.status === 'booked' ? { wechat:l.wechat, instagram:l.instagram, xhs:l.xhs } : {}) }); }));
+      return wait(out.sort((a,b) => a.day.localeCompare(b.day))); },
+    async cancelBooking(id, day){ const u = me(); const all = load(); const l = all.find(x => x.id === id); const d = l && l.days.find(x => x.day === day && (x.status === 'booked' || x.status === 'pending'));
+      if (!d || (d.booked_by !== u && l.owner !== u)) throw new Error('找不到这个预约');
+      Object.assign(d, { status:'available', note:'' }); delete d.booked_by; delete d.booker_email; delete d.booked_at; save(all); return wait(null); },
+    async approveBooking(id, day){ const all = load(); const d = mine(all, id).days.find(x => x.day === day && x.status === 'pending');
+      if (!d) throw new Error('找不到这个预约'); d.status = 'booked'; save(all); return wait(null); },
+    async setStatus(id, s){ const all = load(); mine(all, id).status = s; save(all); return wait(null); },
+    async remove(id){ const all = load(); mine(all, id); save(all.filter(l => l.id !== id)); return wait(null); },
+    async adminList(pw){ chkPw(pw); return wait(load().map(full).sort((a,b) => b.created_at.localeCompare(a.created_at))); },
+    async adminCreate(pw, listing, days){ chkPw(pw); const all = load(); const l = { id:rid(), owner:null, status:'active', created_by:'admin', created_at:now(), updated_at:now(), ...clean(listing), days:cleanDays(days) }; all.push(l); save(all); return wait(l.id); },
+    async adminUpdate(pw, id, listing, days){ chkPw(pw); const all = load(); const l = all.find(x => x.id === id); Object.assign(l, clean(listing), { days:keepBooked(l, days), updated_at:now() }); save(all); return wait(null); },
+    async adminSetStatus(pw, id, s){ chkPw(pw); const all = load(); all.find(x => x.id === id).status = s; save(all); return wait(null); },
+    async adminDelete(pw, id){ chkPw(pw); save(load().filter(l => l.id !== id)); return wait(null); },
+  };
+})();
+const api = DEMO ? demoApi : realApi;
+
+/* ================= 公共片段 ================= */
+const ERR_EN = {
+  '请先登录':'Please sign in first', '请填写称呼':'Please enter a name', '微信、Instagram、小红书至少填一个':'Add at least one of WeChat, Instagram or RedNote',
+  '提交失败':'Could not submit', '找不到这张卡':'Pass not found', '不能预约自己的卡':"You can't book your own pass", '请先选日期':'Pick dates first',
+  '有的日期刚被别人约走了，请刷新再选':'Some of those dates were just taken. Refresh and pick again', '找不到这个预约':'Booking not found',
+  '管理员密码错误（预览模式密码：demo1234）':'Wrong admin password (preview password: demo1234)', '管理员密码错误':'Wrong admin password', '管理员密码还没有设置':'Admin password is not set yet',
+  '金额请填数字':'Price must be a number', '日期太多了':'Too many dates', '今天发布太多了，明天再来吧':'Too many posts today. Try again tomorrow',
+  '系统繁忙，请稍后再试':'Busy right now. Try again later', '一次最多预约 31 天':'Up to 31 days per request', '你预约的天数太多了，先取消一些再约':'You have too many days booked. Cancel some first',
+  '名字太长了':'That name is too long', '请选明天或以后的日期':'Pick tomorrow or a later day', '这个提醒已经有了':'You already have this alert', '提醒太多了，先删掉几个':'Too many alerts. Remove a few first', '今天举报太多了，明天再来吧':'Too many reports today. Try again tomorrow', '写一句原因吧':'Please add a short reason', '头像图片有问题，换一张试试':'That picture did not work. Try another one',
+};
+const emsg = m => (lang === 'en' && ERR_EN[m]) || m || L('出错了，请稍后再试', 'Something went wrong. Try again later');
+const FUN = () => L('不许举报我，举报我的一辈子滑不到粉雪 + 刻滑摸不到地 + 公园平花出不了活，到了雪场发现装备没带全。<br>祝您滑雪不受伤',
+  'No snitching. Snitches never get a powder day, never touch the snow on a carve, never land a trick in the park, and always arrive at the resort missing gear.<br>Wishing you an injury-free season');
+const mdy = s => { const [y, m, d] = s.split('-'); return `${m}/${d}/${y}`; };
+const footerHTML = () => `<footer class="legal">
+  <div class="fun">${FUN()}</div>
+  <p><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a>　·　<a href="#/admin">${L('管理员入口', 'Admin')}</a></p>
+</footer>`;
+const demoNote = () => DEMO ? `<div class="demo">${L('预览模式：数据只存在你自己的浏览器里，随便点。', 'Preview mode: data stays in your own browser, so tap around freely.')}</div>` : '';
+const langBtn = () => `<button class="me lg" data-lang aria-label="${L('Switch to English', '切换到中文')}">${L('EN', '中文')}</button>`;
+const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
+const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${session ? `<a class="me av" id="meBtn" href="#/me" aria-label="${L('我的资料', 'My profile')}">${avatarHTML()}</a>` : guest ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
+const band = inner => `<header class="band">${topHTML()}${inner || ''}</header>`;
+const RIDGE = `<svg class="ridge" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 L46 30 L70 38 L118 8 L150 26 L176 18 L214 44 L250 22 L282 32 L318 4 L352 28 L376 20 L400 34" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M118 8 L106 14 L118 13 L128 17 Z M318 4 L306 11 L318 10 L329 13 Z" fill="currentColor"/></svg>`;
+function bindTop(){
+  const lb = $('#loginBtn'); if (lb) lb.onclick = toSignIn;
+  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(lang === 'en' ? 'zh' : 'en'));
 }
-$('#contact').innerHTML = `<div class="c"><b>${esc(DATA.wechat)}</b><button class="btn" data-copy="${esc(DATA.wechat)}">复制</button></div>`;
-$('[data-copy]').onclick = e => copy(e.currentTarget.dataset.copy);
-function weekStart(n){ const x = new Date(firstWeek); x.setDate(x.getDate() + n * 7); return ymd(x); }
-$('#prev').onclick = () => { if (wk > 0) { wk--; sel = wk === 0 ? todayS : weekStart(wk); render(); } };
-$('#next').onclick = () => { if (wk < MAXW) { wk++; sel = weekStart(wk); render(); } };
-render();
+function setBar(which){
+  $('#app').classList.toggle('nobar', !which);
+  $('#barSlot').innerHTML = which ? `<a class="fab" href="#/new" aria-label="${L('发布雪卡', 'Post a pass')}">＋</a>` : '';
+}
+const brandName = l => l.pass_product || BRAND[l.pass_brand];
+
+/* ================= 登录页 ================= */
+const SLOGAN = () => L('嘘，山上下雪了', "Shh. It's snowing up there.");
+const GICON = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
+function viewSignIn(){
+  setBar(null);
+  document.body.classList.add('signin');
+  let email = store.sget('snowpass_email') || '';
+  const app = $('#app');
+  const draw = step => {
+    app.innerHTML = `<div class="si"><div class="si-lang">${langBtn()}</div><div class="si-word">BeforeItMelts</div>${RIDGE}
+        <p class="si-tag">${SLOGAN()}</p>${demoNote()}
+        ${step === 'email' ? `
+          <div class="title">${L('登录', 'Sign in')}</div>
+          <form id="f1"><div class="field"><input type="email" id="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(email)}"></div>
+          <button class="btn or block" id="go">${L('发送验证码', 'Email me a code')}</button><p class="hint" style="margin:8px 0 0">${L('收一个 6 位验证码，不用设密码。', 'We send a 6-digit code. No password needed.')}</p><div class="err" id="err">${esc(oauthErr)}</div></form>
+          ${DEMO || GOOGLE_ON ? `<div class="or-line"><span>${L('或者', 'or')}</span></div>
+          <button class="btn block gg" id="googleGo" style="margin-top:0">${GICON}<span>${L('用 Google 登录', 'Continue with Google')}</span></button>` : ''}`
+        : `
+          <div class="title">${L('输入 6 位验证码', 'Enter the 6-digit code')}</div><p class="hint" style="margin:4px 0 0">${L(`已发到 ${esc(email)}，可能在垃圾邮件里。`, `Sent to ${esc(email)}. Check spam too.`)}</p>
+          <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······"></div>
+          <button class="btn or block" id="go">${L('登录', 'Sign in')}</button><div class="err" id="err"></div></form>
+          <p class="hint" style="margin:10px 0 0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`}
+        <p class="si-foot"><button class="linkbtn si-guest" id="guestGo">${L('不登录，先逛逛', 'Just look around')}</button>　·　<a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
+      </div>`;
+    oauthErr = '';
+    bindTop();
+    $('#guestGo').onclick = () => { setGuest(true); cache = null; location.hash = '#/'; route(); };
+    if (step === 'email') {
+      if ($('#googleGo')) $('#googleGo').onclick = async () => { try { await auth.google(); if (DEMO) route(); } catch (ex) { $('#err').textContent = emsg(ex.message); } };
+      $('#f1').onsubmit = async e => { e.preventDefault(); email = $('#email').value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return $('#err').textContent = L('邮箱格式不对', 'That email does not look right');
+        const b = $('#go'); b.disabled = true; b.textContent = L('发送中…', 'Sending…');
+        try { await auth.send(email); store.sset('snowpass_email', email); draw('code'); } catch (ex) { $('#err').textContent = emsg(ex.message); b.disabled = false; b.textContent = L('发送验证码', 'Email me a code'); } };
+    } else {
+      $('#backEmail').onclick = () => { store.sset('snowpass_email', null); draw('email'); };
+      $('#f2').onsubmit = async e => { e.preventDefault(); const code = $('#code').value.trim();
+        const b = $('#go'); b.disabled = true; b.textContent = L('登录中…', 'Signing in…');
+        try { await auth.verify(email, code); store.sset('snowpass_email', null); await loadProfile(); route(); } catch (ex) { $('#err').textContent = emsg(ex.message); b.disabled = false; b.textContent = L('登录', 'Sign in'); } };
+    }
+  };
+  draw(store.sget('snowpass_email') ? 'code' : 'email');
+}
+
+/* ================= 我找卡 ================= */
+const filters = { brand:'all', date:'' };
+let wk = 0, curWeek = []; const MAXWK = 25;   // 主页正在看第几周（0 = 本周）
+let cache = null;
+
+async function viewFind(){
+  setBar('find');
+  const app = $('#app');
+  app.innerHTML = band(guest ? '' : `<div class="wk"><button id="wkPrev" aria-label="${L('上一周', 'Previous week')}">‹</button><b id="wkl"></b><button id="wkNext" aria-label="${L('下一周', 'Next week')}">›</button></div><div class="dates week" id="strip" aria-label="${L('按日期查看', 'Browse by date')}"></div>`)
+    + `${demoNote()}${guest ? `<div class="demo" style="border-style:solid">${L('游客模式：只能看到有哪些卡。', 'Guest mode: you can only see which passes are listed.')} <button class="linkbtn" id="guestLogin">${L('登录', 'Sign in')}</button>${L('后可以看日期和价格，还能直接预约。', ' to see dates and prices, and to book.')}</div>` : ''}<div class="tabs" id="tabs"></div>
+    <div id="myBk"></div>
+    <div class="listhead"><b id="lh"></b></div>
+    <div id="list"><div class="empty">${L('加载中…', 'Loading…')}</div></div>${footerHTML()}`;
+  bindTop();
+  if (guest) $('#guestLogin').onclick = toSignIn;
+  try { cache = guest ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty">${esc(emsg(e.message))}</div>`; return; }
+  renderFind();
+  drawMyBookings();
+}
+const priceText = b => b.price != null && b.price !== '' ? ' · ' + sym(b.currency) + Number(b.price).toFixed(0) + L(' / 天', ' / day') : '';
+async function drawMyBookings(){
+  const box = $('#myBk'); if (!box || guest) return;
+  let bs = []; try { bs = await api.myBookings(); } catch { return; }
+  const t = todayStr(); bs = bs.filter(b => b.day >= t);
+  if (!bs.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<section class="sec" style="margin-top:14px"><h3>${L(`我的预约 · ${bs.length} 天`, `My bookings · ${bs.length} ${bs.length === 1 ? 'day' : 'days'}`)}</h3>${bs.map(b => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(b.day)}</span><b>${esc(b.pass_product || BRAND[b.pass_brand])}</b> <span class="badge ${b.status === 'booked' ? 'g' : 'p'}">${b.status === 'booked' ? L('已确认', 'Confirmed') : L('等对方同意', 'Waiting for a yes')}</span>
+      <small>${esc(b.nickname)}${b.city ? ' · ' + esc(b.city) : ''}${priceText(b)}</small>
+      <small>${b.status === 'booked' ? contacts().filter(([k]) => b[k]).map(([k, n]) => n + ' ' + esc(b[k])).join(' · ') : L('对方同意后，这里会显示联系方式', 'Their contact shows here once they say yes')}</small></div>
+      <button class="btn sm" data-cancel="${esc(b.listing_id)}|${b.day}">${L('取消', 'Cancel')}</button></div>`).join('')}</section>`;
+  box.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = L('确认取消', 'Yes, cancel'); return; }
+    const [id, day] = b.dataset.cancel.split('|');
+    try { await api.cancelBooking(id, day); toast(L('已取消预约', 'Booking cancelled')); viewFind(); } catch (ex) { toast(emsg(ex.message)); } });
+}
+function renderFind(){
+  const t = todayStr();
+  const base = cache.filter(l => filters.brand === 'all' || l.pass_brand === filters.brand);
+  const tabs = () => {
+    $('#tabs').innerHTML = [['all', L('全部', 'All')],['ikon','IKON'],['epic','EPIC']].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}">${n}</button>`).join('');
+    $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
+  };
+  const n张 = n => L(`${n} 张`, `${n}`);
+  if (guest) {   // 游客看不到真实日期
+    tabs();
+    $('#lh').textContent = L(`${base.length} 张卡`, `${base.length} ${base.length === 1 ? 'pass' : 'passes'}`);
+    $('#list').innerHTML = base.length ? base.map(cardHTML).join('') : `<div class="empty">${L('暂时没有卡', 'No passes yet')}</div>`;
+    $('#list').querySelectorAll('[data-login]').forEach(b => b.onclick = toSignIn);
+    return;
+  }
+  // 日期一周一周显示（周一到周日），‹ › 换周
+  const now = parseYmd(t); const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + wk * 7);
+  const week = Array.from({ length:7 }, (_, i) => ymd(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i)));
+  curWeek = week;
+  const count = {};
+  base.forEach(l => (l.available_days||[]).forEach(d => { if (d >= t) count[d] = (count[d]||0) + 1; }));
+  if (filters.date && !week.includes(filters.date)) filters.date = '';
+  const inWeek = base.filter(l => (l.available_days||[]).some(d => d >= t && week.includes(d)));
+  const shown = filters.date ? base.filter(l => (l.available_days||[]).includes(filters.date)) : inWeek;
+  const range = `${md(week[0])}–${md(week[6])}`;
+  $('#wkl').textContent = wk === 0 ? L(`本周 ${range}`, `This week ${range}`) : wk === 1 ? L(`下周 ${range}`, `Next week ${range}`) : range;
+  $('#wkPrev').disabled = wk === 0; $('#wkNext').disabled = wk >= MAXWK;
+  $('#wkPrev').onclick = () => { if (wk > 0) { wk--; filters.date = ''; renderFind(); } };
+  $('#wkNext').onclick = () => { if (wk < MAXWK) { wk++; filters.date = ''; renderFind(); } };
+  $('#strip').innerHTML = week.map(d => { const dd = parseYmd(d); const n = count[d] || 0;
+    return `<button class="dt ${filters.date===d?'on':''} ${d < t ? 'gone' : n ? '' : 'none'}" data-date="${d}" ${d < t ? 'disabled' : ''}><small>${d === t ? L('今天', 'Today') : wd(d)}</small><b>${dd.getDate()}</b><i>${d < t ? '·' : n ? n张(n) : '—'}</i></button>`; }).join('');
+  $('#strip').querySelectorAll('[data-date]').forEach(b => b.onclick = () => { filters.date = filters.date === b.dataset.date ? '' : b.dataset.date; renderFind(); });
+  tabs();
+  $('#lh').textContent = `${filters.date ? fmtDay(filters.date) : wk === 0 ? L('本周', 'This week') : wk === 1 ? L('下周', 'Next week') : range} · ${L(`${shown.length} 张可租`, `${shown.length} available`)}`;
+  $('#list').innerHTML = shown.length ? shown.map(cardHTML).join('') : `<div class="empty">${filters.date ? L('这天暂时没有卡，换一天看看', 'Nothing on this day. Try another one') : L('这一周暂时没有卡，看看下一周', 'Nothing this week. Try the next one')}</div>`;
+  $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => toggleBook(b));
+  $('#list').insertAdjacentHTML('beforeend', `<p class="hint" style="text-align:center;margin:16px 0 0">${L('想要的那天没卡？', 'No pass on the day you want?')} <a href="#/me">${L('设个提醒', 'Set an alert')}</a>${L('，有卡了发邮件告诉你。', ' and we will email you when one shows up.')}</p>`);
+}
+function cardHTML(l){
+  const t = todayStr();
+  const av = (l.available_days||[]).filter(d => d >= t && curWeek.includes(d));   // 只显示正在看的这一周
+  const hasPrice = l.price != null && l.price !== '';
+  return `<article class="tk">
+    <div class="tk-main">
+      <div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(brandName(l))}</span></div>
+      ${l.notes ? `<div class="note">${esc(l.notes)}</div>` : ''}
+      ${guest ? `<div class="days">${L('登录后看可租日期', 'Sign in to see open dates')}</div>` : `<div class="days">${L('可租', 'Open')} ${av.map(d => d === filters.date ? `<b>${md(d)}</b>` : md(d)).join(' ')}</div>`}
+      ${guest ? '' : `<div class="who"><b>${esc(l.nickname)}</b>${l.city ? ` · ${esc(l.city)}` : ''}</div>`}
+    </div>
+    <div class="tk-stub">${guest ? `<div><div class="pu" style="font-size:12px">${L('登录后<br>看价格', 'Sign in<br>for price')}</div></div><button class="go" data-login="1">${L('登录', 'Sign in')}</button></div><div class="cslot"></div></article>` : `<div>${hasPrice ? `<div class="p">${sym(l.currency)}${Number(l.price).toFixed(0)}</div><div class="pu">${l.currency}${L(' / 天', ' / day')}</div>` : `<div class="pu" style="font-size:12px">${L('价格<br>再聊', 'Price<br>to discuss')}</div>`}</div>
+      <div class="stub-btns">${l.is_mine ? '' : `<button class="go" data-book="${esc(l.id)}">${T_BOOK()}</button>`}${l.is_mine ? `<a class="go alt" href="#/edit/${esc(l.id)}">${L('改日期', 'Edit dates')}</a>` : ''}</div></div>
+    <div class="cslot"></div></article>`}`;
+}
+const T_BOOK = () => L('预约', 'Book'), T_CLOSE = () => L('收起', 'Close');
+function resetStub(tk){ const a = $('[data-book]', tk); if (a) a.textContent = T_BOOK(); }
+function toggleBook(btn){
+  const tk = btn.closest('.tk'); const slot = $('.cslot', tk);
+  const open = slot.dataset.kind === 'book'; resetStub(tk); slot.innerHTML = ''; slot.dataset.kind = '';
+  if (open) return;
+  slot.dataset.kind = 'book'; btn.textContent = T_CLOSE();
+  const l = cache.find(x => x.id === btn.dataset.book); const t = todayStr();
+  const av = (l.available_days || []).filter(d => d >= t && curWeek.includes(d));
+  const picked = new Set(filters.date && av.includes(filters.date) ? [filters.date] : []);
+  slot.innerHTML = `<div class="bk"><b>${L('选要预约的日期', 'Pick your dates')}</b>
+    <div class="chips">${av.map(d => `<button type="button" class="pill ${picked.has(d) ? 'on' : ''}" data-d="${d}">${md(d)} ${wd(d)}</button>`).join('')}</div>
+    <input type="text" id="bkNote" maxlength="200" placeholder="${L('留句话（选填）', 'Leave a note (optional)')}">
+    <button class="btn or block" id="bkGo" style="margin-top:10px"></button><div class="err" id="bkErr"></div>
+    <div class="nt">${L('提交后对方会收到邮件。对方同意了才算数，同意后你就能看到联系方式。', 'They get an email. It counts once they say yes, and then you can see how to reach them.')}</div></div>`;
+  const go = $('#bkGo', slot);
+  const label = () => { go.textContent = picked.size ? L(`提交预约 ${picked.size} 天`, `Request ${picked.size} ${picked.size === 1 ? 'day' : 'days'}`) : L('先选日期', 'Pick dates first'); go.disabled = !picked.size; };
+  slot.querySelectorAll('[data-d]').forEach(c => c.onclick = () => { const d = c.dataset.d; picked.has(d) ? picked.delete(d) : picked.add(d); c.classList.toggle('on', picked.has(d)); label(); });
+  label();
+  go.onclick = async () => { go.disabled = true; go.textContent = L('预约中…', 'Sending…');
+    try { await api.book(l.id, [...picked].sort(), $('#bkNote', slot).value.trim()); cache = null; toast(DEMO ? L('已提交，等对方同意（预览模式不会真的发邮件）', 'Sent. Waiting for a yes (preview mode sends no real email)') : L('已提交，等对方同意', 'Sent. Waiting for a yes')); viewFind(); }
+    catch (ex) { $('#bkErr', slot).textContent = emsg(ex.message); label(); } };
+}
+/* ================= 我有卡 ================= */
+function mineListHTML(mine){
+  const t = todayStr();
+  return mine.length ? mine.map(l => { const days = l.days || [];
+    const av = days.filter(d => d.status === 'available' && d.day >= t).length, pe = days.filter(d => d.status === 'pending').length, bo = days.filter(d => d.status === 'booked').length;
+    return `<a class="card" href="#/edit/${esc(l.id)}" style="display:block;text-decoration:none">
+      <div class="row1"><div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(brandName(l))}</span> ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''}</div><span class="btn sm">${L('改日期', 'Edit dates')}</span></div>
+      <div class="mine-stats"><span>${L('未来可租', 'Open days')} <b>${av}</b>${L(' 天', '')}</span>${pe ? `<span class="badge p">${L(`${pe} 天等你同意`, `${pe} waiting for your yes`)}</span>` : ''}${bo ? `<span>${L('已预约', 'Booked')} <b>${bo}</b>${L(' 天', '')}</span>` : ''}</div></a>`; }).join('')
+    : `<div class="card" style="text-align:center"><div class="title">${L('还没发布过雪卡', 'No passes posted yet')}</div><p class="sub" style="margin:6px 0 14px">${L('发布一张，挂出你不滑的日子。', 'Post one and mark the days you are not riding.')}</p><a class="btn or" href="#/new">${L('＋ 发布雪卡', '＋ Post a pass')}</a></div>`;
+}
+/* ================= 我的资料 ================= */
+function shrinkImage(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => { const S = 160, c = document.createElement('canvas'); c.width = c.height = S;
+      const m = Math.min(img.naturalWidth, img.naturalHeight);
+      c.getContext('2d').drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, S, S);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', .85)); };   // 重新画一遍，照片里的位置信息也就没了
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('头像图片有问题，换一张试试')); };
+    img.src = url; });
+}
+const tomorrowStr = () => { const t = new Date(); return ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)); };
+const PENCIL = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5 4 20z"/></svg>`;
+const rideLabel = r => ({ snowboard:L('单板', 'Snowboard'), ski:L('双板', 'Ski'), both:L('单板 + 双板', 'Ski + snowboard') })[r] || '';
+// 从底部弹出来的面板
+function closeSheet(){ document.querySelectorAll('.sheet-bg').forEach(x => x.remove()); document.body.style.overflow = ''; }
+function openSheet(title, sub, inner){
+  closeSheet();
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><button class="sheet-x" aria-label="${L('关闭', 'Close')}">✕</button>
+    <h2>${esc(title)}</h2>${sub ? `<p class="hint" style="margin:4px 0 0">${sub}</p>` : ''}${inner}</div>`;
+  bg.onclick = e => { if (e.target === bg) closeSheet(); };
+  $('.sheet-x', bg).onclick = closeSheet;
+  document.body.appendChild(bg); document.body.style.overflow = 'hidden';
+  return $('.sheet', bg);
+}
+const optHTML = (attr, val, label, on) => `<button type="button" class="opt ${on ? 'on' : ''}" ${attr}="${val}"><span>${label}</span><i></i></button>`;
+
+async function viewMe(){
+  setBar(null);
+  const app = $('#app');
+  const rec = { out:0, in:0 };
+  app.innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('我', 'Me')}</h1>`) + `${demoNote()}
+    <section class="pcard">${RIDGE}
+      <div class="pc-row"><div class="pc-av"><div class="pf-av" id="pfAv"></div><button type="button" class="pc-edit" data-edit aria-label="${L('编辑资料', 'Edit profile')}">${PENCIL}</button></div>
+        <div style="min-width:0"><div class="pc-name" id="pcName"></div><div class="pc-chips" id="pcChips"></div></div></div>
+      <div class="pc-rec" id="pcRec"></div>
+      <button type="button" class="linkbtn pc-link" data-edit>${L('编辑资料', 'Edit profile')}</button>
+    </section>
+
+    <section class="ms" id="mySec" hidden><div class="ms-h"><h2>${L('我的雪卡', 'My passes')}</h2><span id="myCnt"></span></div>
+      <div id="list" class="pf-list"></div></section>
+
+    <section class="ms"><div class="ms-h"><h2>${L('已收', 'Borrowed')}</h2><span id="inCnt"></span></div><div id="inList"></div></section>
+    <section class="ms"><div class="ms-h"><h2>${L('已出', 'Lent out')}</h2><span id="outCnt"></span></div><div id="outList"></div></section>
+
+    <section class="ms"><div class="ms-h"><h2>${L('有卡提醒我', 'Pass alerts')}</h2><span id="alCnt"></span></div>
+      <p class="hint">${L('想要的那天还没卡？设个提醒，有卡挂出来就告诉你。', 'No pass on the day you want? Set an alert and we tell you when one opens up.')}</p>
+      <div id="alList"></div><button class="softbtn" id="alNew">${L('新提醒', 'New alert')}</button></section>
+
+    <section class="ms"><div class="ms-h"><h2>${L('AI 助手', 'AI assistant')}</h2></div>
+      <p class="hint">${L('让你自己的 AI 助手（ChatGPT、Claude）替你查卡、设提醒、发预约、看状态。同意别人的预约，仍然只能你本人点。', 'Let your own AI assistant (ChatGPT, Claude) look for passes, keep your alerts, send booking requests and check where things stand. Saying yes to a request stays your own tap.')}</p>
+      <div id="keyBox"></div></section>
+
+    <div class="rows">
+      <label class="rowi sw"><span><b>${L('邮件通知', 'Email notifications')}</b><small>${L('有人想约你的卡、对方同意了你、提醒的卡出现时发给你。', 'When someone asks for your pass, when your request is accepted, or when a pass fits your alert.')} ${esc(session.email || '')}</small></span>
+        <input type="checkbox" id="pfMail" ${profile.email_on === false ? '' : 'checked'}><i></i></label>
+      <div class="rowi"><b>${L('语言', 'Language')}</b><button class="softbtn sm" data-lang>${L('English', '中文')}</button></div>
+    </div>
+    <p class="me-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
+    <p class="me-foot" style="margin-top:14px"><button class="linkbtn" id="pfOut">${L('退出登录', 'Sign out')}</button></p>`;
+  bindTop();
+
+  const paintCard = () => {
+    $('#pfAv').innerHTML = profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
+    $('#pcName').textContent = displayName();
+    $('#pcChips').innerHTML = (profile.ride ? `<span class="chip">${rideLabel(profile.ride)}</span>` : '') + (profile.base ? `<span class="chip">${esc(profile.base)}</span>` : '') + (!profile.ride ? `<button type="button" class="chip add" data-edit2>${L('选单板 / 双板', 'Ski or snowboard?')}</button>` : '');
+    const c2 = $('[data-edit2]'); if (c2) c2.onclick = () => editProfile();
+    const days = n => L(' 天', n === 1 ? ' day' : ' days');
+    $('#pcRec').innerHTML = `<span><b>${rec.in}</b>${L('已收', 'Borrowed')}</span><span><b>${rec.out}</b>${L('已出', 'Lent out')}</span>`;
+    const mb = $('#meBtn'); if (mb) mb.innerHTML = avatarHTML();
+  };
+  $('#pfMail').onchange = async e => { const on = e.target.checked;
+    try { await api.setEmailOn(on); setProfile({ ...profile, email_on:on }); toast(on ? L('邮件通知已打开', 'Email notifications on') : L('邮件通知已关闭', 'Email notifications off')); }
+    catch (ex) { e.target.checked = !on; toast(emsg(ex.message)); } };
+  $('#pfOut').onclick = signOut;
+
+  // ---- 编辑资料 ----
+  const editProfile = () => {
+    let avatar = profile.avatar || '', ski = profile.ride === 'ski' || profile.ride === 'both', sb = profile.ride === 'snowboard' || profile.ride === 'both';
+    const sh = openSheet(L('编辑资料', 'Edit profile'), '', `
+      <div class="ed-top"><div><div class="pf-av" id="edAv"></div></div>
+        <div style="flex:1;min-width:0"><div class="field" style="margin:0"><label for="pfName">${L('你的名字', 'Your name')}</label><input type="text" id="pfName" maxlength="30" value="${esc(displayName())}"></div></div></div>
+      <div class="chips" style="margin-top:10px"><label class="softbtn sm" style="cursor:pointer">${L('换头像', 'New photo')}<input type="file" id="pfFile" accept="image/*" hidden></label>
+        <button type="button" class="linkbtn" id="pfClear">${L('用回字母', 'Back to my initial')}</button></div>
+      <div class="field"><label>${L('你滑什么？', 'What do you ride?')}</label><div class="opts">${optHTML('data-r', 'ski', L('双板', 'Ski'), ski)}${optHTML('data-r', 'snowboard', L('单板', 'Snowboard'), sb)}</div><span class="hint">${L('两个都滑就都选。', 'Pick both if both are true.')}</span></div>
+      <div class="field"><label for="pfBase">${L('常驻城市和 zip code（选填）', 'Home city and zip code (optional)')}</label><input type="text" id="pfBase" maxlength="60" value="${esc(profile.base || '')}">
+        <span class="hint">${L('只有你自己能看到。发布雪卡时会帮你填好交接地点。', 'Only you can see it. It fills in the handoff place when you post a pass.')}</span></div>
+      <button class="btn dark block" id="pfSave" hidden>${L('保存', 'Save')}</button><div class="err" id="pfErr"></div>`);
+    const nameEl = $('#pfName', sh), baseEl = $('#pfBase', sh), saveBtn = $('#pfSave', sh), err = $('#pfErr', sh);
+    const rideVal = () => ski && sb ? 'both' : ski ? 'ski' : sb ? 'snowboard' : '';
+    const paint = () => { $('#edAv', sh).innerHTML = avatar ? `<img src="${esc(avatar)}" alt="">` : esc(([...(nameEl.value.trim() || displayName())][0] || '?').toUpperCase());
+      $('#pfClear', sh).hidden = !avatar;
+      sh.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === 'ski' ? ski : sb));
+      saveBtn.hidden = nameEl.value.trim() === displayName() && rideVal() === (profile.ride || '') && baseEl.value.trim() === (profile.base || ''); };
+    paint(); nameEl.oninput = baseEl.oninput = paint;
+    sh.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (b.dataset.r === 'ski') ski = !ski; else sb = !sb; paint(); });
+    // 头像换了直接存，不用再点保存
+    const saveAvatar = async () => { err.textContent = '';
+      try { await api.saveProfile(displayName(), avatar, profile.ride || '', profile.base || ''); setProfile({ ...profile, name:displayName(), avatar }); toast(L('头像已更新', 'Picture updated')); }
+      catch (ex) { err.textContent = emsg(ex.message); } paintCard(); paint(); };
+    $('#pfFile', sh).onchange = async e => { const f = e.target.files[0]; if (!f) return;
+      try { avatar = await shrinkImage(f); } catch (ex) { return err.textContent = emsg(ex.message); }
+      saveAvatar(); };
+    $('#pfClear', sh).onclick = () => { avatar = ''; saveAvatar(); };
+    saveBtn.onclick = async () => { const name = nameEl.value.trim();
+      if (!name) return err.textContent = L('名字不能空着', 'Name cannot be empty');
+      try { await api.saveProfile(name, avatar, rideVal(), baseEl.value.trim()); setProfile({ ...profile, name, avatar, ride:rideVal(), base:baseEl.value.trim() }); toast(L('已保存', 'Saved')); paintCard(); closeSheet(); }
+      catch (ex) { err.textContent = emsg(ex.message); } };
+  };
+  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = editProfile);
+  paintCard();
+
+  // ---- 提醒 ----
+  const drawAlerts = async () => { let as = []; try { as = await api.myAlerts(); } catch {}
+    $('#alCnt').textContent = L(`${as.length} 个提醒`, `${as.length} ${as.length === 1 ? 'alert' : 'alerts'}`);
+    $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => `<div class="bkrow"><div class="mid"><span class="dt2">${mdy(a.day)}</span><b>${esc(BRAND[a.pass_product] || a.pass_product || '')}</b>${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}</div><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`).join('')}</div>` : '';
+    $('#alList').querySelectorAll('[data-al]').forEach(b => b.onclick = async () => { try { await api.deleteAlert(b.dataset.al); drawAlerts(); } catch (ex) { toast(emsg(ex.message)); } }); };
+  $('#alNew').onclick = () => { let brand = 'ikon';
+    const sh = openSheet(L('有卡了告诉我', 'Tell me when a pass opens'), L('说说你想要什么。有合适的卡挂出来，就发邮件告诉你。', 'Say what you are looking for. When a pass fits, we email you.'), `
+      <div class="field"><label>${L('哪种卡', 'Which pass')}</label><div class="opts">${optHTML('data-b', 'ikon', 'Ikon', true)}${optHTML('data-b', 'epic', 'Epic', false)}</div></div>
+      <div class="field"><label for="alDay">${L('哪一天', 'Which day')}</label><input type="date" id="alDay" min="${tomorrowStr()}" value="${tomorrowStr()}"></div>
+      <button class="btn dark block" id="alGo">${L('保存提醒', 'Save alert')}</button><div class="err" id="alErr"></div>`);
+    sh.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { brand = b.dataset.b; sh.querySelectorAll('[data-b]').forEach(x => x.classList.toggle('on', x === b)); });
+    $('#alGo', sh).onclick = async () => { const day = $('#alDay', sh).value;
+      if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
+      try { await api.addAlert(brand, day); closeSheet(); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); drawAlerts(); }
+      catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; };
+  drawAlerts();
+
+  // ---- AI 助手密钥 ----
+  const showKey = key => { const sh = openSheet(L('你的助手密钥', 'Your assistant key'), L('只显示这一次。换新密钥后，旧的立刻失效。', 'Shown only this once. Making a new key switches the old one off right away.'), `
+      <div class="keybox">${esc(key)}</div>
+      <p class="hint" style="margin:0 0 14px">${L('拿到这串密钥的人，可以用你的名义查卡和发预约。别发到群里。', 'Anyone holding this key can look up passes and send requests in your name. Do not post it in a group chat.')}</p>
+      <button class="btn dark block" id="keyCopy">${L('复制给助手的话', 'Copy a note for your assistant')}</button>`);
+    $('#keyCopy', sh).onclick = () => copy(L(`这是我在 BeforeItMelts（https://beforeitmelts.fyi）的助手密钥：${key}\n请用它帮我查哪天有卡、管理我的提醒、发预约、看预约状态。`, `Here is my assistant key for BeforeItMelts (https://beforeitmelts.fyi): ${key}\nPlease use it to look up open passes, manage my alerts, send booking requests and check their status for me.`)); };
+  const drawKey = async () => { let k = null; try { k = await api.myKey(); } catch {}
+    const box = $('#keyBox');
+    box.innerHTML = k ? `<div class="wcard"><b>${esc(k.prefix)}… · ${k.active ? L('开着', 'On') : L('已停用', 'Off')}</b>
+        <div class="klinks"><button class="linkbtn" id="keyNew">${L('换一个密钥', 'Make a new key')}</button><button class="linkbtn ${k.active ? 'red' : ''}" id="keyToggle">${k.active ? L('停用', 'Switch off') : L('重新启用', 'Switch on')}</button></div></div>`
+      : `<button class="softbtn" id="keyNew">${L('生成密钥', 'Make a key')}</button>`;
+    const t = $('#keyToggle'); if (t) t.onclick = async () => { try { await api.setKeyOn(!k.active); drawKey(); } catch (ex) { toast(emsg(ex.message)); } };
+    $('#keyNew').onclick = async () => { try { const key = await api.createKey(); await drawKey(); showKey(key); } catch (ex) { toast(emsg(ex.message)); } }; };
+  drawKey();
+
+  // ---- 我的雪卡、已出、已收 ----
+  const row = (day, title, sub) => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(day)}</span><b>${esc(title)}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
+  const nDays = n => L(`${n} 天`, `${n} ${n === 1 ? 'day' : 'days'}`);
+  try { const mine = await api.myListings();
+    $('#mySec').hidden = !mine.length;
+    $('#myCnt').textContent = L(`${mine.length} 张`, `${mine.length} ${mine.length === 1 ? 'pass' : 'passes'}`);
+    $('#list').innerHTML = mine.length ? mineListHTML(mine) : '';
+    const out = mine.flatMap(l => (l.days || []).filter(d => d.status === 'booked').map(d => ({ ...d, l }))).sort((a, b) => b.day.localeCompare(a.day));
+    rec.out = out.length; $('#outCnt').textContent = nDays(out.length);
+    $('#outList').innerHTML = out.length ? `<div class="wcard">${out.map(d => row(d.day, brandName(d.l), esc(d.booker_email || ''))).join('')}</div>`
+      : `<p class="hint">${mine.length ? L('还没有。你同意过的预约会记在这里。', 'Nothing yet. Requests you accept are listed here.') : L('还没有。在主页点 ＋ 登记一张雪卡，挂出你不滑的日子。', 'Nothing yet. Tap ＋ on the home page to add a pass and mark the days you are not riding.')}</p>`;
+  } catch (e) { $('#outList').innerHTML = `<p class="hint">${esc(emsg(e.message))}</p>`; }
+  try { const got = (await api.myBookings()).filter(b => b.status === 'booked').sort((a, b) => b.day.localeCompare(a.day));
+    rec.in = got.length; $('#inCnt').textContent = nDays(got.length);
+    $('#inList').innerHTML = got.length ? `<div class="wcard">${got.map(b => row(b.day, b.pass_product || BRAND[b.pass_brand], `${esc(b.nickname)}${b.city ? ' · ' + esc(b.city) : ''}<br>${contacts().filter(([k]) => b[k]).map(([k, n]) => n + ' ' + esc(b[k])).join(' · ')}`)).join('')}</div>`
+      : `<p class="hint">${L('还没有。双方确认好的日期会记在这里。', 'Nothing yet. Days both sides have confirmed are listed here.')}</p>`;
+  } catch {}
+  paintCard();
+}
+
+/* ================= 隐私政策和免责声明 ================= */
+const CONTACT_EMAIL = 'hello@beforeitmelts.fyi';   // 上线前要先把这个邮箱设好（Cloudflare 免费转发）
+const POLICY = () => L([
+  ['', ['这一页说清楚 BeforeItMelts 存了什么、谁能看到、数据去了哪里、怎么删掉。']],
+  ['我们存什么', [
+    '账户：你的邮箱。用 Google 登录时，Google 会把你的名字、邮箱和头像给我们，我们拿不到你的 Google 密码。',
+    '个人资料：你填的名字、上传的头像、单板还是双板、常驻城市和 zip code（选填）。头像会被裁成小图，照片里的位置信息不会保留。',
+    'AI 助手钥匙：我们只存一份打乱后的指纹，存不下钥匙本身。',
+    '你发布的卡：卡种、称呼、联系方式（微信、Instagram、小红书）、价格、交接城市和 zip code、备注、可租日期。',
+    '预约：你约了哪几天、给对方留的话。',
+    '提醒：你想要的卡种和日期。',
+    '举报：你举报了哪张卡和写的原因，最多保留一年。',
+    '登录状态和语言选择只存在你自己的浏览器里。']],
+  ['谁能看到', [
+    '没登录的访客：只能看到有哪些卡，看不到称呼、城市、日期、价格和联系方式。',
+    '登录用户：还能看到称呼、交接城市、可租日期、价格和备注。',
+    '联系方式：只有对方同意了你的预约之后，你才能看到对方的联系方式。',
+    '你预约时，对方能看到你的邮箱和留言。除此之外，你的邮箱不会显示给别人。',
+    '头像、常驻城市、提醒和 AI 助手钥匙只有你自己能看到。',
+    '举报只有管理员能看到，被举报的人不会知道是谁举报的。']],
+  ['邮件', ['我们只发四种邮件：登录验证码、有人预约了你的卡、你的预约被同意了、你设了提醒的卡出现了。后三种可以在「我的资料」里关掉。没有广告邮件。']],
+  ['AI 助手', ['你可以在「我」里生成一把钥匙交给自己的 AI 助手。它能替你查哪天有卡、管理你的提醒、发预约，拿不到别人的联系方式和邮箱。钥匙随时可以关掉。']],
+  ['用到的服务', [
+    'Supabase（数据库和登录）、Google（Google 登录）、Brevo（发邮件，会收到你的邮箱和邮件内容）、GitHub Pages 和 Cloudflare（网站托管和域名）、Google Fonts（字体）。',
+    '我们不卖数据，没有广告，没有第三方统计，本站也不经手任何付款。']],
+  ['保留和删除', [
+    '你随时可以修改或删除自己发布的卡、取消预约、删除提醒、改名字和头像。',
+    `想删除整个账户，发邮件到 ${CONTACT_EMAIL}。这是人工处理的，可能要几天。`]],
+  ['免责声明', [
+    'BeforeItMelts 只是一个信息展示平台，内容均由用户自行发布。本站不参与、不担保任何交易，不收取任何费用，也不对信息的真实性负责。',
+    'Epic Pass、Ikon Pass 是实名个人卡，官方条款禁止转借、出租或转让。使用他人雪卡可能导致雪卡被没收、账户被封，甚至承担法律责任。发布或使用本站信息即表示你了解这些风险，相关后果由你自行承担。',
+    '卡种权益以 Epic、Ikon 官方信息为准。交易前请自行核实对方身份，谨防诈骗。']],
+  ['变更和联系', [`这一页有改动时，我们会更新内容和上面的日期。有问题请发邮件到 ${CONTACT_EMAIL}。`]],
+], [
+  ['', ['This page says what BeforeItMelts keeps, who can see it, where the data goes and how to remove it.']],
+  ['What we keep', [
+    'Account: your email address. If you sign in with Google, Google gives us your name, email and picture. We never receive your Google password.',
+    'Profile: the name you enter, the picture you upload, whether you ski or snowboard, and an optional home city and zip code. The picture is cropped to a small image and any location stored in the photo is not kept.',
+    'AI assistant key: we keep only a scrambled fingerprint of it, never the key itself.',
+    'Passes you post: pass type, display name, contacts (WeChat, Instagram, RedNote), price, handoff city and zip code, notes and open dates.',
+    'Bookings: the days you asked for and the note you left.',
+    'Alerts: the pass type and day you asked to be told about.',
+    'Reports: which pass you reported and the reason you wrote, kept for up to a year.',
+    'Your sign-in state and language choice are stored only in your own browser.']],
+  ['Who can see it', [
+    'Visitors who are not signed in: only which passes are listed. They cannot see names, cities, dates, prices or contacts.',
+    'Signed-in members: also the display name, handoff city, open dates, price and notes.',
+    'Contacts: you see the other person’s contacts only after they accept your booking.',
+    'When you request a booking, the other person sees your email and your note. Otherwise your email is not shown to anyone.',
+    'Your picture, home city, alerts and AI assistant key are visible only to you.',
+    'Reports go only to the admin. The person reported is not told who sent it.']],
+  ['Emails', ['We send only four kinds of email: sign-in codes, a notice that someone requested your pass, a notice that your request was accepted, and a notice that a pass matching your alert showed up. You can turn the last three off under My profile. No marketing email.']],
+  ['AI assistants', ['Under Me you can create a key for your own AI assistant. It can look up open days, manage your alerts and send booking requests for you. It never gets other people’s contacts or email addresses. You can switch the key off at any time.']],
+  ['Services we use', [
+    'Supabase (database and sign-in), Google (Google sign-in), Brevo (sends email, so it receives your address and the email text), GitHub Pages and Cloudflare (hosting and domain), Google Fonts (fonts).',
+    'We do not sell data, show ads or use third-party analytics, and no payment goes through this site.']],
+  ['Keeping and deleting', [
+    'You can edit or delete your own passes, cancel bookings, remove alerts, and change your name and picture at any time.',
+    `To delete your whole account, email ${CONTACT_EMAIL}. This is done by hand and can take a few days.`]],
+  ['Disclaimer', [
+    'BeforeItMelts is only a place to show information, and everything here is posted by its users. The site takes no part in any deal, guarantees nothing, charges nothing, and is not responsible for whether a post is accurate.',
+    'Epic Pass and Ikon Pass are personal passes issued under a real name, and their official terms forbid lending, renting or transferring them. Using someone else’s pass can lead to the pass being taken away, the account being closed, or legal liability. By posting or using information here you confirm that you understand these risks and accept the consequences yourself.',
+    'For what each pass includes, the official Epic and Ikon information is what counts. Check who you are dealing with before any deal, and watch out for scams.']],
+  ['Changes and contact', [`When this page changes, we update it and the date above. Questions go to ${CONTACT_EMAIL}.`]],
+]);
+function viewPrivacy(){
+  setBar(null);
+  $('#app').innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</h1><p class="sub">${L('最后更新：2026 年 12 月 8 日', 'Last updated December 8, 2026')}</p>`)
+    + `<div class="policy">${POLICY().map(([h, ps]) => `${h ? `<h2>${h}</h2>` : ''}${ps.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}</div>`;
+  bindTop();
+}
+
+/* ================= 发布 / 编辑 ================= */
+// mode: 'new' | 'edit' | 'admin-new' | 'admin-edit'
+function formHTML(l, mode){
+  l = l || { pass_brand:'ikon', pass_product:'Ikon Full Pass', resorts:[], currency:'USD', nickname: mode === 'new' ? displayName() : '', city: mode === 'new' ? (profile.base || '') : '' };
+  const isNew = mode === 'new' || mode === 'admin-new';
+  return `<form id="lf" novalidate>
+    <section class="sec"><h3>${L('01 · 你的卡', '01 · Your pass')}</h3>
+      <div class="chips">${['ikon','epic'].map(b => `<button type="button" class="pill ${l.pass_brand===b?'on':''}" data-brand="${b}">${BRAND[b]}</button>`).join('')}</div>
+      <div class="chips" id="prodChips" style="margin-top:8px"></div>
+    </section>
+    <section class="sec"><h3>${L('02 · 怎么联系你', '02 · How to reach you')}</h3>
+      <div class="field" style="margin-top:0"><label for="nick">${L('称呼', 'Display name')}</label><input type="text" id="nick" name="nickname" maxlength="30" placeholder="${L('别人怎么称呼你', 'What people call you')}" value="${esc(l.nickname)}"></div>
+      ${contacts().map(([k, name]) => `<div class="ctc"><label for="c_${k}">${name}</label><input type="text" id="c_${k}" name="${k}" maxlength="60" placeholder="${L('选填', 'Optional')}" value="${esc(l[k])}"></div>`).join('')}
+      <div class="tip">${L('至少填一个。你同意预约之后，对方才能看到。', 'Fill in at least one. People see it only after you accept their booking.')}</div>
+    </section>
+    <section class="sec"><h3>${L('03 · 价格和交接', '03 · Price and handoff')}</h3>
+      <div class="two"><input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="${L('每天价格，不填=私聊', 'Price per day, blank = ask')}" value="${l.price ?? ''}">
+      <select name="currency" id="currency" class="inp"><option ${l.currency==='USD'?'selected':''}>USD</option><option ${l.currency==='RMB'?'selected':''}>RMB</option></select></div>
+      <div class="field"><label for="city">${L('交接城市和 zip code', 'Handoff city and zip code')}</label><input type="text" id="city" name="city" maxlength="60" placeholder="" value="${esc(l.city)}"></div>
+      <details class="more" style="margin-top:14px" ${l.notes ? 'open' : ''}><summary>${L('备注（选填）', 'Notes (optional)')}</summary>
+        <div class="field" style="margin-bottom:0"><textarea id="notes" name="notes" maxlength="500" placeholder="${L('交接方式、取还卡时间、押金要求…', 'Handoff, pickup and return times, deposit…')}">${esc(l.notes)}</textarea></div>
+      </details>
+    </section>
+    <section class="sec"><h3>${L('04 · 空闲日期', '04 · Open dates')}</h3>
+      <div class="hint" style="margin-bottom:10px">${L('点一下日期 = <b style="color:var(--ok)">可租</b>，再点一下 = 不出租。', 'Tap a date to mark it <b style="color:var(--ok)">open</b>. Tap again to close it.')}</div>
+      <div id="editCal"></div>
+      <div class="legend"><span><i style="background:var(--ok-soft)"></i>${L('可租', 'Open')}</span><span><i style="background:var(--ink)"></i>${L('有人预约', 'Requested')}</span></div>
+    </section>
+    <section class="sec" id="bkSec" hidden><h3>${L('收到的预约', 'Requests')}</h3><div id="bkList"></div></section>
+    <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    ${mode === 'new' ? `<label class="check" style="margin:6px 4px"><input type="checkbox" id="agree"> <span>${L('我已阅读并同意<a href="#/privacy" target="_blank" rel="noopener">隐私政策和免责声明</a>。', 'I have read and agree to the <a href="#/privacy" target="_blank" rel="noopener">privacy policy and disclaimer</a>.')}</span></label>` : ''}
+    <div class="err" id="ferr"></div>
+    ${mode === 'edit' || mode === 'admin-edit' ? `<div class="chips" style="margin-top:14px"><button type="button" class="btn" id="toggleStatus">${l.status === 'hidden' ? L('重新上架', 'Show again') : L('暂时下架', 'Hide for now')}</button><button type="button" class="btn danger" id="delBtn">${L('删除这张卡', 'Delete this pass')}</button></div>` : ''}
+    <div class="savebar"><div class="in"><button type="submit" class="btn or block">${isNew ? L('发布', 'Post') : L('保存', 'Save')}</button></div></div>
+  </form>`;
+}
+
+function calendarHTML(month){
+  const first = new Date(month.y, month.m, 1);
+  const n = new Date(month.y, month.m+1, 0).getDate();
+  let h = `<div class="cal-head"><button type="button" data-nav="-1" aria-label="${L('上个月', 'Previous month')}">‹</button><b>${L(`${month.y}年${month.m+1}月`, `${MONTHS[month.m]} ${month.y}`)}</b><button type="button" data-nav="1" aria-label="${L('下个月', 'Next month')}">›</button></div><div class="cal">`;
+  h += WD().map(w => `<div class="wd">${w.slice(0, 2)}</div>`).join('');
+  for (let i=0; i<first.getDay(); i++) h += `<div class="d empty"></div>`;
+  for (let d=1; d<=n; d++){ const s = ymd(new Date(month.y, month.m, d)); h += `<button type="button" class="d" data-day="${s}">${d}<span class="n"></span></button>`; }
+  return h + `</div>`;
+}
+
+function bindForm(root, l, mode, onSubmit){
+  const isNew = mode === 'new' || mode === 'admin-new';
+  const st = {
+    brand: l?.pass_brand || 'ikon', product: l?.pass_product || 'Ikon Full Pass',
+    days: new Map((l?.days || []).filter(d => d.status === 'available').map(d => [d.day, d])),
+    booked: new Map((l?.days || []).filter(d => d.status === 'booked' || d.status === 'pending').map(d => [d.day, d])),
+  };
+  let month = monthKey(new Date());
+  const firstFuture = [...st.days.keys()].filter(d => d >= todayStr()).sort()[0];
+  if (firstFuture) month = monthKey(parseYmd(firstFuture));
+  const f = $('#lf', root);
+
+  const drawProducts = () => {
+    const opts = PRODUCTS[st.brand]; if (!opts.includes(st.product)) st.product = opts[0];
+    $('#prodChips', root).innerHTML = opts.map(p => `<button type="button" class="pill ${p===st.product?'on':''}" data-prod="${esc(p)}">${esc(p)}</button>`).join('');
+    $('#prodChips', root).querySelectorAll('[data-prod]').forEach(c => c.onclick = () => { st.product = c.dataset.prod; drawProducts(); });
+  };
+  f.querySelectorAll('[data-brand]').forEach(c => c.onclick = () => {
+    if (st.brand === c.dataset.brand) return; st.brand = c.dataset.brand;
+    f.querySelectorAll('[data-brand]').forEach(x => x.classList.toggle('on', x === c));
+    st.product = PRODUCTS[st.brand][0]; drawProducts();
+  });
+  const cls = s => st.booked.has(s) ? 'rt' : st.days.has(s) ? 'av' : '';
+  const note = s => st.booked.has(s) ? (st.booked.get(s).status === 'pending' ? L('待同意', 'Asked') : L('已约', 'Booked')) : st.days.has(s) ? L('可租', 'Open') : '';
+  const paint = () => { const t = todayStr();
+    $('#editCal', root).querySelectorAll('.d[data-day]').forEach(el => { const s = el.dataset.day;
+      el.className = 'd' + (s < t ? ' past' : '') + (s === t ? ' today' : '') + ' ' + cls(s); $('.n', el).textContent = note(s); }); };
+  const drawCal = () => {
+    const box = $('#editCal', root); box.innerHTML = calendarHTML(month);
+    box.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { month = monthKey(new Date(month.y, month.m + Number(b.dataset.nav), 1)); drawCal(); });
+    box.querySelectorAll('.d[data-day]').forEach(el => el.onclick = () => {
+      const s = el.dataset.day;
+      if (st.booked.has(s)) return toast(L('这天有人预约了，请在下面处理', 'Someone asked for this day. See below'));
+      if (st.days.has(s)) st.days.delete(s);
+      else { if (s < todayStr()) return; st.days.set(s, { day:s, status:'available' }); }
+      paint();
+    });
+    paint();
+  };
+  drawProducts(); drawCal();
+  const bkSec = $('#bkSec', root);
+  if (bkSec && st.booked.size) { bkSec.hidden = false;
+    $('#bkList', root).innerHTML = [...st.booked.values()].sort((a,b) => a.day.localeCompare(b.day)).map(d => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(d.day)}</span><span class="badge ${d.status === 'booked' ? 'g' : 'p'}">${d.status === 'booked' ? L('已同意', 'Accepted') : L('等你同意', 'Waiting for you')}</span><small>${esc(d.booker_email || '')}</small>${d.note ? `<small>${esc(d.note)}</small>` : ''}</div>
+      ${d.status === 'pending' ? `<button type="button" class="btn sm or" data-approve="${d.day}">${L('同意', 'Accept')}</button><button type="button" class="btn sm" data-ownercancel="${d.day}">${L('拒绝', 'Decline')}</button>` : `<button type="button" class="btn sm" data-ownercancel="${d.day}">${L('取消', 'Cancel')}</button>`}</div>`).join('') + `<p class="hint" style="margin:10px 0 0">${L('你同意了预约才算数。拒绝或取消后这天会重新变成可租。', 'A request counts once you accept it. Declining or cancelling opens the day again.')}</p>`; }
+
+  f.onsubmit = async e => {
+    e.preventDefault(); const err = $('#ferr', root); err.textContent = '';
+    const data = { pass_brand:st.brand, pass_product:st.product, resorts:[],
+      city:f.city.value.trim(), nickname:f.nickname.value.trim(), wechat:f.wechat.value.trim(), instagram:f.instagram.value.trim(), xhs:f.xhs.value.trim(),
+      price:f.price.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
+    const t = todayStr();
+    const days = [...st.days.values()].filter(d => d.day >= t).map(d => ({ day:d.day, status:'available', renter:'', price:null, deposit:false, deposit_amount:null, deposit_back:false, note:'' }));
+    const fail = m => { err.textContent = emsg(m); err.scrollIntoView({ behavior:'smooth', block:'center' }); };
+    if (!data.nickname) return fail('请填写称呼');
+    if (!data.wechat && !data.instagram && !data.xhs) return fail('微信、Instagram、小红书至少填一个');
+    if (data.price && !(Number(data.price) >= 0)) return fail('金额请填数字');
+    if (isNew && !days.length) return fail(L('请在日历上至少点一天可租的日子', 'Tap at least one open day on the calendar'));
+    const ag = $('#agree', root); if (ag && !ag.checked) return fail(L('请先勾选同意隐私政策和免责声明', 'Please tick the box to agree first'));
+    const btn = $('button[type=submit]', f); btn.disabled = true; btn.textContent = L('保存中…', 'Saving…');
+    try { await onSubmit(data, days, f.website.value); }
+    catch (ex) { fail(ex.message || '提交失败'); }
+    finally { btn.disabled = false; btn.textContent = isNew ? L('发布', 'Post') : L('保存', 'Save'); }
+  };
+}
+
+const T_SURE_DEL = () => L('再点一次确认删除', 'Tap again to delete');
+function viewNew(){
+  setBar(null);
+  const app = $('#app');
+  app.innerHTML = band(`<a class="back" href="#/me">‹ ${L('我的资料', 'My profile')}</a><h1>${L('发布雪卡', 'Post a pass')}</h1><p class="sub">${L('选卡、留联系方式、点可租的日期。', 'Pick the pass, leave a contact, tap the open dates.')}</p>`) + formHTML(null, 'new');
+  bindTop();
+  bindForm(app, null, 'new', async (data, days, website) => { await api.create(data, days, website); cache = null; toast(L('发布成功', 'Posted')); location.hash = '#/me'; });
+}
+async function viewEdit(id){
+  setBar(null);
+  const app = $('#app');
+  app.innerHTML = band(`<a class="back" href="#/me">‹ ${L('我的资料', 'My profile')}</a><h1 id="eh">…</h1><p class="sub" id="es"></p>`) + `<div id="box"><div class="empty">${L('加载中…', 'Loading…')}</div></div>`;
+  bindTop();
+  let l; try { l = (await api.myListings()).find(x => x.id === id); } catch (e) { $('#box').innerHTML = `<div class="empty">${esc(emsg(e.message))}</div>`; return; }
+  if (!l) { $('#box').innerHTML = `<div class="empty">${emsg('找不到这张卡')}</div>`; return; }
+  $('#eh').textContent = brandName(l); $('#es').textContent = (l.status === 'hidden' ? L('已下架，别人看不到。', 'Hidden. Nobody else can see it.') : L('正在展示中。', 'Showing now.')) + L('改完记得点保存。', ' Remember to save.');
+  $('#box').innerHTML = formHTML(l, 'edit');
+  bindForm(app, l, 'edit', async (data, days) => { await api.update(id, data, days); cache = null; toast(L('已保存', 'Saved')); });
+  app.querySelectorAll('[data-approve]').forEach(b => b.onclick = async () => {
+    try { await api.approveBooking(id, b.dataset.approve); cache = null; toast(L('已同意', 'Accepted')); viewEdit(id); } catch (ex) { toast(emsg(ex.message)); } });
+  app.querySelectorAll('[data-ownercancel]').forEach(b => b.onclick = async () => {
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = L('确认', 'Sure'); return; }
+    try { await api.cancelBooking(id, b.dataset.ownercancel); cache = null; toast(L('好了，这天重新可租', 'Done. The day is open again')); viewEdit(id); } catch (ex) { toast(emsg(ex.message)); } });
+  $('#toggleStatus').onclick = async () => { await api.setStatus(id, l.status === 'hidden' ? 'active' : 'hidden'); cache = null; toast(l.status === 'hidden' ? L('已上架', 'Showing again') : L('已下架', 'Hidden')); viewEdit(id); };
+  $('#delBtn').onclick = async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = T_SURE_DEL(); return; }
+    await api.remove(id); cache = null; toast(L('已删除', 'Deleted')); location.hash = '#/me'; };
+}
+
+/* ================= 管理员 ================= */
+async function viewAdmin(sub){
+  setBar(null);
+  const app = $('#app');
+  const pw = store.sget('snowpass_admin');
+  if (!pw) {
+    app.innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('管理员', 'Admin')}</h1>`) + `<div class="card"><form id="lg"><div class="field" style="margin-top:0"><input type="password" id="adminPw" placeholder="${L('管理员密码', 'Admin password')}" autocomplete="current-password"></div>
+      <button class="btn dark block">${L('进入后台', 'Enter')}</button><div class="err" id="lerr"></div>${DEMO ? `<p class="hint" style="margin:8px 0 0">${L('预览模式密码：demo1234', 'Preview password: demo1234')}</p>` : ''}</form></div>`;
+    bindTop();
+    $('#lg').onsubmit = async e => { e.preventDefault(); const p = $('#adminPw').value;
+      try { await api.adminList(p); store.sset('snowpass_admin', p); viewAdmin(sub); } catch (ex) { $('#lerr').textContent = emsg(ex.message); } };
+    return;
+  }
+  let all; try { all = await api.adminList(pw); } catch (ex) { store.sset('snowpass_admin', null); return viewAdmin(sub); }
+  if (sub === 'new' || (sub && sub.startsWith('edit/'))) {
+    const l = sub === 'new' ? null : all.find(x => x.id === sub.slice(5));
+    app.innerHTML = band(`<a class="back" href="#/admin">‹ ${L('后台', 'Admin')}</a><h1>${l ? L('编辑雪卡', 'Edit pass') : L('代发一张', 'Post for someone')}</h1>`) + formHTML(l, l ? 'admin-edit' : 'admin-new');
+    bindTop();
+    bindForm(app, l, l ? 'admin-edit' : 'admin-new', async (data, days) => {
+      if (l) await api.adminUpdate(pw, l.id, data, days); else await api.adminCreate(pw, data, days);
+      cache = null; toast(L('已保存', 'Saved')); location.hash = '#/admin'; });
+    if (l) {
+      $('#toggleStatus').onclick = async () => { await api.adminSetStatus(pw, l.id, l.status === 'hidden' ? 'active' : 'hidden'); toast(L('已更新', 'Updated')); location.hash = '#/admin'; };
+      $('#delBtn').onclick = async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = T_SURE_DEL(); return; }
+        await api.adminDelete(pw, l.id); toast(L('已删除', 'Deleted')); location.hash = '#/admin'; };
+    }
+    return;
+  }
+  const active = all.filter(l => l.status === 'active').length; const t = todayStr();
+  app.innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('后台', 'Admin')}</h1><p class="sub">${L(`共 ${all.length} 张，${active} 张展示中。`, `${all.length} passes, ${active} showing.`)}</p>`) + `
+    <div class="chips" style="margin-top:12px"><a class="btn or" href="#/admin/new">${L('＋ 代发一张', '＋ Post for someone')}</a><button class="btn" id="logoutAdmin">${L('退出后台', 'Leave admin')}</button></div>
+    ${all.map(l => `<a class="card" href="#/admin/edit/${esc(l.id)}" style="display:block;text-decoration:none">
+        <div class="row1"><div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(brandName(l))}</span><div class="kicker">${esc(l.nickname)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''} ${l.created_by === 'admin' ? `<span class="badge w">${L('代发', 'By admin')}</span>` : ''}</div></div><span class="btn sm">${L('编辑', 'Edit')}</span></div>
+        <div class="meta">${contacts().filter(([k]) => l[k]).map(([k, n]) => `${n} ${esc(l[k])}`).join(' · ')}</div>
+        <div class="mine-stats"><span>${L('可租', 'Open days')} <b>${(l.days || []).filter(d => d.status === 'available' && d.day >= t).length}</b>${L(' 天', '')}</span></div></a>`).join('') || `<div class="empty">${L('还没有雪卡', 'No passes yet')}</div>`}`;
+  bindTop();
+  $('#logoutAdmin').onclick = () => { store.sset('snowpass_admin', null); location.hash = '#/'; };
+  let reps = []; try { reps = await api.adminReports(pw); } catch {}
+  if (reps.length) { app.insertAdjacentHTML('beforeend', `<section class="sec"><h3>${L('举报', 'Reports')} · ${reps.length}</h3>${reps.map(r => `<div class="bkrow"><div class="mid"><b>${esc(r.pass_product || '')} · ${esc(r.nickname || '')}</b><small>${esc(r.reason)}</small><small>${esc(r.reporter_email || '')} · ${esc(String(r.created_at).slice(0, 10))}</small></div><button class="btn sm" data-rep="${esc(r.id)}">${L('处理完了', 'Done')}</button></div>`).join('')}</section>`);
+    app.querySelectorAll('[data-rep]').forEach(b => b.onclick = async () => { try { await api.adminCloseReport(pw, b.dataset.rep); viewAdmin(''); } catch (ex) { toast(emsg(ex.message)); } }); }
+}
+
+/* ================= 路由 ================= */
+function route(){
+  const h = location.hash.replace(/^#\/?/, '');
+  document.body.classList.remove('signin'); closeSheet();
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  window.scrollTo(0, 0);
+  if (h.startsWith('privacy')) return viewPrivacy();
+  if (h.startsWith('admin')) return viewAdmin(h.slice(6) || '');
+  if (!session && !guest) return viewSignIn();
+  if (!session) { if (/^(mine|new|me|edit\/)/.test(h)) return toSignIn(); return viewFind(); }
+  if (h.startsWith('mine') || h.startsWith('me')) return viewMe();
+  if (h.startsWith('new')) return viewNew();
+  if (h.startsWith('edit/')) return viewEdit(decodeURIComponent(h.slice(5)));
+  return viewFind();
+}
+let oauthErr = '';
+async function boot(){
+  const h = location.hash.slice(1);
+  if (!DEMO && /(^|&)access_token=/.test(h)) {   // 从 Google 登录跳回来
+    const q = new URLSearchParams(h);
+    try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch {}
+    try { await auth.fromOAuth(q); } catch (ex) { oauthErr = emsg(ex.message); }
+  } else if (/(^|&)error_description=/.test(h)) {
+    oauthErr = L('Google 登录没有成功，请再试一次', 'Google sign-in did not go through. Please try again');
+    try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch {}
+  }
+  window.addEventListener('hashchange', route);
+  route();
+  if (session) loadProfile().then(() => { const b = $('#meBtn'); if (b) b.innerHTML = avatarHTML(); });
+}
+boot();
 </script>
 </body>
 </html>
