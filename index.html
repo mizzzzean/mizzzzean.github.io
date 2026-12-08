@@ -45,6 +45,8 @@ a{color:inherit}
 .word::before{content:"";width:10px;height:10px;background:var(--orange);transform:rotate(45deg)}
 .me{border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--band-ink);border-radius:8px;height:34px;min-width:34px;padding:0 10px;font-weight:800;font-size:13px;cursor:pointer}
 .band h1{color:var(--band-ink)}
+.me-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.me-head h1{margin:10px 0 6px;text-align:right}
 .band .sub{color:var(--band-muted)}
 .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:18px}
 .band .eyebrow{color:var(--band-muted)}
@@ -374,7 +376,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208135245';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208135348';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 
 /* ================= 卡种和语言 ================= */
@@ -836,7 +838,7 @@ async function viewMe(){
   setBar(null);
   const app = $('#app');
   const rec = { out:0, in:0 };
-  app.innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('我', 'Me')}</h1>`) + `${demoNote()}
+  app.innerHTML = band(`<div class="me-head"><a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('我', 'Me')}</h1></div>`) + `${demoNote()}
     <section class="pcard">${RIDGE}
       <div class="pc-row"><div class="pc-av"><div class="pf-av" id="pfAv"></div><button type="button" class="pc-edit" data-edit aria-label="${L('编辑资料', 'Edit profile')}">${PENCIL}</button></div>
         <div style="min-width:0"><div class="pc-name" id="pcName"></div><div class="pc-chips" id="pcChips"></div></div></div>
