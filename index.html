@@ -382,7 +382,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208145110';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208145415';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -500,6 +500,7 @@ const realApi = {
   myListings: () => supa.rpc('my_listings', {}),
   getProfile: () => supa.rpc('my_profile', {}),
   setEmailOn: v => supa.rpc('set_email_on', { v }),
+  setLevel: v => supa.rpc('set_level', { v }),
   myAlerts: () => supa.rpc('my_alerts', {}),
   addAlert: (pass_product, day, gender) => supa.rpc('add_alert', { pass_product, day, gender }),
   deleteAlert: alert_id => supa.rpc('delete_alert', { alert_id }),
@@ -573,6 +574,7 @@ const demoApi = (() => {
     async myKey(){ const k = (store.get(PKEY) || {})[me()]?.key; return wait(k ? { prefix:k.prefix, active:k.active } : null); },
     async createKey(){ const all = store.get(PKEY) || {}; const key = 'bim_' + rid().slice(0, 24); all[me()] = { ...all[me()], key:{ prefix:key.slice(0, 8), active:true } }; store.set(PKEY, all); return wait(key); },
     async setKeyOn(v){ const all = store.get(PKEY) || {}; if (all[me()]?.key) all[me()].key.active = !!v; store.set(PKEY, all); return wait(null); },
+    async setLevel(v){ const all = store.get(PKEY) || {}; all[me()] = { ...all[me()], level:v || '' }; store.set(PKEY, all); return wait(null); },
     async setEmailOn(v){ const all = store.get(PKEY) || {}; all[me()] = { ...all[me()], email_on:!!v }; store.set(PKEY, all); return wait(null); },
     async myAlerts(){ const u = me(), t = todayStr(); return wait((store.get(AKEY) || []).filter(a => a.user === u && a.day >= t).sort((a,b) => a.day.localeCompare(b.day))); },
     async addAlert(pass_product, day, gender){ const u = me(); const all = store.get(AKEY) || [];
@@ -855,6 +857,8 @@ function shrinkImage(file){
 }
 const tomorrowStr = () => { const t = new Date(); return ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)); };
 const PENCIL = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5 4 20z"/></svg>`;
+const LEVELS = [['newbie', '萌新', 'Newbie'], ['sideslip', '推坡选手', 'Side-slipper'], ['leaf', '落叶飘大师', 'Falling-leaf master'], ['torpedo', '鱼雷', 'Torpedo'], ['yeet', '创飞你', 'Coming through!'], ['pro', '大神', 'Legend'], ['other', '其他', 'Other']];
+const levelLabel = v => { const x = LEVELS.find(l => l[0] === v); return x ? L(x[1], x[2]) : ''; };
 const rideLabel = r => ({ snowboard:L('单板', 'Snowboard'), ski:L('双板', 'Ski'), both:L('单板 + 双板', 'Snowboard + ski') })[r] || '';
 // 从底部弹出来的面板
 function closeSheet(){ document.querySelectorAll('.sheet-bg').forEach(x => x.remove()); document.body.style.overflow = ''; }
@@ -908,7 +912,7 @@ async function viewMe(){
   const paintCard = () => {
     $('#pfAv').innerHTML = profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
     $('#pcName').textContent = displayName();
-    $('#pcChips').innerHTML = (profile.ride ? `<span class="chip">${rideLabel(profile.ride)}</span>` : '') + (profile.base ? `<span class="chip">${esc(profile.base)}</span>` : '') + (!profile.ride ? `<button type="button" class="chip add" data-edit2>${L('选单板 / 双板', 'Snowboard or ski?')}</button>` : '');
+    $('#pcChips').innerHTML = (profile.ride ? `<span class="chip">${rideLabel(profile.ride)}</span>` : '') + (profile.level ? `<span class="chip">${levelLabel(profile.level)}</span>` : '') + (profile.base ? `<span class="chip">${esc(profile.base)}</span>` : '') + (!profile.ride ? `<button type="button" class="chip add" data-edit2>${L('选单板 / 双板', 'Snowboard or ski?')}</button>` : '');
     const c2 = $('[data-edit2]'); if (c2) c2.onclick = () => editProfile();
     const days = n => L(' 天', n === 1 ? ' day' : ' days');
     $('#pcRec').innerHTML = `<span><b>${rec.in}</b>${L('已收', 'Borrowed')}</span>${rec.has ? `<span><b>${rec.out}</b>${L('已出', 'Lent out')}</span>` : ''}`;
@@ -921,13 +925,14 @@ async function viewMe(){
 
   // ---- 编辑资料 ----
   const editProfile = () => {
-    let avatar = profile.avatar || '', ski = profile.ride === 'ski' || profile.ride === 'both', sb = profile.ride === 'snowboard' || profile.ride === 'both';
+    let avatar = profile.avatar || '', ski = profile.ride === 'ski' || profile.ride === 'both', sb = profile.ride === 'snowboard' || profile.ride === 'both', level = profile.level || '';
     const sh = openSheet(L('编辑资料', 'Edit profile'), '', `
       <div class="ed-top"><div><div class="pf-av" id="edAv"></div></div>
         <div style="flex:1;min-width:0"><div class="field" style="margin:0"><label for="pfName">${L('你的名字', 'Your name')}</label><input type="text" id="pfName" maxlength="30" value="${esc(displayName())}"></div></div></div>
       <div class="chips" style="margin-top:10px"><label class="softbtn sm" style="cursor:pointer">${L('换头像', 'New photo')}<input type="file" id="pfFile" accept="image/*" hidden></label>
         <button type="button" class="linkbtn" id="pfClear">${L('用回字母', 'Back to my initial')}</button></div>
       <div class="field"><label>${L('你滑什么？', 'What do you ride?')}</label><div class="opts">${optHTML('data-r', 'snowboard', L('单板', 'Snowboard'), sb)}${optHTML('data-r', 'ski', L('双板', 'Ski'), ski)}</div><span class="hint">${L('两个都滑就都选。', 'Pick both if both are true.')}</span></div>
+      <div class="field"><label>${L('段位（选填）', 'Rank (optional)')}</label><div class="chips">${LEVELS.map(x => `<button type="button" class="pill ${level===x[0]?'on':''}" data-lv="${x[0]}">${L(x[1], x[2])}</button>`).join('')}</div></div>
       <div class="field"><label for="pfBase">${L('常驻城市和 zip code（选填）', 'Home city and zip code (optional)')}</label><input type="text" id="pfBase" maxlength="60" value="${esc(profile.base || '')}">
         <span class="hint">${L('只有你自己能看到。发布雪卡时会帮你填好交接地点。', 'Only you can see it. It fills in the handoff place when you post a pass.')}</span></div>
       <button class="btn dark block" id="pfSave" hidden>${L('保存', 'Save')}</button><div class="err" id="pfErr"></div>`);
@@ -936,9 +941,11 @@ async function viewMe(){
     const paint = () => { $('#edAv', sh).innerHTML = avatar ? `<img src="${esc(avatar)}" alt="">` : esc(([...(nameEl.value.trim() || displayName())][0] || '?').toUpperCase());
       $('#pfClear', sh).hidden = !avatar;
       sh.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === 'ski' ? ski : sb));
-      saveBtn.hidden = nameEl.value.trim() === displayName() && rideVal() === (profile.ride || '') && baseEl.value.trim() === (profile.base || ''); };
+      saveBtn.hidden = nameEl.value.trim() === displayName() && rideVal() === (profile.ride || '') && level === (profile.level || '') && baseEl.value.trim() === (profile.base || '');
+      sh.querySelectorAll('[data-lv]').forEach(b => b.classList.toggle('on', b.dataset.lv === level)); };
     paint(); nameEl.oninput = baseEl.oninput = paint;
     sh.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (b.dataset.r === 'ski') ski = !ski; else sb = !sb; paint(); });
+    sh.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { level = level === b.dataset.lv ? '' : b.dataset.lv; paint(); });
     // 头像换了直接存，不用再点保存
     const saveAvatar = async () => { err.textContent = '';
       try { await api.saveProfile(displayName(), avatar, profile.ride || '', profile.base || ''); setProfile({ ...profile, name:displayName(), avatar }); toast(L('头像已更新', 'Picture updated')); }
@@ -949,7 +956,7 @@ async function viewMe(){
     $('#pfClear', sh).onclick = () => { avatar = ''; saveAvatar(); };
     saveBtn.onclick = async () => { const name = nameEl.value.trim();
       if (!name) return err.textContent = L('名字不能空着', 'Name cannot be empty');
-      try { await api.saveProfile(name, avatar, rideVal(), baseEl.value.trim()); setProfile({ ...profile, name, avatar, ride:rideVal(), base:baseEl.value.trim() }); toast(L('已保存', 'Saved')); paintCard(); closeSheet(); }
+      try { await api.saveProfile(name, avatar, rideVal(), baseEl.value.trim()); if (level !== (profile.level || '')) await api.setLevel(level); setProfile({ ...profile, name, avatar, ride:rideVal(), base:baseEl.value.trim(), level }); toast(L('已保存', 'Saved')); paintCard(); closeSheet(); }
       catch (ex) { err.textContent = emsg(ex.message); } };
   };
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = editProfile);
@@ -1005,7 +1012,7 @@ const POLICY = () => L([
   ['', ['这一页说清楚 BeforeItMelts 存了什么、谁能看到、数据去了哪里、怎么删掉。']],
   ['我们存什么', [
     '账户：你的邮箱。用 Google 登录时，Google 会把你的名字、邮箱和头像给我们，我们拿不到你的 Google 密码。',
-    '个人资料：你填的名字、上传的头像、单板还是双板、常驻城市和 zip code（选填）。头像会被裁成小图，照片里的位置信息不会保留。',
+    '个人资料：你填的名字、上传的头像、单板还是双板、段位、常驻城市和 zip code（选填）。头像会被裁成小图，照片里的位置信息不会保留。',
     ...(AI_ON ? ['AI 助手钥匙：我们只存一份打乱后的指纹，存不下钥匙本身。'] : []),
     '你发布的卡：卡种、称呼、联系方式（微信、Instagram、小红书）、价格、交接城市和 zip code、备注、可租日期。',
     '预约：你约了哪几天、给对方留的话。',
