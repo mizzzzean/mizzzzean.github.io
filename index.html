@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2A20">
+<title>ZZ的雪卡</title>
+<meta name="description" content="ZZ 的两张 Ikon Full Pass，看看哪天 available。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* 单列手机页：墨绿顶部，雪白底，橙色只给按钮；每张卡是一张缆车票 */
+:root{
+  --bg:#F2F4F1; --card:#FFFFFF; --ink:#0F2A20; --muted:#5E6B65; --faint:#98A39E; --line:#DCE2DE; --soft:#E9EDEA;
+  --band:#0F2A20; --band-ink:#F2F4F1; --band-muted:#9FB3A9; --band-tile:rgba(242,244,241,.08);
+  --orange:#FF5A1F; --orange-ink:#FFFFFF; --ok:#1E8A4B; --ok-soft:#DEF1E4;
+  --display:"Archivo",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1411; --card:#13201B; --ink:#E6EEE9; --muted:#94A49C; --faint:#5F6F68; --line:#22342D; --soft:#1A2A24;
+    --band:#07110D; --band-ink:#E6EEE9; --band-muted:#7E948A; --band-tile:rgba(230,238,233,.07);
+    --orange:#FF6B33; --orange-ink:#FFFFFF; --ok:#5BC98A; --ok-soft:#163323; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1411; --card:#13201B; --ink:#E6EEE9; --muted:#94A49C; --faint:#5F6F68; --line:#22342D; --soft:#1A2A24;
+  --band:#07110D; --band-ink:#E6EEE9; --band-muted:#7E948A; --band-tile:rgba(230,238,233,.07);
+  --orange:#FF6B33; --orange-ink:#FFFFFF; --ok:#5BC98A; --ok-soft:#163323; color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--display)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.app{max-width:460px;margin:0 auto;padding:0 max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px))}
+.band{background:var(--band);color:var(--band-ink);margin:calc(-1 * env(safe-area-inset-top, 0px)) calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px))}
+.word{font-weight:900;font-stretch:125%;font-size:16px;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px}
+.word::before{content:"";width:9px;height:9px;background:var(--orange);transform:rotate(45deg)}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--band-muted);margin-top:22px}
+h1{font-size:32px;line-height:1.15;font-weight:900;margin:14px 0 4px;text-wrap:balance}
+.sub{color:var(--band-muted);font-size:14px;margin:0}
+.wk{margin-top:16px}
+.wk-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.wk-head b{font-family:var(--mono);font-weight:500;font-size:14px;letter-spacing:.04em}
+.wk-head button{border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--band-ink);width:36px;height:32px;border-radius:8px;font-size:18px;font-weight:800;cursor:pointer}
+.wk-head button:disabled{opacity:.25;cursor:default}
+.wk-key{margin:8px 0 0;font-size:11.5px;color:var(--band-muted)}
+.wkgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dt{border:0;border-radius:8px;background:var(--band-tile);color:var(--band-ink);padding:6px 0 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.dt small{font-size:11px;color:var(--band-muted)}
+.dt b{font-family:var(--mono);font-size:18px;line-height:1.15;font-weight:500}
+.dt i{font-style:normal;font-size:10px;color:var(--band-muted);white-space:nowrap}
+.dt.full i{color:var(--orange)}
+.dt.past{opacity:.3;cursor:default}
+.dt.on{background:var(--orange);color:var(--orange-ink)}
+.dt.on small,.dt.on i{color:var(--orange-ink);opacity:.9}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 4px;gap:10px}
+.head b{font-size:17px;font-weight:900}
+.head span{font-size:12px;color:var(--muted)}
+.tk{position:relative;display:grid;grid-template-columns:1fr 92px;background:var(--card);border-radius:12px;margin:10px 0;border:1px solid var(--line)}
+.tk::before,.tk::after{content:"";position:absolute;right:83px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.tk::before{top:-10px;clip-path:inset(50% 0 0 0)}
+.tk::after{bottom:-10px;clip-path:inset(0 0 50% 0)}
+.tk.off{opacity:.45}
+.main{padding:14px 12px 14px 14px;min-width:0}
+.stub{border-left:2px dashed var(--line);padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.brand{display:inline-block;font-weight:900;font-stretch:125%;font-size:10.5px;letter-spacing:.12em;border:1.5px solid var(--ink);border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:3px}
+.prod{font-weight:900;font-size:22px}
+.who{font-size:13px;color:var(--muted);margin-top:2px}
+.state{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:800;border-radius:4px;padding:2px 8px;background:var(--ok-soft);color:var(--ok)}
+.state.no{background:var(--soft);color:var(--muted)}
+.days{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.7}
+.days b{color:var(--ink);font-weight:500;background:var(--ok-soft);border-radius:3px;padding:0 3px}
+.p{font-family:var(--mono);font-size:24px;font-weight:500;line-height:1}
+.pu{font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+.sec{background:var(--card);border-radius:12px;border:1px solid var(--line);padding:16px;margin:14px 0}
+.sec h3{margin:0 0 10px;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.c{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.c:last-of-type{border-bottom:0}
+.c b{font-family:var(--mono);font-weight:500;word-break:break-all}
+.btn{border:1px solid var(--ink);border-radius:8px;padding:6px 12px;font-weight:800;font-size:13px;cursor:pointer;background:transparent}
+.tip{border-left:3px solid var(--orange);padding:4px 0 4px 10px;font-size:13px;margin-top:10px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:800;font-size:14px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"  ＋";color:var(--orange)}
+details[open] summary::after{content:"  －"}
+.rg{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);margin:14px 0 6px}
+.rs{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;font-weight:600}
+.rs span{white-space:nowrap}
+.mk{display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:1px}
+.mk.u{background:var(--ok);border-radius:50%}
+.mk.l{background:var(--ink);transform:rotate(45deg)}
+.hint{font-size:12.5px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:28px 12px}
+.rules{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+.rules .must{display:grid;gap:6px;font-size:14.5px;font-weight:800}
+.rules .must div::before{content:"";display:inline-block;width:7px;height:7px;background:var(--orange);transform:rotate(45deg);margin-right:9px;vertical-align:2px}
+.rules details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.pg{margin-top:12px}
+.pg h4{margin:0 0 4px;font-size:13.5px;font-weight:900}
+.pg p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.7}
+.pg b{color:var(--ink);font-family:var(--mono);font-weight:500}
+footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.65}
+footer p{margin:0 0 8px}
+.fun{border:1.5px dashed var(--ink);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink);margin-bottom:16px}
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion: reduce){ .toast{transition:none} }
+</style>
+</head>
+<body>
+<!--
+  ===== 雪卡数据：Claude 按 ZZ 的要求修改这一段 =====
+  默认每天都可以租。unavailable 里写不可以的日期（YYYY-MM-DD），租出去或自己要用的日子都加进去。
+  价格：周一到周五 weekday，周六周日 weekend。
+-->
+<script id="data" type="application/json">
+{
+  "price": {
+    "weekday": 35,
+    "weekend": 40,
+    "currency": "USD"
+  },
+  "wechat": "Mizzzzzean_",
+  "passes": [
+    {
+      "label": "男卡",
+      "unavailable": [
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07"
+      ]
+    },
+    {
+      "label": "女卡",
+      "unavailable": [
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25",
+        "2026-12-27",
+        "2027-01-02"
+      ]
+    }
+  ]
+}
+</script>
+
+<div class="app">
+  <header class="band">
+    <h1>ZZ的雪卡</h1>
+    <p class="sub">Ikon Full Pass · 男卡 / 女卡</p>
+    <div class="wk"><div class="wk-head"><button id="prev" aria-label="上一周">‹</button><b id="wkl"></b><button id="next" aria-label="下一周">›</button></div><div class="wkgrid" id="strip" aria-label="选日期"></div></div>
+    <p class="wk-key">格子下面写的是当天 available 的卡：男 / 女</p>
+  </header>
+
+  <div class="head"><b id="lh"></b><span id="ph"></span></div>
+  <div id="list"></div>
+
+  <section class="rules">
+    <div class="must"><div>不出 sq/alpental</div><div>押金 $10，拿到卡后补剩下部分即可</div></div>
+    <details><summary>更多价格和规则</summary>
+      <div class="pg"><h4>Ikon Full</h4><p>西雅图 UW 98105 自取</p></div>
+      <div class="pg"><h4>cm</h4><p>周末 <b>$40</b> / 天，周中 <b>$35</b> / 天<br>前一天取，当天晚上归还</p></div>
+      <div class="pg"><h4>cm package</h4><p><b>$105</b> / 3 天，<b>$220</b> / 7 天<br>4–6 天每天 <b>+$30</b><br>前一天取，当天晚上归还</p></div>
+      <div class="pg"><h4>外滑 unlimited 雪场</h4><p>同 package<br>limited 雪场会酌情加一点<br>支持前一天取，结束的第二天还</p></div>
+    </details>
+  </section>
+
+  <section class="sec"><h3>微信</h3><div id="contact"></div>
+    <div class="tip">加微信请备注「租雪卡」，说想租哪天、男卡还是女卡。</div></section>
+
+  <footer>
+    <div class="fun">不许举报我，举报我的一辈子滑不到粉雪 + 刻滑摸不到地 + 公园平花出不了活，到了雪场发现装备没带全。<br>祝您滑雪不受伤</div>
+    <p><b>免责声明</b></p>
+    <p>本页面仅展示个人雪卡的 availability 信息，不构成任何承诺或担保。</p>
+    <p>Ikon Pass 是实名个人卡，官方条款禁止转借、出租或转让。使用他人雪卡可能导致雪卡被没收、账户被封，甚至承担法律责任。联系或租用即表示你了解这些风险，相关后果由你自行承担。</p>
+    <p>本页面与 Alterra Mountain Company 及任何雪场无关。</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const WD = ['日','一','二','三','四','五','六'];
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = s => document.querySelector(s);
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600); }
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); toast('已复制'); }
+  catch { const i = document.createElement('textarea'); i.value = text; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); toast('已复制'); } catch { toast('请长按手动复制'); } i.remove(); }
+}
+const now = new Date();
+const todayS = ymd(now);
+const monday = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const firstWeek = monday(now);
+const MAXW = 20;
+let wk = 0;
+const isWeekend = d => [0, 6].includes(parse(d).getDay());
+const priceOf = d => isWeekend(d) ? DATA.price.weekend : DATA.price.weekday;
+const free = (p, d) => !p.unavailable.includes(d);
+let sel = todayS;
+
+function render(){
+  const start = new Date(firstWeek); start.setDate(start.getDate() + wk * 7);
+  const week = Array.from({ length: 7 }, (_, i) => ymd(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)));
+  const md = d => { const x = parse(d); return `${x.getMonth()+1}/${x.getDate()}`; };
+  $('#wkl').textContent = wk === 0 ? `本周 ${md(week[0])}–${md(week[6])}` : wk === 1 ? `下周 ${md(week[0])}–${md(week[6])}` : `${md(week[0])}–${md(week[6])}`;
+  $('#prev').disabled = wk === 0; $('#next').disabled = wk >= MAXW;
+  $('#strip').innerHTML = week.map(d => {
+    const x = parse(d); const past = d < todayS; const open = DATA.passes.filter(p => free(p, d));
+    const tag = past ? '' : open.length ? open.map(p => p.label[0]).join(' ') : '—';
+    const top = d === todayS ? '今天' : '周' + WD[x.getDay()];
+    return `<button class="dt ${sel===d?'on':''} ${past?'past':''} ${!past && !open.length?'full':''}" data-d="${d}" ${past?'disabled':''}><small>${top}</small><b>${x.getDate()}</b><i>${tag || '&nbsp;'}</i></button>`;
+  }).join('');
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { sel = b.dataset.d; render(); });
+  const x = parse(sel);
+  $('#lh').textContent = `${x.getMonth()+1}月${x.getDate()}日 周${WD[x.getDay()]}`;
+  $('#ph').textContent = isWeekend(sel) ? '周末价' : '周中价';
+  $('#list').innerHTML = DATA.passes.map(p => { const ok = free(p, sel);
+    return `<article class="tk ${ok ? '' : 'off'}">
+      <div class="main"><div class="prod">${esc(p.label)}</div><div class="who">Ikon Full Pass</div>
+        <span class="state ${ok ? '' : 'no'}">${ok ? 'Available' : 'Not available'}</span></div>
+      <div class="stub"><div class="p">$${priceOf(sel)}</div><div class="pu">${esc(DATA.price.currency)} / 天</div></div>
+    </article>`; }).join('');
+}
+$('#contact').innerHTML = `<div class="c"><b>${esc(DATA.wechat)}</b><button class="btn" data-copy="${esc(DATA.wechat)}">复制</button></div>`;
+$('[data-copy]').onclick = e => copy(e.currentTarget.dataset.copy);
+function weekStart(n){ const x = new Date(firstWeek); x.setDate(x.getDate() + n * 7); return ymd(x); }
+$('#prev').onclick = () => { if (wk > 0) { wk--; sel = wk === 0 ? todayS : weekStart(wk); render(); } };
+$('#next').onclick = () => { if (wk < MAXW) { wk++; sel = weekStart(wk); render(); } };
+render();
+</script>
+</body>
+</html>
