@@ -382,7 +382,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208144618';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208145110';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -855,7 +855,7 @@ function shrinkImage(file){
 }
 const tomorrowStr = () => { const t = new Date(); return ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)); };
 const PENCIL = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5 4 20z"/></svg>`;
-const rideLabel = r => ({ snowboard:L('单板', 'Snowboard'), ski:L('双板', 'Ski'), both:L('单板 + 双板', 'Ski + snowboard') })[r] || '';
+const rideLabel = r => ({ snowboard:L('单板', 'Snowboard'), ski:L('双板', 'Ski'), both:L('单板 + 双板', 'Snowboard + ski') })[r] || '';
 // 从底部弹出来的面板
 function closeSheet(){ document.querySelectorAll('.sheet-bg').forEach(x => x.remove()); document.body.style.overflow = ''; }
 function openSheet(title, sub, inner){
@@ -908,7 +908,7 @@ async function viewMe(){
   const paintCard = () => {
     $('#pfAv').innerHTML = profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
     $('#pcName').textContent = displayName();
-    $('#pcChips').innerHTML = (profile.ride ? `<span class="chip">${rideLabel(profile.ride)}</span>` : '') + (profile.base ? `<span class="chip">${esc(profile.base)}</span>` : '') + (!profile.ride ? `<button type="button" class="chip add" data-edit2>${L('选单板 / 双板', 'Ski or snowboard?')}</button>` : '');
+    $('#pcChips').innerHTML = (profile.ride ? `<span class="chip">${rideLabel(profile.ride)}</span>` : '') + (profile.base ? `<span class="chip">${esc(profile.base)}</span>` : '') + (!profile.ride ? `<button type="button" class="chip add" data-edit2>${L('选单板 / 双板', 'Snowboard or ski?')}</button>` : '');
     const c2 = $('[data-edit2]'); if (c2) c2.onclick = () => editProfile();
     const days = n => L(' 天', n === 1 ? ' day' : ' days');
     $('#pcRec').innerHTML = `<span><b>${rec.in}</b>${L('已收', 'Borrowed')}</span>${rec.has ? `<span><b>${rec.out}</b>${L('已出', 'Lent out')}</span>` : ''}`;
@@ -927,7 +927,7 @@ async function viewMe(){
         <div style="flex:1;min-width:0"><div class="field" style="margin:0"><label for="pfName">${L('你的名字', 'Your name')}</label><input type="text" id="pfName" maxlength="30" value="${esc(displayName())}"></div></div></div>
       <div class="chips" style="margin-top:10px"><label class="softbtn sm" style="cursor:pointer">${L('换头像', 'New photo')}<input type="file" id="pfFile" accept="image/*" hidden></label>
         <button type="button" class="linkbtn" id="pfClear">${L('用回字母', 'Back to my initial')}</button></div>
-      <div class="field"><label>${L('你滑什么？', 'What do you ride?')}</label><div class="opts">${optHTML('data-r', 'ski', L('双板', 'Ski'), ski)}${optHTML('data-r', 'snowboard', L('单板', 'Snowboard'), sb)}</div><span class="hint">${L('两个都滑就都选。', 'Pick both if both are true.')}</span></div>
+      <div class="field"><label>${L('你滑什么？', 'What do you ride?')}</label><div class="opts">${optHTML('data-r', 'snowboard', L('单板', 'Snowboard'), sb)}${optHTML('data-r', 'ski', L('双板', 'Ski'), ski)}</div><span class="hint">${L('两个都滑就都选。', 'Pick both if both are true.')}</span></div>
       <div class="field"><label for="pfBase">${L('常驻城市和 zip code（选填）', 'Home city and zip code (optional)')}</label><input type="text" id="pfBase" maxlength="60" value="${esc(profile.base || '')}">
         <span class="hint">${L('只有你自己能看到。发布雪卡时会帮你填好交接地点。', 'Only you can see it. It fills in the handoff place when you post a pass.')}</span></div>
       <button class="btn dark block" id="pfSave" hidden>${L('保存', 'Save')}</button><div class="err" id="pfErr"></div>`);
