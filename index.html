@@ -391,7 +391,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208175216';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208175413';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -962,7 +962,7 @@ async function viewMe(){
         <button type="button" class="linkbtn" id="pfClear">${L('用回字母', 'Back to my initial')}</button></div>
       <div class="field"><label>${L('你滑什么？', 'What do you ride?')}</label><div class="opts">${optHTML('data-r', 'snowboard', L('单板', 'Snowboard'), sb)}${optHTML('data-r', 'ski', L('双板', 'Ski'), ski)}</div><span class="hint">${L('两个都滑就都选。', 'Pick both if both are true.')}</span></div>
       <div class="field"><label>${L('段位（选填）', 'Rank (optional)')}</label><div class="chips">${LEVELS.map(x => `<button type="button" class="pill ${level===x[0]?'on':''}" data-lv="${x[0]}">${L(x[1], x[2])}</button>`).join('')}</div></div>
-      <div class="field"><label for="pfBase">${L('常驻城市和 zip code（选填）', 'Home city and zip code (optional)')}</label><input type="text" id="pfBase" maxlength="60" value="${esc(profile.base || '')}">
+      <div class="field"><label for="pfBase">${L('常驻地区/邮编（选填）', 'Home area / zip code (optional)')}</label><input type="text" id="pfBase" maxlength="60" value="${esc(profile.base || '')}">
         <span class="hint">${L('只有你自己能看到。发布雪卡时会帮你填好交接地点。', 'Only you can see it. It fills in the handoff place when you post a pass.')}</span></div>
       <button class="btn dark block" id="pfSave" hidden>${L('保存', 'Save')}</button><div class="err" id="pfErr"></div>`);
     const nameEl = $('#pfName', sh), baseEl = $('#pfBase', sh), saveBtn = $('#pfSave', sh), err = $('#pfErr', sh);
