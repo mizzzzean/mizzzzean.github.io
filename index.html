@@ -381,7 +381,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208143818';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208144139';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -650,6 +650,8 @@ function setBar(which){
   $('#barSlot').innerHTML = which ? `<a class="fab" href="#/new" aria-label="${L('发布雪卡', 'Post a pass')}">＋</a>` : '';
 }
 const prodLabel = p => (lang === 'zh' && PROD_ZH[p]) || p;
+const SHORT = { 'Snoqualmie + Alpental':['含 Alpental', '+ Alpental'], 'Snoqualmie, no Alpental':['不含 Alpental', 'No Alpental'] };
+const shortName = l => { const p = l.pass_product || ''; if (SHORT[p]) return L(...SHORT[p]); const b = BRAND[l.pass_brand] || ''; return (p.toLowerCase().startsWith(b.toLowerCase() + ' ') ? p.slice(b.length + 1) : p) || b; };   // 前面已经有品牌方块，名字里不再重复品牌
 const GEN = g => g === 'm' ? L('男', 'Men') : g === 'f' ? L('女', 'Women') : '';
 const genBadge = l => l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '';
 const brandName = l => prodLabel(l.pass_product) || BRAND[l.pass_brand];
@@ -778,7 +780,7 @@ function cardHTML(l){
   const hasPrice = l.price != null && l.price !== '';
   return `<article class="tk">
     <div class="tk-main">
-      <div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(brandName(l))}</span>${genBadge(l)}</div>
+      <div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(shortName(l))}</span>${genBadge(l)}</div>
       ${l.notes ? `<div class="note">${esc(l.notes)}</div>` : ''}
       ${guest ? `<div class="days">${L('登录后看可租日期', 'Sign in to see open dates')}</div>` : `<div class="days">${L('可租', 'Open')} ${av.map(d => d === filters.date ? `<b>${md(d)}</b>` : md(d)).join(' ')}</div>`}
       ${guest ? '' : `<div class="who"><b>${esc(l.nickname)}</b>${l.city ? ` · ${esc(l.city)}` : ''}</div>`}
@@ -834,7 +836,7 @@ function mineListHTML(mine){
   return mine.length ? mine.map(l => { const days = l.days || [];
     const av = days.filter(d => d.status === 'available' && d.day >= t).length, pe = days.filter(d => d.status === 'pending').length, bo = days.filter(d => d.status === 'booked').length;
     return `<div class="card" data-editpass="${esc(l.id)}" role="button" tabindex="0" style="cursor:pointer">
-      <div class="row1"><div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(brandName(l))}</span>${genBadge(l)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''}</div><span class="btn sm">${L('编辑', 'Edit')}</span></div>
+      <div class="row1"><div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(shortName(l))}</span>${genBadge(l)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''}</div><span class="btn sm">${L('编辑', 'Edit')}</span></div>
       <div class="mine-name">${esc(l.nickname || '')}</div>
       <div class="mine-stats"><span>${L('未来可租', 'Open days')} <b>${av}</b>${L(' 天', '')}</span>${pe ? `<span class="badge p">${L(`${pe} 天等你同意`, `${pe} waiting for your yes`)}</span>` : ''}${bo ? `<span>${L('已预约', 'Booked')} <b>${bo}</b>${L(' 天', '')}</span>` : ''}</div></div>`; }).join('')
     : `<div class="card" style="text-align:center"><div class="title">${L('还没发布过雪卡', 'No passes posted yet')}</div><p class="sub" style="margin:6px 0 14px">${L('发布一张，挂出你不滑的日子。', 'Post one and mark the days you are not riding.')}</p><a class="btn or" href="#/new">${L('＋ 发布雪卡', '＋ Post a pass')}</a></div>`;
@@ -1241,7 +1243,7 @@ async function viewAdmin(sub){
   app.innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('后台', 'Admin')}</h1><p class="sub">${L(`共 ${all.length} 张，${active} 张展示中。`, `${all.length} passes, ${active} showing.`)}</p>`) + `
     <div class="chips" style="margin-top:12px"><a class="btn or" href="#/admin/new">${L('＋ 代发一张', '＋ Post for someone')}</a><button class="btn" id="logoutAdmin">${L('退出后台', 'Leave admin')}</button></div>
     ${all.map(l => `<a class="card" href="#/admin/edit/${esc(l.id)}" style="display:block;text-decoration:none">
-        <div class="row1"><div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(brandName(l))}</span>${genBadge(l)}<div class="kicker">${esc(l.nickname)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''} ${l.created_by === 'admin' ? `<span class="badge w">${L('代发', 'By admin')}</span>` : ''}</div></div><span class="btn sm">${L('编辑', 'Edit')}</span></div>
+        <div class="row1"><div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(shortName(l))}</span>${genBadge(l)}<div class="kicker">${esc(l.nickname)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''} ${l.created_by === 'admin' ? `<span class="badge w">${L('代发', 'By admin')}</span>` : ''}</div></div><span class="btn sm">${L('编辑', 'Edit')}</span></div>
         <div class="meta">${contacts().filter(([k]) => l[k]).map(([k, n]) => `${n} ${esc(l[k])}`).join(' · ')}</div>
         <div class="mine-stats"><span>${L('可租', 'Open days')} <b>${(l.days || []).filter(d => d.status === 'available' && d.day >= t).length}</b>${L(' 天', '')}</span></div></a>`).join('') || `<div class="empty">${L('还没有雪卡', 'No passes yet')}</div>`}`;
   bindTop();
