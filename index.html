@@ -388,7 +388,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208152537';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208154653';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -1109,7 +1109,6 @@ function formHTML(l, mode){
     <section class="sec"><h3>${L('03 · 价格和交接', '03 · Price and handoff')}</h3>
       <div class="two"><input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="${L('每天价格，不填=私聊', 'Price per day, blank = ask')}" value="${l.price ?? ''}">
       <select name="currency" id="currency" class="inp"><option ${l.currency==='USD'?'selected':''}>USD</option><option ${l.currency==='RMB'?'selected':''}>RMB</option></select></div>
-      <div class="field" style="margin-top:10px"><input type="number" name="price_weekend" id="price_weekend" min="0" step="1" inputmode="numeric" placeholder="${L('周六周日每天价格，不填=和平时一样', 'Sat and Sun price per day, blank = same')}" value="${l.price_weekend ?? ''}"></div>
       <div class="field"><label for="city">${L('交接城市和 zip code', 'Handoff city and zip code')}</label><input type="text" id="city" name="city" maxlength="60" placeholder="" value="${esc(l.city)}"></div>
       <details class="more" style="margin-top:14px" ${l.notes ? 'open' : ''}><summary>${L('备注（选填）', 'Notes (optional)')}</summary>
         <div class="field" style="margin-bottom:0"><textarea id="notes" name="notes" maxlength="500" placeholder="${L('交接方式、取还卡时间、押金要求…', 'Handoff, pickup and return times, deposit…')}">${esc(l.notes)}</textarea></div>
@@ -1190,15 +1189,13 @@ function bindForm(root, l, mode, onSubmit){
     if (!st.gender) { err.textContent = L('选一下男还是女', 'Pick men or women'); $('#genChips', root).scrollIntoView({ block:'center' }); return; }
     const data = { pass_brand:st.brand, pass_product:st.product, gender:st.gender, resorts:[],
       city:f.city.value.trim(), nickname:f.nickname.value.trim(), wechat:f.wechat.value.trim(), instagram:f.instagram.value.trim(), xhs:f.xhs.value.trim(),
-      price:f.price.value.trim(), price_weekend:f.price_weekend.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
+      price:f.price.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
     const t = todayStr();
     const days = [...st.days.values()].filter(d => d.day >= t).map(d => ({ day:d.day, status:'available', renter:'', price:null, deposit:false, deposit_amount:null, deposit_back:false, note:'' }));
     const fail = m => { err.textContent = emsg(m); err.scrollIntoView({ behavior:'smooth', block:'center' }); };
     if (!data.nickname) return fail('请填写称呼');
     if (!data.wechat && !data.instagram && !data.xhs) return fail('微信、Instagram、小红书至少填一个');
     if (data.price && !(Number(data.price) >= 0)) return fail('金额请填数字');
-    if (data.price_weekend && !(Number(data.price_weekend) >= 0)) return fail('金额请填数字');
-    if (data.price_weekend && !data.price) return fail(L('先填平时的价格，再填周末价', 'Fill in the regular price before the weekend price'));
     if (isNew && !days.length) return fail(L('请在日历上至少点一天可租的日子', 'Tap at least one open day on the calendar'));
     const ag = $('#agree', root); if (ag && !ag.checked) return fail(L('请先勾选同意隐私政策和免责声明', 'Please tick the box to agree first'));
     const btn = $('button[type=submit]', f); btn.disabled = true; btn.textContent = L('保存中…', 'Saving…');
