@@ -377,15 +377,17 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208135839';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208140059';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 
 /* ================= 卡种和语言 ================= */
 const PRODUCTS = {
   ikon: ['Ikon Full Pass', 'Ikon Base Pass'],
   epic: ['Epic Pass', 'Epic Local Pass'],
+  summit: ['Snoqualmie + Alpental', 'Snoqualmie, no Alpental'],
 };
-const BRAND = { epic:'Epic', ikon:'Ikon' };
+const PROD_ZH = { 'Snoqualmie + Alpental':'Snoqualmie 含 Alpental', 'Snoqualmie, no Alpental':'Snoqualmie 不含 Alpental' };
+const BRAND = { epic:'Epic', ikon:'Ikon', summit:'Summit' };
 let lang = (() => { try { return localStorage.getItem('bim_lang') === 'en' ? 'en' : 'zh'; } catch { return 'zh'; } })();
 const L = (zh, en) => lang === 'en' ? en : zh;
 function setLang(v){ lang = v; try { localStorage.setItem('bim_lang', v); } catch {} route(); }
@@ -641,7 +643,8 @@ function setBar(which){
   $('#app').classList.toggle('nobar', !which);
   $('#barSlot').innerHTML = which ? `<a class="fab" href="#/new" aria-label="${L('发布雪卡', 'Post a pass')}">＋</a>` : '';
 }
-const brandName = l => l.pass_product || BRAND[l.pass_brand];
+const prodLabel = p => (lang === 'zh' && PROD_ZH[p]) || p;
+const brandName = l => prodLabel(l.pass_product) || BRAND[l.pass_brand];
 
 /* ================= 登录页 ================= */
 const SLOGAN = () => L('嘘，山上下雪了', "Shh. It's snowing up there.");
@@ -724,7 +727,7 @@ function renderFind(){
   const t = todayStr();
   const base = cache.filter(l => filters.brand === 'all' || l.pass_brand === filters.brand);
   const tabs = () => {
-    $('#tabs').innerHTML = [['all', L('全部', 'All')],['ikon','IKON'],['epic','EPIC']].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}">${n}</button>`).join('');
+    $('#tabs').innerHTML = [['all', L('全部', 'All')],['ikon','IKON'],['epic','EPIC'],['summit','SUMMIT']].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}">${n}</button>`).join('');
     $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
   };
   const n张 = n => L(`${n} 张`, `${n}`);
@@ -972,7 +975,7 @@ async function viewMe(){
   } catch (e) { $('#outList').innerHTML = `<p class="hint">${esc(emsg(e.message))}</p>`; }
   try { const got = (await api.myBookings()).filter(b => b.status === 'booked').sort((a, b) => b.day.localeCompare(a.day));
     rec.in = got.length; $('#inCnt').textContent = nDays(got.length);
-    $('#inList').innerHTML = got.length ? `<div class="wcard">${got.map(b => row(b.day, b.pass_product || BRAND[b.pass_brand], `${esc(b.nickname)}${b.city ? ' · ' + esc(b.city) : ''}<br>${contacts().filter(([k]) => b[k]).map(([k, n]) => n + ' ' + esc(b[k])).join(' · ')}`)).join('')}</div>`
+    $('#inList').innerHTML = got.length ? `<div class="wcard">${got.map(b => row(b.day, brandName(b), `${esc(b.nickname)}${b.city ? ' · ' + esc(b.city) : ''}<br>${contacts().filter(([k]) => b[k]).map(([k, n]) => n + ' ' + esc(b[k])).join(' · ')}`)).join('')}</div>`
       : `<p class="hint">${L('还没有。双方确认好的日期会记在这里。', 'Nothing yet. Days both sides have confirmed are listed here.')}</p>`;
   } catch {}
   paintCard();
@@ -1057,7 +1060,7 @@ function formHTML(l, mode){
   const isNew = mode === 'new' || mode === 'admin-new';
   return `<form id="lf" novalidate>
     <section class="sec"><h3>${L('01 · 你的卡', '01 · Your pass')}</h3>
-      <div class="chips">${['ikon','epic'].map(b => `<button type="button" class="pill ${l.pass_brand===b?'on':''}" data-brand="${b}">${BRAND[b]}</button>`).join('')}</div>
+      <div class="chips">${['ikon','epic','summit'].map(b => `<button type="button" class="pill ${l.pass_brand===b?'on':''}" data-brand="${b}">${BRAND[b]}</button>`).join('')}</div>
       <div class="chips" id="prodChips" style="margin-top:8px"></div>
     </section>
     <section class="sec"><h3>${L('02 · 怎么联系你', '02 · How to reach you')}</h3>
@@ -1111,7 +1114,7 @@ function bindForm(root, l, mode, onSubmit){
 
   const drawProducts = () => {
     const opts = PRODUCTS[st.brand]; if (!opts.includes(st.product)) st.product = opts[0];
-    $('#prodChips', root).innerHTML = opts.map(p => `<button type="button" class="pill ${p===st.product?'on':''}" data-prod="${esc(p)}">${esc(p)}</button>`).join('');
+    $('#prodChips', root).innerHTML = opts.map(p => `<button type="button" class="pill ${p===st.product?'on':''}" data-prod="${esc(p)}">${esc(prodLabel(p))}</button>`).join('');
     $('#prodChips', root).querySelectorAll('[data-prod]').forEach(c => c.onclick = () => { st.product = c.dataset.prod; drawProducts(); });
   };
   f.querySelectorAll('[data-brand]').forEach(c => c.onclick = () => {
