@@ -321,12 +321,12 @@ a.go{display:block;text-align:center;text-decoration:none}
 .mine-name{font-weight:800;font-size:15px;margin-top:6px;word-break:break-word}
 .sheet.wide{max-width:620px}
 .sheet #lf{padding-bottom:0}
-.sheet .savebar{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom, 0px));margin:18px -20px calc(-24px - env(safe-area-inset-bottom, 0px));border-radius:0}
-.sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(10,20,16,.45);display:flex;align-items:flex-end;justify-content:center}
-.sheet{position:relative;width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:26px 20px calc(24px + env(safe-area-inset-bottom, 0px));animation:up .22s ease-out}
+.sheet .savebar{position:sticky;bottom:-24px;margin:18px -20px -24px;padding-bottom:10px;border-radius:0}
+.sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(10,20,16,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{position:relative;width:100%;max-width:560px;max-height:min(82vh, 82dvh);overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:24px;box-shadow:0 18px 50px rgba(10,20,16,.35);padding:26px 20px 24px;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion: reduce){ .sheet{animation:none} }
-.sheet .grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:40px;height:4px;border-radius:2px;background:var(--line)}
+.sheet .grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:40px;height:4px;border-radius:2px;background:var(--line);display:none}
 .sheet h2{margin:0;font-size:22px;font-weight:900;padding-right:44px}
 .sheet-x{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:0;background:var(--soft);cursor:pointer;font-size:14px}
 .sheet .field label{color:var(--muted)}
@@ -338,7 +338,6 @@ a.go{display:block;text-align:center;text-decoration:none}
 .opt.on{background:var(--band);border-color:var(--band);color:var(--band-ink)}
 .opt.on i{border-color:var(--band-ink);background:var(--band-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%230F2A20' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 .sheet input[type=date]{width:100%}
-@media (min-width:760px){ .sheet-bg{align-items:center} .sheet{border-radius:24px} }
 /* 一周一周的日期 */
 .wk{display:flex;align-items:center;justify-content:space-between;margin-top:14px;color:var(--band-ink)}
 .wk b{font-size:14px;font-weight:800}
@@ -375,7 +374,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208134552';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208135245';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 
 /* ================= 卡种和语言 ================= */
