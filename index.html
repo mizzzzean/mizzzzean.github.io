@@ -211,6 +211,7 @@ details.more[open] summary::after{content:"  －"}
 .rec .mid{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec .amt{text-align:right;font-family:var(--mono)}
 .badge{font-size:11px;font-weight:800;border-radius:4px;padding:1px 6px}
+.tk-stub .wk1{margin-bottom:3px;font-weight:800;color:var(--orange, #FF5A1F);white-space:nowrap}
 .tk-stub .wk2{margin-top:4px;font-weight:800;color:var(--ink);white-space:nowrap}
 .badge.gd{background:var(--soft);color:var(--ink);margin-left:6px;vertical-align:3px;white-space:nowrap}
 .gtabs{display:flex;gap:8px;margin-top:12px}
@@ -388,7 +389,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208154653';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208171846';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -799,7 +800,7 @@ function cardHTML(l){
       ${guest ? `<div class="days">${L('登录后看可租日期', 'Sign in to see open dates')}</div>` : `<div class="days">${wk === 0 ? L('本周可租', 'Open this week') : wk === 1 ? L('下周可租', 'Open next week') : L('当周可租', 'Open that week')} ${av.map(d => d === filters.date ? `<b>${wd(d)}</b>` : wd(d)).join(' ')}</div>`}
       ${guest ? '' : `<div class="who"><b>${esc(l.nickname)}</b>${l.city ? ` · ${esc(l.city)}` : ''}</div>`}
     </div>
-    <div class="tk-stub">${guest ? `<div><div class="pu" style="font-size:12px">${L('登录后<br>看价格', 'Sign in<br>for price')}</div></div><button class="go" data-login="1">${L('登录', 'Sign in')}</button></div><div class="cslot"></div></article>` : `<div>${hasPrice ? `<div class="p">${money(l, shown)}</div><div class="pu">${l.currency}${L(' / 天', ' / day')}</div>${wkend ? `<div class="pu wk2">${filters.date && isWeekend(filters.date) ? L('平时 ', 'Weekdays ') + money(l, l.price) : L('周末 ', 'Weekends ') + money(l, l.price_weekend)}</div>` : ''}` : `<div class="pu" style="font-size:12px">${L('价格<br>再聊', 'Price<br>to discuss')}</div>`}</div>
+    <div class="tk-stub">${guest ? `<div><div class="pu" style="font-size:12px">${L('登录后<br>看价格', 'Sign in<br>for price')}</div></div><button class="go" data-login="1">${L('登录', 'Sign in')}</button></div><div class="cslot"></div></article>` : `<div>${hasPrice ? `${wkend && !(filters.date && isWeekend(filters.date)) ? `<div class="pu wk1">${L('平日特惠', 'Weekday deal')}</div>` : ''}<div class="p">${money(l, shown)}</div><div class="pu">${l.currency}${L(' / 天', ' / day')}</div>${wkend ? `<div class="pu wk2">${filters.date && isWeekend(filters.date) ? L('平日特惠 ', 'Weekday deal ') + money(l, l.price) : L('周末 ', 'Weekends ') + money(l, l.price_weekend)}</div>` : ''}` : `<div class="pu" style="font-size:12px">${L('价格<br>再聊', 'Price<br>to discuss')}</div>`}</div>
       <div class="stub-btns">${l.is_mine ? '' : `<button class="go" data-book="${esc(l.id)}">${T_BOOK()}</button>`}${l.is_mine ? `<a class="go alt" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : ''}</div></div>
     <div class="cslot"></div></article>`}`;
 }
