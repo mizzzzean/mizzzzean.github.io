@@ -377,7 +377,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208140059';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208140240';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 
 /* ================= 卡种和语言 ================= */
@@ -387,7 +387,7 @@ const PRODUCTS = {
   summit: ['Snoqualmie + Alpental', 'Snoqualmie, no Alpental'],
 };
 const PROD_ZH = { 'Snoqualmie + Alpental':'Snoqualmie 含 Alpental', 'Snoqualmie, no Alpental':'Snoqualmie 不含 Alpental' };
-const BRAND = { epic:'Epic', ikon:'Ikon', summit:'Summit' };
+const BRAND = { epic:'Epic', ikon:'Ikon', summit:'SQ' };
 let lang = (() => { try { return localStorage.getItem('bim_lang') === 'en' ? 'en' : 'zh'; } catch { return 'zh'; } })();
 const L = (zh, en) => lang === 'en' ? en : zh;
 function setLang(v){ lang = v; try { localStorage.setItem('bim_lang', v); } catch {} route(); }
@@ -727,7 +727,7 @@ function renderFind(){
   const t = todayStr();
   const base = cache.filter(l => filters.brand === 'all' || l.pass_brand === filters.brand);
   const tabs = () => {
-    $('#tabs').innerHTML = [['all', L('全部', 'All')],['ikon','IKON'],['epic','EPIC'],['summit','SUMMIT']].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}">${n}</button>`).join('');
+    $('#tabs').innerHTML = [['all', L('全部', 'All')],['ikon','IKON'],['epic','EPIC'],['summit','SQ']].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}">${n}</button>`).join('');
     $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
   };
   const n张 = n => L(`${n} 张`, `${n}`);
@@ -935,7 +935,7 @@ async function viewMe(){
     $('#alList').querySelectorAll('[data-al]').forEach(b => b.onclick = async () => { try { await api.deleteAlert(b.dataset.al); drawAlerts(); } catch (ex) { toast(emsg(ex.message)); } }); };
   $('#alNew').onclick = () => { let brand = 'ikon';
     const sh = openSheet(L('有卡了告诉我', 'Tell me when a pass opens'), L('说说你想要什么。有合适的卡挂出来，就发邮件告诉你。', 'Say what you are looking for. When a pass fits, we email you.'), `
-      <div class="field"><label>${L('哪种卡', 'Which pass')}</label><div class="opts">${optHTML('data-b', 'ikon', 'Ikon', true)}${optHTML('data-b', 'epic', 'Epic', false)}</div></div>
+      <div class="field"><label>${L('哪种卡', 'Which pass')}</label><div class="opts" style="grid-template-columns:repeat(3,1fr)">${optHTML('data-b', 'ikon', 'Ikon', true)}${optHTML('data-b', 'epic', 'Epic', false)}${optHTML('data-b', 'summit', 'SQ', false)}</div></div>
       <div class="field"><label for="alDay">${L('哪一天', 'Which day')}</label><input type="date" id="alDay" min="${tomorrowStr()}" value="${tomorrowStr()}"></div>
       <button class="btn dark block" id="alGo">${L('保存提醒', 'Save alert')}</button><div class="err" id="alErr"></div>`);
     sh.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { brand = b.dataset.b; sh.querySelectorAll('[data-b]').forEach(x => x.classList.toggle('on', x === b)); });
