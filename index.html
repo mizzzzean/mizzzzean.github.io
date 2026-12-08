@@ -28,23 +28,9 @@
   --ok:#1E8A4B; --ok-soft:#DEF1E4; --danger:#C2261B;
   --display:"Archivo",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
   --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:light;   /* 电脑开着深色模式也一律用暖白底 */
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0B1411; --card:#13201B; --ink:#E6EEE9; --muted:#94A49C; --faint:#5F6F68;
-    --line:#22342D; --soft:#1A2A24;
-    --band:#07110D; --band-ink:#E6EEE9; --band-muted:#7E948A; --band-tile:rgba(230,238,233,.07);
-    --orange:#FF6B33; --orange-ink:#FFFFFF; --orange-soft:#3A1E12;
-    --ok:#5BC98A; --ok-soft:#163323; --danger:#F07167; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0B1411; --card:#13201B; --ink:#E6EEE9; --muted:#94A49C; --faint:#5F6F68;
-  --line:#22342D; --soft:#1A2A24;
-  --band:#07110D; --band-ink:#E6EEE9; --band-muted:#7E948A; --band-tile:rgba(230,238,233,.07);
-  --orange:#FF6B33; --orange-ink:#FFFFFF; --orange-soft:#3A1E12;
-  --ok:#5BC98A; --ok-soft:#163323; --danger:#F07167; color-scheme:dark;
-}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--display)}
 button,input,select,textarea{font:inherit;color:inherit}
