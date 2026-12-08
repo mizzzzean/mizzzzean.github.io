@@ -376,7 +376,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208135348';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208135533';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 
 /* ================= 卡种和语言 ================= */
@@ -837,7 +837,7 @@ const optHTML = (attr, val, label, on) => `<button type="button" class="opt ${on
 async function viewMe(){
   setBar(null);
   const app = $('#app');
-  const rec = { out:0, in:0 };
+  const rec = { out:0, in:0, has:false };
   app.innerHTML = band(`<div class="me-head"><a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('我', 'Me')}</h1></div>`) + `${demoNote()}
     <section class="pcard">${RIDGE}
       <div class="pc-row"><div class="pc-av"><div class="pf-av" id="pfAv"></div><button type="button" class="pc-edit" data-edit aria-label="${L('编辑资料', 'Edit profile')}">${PENCIL}</button></div>
@@ -850,7 +850,7 @@ async function viewMe(){
       <div id="list" class="pf-list"></div></section>
 
     <section class="ms"><div class="ms-h"><h2>${L('已收', 'Borrowed')}</h2><span id="inCnt"></span></div><div id="inList"></div></section>
-    <section class="ms"><div class="ms-h"><h2>${L('已出', 'Lent out')}</h2><span id="outCnt"></span></div><div id="outList"></div></section>
+    <section class="ms" id="outSec" hidden><div class="ms-h"><h2>${L('已出', 'Lent out')}</h2><span id="outCnt"></span></div><div id="outList"></div></section>
 
     <section class="ms sm2"><div class="ms-h"><h2>${L('有卡提醒我', 'Pass alerts')}</h2><span id="alCnt"></span></div>
       <p class="hint">${L('想要的那天还没卡？设个提醒，有卡挂出来就告诉你。', 'No pass on the day you want? Set an alert and we tell you when one opens up.')}</p>
@@ -875,7 +875,7 @@ async function viewMe(){
     $('#pcChips').innerHTML = (profile.ride ? `<span class="chip">${rideLabel(profile.ride)}</span>` : '') + (profile.base ? `<span class="chip">${esc(profile.base)}</span>` : '') + (!profile.ride ? `<button type="button" class="chip add" data-edit2>${L('选单板 / 双板', 'Ski or snowboard?')}</button>` : '');
     const c2 = $('[data-edit2]'); if (c2) c2.onclick = () => editProfile();
     const days = n => L(' 天', n === 1 ? ' day' : ' days');
-    $('#pcRec').innerHTML = `<span><b>${rec.in}</b>${L('已收', 'Borrowed')}</span><span><b>${rec.out}</b>${L('已出', 'Lent out')}</span>`;
+    $('#pcRec').innerHTML = `<span><b>${rec.in}</b>${L('已收', 'Borrowed')}</span>${rec.has ? `<span><b>${rec.out}</b>${L('已出', 'Lent out')}</span>` : ''}`;
     const mb = $('#meBtn'); if (mb) mb.innerHTML = avatarHTML();
   };
   $('#pfMail').onchange = async e => { const on = e.target.checked;
@@ -955,7 +955,7 @@ async function viewMe(){
   const row = (day, title, sub) => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(day)}</span><b>${esc(title)}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
   const nDays = n => L(`${n} 天`, `${n} ${n === 1 ? 'day' : 'days'}`);
   try { const mine = await api.myListings();
-    $('#mySec').hidden = !mine.length;
+    $('#mySec').hidden = !mine.length; rec.has = !!mine.length; $('#outSec').hidden = !mine.length;
     $('#myCnt').textContent = L(`${mine.length} 张`, `${mine.length} ${mine.length === 1 ? 'pass' : 'passes'}`);
     $('#list').innerHTML = mine.length ? mineListHTML(mine) : '';
     $('#list').querySelectorAll('[data-editpass]').forEach(c => { c.onclick = () => editSheet(c.dataset.editpass); c.onkeydown = e => { if (e.key === 'Enter') editSheet(c.dataset.editpass); }; });
