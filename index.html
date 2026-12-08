@@ -313,6 +313,11 @@ a.go{display:block;text-align:center;text-decoration:none}
 .tag{display:inline-block;vertical-align:3px;margin-left:8px;font-size:12px;font-weight:800;text-decoration:none;background:var(--orange-soft);color:var(--orange);border-radius:999px;padding:3px 10px}
 .pcard .chip.add{cursor:pointer;color:var(--band-ink);border-style:dashed;font-family:inherit}
 /* 底部弹出的面板 */
+.ms.sm2{margin-top:24px}
+.ms.sm2 .ms-h h2{font-size:16px}
+.ms.sm2 .hint{font-size:12.5px;margin:4px 0 8px}
+.ms.sm2 .softbtn{font-size:13.5px;padding:10px 16px}
+.ms.sm2 .wcard{font-size:13.5px}
 .mine-name{font-weight:800;font-size:15px;margin-top:6px;word-break:break-word}
 .sheet.wide{max-width:620px}
 .sheet #lf{padding-bottom:0}
@@ -845,11 +850,11 @@ async function viewMe(){
     <section class="ms"><div class="ms-h"><h2>${L('已收', 'Borrowed')}</h2><span id="inCnt"></span></div><div id="inList"></div></section>
     <section class="ms"><div class="ms-h"><h2>${L('已出', 'Lent out')}</h2><span id="outCnt"></span></div><div id="outList"></div></section>
 
-    <section class="ms"><div class="ms-h"><h2>${L('有卡提醒我', 'Pass alerts')}</h2><span id="alCnt"></span></div>
+    <section class="ms sm2"><div class="ms-h"><h2>${L('有卡提醒我', 'Pass alerts')}</h2><span id="alCnt"></span></div>
       <p class="hint">${L('想要的那天还没卡？设个提醒，有卡挂出来就告诉你。', 'No pass on the day you want? Set an alert and we tell you when one opens up.')}</p>
       <div id="alList"></div><button class="softbtn" id="alNew">${L('新提醒', 'New alert')}</button></section>
 
-    <section class="ms"><div class="ms-h"><h2>${L('AI 助手', 'AI assistant')}</h2></div>
+    <section class="ms sm2"><div class="ms-h"><h2>${L('AI 助手', 'AI assistant')}</h2></div>
       <p class="hint">${L('让你自己的 AI 助手（ChatGPT、Claude）替你查卡、设提醒、发预约、看状态。同意别人的预约，仍然只能你本人点。', 'Let your own AI assistant (ChatGPT, Claude) look for passes, keep your alerts, send booking requests and check where things stand. Saying yes to a request stays your own tap.')}</p>
       <div id="keyBox"></div></section>
 
