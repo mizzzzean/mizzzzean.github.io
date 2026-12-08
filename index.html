@@ -344,7 +344,8 @@ a.go{display:block;text-align:center;text-decoration:none}
 .opt i{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--faint)}
 .opt.on{background:var(--band);border-color:var(--band);color:var(--band-ink)}
 .opt.on i{border-color:var(--band-ink);background:var(--band-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%230F2A20' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
-.sheet input[type=date]{width:100%}
+.sheet input[type=date]{display:block;width:100%;min-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:58px;padding:14px 16px;font-size:18px;font-weight:700;text-align:left;border-radius:14px}
+.sheet input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
 /* 一周一周的日期 */
 .wk{display:flex;align-items:center;justify-content:space-between;margin-top:14px;color:var(--band-ink)}
 .wk b{font-size:14px;font-weight:800}
@@ -381,7 +382,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208144139';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208144350';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
