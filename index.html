@@ -313,6 +313,10 @@ a.go{display:block;text-align:center;text-decoration:none}
 .tag{display:inline-block;vertical-align:3px;margin-left:8px;font-size:12px;font-weight:800;text-decoration:none;background:var(--orange-soft);color:var(--orange);border-radius:999px;padding:3px 10px}
 .pcard .chip.add{cursor:pointer;color:var(--band-ink);border-style:dashed;font-family:inherit}
 /* 底部弹出的面板 */
+.mine-name{font-weight:800;font-size:15px;margin-top:6px;word-break:break-word}
+.sheet.wide{max-width:620px}
+.sheet #lf{padding-bottom:0}
+.sheet .savebar{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom, 0px));margin:18px -20px calc(-24px - env(safe-area-inset-bottom, 0px));border-radius:0}
 .sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(10,20,16,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet{position:relative;width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:26px 20px calc(24px + env(safe-area-inset-bottom, 0px));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -758,7 +762,7 @@ function cardHTML(l){
       ${guest ? '' : `<div class="who"><b>${esc(l.nickname)}</b>${l.city ? ` · ${esc(l.city)}` : ''}</div>`}
     </div>
     <div class="tk-stub">${guest ? `<div><div class="pu" style="font-size:12px">${L('登录后<br>看价格', 'Sign in<br>for price')}</div></div><button class="go" data-login="1">${L('登录', 'Sign in')}</button></div><div class="cslot"></div></article>` : `<div>${hasPrice ? `<div class="p">${sym(l.currency)}${Number(l.price).toFixed(0)}</div><div class="pu">${l.currency}${L(' / 天', ' / day')}</div>` : `<div class="pu" style="font-size:12px">${L('价格<br>再聊', 'Price<br>to discuss')}</div>`}</div>
-      <div class="stub-btns">${l.is_mine ? '' : `<button class="go" data-book="${esc(l.id)}">${T_BOOK()}</button>`}${l.is_mine ? `<a class="go alt" href="#/edit/${esc(l.id)}">${L('改日期', 'Edit dates')}</a>` : ''}</div></div>
+      <div class="stub-btns">${l.is_mine ? '' : `<button class="go" data-book="${esc(l.id)}">${T_BOOK()}</button>`}${l.is_mine ? `<a class="go alt" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : ''}</div></div>
     <div class="cslot"></div></article>`}`;
 }
 const T_BOOK = () => L('预约', 'Book'), T_CLOSE = () => L('收起', 'Close');
@@ -789,9 +793,10 @@ function mineListHTML(mine){
   const t = todayStr();
   return mine.length ? mine.map(l => { const days = l.days || [];
     const av = days.filter(d => d.status === 'available' && d.day >= t).length, pe = days.filter(d => d.status === 'pending').length, bo = days.filter(d => d.status === 'booked').length;
-    return `<a class="card" href="#/edit/${esc(l.id)}" style="display:block;text-decoration:none">
-      <div class="row1"><div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(brandName(l))}</span> ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''}</div><span class="btn sm">${L('改日期', 'Edit dates')}</span></div>
-      <div class="mine-stats"><span>${L('未来可租', 'Open days')} <b>${av}</b>${L(' 天', '')}</span>${pe ? `<span class="badge p">${L(`${pe} 天等你同意`, `${pe} waiting for your yes`)}</span>` : ''}${bo ? `<span>${L('已预约', 'Booked')} <b>${bo}</b>${L(' 天', '')}</span>` : ''}</div></a>`; }).join('')
+    return `<div class="card" data-editpass="${esc(l.id)}" role="button" tabindex="0" style="cursor:pointer">
+      <div class="row1"><div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(brandName(l))}</span> ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''}</div><span class="btn sm">${L('编辑', 'Edit')}</span></div>
+      <div class="mine-name">${esc(l.nickname || '')}</div>
+      <div class="mine-stats"><span>${L('未来可租', 'Open days')} <b>${av}</b>${L(' 天', '')}</span>${pe ? `<span class="badge p">${L(`${pe} 天等你同意`, `${pe} waiting for your yes`)}</span>` : ''}${bo ? `<span>${L('已预约', 'Booked')} <b>${bo}</b>${L(' 天', '')}</span>` : ''}</div></div>`; }).join('')
     : `<div class="card" style="text-align:center"><div class="title">${L('还没发布过雪卡', 'No passes posted yet')}</div><p class="sub" style="margin:6px 0 14px">${L('发布一张，挂出你不滑的日子。', 'Post one and mark the days you are not riding.')}</p><a class="btn or" href="#/new">${L('＋ 发布雪卡', '＋ Post a pass')}</a></div>`;
 }
 /* ================= 我的资料 ================= */
@@ -927,7 +932,7 @@ async function viewMe(){
   // ---- AI 助手密钥 ----
   const showKey = key => { const sh = openSheet(L('你的助手密钥', 'Your assistant key'), L('只显示这一次。换新密钥后，旧的立刻失效。', 'Shown only this once. Making a new key switches the old one off right away.'), `
       <div class="keybox">${esc(key)}</div>
-      <p class="hint" style="margin:0 0 14px">${L('拿到这串密钥的人，可以用你的名义查卡和发预约。别发到群里。', 'Anyone holding this key can look up passes and send requests in your name. Do not post it in a group chat.')}</p>
+      <p class="hint" style="margin:0 0 14px">${L('这是你和你的 AI 助手之间的小暗号。把它交给助手，它就能替你看哪天有卡、帮你发预约。它只认你一个人，自己留着用就好。', 'A little passphrase between you and your AI assistant. Hand it over and your assistant can check which days are open and send requests for you. It is yours alone, so keep it to yourself.')}</p>
       <button class="btn dark block" id="keyCopy">${L('复制给助手的话', 'Copy a note for your assistant')}</button>`);
     $('#keyCopy', sh).onclick = () => copy(L(`这是我在 BeforeItMelts（https://beforeitmelts.fyi）的助手密钥：${key}\n请用它帮我查哪天有卡、管理我的提醒、发预约、看预约状态。`, `Here is my assistant key for BeforeItMelts (https://beforeitmelts.fyi): ${key}\nPlease use it to look up open passes, manage my alerts, send booking requests and check their status for me.`)); };
   const drawKey = async () => { let k = null; try { k = await api.myKey(); } catch {}
@@ -946,6 +951,7 @@ async function viewMe(){
     $('#mySec').hidden = !mine.length;
     $('#myCnt').textContent = L(`${mine.length} 张`, `${mine.length} ${mine.length === 1 ? 'pass' : 'passes'}`);
     $('#list').innerHTML = mine.length ? mineListHTML(mine) : '';
+    $('#list').querySelectorAll('[data-editpass]').forEach(c => { c.onclick = () => editSheet(c.dataset.editpass); c.onkeydown = e => { if (e.key === 'Enter') editSheet(c.dataset.editpass); }; });
     const out = mine.flatMap(l => (l.days || []).filter(d => d.status === 'booked').map(d => ({ ...d, l }))).sort((a, b) => b.day.localeCompare(a.day));
     rec.out = out.length; $('#outCnt').textContent = nDays(out.length);
     $('#outList').innerHTML = out.length ? `<div class="wcard">${out.map(d => row(d.day, brandName(d.l), esc(d.booker_email || ''))).join('')}</div>`
@@ -1151,24 +1157,22 @@ function viewNew(){
   bindTop();
   bindForm(app, null, 'new', async (data, days, website) => { await api.create(data, days, website); cache = null; toast(L('发布成功', 'Posted')); location.hash = '#/me'; });
 }
-async function viewEdit(id){
-  setBar(null);
-  const app = $('#app');
-  app.innerHTML = band(`<a class="back" href="#/me">‹ ${L('我的资料', 'My profile')}</a><h1 id="eh">…</h1><p class="sub" id="es"></p>`) + `<div id="box"><div class="empty">${L('加载中…', 'Loading…')}</div></div>`;
-  bindTop();
-  let l; try { l = (await api.myListings()).find(x => x.id === id); } catch (e) { $('#box').innerHTML = `<div class="empty">${esc(emsg(e.message))}</div>`; return; }
-  if (!l) { $('#box').innerHTML = `<div class="empty">${emsg('找不到这张卡')}</div>`; return; }
-  $('#eh').textContent = brandName(l); $('#es').textContent = (l.status === 'hidden' ? L('已下架，别人看不到。', 'Hidden. Nobody else can see it.') : L('正在展示中。', 'Showing now.')) + L('改完记得点保存。', ' Remember to save.');
-  $('#box').innerHTML = formHTML(l, 'edit');
-  bindForm(app, l, 'edit', async (data, days) => { await api.update(id, data, days); cache = null; toast(L('已保存', 'Saved')); });
-  app.querySelectorAll('[data-approve]').forEach(b => b.onclick = async () => {
-    try { await api.approveBooking(id, b.dataset.approve); cache = null; toast(L('已同意', 'Accepted')); viewEdit(id); } catch (ex) { toast(emsg(ex.message)); } });
-  app.querySelectorAll('[data-ownercancel]').forEach(b => b.onclick = async () => {
+/* 编辑雪卡：在「我」页上弹出的小窗，保存后回到「我」页 */
+async function editSheet(id){
+  let l; try { l = (await api.myListings()).find(x => x.id === id); } catch (e) { toast(emsg(e.message)); return; }
+  if (!l) { toast(emsg('找不到这张卡')); return; }
+  const back = () => { closeSheet(); viewMe(); };
+  const sh = openSheet(l.nickname || brandName(l), esc(brandName(l)) + ' · ' + (l.status === 'hidden' ? L('已下架，别人看不到。', 'Hidden. Nobody else can see it.') : L('正在展示中。', 'Showing now.')), `<div class="edit-in">${formHTML(l, 'edit')}</div>`);
+  sh.classList.add('wide');
+  bindForm(sh, l, 'edit', async (data, days) => { await api.update(id, data, days); cache = null; toast(L('已保存', 'Saved')); back(); });
+  sh.querySelectorAll('[data-approve]').forEach(b => b.onclick = async () => {
+    try { await api.approveBooking(id, b.dataset.approve); cache = null; toast(L('已同意', 'Accepted')); editSheet(id); } catch (ex) { toast(emsg(ex.message)); } });
+  sh.querySelectorAll('[data-ownercancel]').forEach(b => b.onclick = async () => {
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = L('确认', 'Sure'); return; }
-    try { await api.cancelBooking(id, b.dataset.ownercancel); cache = null; toast(L('好了，这天重新可租', 'Done. The day is open again')); viewEdit(id); } catch (ex) { toast(emsg(ex.message)); } });
-  $('#toggleStatus').onclick = async () => { await api.setStatus(id, l.status === 'hidden' ? 'active' : 'hidden'); cache = null; toast(l.status === 'hidden' ? L('已上架', 'Showing again') : L('已下架', 'Hidden')); viewEdit(id); };
-  $('#delBtn').onclick = async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = T_SURE_DEL(); return; }
-    await api.remove(id); cache = null; toast(L('已删除', 'Deleted')); location.hash = '#/me'; };
+    try { await api.cancelBooking(id, b.dataset.ownercancel); cache = null; toast(L('好了，这天重新可租', 'Done. The day is open again')); editSheet(id); } catch (ex) { toast(emsg(ex.message)); } });
+  $('#toggleStatus', sh).onclick = async () => { await api.setStatus(id, l.status === 'hidden' ? 'active' : 'hidden'); cache = null; toast(l.status === 'hidden' ? L('已上架', 'Showing again') : L('已下架', 'Hidden')); editSheet(id); };
+  $('#delBtn', sh).onclick = async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = T_SURE_DEL(); return; }
+    await api.remove(id); cache = null; toast(L('已删除', 'Deleted')); back(); };
 }
 
 /* ================= 管理员 ================= */
@@ -1225,7 +1229,7 @@ function route(){
   if (!session) { if (/^(mine|new|me|edit\/)/.test(h)) return toSignIn(); return viewFind(); }
   if (h.startsWith('mine') || h.startsWith('me')) return viewMe();
   if (h.startsWith('new')) return viewNew();
-  if (h.startsWith('edit/')) return viewEdit(decodeURIComponent(h.slice(5)));
+  if (h.startsWith('edit/')) { const id = decodeURIComponent(h.slice(5)); try { history.replaceState(null, '', location.pathname + location.search + '#/me'); } catch {} viewMe(); return editSheet(id); }
   return viewFind();
 }
 let oauthErr = '';
