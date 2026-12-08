@@ -375,7 +375,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208134005';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261208134124';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = false;   // Google 登录还没登记，先不显示按钮
 
 /* ================= 卡种和语言 ================= */
@@ -938,7 +938,7 @@ async function viewMe(){
   // ---- AI 助手密钥 ----
   const showKey = key => { const sh = openSheet(L('你的小暗号', 'Your passphrase'), L('只显示这一次。换了新暗号，旧的就不认了。', 'Shown only this once. A new passphrase replaces the old one right away.'), `
       <div class="keybox">${esc(key)}</div>
-      <p class="hint" style="margin:0 0 14px">${L('这是你和你的 AI 助手之间的小暗号。把它交给助手，它就能替你看哪天有卡、帮你发预约。它只认你一个人，自己留着用就好。', 'A little passphrase between you and your AI assistant. Hand it over and your assistant can check which days are open and send requests for you. It is yours alone, so keep it to yourself.')}</p>
+      <p class="hint" style="margin:0 0 14px">${L('它只认你一个人，自己留着用就好。', 'It is yours alone, so keep it to yourself.')}</p>
       <button class="btn dark block" id="keyCopy">${L('复制给助手的话', 'Copy a note for your assistant')}</button>`);
     $('#keyCopy', sh).onclick = () => copy(L(`这是我在 BeforeItMelts（https://beforeitmelts.fyi）的小暗号：${key}\n请用它帮我查哪天有卡、管理我的提醒、发预约、看预约状态。`, `Here is my passphrase for BeforeItMelts (https://beforeitmelts.fyi): ${key}\nPlease use it to look up open passes, manage my alerts, send booking requests and check their status for me.`)); };
   const drawKey = async () => { let k = null; try { k = await api.myKey(); } catch {}
