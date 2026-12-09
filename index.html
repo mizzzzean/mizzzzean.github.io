@@ -394,13 +394,13 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261209032743';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261209033152';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
 /* ================= 物品类型和语言 ================= */
 // 数据库里的 pass_brand 现在存物品类型；选「其他」时 pass_product 存用户自己写的名字。旧的雪卡（epic / ikon / summit）页面不再显示
-const GEAR = { snowboard:['单板', 'Snowboard'], ski:['双板', 'Skis'], helmet:['头盔', 'Helmet'], goggles:['雪镜', 'Goggles'], poles:['雪杖', 'Poles'], boots:['雪鞋', 'Boots'], pants:['雪裤', 'Pants'], other:['其他物品', 'Something else'] };
+const GEAR = { snowboard:['单板', 'Snowboard'], ski:['双板', 'Skis'], pants:['雪裤', 'Pants'], goggles:['雪镜', 'Goggles'], other:['其他物品', 'Something else'] };   // ZZ 12/9：只留这五种
 const GEAR_KEYS = Object.keys(GEAR);
 let lang = (() => { try { return localStorage.getItem('bim_lang') === 'en' ? 'en' : 'zh'; } catch { return 'zh'; } })();
 const L = (zh, en) => lang === 'en' ? en : zh;
@@ -545,7 +545,7 @@ const realApi = {
 /* ================= 后端：预览模式（存在浏览器里）================= */
 const DEMO_PW = 'demo1234';
 const demoApi = (() => {
-  const KEY = 'snowpass_demo_v7', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
+  const KEY = 'snowpass_demo_v8', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
   const rid = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
   const now = () => new Date().toISOString();
   function seed(){
@@ -559,9 +559,9 @@ const demoApi = (() => {
         [A(0),A(1),A(2),A(5),A(6),A(7),A(12),A(13),A(14)]),
       L({ gender:'m', vibe:'e', pass_brand:'ski', city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', price:30, price_weekend:40, notes:'170 全能板，带雪杖。UW 附近自取。押金 $5。', notes_weekend:'170 全能板，带雪杖。UW 附近自取。押金 $10。' },
         [A(0),A(2),A(3),A(4),A(8),A(9),A(15),A(16)]),
-      L({ gender:'', vibe:'i', pass_brand:'helmet', city:'Bellevue 98004', nickname:'Momo', wechat:'momo_demo', price:8, notes:'Smith M 码，很新。' },
+      L({ gender:'', vibe:'i', pass_brand:'goggles', city:'Bellevue 98004', nickname:'Momo', wechat:'momo_demo', price:8, notes:'Smith 柱面镜，很新。' },
         [A(0),A(1),A(3),A(4),A(10),A(11),A(20),A(21),A(22)]),
-      L({ gender:'', pass_brand:'other', pass_product:'护具三件套', city:'Salt Lake City 84101', nickname:'Kevin', instagram:'kevin.shreds', price:10, notes:'护臀护膝护腕，M 码。' },
+      L({ gender:'m', pass_brand:'pants', city:'Salt Lake City 84101', nickname:'Kevin', instagram:'kevin.shreds', price:10, notes:'Burton 背带裤，M 码。' },
         [A(1),A(3),A(4),A(9),A(23),A(24)]),
     ];
   }
