@@ -497,6 +497,32 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 /* ===== §snow (puppy) ===== 落地页的雪（canvas） */
 #snow{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
 /* ===== end §snow ===== */
+/* ===== §trip (puppy) ===== 选好地点后的小动画：雪地美国地图、飞过去、雷达扫一圈、淡出到列表。删掉这段和 JS 的 §trip 就直接跳到列表 */
+#trip{position:fixed;inset:0;z-index:40;background:var(--map-sea);overflow:hidden}
+#trip.out{opacity:0;transition:opacity var(--dur-mid) var(--ease)}
+#trip.skip{opacity:0;transition:opacity var(--dur-quick) var(--ease)}
+#trip svg.trip-map{position:absolute;inset:0;width:100%;height:100%;animation:bim-fade var(--dur-mid) linear both}
+.trip-land path{fill:var(--map-land);stroke:var(--map-line);stroke-width:1px;vector-effect:non-scaling-stroke}
+.trip-stip{fill:var(--card);opacity:.55}
+.trip-ring{fill:none;stroke:var(--map-ring);stroke-width:1.5px;vector-effect:non-scaling-stroke;transition:stroke-dashoffset var(--dur-calm) var(--ease)}
+.trip-wedge path{fill:var(--radar)}
+.trip-dot{fill:var(--orange);stroke:var(--map-sea);stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0}
+.trip-dot.far{fill:var(--map-line)}
+.trip-dot.on{opacity:1;animation:bim-pop var(--dur-brisk) var(--ease-back) both}
+.trip-dot.far.on{opacity:.6}
+.trip-halo{fill:none;stroke:var(--orange);stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0}
+.trip-halo.on{animation:bim-ring var(--dur-slow) var(--ease) both}
+.trip-pin{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--mark);outline:2px solid var(--map-sea);transform:rotate(45deg);opacity:0}
+.trip-pin.on{opacity:1;animation:trip-pin var(--dur-mid) var(--ease-back) both}
+@keyframes trip-pin{from{transform:rotate(45deg) scale(.2);opacity:0}}
+.trip-cap{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);padding:4px 10px;border-radius:var(--r-pill);background:var(--band);color:var(--band-ink);font-size:var(--fs-10);font-weight:600;white-space:nowrap;opacity:0;transition:opacity var(--dur-quick) var(--ease)}
+.trip-cap.on{opacity:1}
+.trip-skip{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-pill);background:var(--band);color:var(--band-ink);font-size:var(--fs-8);font-weight:600;cursor:pointer}
+#trip .lp-top{position:absolute;top:0;left:0;right:0}
+#trip .lp-card{position:absolute;left:0;right:0;transition:transform var(--dur-mid) var(--ease),opacity var(--dur-mid) var(--ease)}
+#trip .lp-card.gone{transform:translateY(-12px) scale(.98);opacity:0}
+#snow.trip-snow{z-index:41}
+/* ===== end §trip ===== */
 /* ===== §site copy, a11y, report (puppy) ===== */
 /* 一句话介绍 + 先逛逛（登录页） */
 .si-def{text-align:center;margin:2px 0 0;color:var(--band-muted);font-size:var(--fs-8);line-height:1.55}
@@ -1985,7 +2011,7 @@ async function viewAdmin(sub){
 
 /* ===== §landing (puppy) ===== 落地页 #/：雪、标题「去哪滑呀？」、搜城市或邮编。删掉这段（和 CSS 的 §landing/§snow）就没有落地页 */
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-let lpStop = null;   // stops the snow and the landing's listeners when the route leaves #/
+let lpStop = null, lpSnowStop = null, lpKeepSnow = false;   // lpStop: leave #/ (the trip keeps the snow until it ends)
 function viewLanding(params = new URLSearchParams()){
   setDock(null);
   document.body.classList.add('lp');
@@ -2014,13 +2040,14 @@ function viewLanding(params = new URLSearchParams()){
   if (params.get('edit') === '1') { input.focus(); input.select(); }
   // Load the place data when the browser is idle, so typing is instant (never before the page has painted)
   const idle = window.requestIdleCallback || (f => setTimeout(f, 3000)); let idleId = 0; const idleT = setTimeout(() => { idleId = idle(() => Places.ready().catch(() => {})); }, 2000);
-  const snowStop = startSnow($('#snow'));
-  lpStop = () => { snowStop(); clearTimeout(idleT); if (idleId) (window.cancelIdleCallback || clearTimeout)(idleId); document.body.classList.remove('lp', 'lp-focus'); lpStop = null; };
+  lpSnowStop = startSnow($('#snow'));
+  lpStop = () => { if (!lpKeepSnow) { lpSnowStop(); lpSnowStop = null; } clearTimeout(idleT); if (idleId) (window.cancelIdleCallback || clearTimeout)(idleId); document.body.classList.remove('lp', 'lp-focus'); lpStop = null; };
 }
-// From a pick or Search on the landing page to the list (§trip plays here once A4 lands)
+// From a pick or Search on the landing page to the list, with the trip when it should play
 function goFind(h){
-  setWhere(h);
-  location.hash = '#/find?near=' + encodeURIComponent(h.q);
+  if (tripCancel) return;
+  const play = tripWanted(h); setWhere(h);
+  if (play) trip(h); else location.hash = '#/find?near=' + encodeURIComponent(h.q);
 }
 // Snow: three layers of flakes on a canvas; one still frame when motion is reduced
 function startSnow(cv){
@@ -2055,6 +2082,111 @@ function startSnow(cv){
   return () => { pause(); clearTimeout(resizeT); document.removeEventListener('visibilitychange', onVis); removeEventListener('resize', onResize); document.removeEventListener('bim-theme', onTheme); };
 }
 /* ===== end §landing ===== */
+/* ===== §trip (puppy) ===== 选好地点后：雪地美国地图 → 飞过去 → 雷达扫一圈 → 淡出到列表（1.8 秒，点一下或按任意键跳过） */
+const TRIP_US = [-126, -51, 62, 27];   // lower 48: x = lng, y = -lat
+let tripCancel = null;
+function tripWanted(h){
+  if (!prefersMotion() || durMs('--dur-spin') === 0) return false;
+  if (h.lng < TRIP_US[0] || h.lng > TRIP_US[0] + TRIP_US[2] || -h.lat < TRIP_US[1] || -h.lat > TRIP_US[1] + TRIP_US[3]) return false;
+  const prev = getWhere(); let at = 0; try { at = +sessionStorage.getItem('bim_trip_at') || 0; } catch {}
+  return !(prev && prev.q === h.q && Date.now() - at < 600000);   // same place within 10 minutes: no replay
+}
+function trip(h){
+  return new Promise(resolve => {
+    const us = Places.us48(); if (!us) { resolve(); return; }
+    try { sessionStorage.setItem('bim_trip_at', String(Date.now())); } catch {}
+    const k = Math.cos(h.lat * Math.PI / 180), cx = h.lng * k, cy = -h.lat;
+    const W = innerWidth, H = innerHeight, aspect = W / H;
+    const R = 60 / 69.05;                       // 60-mile ring in map units (1 unit = 1° of latitude)
+    const fit = (x, y, w, h0) => { const hh = Math.max(h0, w / aspect); return [x + w / 2 - hh * aspect / 2, y + h0 / 2 - hh / 2, hh * aspect, hh]; };
+    const from = fit(TRIP_US[0] * k, TRIP_US[1], TRIP_US[2] * k, TRIP_US[3]);
+    const tall = Math.max(3, 2 * R / .8 / aspect);   // 3° tall, more on a narrow phone so the ring fits
+    const to = fit(cx - tall / 2 * aspect, cy - tall / 2, tall * aspect, tall);
+    const px = to[3] / H;                       // map units per screen pixel at the end
+    const sector = (a0, a1) => { const p = a => [cx + R * Math.sin(a * Math.PI / 180), cy - R * Math.cos(a * Math.PI / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${cx} ${cy}L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z`; };
+    const wedge = Array.from({ length: 7 }, (_, i) => `<path d="${sector(-10 * (i + 1), -10 * i)}" style="opacity:${(1 - i / 6) * .86 + .14}"/>`).join('');
+    const el = document.createElement('div'); el.id = 'trip'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<svg class="trip-map" viewBox="${from.join(' ')}" preserveAspectRatio="xMidYMid slice">
+        <defs><pattern id="tripStip" patternUnits="userSpaceOnUse" width="${6 * px}" height="${6 * px}" patternTransform="scale(${1 / k} 1)"><circle class="trip-stip" cx="${3 * px}" cy="${3 * px}" r="${.6 * px}"/></pattern></defs>
+        <g class="trip-land" transform="scale(${k} 1)">${us.map(s => `<path d="${s.d}"/>`).join('')}<path d="${us.map(s => s.d).join('')}" style="fill:url(#tripStip);stroke:none"/></g>
+        <circle class="trip-ring" cx="${cx}" cy="${cy}" r="${R}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <g class="trip-wedge" style="opacity:0">${wedge}</g><g class="trip-dots"></g></svg>
+      <div class="trip-pin"></div><div class="trip-cap"></div>
+      <button type="button" class="trip-skip">${L('跳过', 'Skip')}</button>`;
+    // The landing's top bar and card stay on top for the first beat, then the card lifts away
+    const top = document.querySelector('.lp-top'), card = document.querySelector('.lp-card');
+    if (top) el.appendChild(top.cloneNode(true));
+    let cardClone = null; if (card) { cardClone = card.cloneNode(true); cardClone.classList.remove('rise'); cardClone.style.top = card.getBoundingClientRect().top + 'px'; cardClone.style.marginTop = '0'; el.appendChild(cardClone); }
+    const snow = document.getElementById('snow'); if (snow) { snow.classList.add('trip-snow'); document.body.appendChild(snow); }
+    document.body.appendChild(el);
+    const live = document.createElement('p'); live.className = 'sr-only'; live.setAttribute('aria-live', 'polite'); document.body.appendChild(live);
+    const name = placeText(h); live.textContent = L(`在找 ${name} 附近`, `Looking near ${name}`);
+    // The list renders underneath right away and loads while the map plays
+    cache = null; lpKeepSnow = true;
+    history.pushState(null, '', '#/find?near=' + encodeURIComponent(h.q)); route();
+    const svg = el.querySelector('svg'), ring = el.querySelector('.trip-ring'), wedgeG = el.querySelector('.trip-wedge'), dotsG = el.querySelector('.trip-dots');
+    const cap = el.querySelector('.trip-cap'), pin = el.querySelector('.trip-pin');
+    const timers = [], tweens = []; const later = (ms, f) => timers.push(setTimeout(f, ms));
+    let done = false, found = 0;
+    const finish = cls => {
+      if (done) return; done = true; tripCancel = null;
+      timers.forEach(clearTimeout); tweens.forEach(c => c());
+      removeEventListener('popstate', onPop, true); removeEventListener('keydown', onKey, true);
+      el.classList.add(cls);
+      const end = () => { el.remove(); live.remove(); if (snow) snow.remove(); if (lpSnowStop) lpSnowStop(); lpKeepSnow = false; resolve(); };
+      const ms = durMs(cls === 'skip' ? '--dur-quick' : '--dur-mid'); ms ? setTimeout(end, ms) : end();
+      live.textContent = L(`找到 ${found} 件`, `Found ${found}`);
+    };
+    const onKey = () => finish('skip'), onPop = () => finish('skip');
+    el.addEventListener('pointerdown', () => finish('skip'));
+    addEventListener('keydown', onKey, true); addEventListener('popstate', onPop, true);
+    tripCancel = () => finish('skip');
+    // beat 1: card lifts away while the map fades in (CSS); beat 2: fly
+    requestAnimationFrame(() => { if (cardClone) cardClone.classList.add('gone'); });
+    const dist = Math.hypot(h.lng - (TRIP_US[0] + TRIP_US[2] / 2), h.lat + (TRIP_US[1] + TRIP_US[3] / 2));
+    const fly = Math.min(600, 300 + dist * 25), bump = Math.min(.5, dist / 80);
+    const t0 = 100, tSweep = t0 + fly, spin = durMs('--dur-spin');
+    later(t0, () => tweens.push(tween(fly, e => {
+      const c = [lerp(from[0] + from[2] / 2, to[0] + to[2] / 2, e), lerp(from[1] + from[3] / 2, to[1] + to[3] / 2, e)];
+      const hh = Math.exp(lerp(Math.log(from[3]), Math.log(to[3]), e)) * (1 + bump * Math.sin(Math.PI * e)), ww = hh * aspect;
+      svg.setAttribute('viewBox', `${c[0] - ww / 2} ${c[1] - hh / 2} ${ww} ${hh}`);
+    }, { ease: easeInOut })));
+    later(tSweep - 50, () => pin.classList.add('on'));
+    // beat 3: ring draws, the radar turns once, dots pop as the leading edge passes them
+    later(tSweep, () => {
+      ring.style.strokeDashoffset = '0';
+      const r = 4 * px, t1 = performance.now();
+      cap.classList.add('on');
+      // Dots pop as the leading edge passes their bearing; listings still loading are added when they arrive
+      const place = pts => {
+        cap.textContent = pts === null ? L('登录后能看到哪些离你近', 'Sign in to see which ones are near you') : L(`附近 ${found} 件`, `${found} nearby`);
+        for (const p of pts || []) {
+          const x = p.lng * k, y = -p.lat, far = Math.hypot(x - cx, y - cy) > R;
+          const b = (Math.atan2(x - cx, -(y - cy)) * 180 / Math.PI + 360) % 360;
+          later(Math.max(0, b / 360 * spin - (performance.now() - t1)), () => {
+            if (!dotsG.isConnected) return;
+            dotsG.insertAdjacentHTML('beforeend', `<circle class="trip-halo on" cx="${x}" cy="${y}" r="${r}"/><circle class="trip-dot on${far ? ' far' : ''}" cx="${x}" cy="${y}" r="${r}"/>`);
+            if (!far) { found++; cap.textContent = L(`附近 ${found} 件`, `${found} nearby`); }
+          });
+        }
+      };
+      const poll = () => { if (Array.isArray(cache)) place(tripPoints()); else if (performance.now() - t1 < spin * .7) later(80, poll); else place(isGuest() ? null : []); };
+      poll();
+      wedgeG.style.opacity = '1';
+      tweens.push(tween(spin, e => wedgeG.setAttribute('transform', `rotate(${e * 360} ${cx} ${cy})`), { ease: t => t }));
+    });
+    later(tSweep + spin, () => finish('out'));
+  });
+}
+// Points for the radar: listings the find page has loaded so far (null = guests without the area column)
+function tripPoints(){
+  if (!Array.isArray(cache)) return [];
+  if (isGuest() && !cache.some(l => l.area)) return null;
+  const out = [];
+  for (const l of cache) { const z = l.area ? Places.zip3(l.area) : null; const p = z ? { lat: z.a, lng: z.o } : l.city ? Places.locate(l.city) : null; if (p) out.push(p); }
+  return out;
+}
+/* ===== end §trip ===== */
 /* ===== §15 Router and boot ===== */
 /* ================= 路由 ================= */
 // 路线：#/ 落地页（M0 还是原来的首页）、#/find、#/rentals（#/mine 同）、#/me、#/signin、#/new、#/edit/:id、#/admin、#/privacy
@@ -2085,7 +2217,7 @@ function routeTo(h, params){
 }
 /* 浏览器会把旧页面存 10 分钟。这里每次打开都问一下线上的版本号，不一样就换一个地址重新加载，绕开旧的存货 */
 async function checkBuild(){
-  if (DEMO || BUILD === 'dev' || document.querySelector('.sheet-bg')) return;
+  if (DEMO || BUILD === 'dev' || document.querySelector('.sheet-bg, dialog.dlg[open], #trip')) return;
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache:'no-store' }); if (!r.ok) return;
     const v = (await r.text()).trim();
