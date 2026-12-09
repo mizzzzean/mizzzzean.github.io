@@ -227,7 +227,7 @@ details.closing summary::after{transform:rotate(45deg)}
 .rq .rq-b h3{display:flex;align-items:center;gap:8px} .rq .gi{width:28px;height:28px} .rq .gi svg{width:18px;height:18px}
 .rq.s-pending .rq-c,.rq.s-booked .rq-c{background:var(--card)}
 .empty .gi{width:56px;height:56px;margin:0 auto var(--sp-3);border-radius:50%} .empty .gi svg{width:30px;height:30px}
-dialog.bkd .dlg-head{background:var(--gt);border-bottom-color:transparent} dialog.bkd .dlg-head h2{color:var(--gt-ink)}
+dialog.bkd .dlg-head,dialog.trip-d .dlg-head{background:var(--gt);border-bottom-color:transparent} dialog.bkd .dlg-head h2,dialog.trip-d .dlg-head h2{color:var(--gt-ink)}
 /* 卡片顶上一条雪具颜色；当前 tab 和分段用实心橙色；顶栏和资料卡底部一点暖光 */
 .gc[data-g] .gc-top{margin:calc(-1 * var(--sp-4)) -18px 0;padding:var(--sp-3) 18px;background:var(--gt);border-radius:var(--r-card) var(--r-card) 0 0}
 .gc[data-g] .gi{background:var(--card)}
@@ -278,6 +278,29 @@ html .bkd-cal .cal .d.av.end{background:var(--orange);border-color:var(--orange)
 .bkd-when{margin:0;font-weight:var(--fw-ui);color:var(--accent-text);min-height:1.4em}
 .wc-hint{margin:2px 0 0;font-size:var(--fs-8);color:var(--muted);min-height:1.2em} .wc-hint.bad{color:var(--danger)}
 .bkd-sum{flex:1;min-width:0;display:grid;gap:2px;font-size:var(--fs-8)} .bkd-rows{display:grid;color:var(--muted)} .bkd-sum b{font-size:var(--fs-10)}
+/* 详情 */
+.rq{cursor:pointer} .rq:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rq-more{justify-self:end;font-size:var(--fs-6);font-weight:var(--fw-ui);color:var(--accent-text)}
+.td-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}
+.td-prog{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:0 0 var(--sp-4);padding:0;position:relative}
+.td-prog::before{content:"";position:absolute;top:7px;left:12.5%;right:12.5%;height:2px;background:color-mix(in srgb,var(--gt-ink) 25%,transparent)}
+.td-prog li{position:relative;display:grid;justify-items:center;gap:4px;font-size:var(--fs-6);color:var(--muted);text-align:center}
+.td-prog i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gt-ink);background:var(--card);z-index:1}
+.td-prog li.done i,.td-prog li.now i,.td-prog.all li i{background:var(--gt-ink)} .td-prog li.now span,.td-prog li.done span{color:var(--gt-ink);font-weight:var(--fw-ui)}
+.td-prog li.now i{animation:bim-ring-dot var(--dur-slow) var(--ease) 1} @keyframes bim-ring-dot{40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--gt-ink) 25%,transparent)}}
+.td-s{margin:0 0 var(--sp-4)} .td-h{display:flex;align-items:center;gap:8px;margin:0 0 var(--sp-2);font:var(--fw-title) var(--fs-10)/1.3 var(--display);color:var(--ink)}
+.td-h::before{content:"";width:8px;height:8px;background:var(--mark);transform:rotate(45deg)}
+.td-big{font-weight:var(--fw-ui)}
+.td-row{display:flex;justify-content:space-between;gap:var(--sp-3);padding:8px 12px;background:var(--soft);font-size:var(--fs-8)} .td-row + .td-row{border-top:1px solid var(--card)}
+.td-s .td-row:first-of-type{border-radius:var(--r-row) var(--r-row) 0 0} .td-s .td-row:last-of-type{border-radius:0 0 var(--r-row) var(--r-row)} .td-tot{font-size:var(--fs-10)}
+.td-map{height:120px;margin-bottom:var(--sp-2);border-radius:var(--r-row);overflow:hidden;background:var(--map-sea)} .td-map[hidden]{display:none}
+.tm{display:block;width:100%;height:100%} .tm-sea{fill:var(--map-sea)} .tm-land path{fill:var(--map-land);stroke:var(--map-line);stroke-width:1px;vector-effect:non-scaling-stroke}
+.tm-ring{fill:none;stroke:var(--map-ring);stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-dashoffset:0;animation:tm-draw var(--dur-calm) var(--ease)} @keyframes tm-draw{from{stroke-dashoffset:1}}
+.tm-pin{fill:var(--mark);stroke:var(--map-sea);stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:bim-fade var(--dur-mid) var(--ease)}
+.td-rules{margin:0;padding:0 0 0 1.2em;display:grid;gap:4px;font-size:var(--fs-8)}
+.td-q{margin:var(--sp-2) 0 0;padding:var(--sp-2) var(--sp-3);border-left:4px solid var(--gt);background:var(--soft);border-radius:0 var(--r-row) var(--r-row) 0;display:grid;gap:2px;font-size:var(--fs-8)}
+.td-checks{display:grid;gap:var(--sp-1)} .td-ck{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;background:var(--soft);border-radius:var(--r-row);font-size:var(--fs-10);cursor:pointer}
+.td-ck input{width:20px;height:20px;accent-color:var(--orange)} .td-ck.settle{animation:bim-settle-soft var(--dur-calm) var(--ease)}
 /* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -2497,7 +2520,7 @@ function rqCard(r){
   const g = gKey((r.b && r.b.pass_brand) || (r.d && r.d.l && r.d.l.pass_brand));
   return `<div class="rq-wrap" data-key="${esc(r.key)}"><div class="rq-in"><article class="rq s-${r.st}" data-g="${g}" data-m="${esc(r.mkey || '')}">${db.html}<div class="rq-b">
     <h3>${r.gone ? '' : gIcon(g)}${esc(r.item)}</h3>${r.meta ? `<div class="gc-meta">${r.meta}</div>` : ''}<div class="row"><span class="st ${r.st}">${r.badge}</span>${r.sub ? `<span class="hint">${r.sub}</span>` : ''}</div>
-    ${db.chips}${r.extra || ''}${r.actions ? `<div class="row mt-1 rq-act">${r.actions}</div>` : ''}</div></article></div></div>`;
+    ${db.chips}${r.extra || ''}${r.actions ? `<div class="row mt-1 rq-act">${r.actions}</div>` : ''}<span class="rq-more">${L('详情 ›', 'Details ›')}</span></div></article></div></div>`;
 }
 const grp = (title, items, open = true) => items.length ? (open ? `<section class="rq-g rise"><h2 class="grp-h">${title}<span class="n">${items.length}</span></h2>${items.map(rqCard).join('')}</section>`
   : `<details class="rq-g rise"><summary class="grp-h">${title}<span class="n">${items.length}</span></summary><div class="rq-fold"><div class="rq-fold-in">${items.map(rqCard).join('')}</div></div></details>`) : '';
@@ -2572,6 +2595,10 @@ async function viewRentals(settleKey){
     const go = () => { if (!ran) { ran = true; done(); } }; wrap.addEventListener('transitionend', e => { if (e.propertyName === 'grid-template-rows') go(); }); setTimeout(go, durMs('--dur-mid') + 150); };
   const two = (b, run) => { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = L('再点一次确认', 'Tap again to confirm'); b.classList.add('danger'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = b.dataset.label; b.classList.remove('danger'); } }, 3000); return; } run(); };
   function bindPanel(P){
+    P.querySelectorAll('.rq').forEach(c => { const wrap = c.closest('.rq-wrap'), r = items.find(x => x.key === wrap.dataset.key); if (!r) return;
+      c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', `${r.item} ${L('详情', 'details')}`);
+      const go = e => { if (e.target.closest('button, a')) return; openTrip(r, all.r.includes(r) ? 'r' : 'o', c); };
+      c.onclick = go; c.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); go(e); } }; });
     // 「以前的」：打开时内容浮上来；收起时高度慢慢收到 0 再真的关上（减少动态效果时马上关）
     P.querySelectorAll('details.rq-g > summary').forEach(sm => sm.onclick = e => { const d = sm.parentElement; if (!d.open || d.classList.contains('closing')) return;
       e.preventDefault(); const ms = durMs('--dur-mid'); if (!ms) { d.open = false; return; }
@@ -2594,6 +2621,73 @@ async function viewRentals(settleKey){
   draw();
 }
 /* ===== end §rentals ===== */
+/* ===== §rental details (puppy) ===== 我的租赁 → 详情（参考 Turo 的「行程详情」，按雪具改小）：只是显示，不改预约的规则 */
+const SITE_RULES = () => [L('准时还，晚了先跟对方说', 'Return on time; if you will be late, tell them first'), L('取的时候一起看一眼板底和板刃，拍张照留着', 'At pickup, look at the base and edges together and take a photo'),
+  L('弄坏了跟对方商量着赔', 'If something breaks, agree on it together'), L('钱当面给，网站不经手', 'Pay in person; the site never handles money')];
+// 小地图：州界（geo/us48.json）+ 取的地方 ◆ 和一圈；没有底图服务
+function tripMap(pick){
+  const us = Places.us48 && Places.us48(); if (!us || !pick) return '';
+  const k = Math.cos(pick.lat * Math.PI / 180), cx = pick.lng * k, cy = -pick.lat, h = 3, w = h * 3.2;
+  const R = (pick.approx ? 15 : 6) / 69.05;
+  return `<svg class="tm" viewBox="${cx - w / 2} ${cy - h / 2} ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect x="${cx - w}" y="${cy - h}" width="${w * 2}" height="${h * 2}" class="tm-sea"/><g transform="scale(${k} 1)" class="tm-land">${us.map(x => `<path d="${x.d}"/>`).join('')}</g>
+    <circle cx="${cx}" cy="${cy}" r="${R}" class="tm-ring" pathLength="1" stroke-dasharray="1"/><rect x="${cx - .07}" y="${cy - .07}" width=".14" height=".14" transform="rotate(45 ${cx} ${cy})" class="tm-pin"/></svg>`;
+}
+// 价格拆开：平日几天 × 多少、周末几天 × 多少、一共
+function priceRows(l, ds){
+  if (!hasNum(l.price)) return `<p class="m-0">${L('价格私聊', 'Price to discuss')}</p>`;
+  const we = ds.filter(isWeekend), wk = ds.length - we.length, split = we.length && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price);
+  const row = (k, c, p) => c ? `<div class="td-row"><span>${k}${c} ${L('天', c === 1 ? 'day' : 'days')} × <span class="mono">${money(l, p)}</span></span><span class="mono">${money(l, c * p)}</span></div>` : '';
+  return (split ? row(L('平日 ', 'Weekday '), wk, Number(l.price)) + row(L('周末 ', 'Weekend '), we.length, Number(l.price_weekend)) : row('', ds.length, Number(l.price)))
+    + `<div class="td-row td-tot"><b>${L('一共', 'Total')}</b><b class="mono">${money(l, ds.reduce((a, d) => a + Number(priceOn(l, d)), 0))}</b></div>`;
+}
+const longDay = s => { const d = parseYmd(s); return L(`${d.getMonth() + 1}月${d.getDate()}日 ${wd(s)}`, `${wd(s)}, ${md(s)}`); };
+function openTrip(r, side, card){
+  const ds = r.days.map(d => d.day || d).sort(), t = todayStr(), n = ds.length;
+  const src = side === 'r' ? (r.b || {}) : ((r.d && r.d.l) || {}), lst = (cache && cache.find(x => x.id === r.listing_id)) || {}, l = { ...lst, ...src };
+  const g = gKey(l.pass_brand), seq = ds.every((d, i) => !i || addDays(ds[i - 1], 1) === d);
+  const steps = side === 'r' ? [L('已发送', 'Sent'), L('已同意', 'Accepted'), L('用着呢', 'In use'), L('还了', 'Returned')] : [L('收到了', 'Received'), L('同意了', 'Accepted'), L('借出去了', 'Lent out'), L('还回来了', 'Returned')];
+  const step = r.st === 'pending' ? 0 : r.st === 'past' ? 3 : r.st === 'booked' ? (ds[0] <= t ? 2 : 1) : -1;
+  const hk = 'bim_hand_' + (r.mkey || r.key), hand = (() => { try { return JSON.parse(localStorage.getItem(hk) || '[]'); } catch { return []; } })();
+  const checks = side === 'r' ? [L('取到了', 'Picked up'), L('一起看了板底和板刃', 'Checked base and edges together'), L('还了', 'Returned')] : [L('交出去了', 'Handed over'), L('收回来了', 'Got it back'), L('押金退了', 'Deposit returned')];
+  const resort = side === 'o' && r.d && r.d.note ? (r.d.note.match(/^(?:去|Going to)\s*([^；;]+)/) || [])[1] : '';
+  const sec = (title, html) => `<section class="td-s"><h3 class="td-h">${title}</h3>${html}</section>`;
+  const body = `<div class="td-top"><span class="st ${r.st}">${r.badge}</span>${r.sub ? `<span class="hint">${r.sub}</span>` : ''}${side === 'o' && r.d ? `<span class="hint">${L('来自 ', 'From ')}${esc(r.d.booker_email || '')}</span>` : ''}</div>
+    ${step >= 0 ? `<ol class="td-prog" style-free>${steps.map((x, i) => `<li class="${i < step ? 'done' : i === step ? 'now' : ''}"><i></i><span>${x}</span></li>`).join('')}</ol>` : ''}
+    ${sec(L('日期', 'Dates'), (seq ? `<p class="m-0 td-big">${n === 1 ? longDay(ds[0]) : L(`${longDay(ds[0])} 到 ${longDay(ds[n - 1])}，${n} 天`, `${longDay(ds[0])} to ${longDay(ds[n - 1])}, ${n} days`)}</p>` : `<div class="gc-days">${ds.map(d => dayChip(d)).join('')}</div>`)
+      + `<p class="hint mt-1 mb-0">${L('几点取、几点还，跟对方约好', 'Agree on pickup and return times together')}</p>`)}
+    ${sec(L('在哪取，在哪还', 'Pickup and return'), `<div class="td-map" id="tdMap"></div><div class="td-row"><span>${L('取', 'Pick up')}</span><span>${esc(l.city || L('问对方', 'Ask them'))}</span></div><div class="td-row"><span>${L('还', 'Return')}</span><span>${L('同一个地方', 'Same place')}</span></div>${resort ? `<div class="td-row"><span>${L('对方去', 'Riding at')}</span><span>${esc(resort)}</span></div>` : ''}<p class="hint mt-1 mb-0">${L('大概在这一带，具体在哪问对方', 'Roughly this area; ask them for the exact spot')}</p>`)}
+    ${sec(L('价格', 'Price'), priceRows(l, ds) + `<p class="hint mt-2 mb-0">${L('钱当面或者私下给，网站不经手', 'Pay in person or privately; the site never handles money')}</p>`)}
+    ${sec(L('规则', 'Rules'), `<ul class="td-rules">${SITE_RULES().map(x => `<li>${x}</li>`).join('')}</ul>${l.notes ? `<blockquote class="td-q"><b>${L('物主写的', 'From the owner')}</b><span>${esc(l.notes)}</span></blockquote>` : ''}${side === 'o' && r.listing_id ? `<a class="linkbtn" href="#/edit/${esc(r.listing_id)}">${L('改', 'Edit')}</a>` : ''}`)}
+    ${sec(L('联系', 'Contact'), side === 'r' ? (r.st === 'booked' || r.st === 'past' ? `<div class="rq-ct">${contacts().filter(([k]) => l[k]).map(([k, nm]) => `<button type="button" class="rq-c" data-copy="${esc(l[k])}"><span class="hint">${nm}</span><span class="mono">${esc(l[k])}</span></button>`).join('') || `<p class="hint m-0">${L('对方没留联系方式', 'No contact given')}</p>`}</div>` : `<p class="hint m-0">${L('对方同意后能看到联系方式', 'You see their contact once they accept')}</p>`)
+      : `<p class="m-0">${esc((r.d && r.d.booker_email) || '')}</p>${r.d && r.d.note ? `<p class="hint mt-1 mb-0">${esc(r.d.note)}</p>` : ''}`)}
+    ${r.gone ? '' : sec(L('交接清单', 'Handoff checklist'), `<div class="td-checks">${checks.map((x, i) => `<label class="td-ck"><input type="checkbox" data-ck="${i}" ${hand.includes(i) ? 'checked' : ''}><span>${x}</span></label>`).join('')}</div><p class="hint mt-1 mb-0">${L('只存在这台手机上', 'Saved on this phone only')}</p>`)}
+    ${r.st === 'booked' ? `<p class="hint td-s">${L('要取消的话先跟对方说一声，网站现在不会通知对方', 'If you need to cancel, tell them first; the site does not notify them yet')}</p>` : ''}`;
+  const acts = [...card.querySelectorAll('[data-act], a.btn')];
+  const foot = acts.length ? acts.map((b, i) => b.tagName === 'A' ? `<a class="btn sm" href="${esc(b.getAttribute('href'))}">${esc(b.textContent)}</a>` : `<button type="button" class="${esc(b.className)}" data-proxy="${i}">${esc(b.textContent)}</button>`).join('') : '';
+  let el, close;
+  const keep = card.style.viewTransitionName;
+  const build = () => {
+    ({ el, close } = openDialog({ title: r.item, body: body.replace(' style-free', ''), foot, cls:'trip-d', onDismiss: () => back() }));
+    el.dataset.g = g; $('.dlg-head', el).insertAdjacentHTML('afterbegin', gIcon(g));
+    Places.ready().then(() => { const box = $('#tdMap', el); if (!box) return; const m = tripMap(l.city ? Places.locate(l.city) : null); box.innerHTML = m; box.hidden = !m; }).catch(() => {});
+    el.querySelectorAll('[data-copy]').forEach(c => c.onclick = async () => { try { await navigator.clipboard.writeText(c.dataset.copy); } catch { return copy(c.dataset.copy); } replay(c, 'flash'); toast(L('复制好了', 'Copied')); });
+    el.querySelectorAll('[data-ck]').forEach(c => c.onchange = () => { const set = new Set(hand); c.checked ? set.add(+c.dataset.ck) : set.delete(+c.dataset.ck); hand.length = 0; hand.push(...set);
+      try { localStorage.setItem(hk, JSON.stringify(hand)); } catch {} replay(c.closest('.td-ck'), 'settle'); el.querySelector('.td-prog')?.classList.toggle('all', hand.length === 3); });
+    // 底下的按钮就是卡片上的按钮（同样要点两下确认），不另写逻辑
+    el.querySelectorAll('[data-proxy]').forEach(fb => { const cb = acts[+fb.dataset.proxy], label = fb.textContent, two = ['cancel', 'decline'].includes(cb.dataset.act);
+      fb.onclick = async () => { if (two && !cb.dataset.sure) { cb.click(); fb.textContent = cb.textContent; fb.classList.add('danger'); setTimeout(() => { if (fb.isConnected) { fb.textContent = label; fb.classList.remove('danger'); } }, 3000); return; }
+        await close(); cb.click(); }; });
+  };
+  // 卡片「长」成详情；关上时缩回去（卡片自己的 rq-… 名字先存起来，完了再放回去）
+  const back = () => { if (!vtOK() || !card.isConnected || !el) return close(); const h = $('.dlg-head', el); h.style.viewTransitionName = 'rq-open';
+    return new Promise(res => vtRun(() => { h.style.viewTransitionName = ''; close({ instant:true }); card.style.viewTransitionName = 'rq-open'; }, () => { card.style.viewTransitionName = keep; res(); })); };
+  if (!vtOK()) return build();
+  card.style.viewTransitionName = 'rq-open';
+  vtRun(() => { card.style.viewTransitionName = ''; build(); el.classList.add('no-enter'); $('.dlg-head', el).style.viewTransitionName = 'rq-open'; },
+        () => { const h = el && $('.dlg-head', el); if (h) h.style.viewTransitionName = ''; card.style.viewTransitionName = keep; });
+}
+/* ===== end §rental details ===== */
 /* ===== §10 My listings (我的雪具) ===== */
 /* ================= 我的雪具 ================= */
 function mineListHTML(mine){
