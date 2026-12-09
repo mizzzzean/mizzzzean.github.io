@@ -29,6 +29,9 @@ jobs:
       - name: Every rpc('name') has a create function in supabase/migrations
         run: node scripts/check-rpcs.mjs
 
+      - name: Place search data (geo/) and the §places code
+        run: node scripts/test-geo.mjs
+
       - name: Migrations replay on local Postgres (PGlite) + supabase/tests
         run: node scripts/test-migrations.mjs
 

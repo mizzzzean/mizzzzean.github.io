@@ -1,0 +1,52 @@
+{
+  "built": "2026-12-09",
+  "builder": "scripts/build-geo.mjs",
+  "sources": {
+    "destinations": {
+      "file": "destinations.json",
+      "sha256": "5de2f69a6a2d56c46fb3020dfd67f9bf7d63d6b05cb7ab054af90f19e3622c6b"
+    },
+    "map": {
+      "file": "map.json",
+      "sha256": "bb1723da8476b8b245990c7f99253a0f40fc2765297d08e713ba82598173907a"
+    },
+    "popest": {
+      "file": "sub-est2024.csv",
+      "sha256": "af9cd4835c93552a2161fc88bf4d7aa31e81b4f16f7457980b95295cf91e49e9"
+    },
+    "gaz2010": {
+      "file": "Gaz_places_national.txt",
+      "sha256": "40695d5852a48282241d9e63f1ef8ce388ae3b89f0b0f7fbe68d63452225dd24"
+    },
+    "zcta": {
+      "file": "2025_Gaz_zcta_national.txt",
+      "sha256": "100e70311af1655406d939a930f183559c902b57e1f20e714b43ef4776f6ac3d"
+    }
+  },
+  "urls": {
+    "popest": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/cities/totals/sub-est2024.csv",
+    "gaz2010": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/Gaz_places_national.zip",
+    "zcta": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_zcta_national.zip",
+    "destinations": "Elsewhere data/destinations.json",
+    "map": "Elsewhere public/geo/map.json"
+  },
+  "counts": {
+    "places": 9805,
+    "zip3": 896,
+    "states": 49
+  },
+  "sizes": {
+    "places.txt": {
+      "raw": 302022,
+      "gzip": 111277
+    },
+    "zip3.txt": {
+      "raw": 19149,
+      "gzip": 7806
+    },
+    "us48.json": {
+      "raw": 101996,
+      "gzip": 28793
+    }
+  }
+}
