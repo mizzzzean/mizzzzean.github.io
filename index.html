@@ -586,6 +586,17 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 .pk-opt[aria-selected=true]{background:var(--orange-soft);border-left-color:var(--orange);font-weight:600}
 .pk-head{padding:10px 12px 4px;font-size:var(--fs-6);color:var(--muted);font-weight:600}
 .pk-note{padding:10px 12px;font-size:var(--fs-8);color:var(--muted)}
+.pk-rad{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-8);color:var(--muted);font-weight:600}
+.pk-rad-track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:3px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--soft)}
+.pk-rad-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border:1px solid var(--line);border-radius:calc(var(--r-ctl) - 2px);background:var(--card);box-shadow:var(--shadow-1);transform:translateX(calc(var(--i,1)*100%));transition:transform var(--dur-mid) var(--ease)}
+.pk-rad-track button{position:relative;z-index:1;min-width:40px;min-height:32px;padding:0 8px;border:0;background:transparent;color:var(--muted);font:600 var(--fs-8)/1 var(--mono);cursor:pointer;transition:color var(--dur-fast) var(--ease)}
+.pk-rad-track button[aria-checked=true]{color:var(--ink)}
+.pk-rad-track button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:calc(var(--r-ctl) - 2px)}
+@media (pointer:coarse){ .pk-rad-track button{min-height:40px} }
+.lp-card .pk-rad{margin-top:var(--sp-3)}
+.near-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+.pk-spin{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--orange-tint);border-top-color:var(--accent-text);animation:pk-spin var(--dur-spin) linear infinite}
+@keyframes pk-spin{to{transform:rotate(360deg)}}
 .pk-err{margin:var(--sp-2) 0 0;font-size:var(--fs-8);color:var(--danger);animation:bim-rise var(--dur-quick) var(--ease) both}
 @media (hover:hover) and (pointer:fine){ .pk-opt:hover{background:var(--bg)} .pk-opt[aria-selected=true]:hover{background:var(--orange-soft)} }
 .near-chip{animation:bim-rise var(--dur-brisk) var(--ease) both;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font-size:var(--fs-8);font-weight:var(--fw-ui);text-decoration:none;transition:border-color var(--dur-fast) var(--ease)}
@@ -598,27 +609,28 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 /* ===== end §snow ===== */
 /* ===== §trip (puppy) ===== 选好地点后的小动画：雪地美国地图、飞过去、雷达扫一圈、淡出到列表。删掉这段和 JS 的 §trip 就直接跳到列表 */
 #trip{position:fixed;inset:0;z-index:40;background:var(--map-sea);overflow:hidden}
-#trip.out{opacity:0;transition:opacity var(--dur-mid) var(--ease)}
+#trip.out{opacity:0;transition:opacity var(--dur-slow) var(--ease)}
 #trip.skip{opacity:0;transition:opacity var(--dur-quick) var(--ease)}
-#trip svg.trip-map{position:absolute;inset:0;width:100%;height:100%;animation:bim-fade var(--dur-mid) linear both}
+#trip svg.trip-map{position:absolute;inset:0;width:100%;height:100%;animation:bim-fade var(--dur-slow) var(--ease) both}
 .trip-land path{fill:var(--map-land);stroke:var(--map-line);stroke-width:1px;vector-effect:non-scaling-stroke}
 .trip-stip{fill:var(--card);opacity:.55}
-.trip-ring{fill:none;stroke:var(--map-ring);stroke-width:1.5px;vector-effect:non-scaling-stroke;transition:stroke-dashoffset var(--dur-calm) var(--ease)}
+.trip-ring{fill:none;stroke:var(--map-ring);stroke-width:1.5px;vector-effect:non-scaling-stroke;transition:stroke-dashoffset var(--dur-slow) var(--ease)}
 .trip-wedge path{fill:var(--radar)}
 .trip-dot{fill:var(--orange);stroke:var(--map-sea);stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0}
 .trip-dot.far{fill:var(--map-line)}
-.trip-dot.on{opacity:1;animation:bim-pop var(--dur-brisk) var(--ease-back) both}
+.trip-dot.on{opacity:1;animation:trip-dot-in var(--dur-calm) var(--ease) both}
+@keyframes trip-dot-in{from{opacity:0;transform:scale(.6)}}
 .trip-dot.far.on{opacity:.6}
 .trip-halo{fill:none;stroke:var(--orange);stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0}
 .trip-halo.on{animation:bim-ring var(--dur-slow) var(--ease) both}
 .trip-pin{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--mark);outline:2px solid var(--map-sea);transform:rotate(45deg);opacity:0}
-.trip-pin.on{opacity:1;animation:trip-pin var(--dur-mid) var(--ease-back) both}
+.trip-pin.on{opacity:1;animation:trip-pin var(--dur-slow) var(--ease-back) both}
 @keyframes trip-pin{from{transform:rotate(45deg) scale(.2);opacity:0}}
-.trip-cap{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);padding:4px 10px;border-radius:var(--r-pill);background:var(--band);color:var(--band-ink);font-size:var(--fs-10);font-weight:600;white-space:nowrap;opacity:0;transition:opacity var(--dur-quick) var(--ease)}
+.trip-cap{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);padding:4px 10px;border-radius:var(--r-pill);background:var(--band);color:var(--band-ink);font-size:var(--fs-10);font-weight:600;white-space:nowrap;opacity:0;transition:opacity var(--dur-calm) var(--ease)}
 .trip-cap.on{opacity:1}
 .trip-skip{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-pill);background:var(--band);color:var(--band-ink);font-size:var(--fs-8);font-weight:600;cursor:pointer}
 #trip .lp-top{position:absolute;top:0;left:0;right:0}
-#trip .lp-card{position:absolute;left:0;right:0;transition:transform var(--dur-mid) var(--ease),opacity var(--dur-mid) var(--ease)}
+#trip .lp-card{position:absolute;left:0;right:0;transition:transform var(--dur-calm) var(--ease),opacity var(--dur-calm) var(--ease)}
 #trip .lp-card.gone{transform:translateY(-12px) scale(.98);opacity:0}
 #snow.trip-snow{z-index:41}
 /* ===== end §trip ===== */
@@ -936,7 +948,6 @@ const Places = (() => {
   const REGIONS = [['Lake Tahoe', '太浩湖', 'South Lake Tahoe|CA', 35], ['Summit County, CO', '夏峰县', 'Frisco|CO', 20],
     ['Wasatch', '瓦萨奇', 'Salt Lake City|UT', 40], ['Bay Area', '湾区', 'San Francisco|CA', 50],
     ['Puget Sound', '西雅图一带', 'Seattle|WA', 40], ['Front Range', '', 'Denver|CO', 50]];
-  const CLOSE = 15;
 
   function parse(placesTxt, zip3Txt, us48Json) {
     rows = placesTxt.trim().split('\n').map(l => { const [n, s, a, o, p, k] = l.split('|'); return { n, s, a: +a, o: +o, p: +p, ski: k === '1', k: norm(n) }; });
@@ -954,11 +965,11 @@ const Places = (() => {
     return loading;
   }
 
-  const placeHit = r => ({ kind: 'place', q: slug(`${r.n} ${r.s}`), label: r.n, sub: r.s, lat: r.a, lng: r.o, r: CLOSE, approx: false });
-  const regionHit = ([en, zh, key, radius]) => { const c = byKey.get(key); return { kind: 'region', q: slug(en.replace(/,.*/, '')), label: en, sub: zh, lat: c.a, lng: c.o, r: radius, approx: false }; };
+  const placeHit = r => ({ kind: 'place', q: slug(`${r.n} ${r.s}`), label: r.n, sub: r.s, lat: r.a, lng: r.o, approx: false });
+  const regionHit = ([en, zh, key, radius]) => { const c = byKey.get(key); return { kind: 'region', q: slug(en.replace(/,.*/, '')), label: en, sub: zh, lat: c.a, lng: c.o, approx: false }; };
   function zipHit(digits) {
     const z = zip3.get(digits.slice(0, 3)); if (!z) return null; const p = rows[z.i];
-    return { kind: 'zip', q: digits.length === 5 ? digits : digits.slice(0, 3), label: digits.length === 5 ? digits : digits.slice(0, 3), sub: p ? `${p.n}, ${p.s}` : '', lat: z.a, lng: z.o, r: CLOSE, approx: true };
+    return { kind: 'zip', q: digits.length === 5 ? digits : digits.slice(0, 3), label: digits.length === 5 ? digits : digits.slice(0, 3), sub: p ? `${p.n}, ${p.s}` : '', lat: z.a, lng: z.o, approx: true };
   }
   // Strength of a Chinese/alias match: 3 exact, 2 prefix, 1 substring, 0 none.
   const cjkHit = (name, q) => name === q ? 3 : name.startsWith(q) ? 2 : name.includes(q) ? 1 : 0;
@@ -1025,18 +1036,21 @@ const Places = (() => {
   function fromQ(q) {
     if (!rows || !q) return null; q = String(q);
     const at = q.match(/^@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
-    if (at) return { kind: 'here', q, label: '', sub: '', lat: +at[1], lng: +at[2], r: CLOSE, approx: false };
+    if (at) return { kind: 'here', q, label: nearestName(+at[1], +at[2]), sub: '', lat: +at[1], lng: +at[2], approx: false };
     if (/^\d{3,5}$/.test(q)) return zipHit(q);
     const g = REGIONS.find(g => slug(g[0].replace(/,.*/, '')) === q); if (g) return regionHit(g);
     const r = rows.find(r => slug(`${r.n} ${r.s}`) === q); return r ? placeHit(r) : null;
   }
-  const nearestName = (lat, lng) => { let b = null, bd = 1e9; for (const r of rows || []) { if (r.p < 6) continue; const d = miles(lat, lng, r.a, r.o); if (d < bd) { bd = d; b = r; } } return b ? b.n : ''; };
+  // The biggest town within 10 miles of a position (else the nearest town), for 「Denver 附近」
+  const nearestName = (lat, lng) => { let b = null, bd = 1e9, big = null; for (const r of rows || []) { if (r.p < 6) continue; const d = miles(lat, lng, r.a, r.o); if (d < bd) { bd = d; b = r; } if (d <= 10 && (!big || r.p > big.p)) big = r; } return (big || b) ? (big || b).n : ''; };
   return { ready, isReady: () => !!rows, search, locate, fromQ, zip3: z => zip3 && zip3.get(String(z)) || null, us48: () => us48, nearestName, _parse: parse };
 })();
 
 const miles = (a1, o1, a2, o2) => { const r = Math.PI / 180, x = (o2 - o1) * r * Math.cos((a1 + a2) / 2 * r), y = (a2 - a1) * r; return 3958.8 * Math.hypot(x, y); };
-function getWhere(){ try { const w = JSON.parse(localStorage.getItem('bim_where')); return w && typeof w.lat === 'number' && typeof w.lng === 'number' ? w : null; } catch { return null; } }
-function setWhere(w){ try { w ? localStorage.setItem('bim_where', JSON.stringify({ q: w.q, kind: w.kind, label: w.label, sub: w.sub || '', lat: w.lat, lng: w.lng, r: w.r || 15, approx: !!w.approx })) : localStorage.removeItem('bim_where'); } catch {} }
+const RADII = [10, 25, 50, 100];   // 方圆 N 英里 (default 25)
+const radiusOf = w => w && RADII.includes(w.r) ? w.r : 25;
+function getWhere(){ try { const w = JSON.parse(localStorage.getItem('bim_where')); return w && typeof w.lat === 'number' && typeof w.lng === 'number' ? Object.assign(w, { r: radiusOf(w) }) : null; } catch { return null; } }
+function setWhere(w){ try { w ? localStorage.setItem('bim_where', JSON.stringify({ q: w.q, kind: w.kind, label: w.label, sub: w.sub || '', lat: w.lat, lng: w.lng, r: RADII.includes(w.r) ? w.r : (getWhere() || {}).q === w.q ? radiusOf(getWhere()) : 25, approx: !!w.approx })) : localStorage.removeItem('bim_where'); } catch {} }
 // "12 英里" / "约 12 英里" / "<1 英里"
 function distLabel(mi, approx){
   if (mi == null) return '';
@@ -1047,21 +1061,20 @@ function distLabel(mi, approx){
 // Listings → groups by distance from w. Guests with the area column use its ZIP3 point.
 function groupNear(list, w){
   if (!w || !Places.isReady() || (isGuest() && !list.some(l => l.area))) return [{ key: 'all', title: '', items: list }];
-  const close = Math.max(15, w.kind === 'region' ? w.r : 15);
-  const G = { close: [], hour: [], far: [], none: [] };
+  const close = radiusOf(w);
+  const G = { close: [], far: [], none: [] };
   for (const l of list) {
     const z = l.area ? Places.zip3(l.area) : null;
     const p = z ? { lat: z.a, lng: z.o, approx: true } : l.city ? Places.locate(l.city) : null;
     if (!p) { G.none.push(l); continue; }
     const mi = miles(w.lat, w.lng, p.lat, p.lng);
     const item = Object.assign({}, l, { _d: mi, _mi: isGuest() ? undefined : mi, _approx: p.approx || !!w.approx });
-    (mi <= close ? G.close : mi <= HOUR_MI ? G.hour : G.far).push(item);
+    (mi <= close ? G.close : G.far).push(item);
   }
   G.far.sort((a, b) => a._d - b._d);
-  const T = { close: L('就在附近', 'Close by'), hour: L('一小时左右', 'About an hour away'), far: L('远一点的', 'Farther'), none: L('没写清楚在哪的', 'No location given') };
-  return ['close', 'hour', 'far', 'none'].filter(k => G[k].length).map(k => ({ key: k, title: T[k], items: G[k] }));
+  const T = { close: L(`方圆 ${close} 英里内`, `Within ${close} miles`), far: L('远一点的', 'Farther'), none: L('没写清楚在哪的', 'No location given') };
+  return ['close', 'far', 'none'].filter(k => G[k].length).map(k => ({ key: k, title: T[k], items: G[k] }));
 }
-const HOUR_MI = 60;
 // Place picker (.pk): a combobox with an Elsewhere-style dropdown. opts: {onPick(hit), onChange(), featured}
 const PK_FEATURED = ['seattle-wa', 'denver-co', 'salt-lake-city-ut', 'lake-tahoe', 'boston-ma', 'new-york-ny'];
 const PK_ICON = '<svg class="pk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
@@ -1102,7 +1115,7 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
     if (el) el.scrollIntoView({ block: 'nearest' });
   };
   const optHTML = (h, i) => {
-    const inner = h.kind === 'here' ? `${PK_HERE}<span>${L('用我现在的位置', 'Use where I am')}</span>`
+    const inner = h.row ? (locating ? `<i class="pk-spin" aria-hidden="true"></i><span>${L('正在找你的位置…', 'Finding where you are…')}</span>` : `${PK_HERE}<span>${L('用我现在的位置', 'Use where I am')}</span>`)
       : h.kind === 'zip' ? `<span><span class="pk-zip">${esc(h.label)}</span> <span class="pk-sub">${esc(h.sub)}</span></span>`
       : h.kind === 'region' ? `<span><b>${esc(lang === 'zh' && h.sub ? h.sub : h.label)}</b> <span class="pk-sub">${L(`周围 ${h.r} 英里`, `within ${h.r} mi`)}</span></span>`
       : `<span><b>${esc(h.label)}</b> <span class="pk-sub">${esc(h.sub)}</span></span>`;
@@ -1112,7 +1125,7 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
     const q = input.value.trim(); let html = '';
     if (!Places.isReady()) { rows = []; html = `<li class="pk-note" role="presentation">${L('正在加载地点…', 'Loading places…')}</li>`; }
     else if (!q) {
-      rows = []; if (here && navigator.geolocation) rows.push({ kind: 'here' });
+      rows = []; if (here) rows.push({ kind: 'here', row: true });
       const feat = featured ? PK_FEATURED.map(Places.fromQ).filter(Boolean) : [];
       html = rows.map(optHTML).join('');
       if (feat.length) { html += `<li class="pk-head" role="presentation">${L('常去的地方', 'Popular spots')}</li>`; feat.forEach(h => { html += optHTML(h, rows.length); rows.push(h); }); }
@@ -1128,19 +1141,32 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
   const load = () => { if (Places.isReady()) return; Places.ready().then(() => { if (document.activeElement === input) render(); }).catch(() => {}); };
   const pick = h => {
     if (!h) return;
-    if (h.kind === 'here') return locateMe();
+    if (h.row) return locateMe();   // the 「用我现在的位置」 row, not a found position
     input.value = placeText(h); lastLabel = input.value; clear.hidden = false; showErr(''); close();
     picking = true; input.dispatchEvent(new Event('input', { bubbles: true })); picking = false;   // forms listening for input see the new value
     onPick(h);
   };
+  // 「用我现在的位置」: friendly reason per failure, one retry that accepts a cached position, spinner on the row while waiting
+  let locating = false;
   const locateMe = () => {
-    close(); say(L('正在找你的位置…', 'Finding where you are…'));
-    navigator.geolocation.getCurrentPosition(p => {
-      const lat = Math.round(p.coords.latitude * 100) / 100, lng = Math.round(p.coords.longitude * 100) / 100;
-      const h = { kind: 'here', q: `@${lat},${lng}`, label: Places.nearestName(lat, lng), sub: '', lat, lng, r: 15, approx: false };
-      pick(h);
-    }, () => { const t = L('没拿到位置，输城市或邮编也行。', "Couldn't get your location. A city or ZIP works too."); say(t); showErr(t); },
-    { timeout: 8000, maximumAge: 600000, enableHighAccuracy: false });
+    if (locating) return;
+    const fail = why => { locating = false; if (document.activeElement === input) render(); say(why); showErr(why); };
+    if (!navigator.geolocation) return fail(L('这个浏览器不能用位置，输城市或邮编也行。', "This browser can't share your location. A city or ZIP works too."));
+    if (!window.isSecureContext) return fail(L('这个网址用不了位置（要 https 才行），输城市或邮编也行。', 'Location only works on https. A city or ZIP works too.'));
+    locating = true; showErr(''); render(); say(L('正在找你的位置…', 'Finding where you are…'));
+    const done = pos => {
+      locating = false;
+      const lat = Math.round(pos.coords.latitude * 100) / 100, lng = Math.round(pos.coords.longitude * 100) / 100;
+      Places.ready().then(() => pick({ kind: 'here', q: `@${lat},${lng}`, label: Places.nearestName(lat, lng), sub: '', lat, lng, approx: false })).catch(() => fail(L('地点数据没加载出来，刷新一下再试。', "Places didn't load. Refresh and try again.")));
+    };
+    const why = e => e && e.code === 1 ? L('浏览器没允许用位置，点地址栏左边的图标打开，或者直接输城市。', 'Your browser blocked location. Allow it from the icon left of the address bar, or type a city.')
+      : e && e.code === 2 ? L('电脑的定位服务关着，或者现在找不到位置。打开系统的定位服务，或者直接输城市。', "Location services are off on this device, or it can't find you. Turn them on, or type a city.")
+      : L('找位置太久了，再试一次，或者直接输城市。', 'Finding you took too long. Try again, or type a city.');
+    navigator.geolocation.getCurrentPosition(done, e => {
+      if (e && e.code === 1) return fail(why(e));
+      // unavailable or timed out: try once more and accept any recent position the browser already has
+      navigator.geolocation.getCurrentPosition(done, e2 => fail(why(e2)), { timeout: 10000, maximumAge: Infinity, enableHighAccuracy: false });
+    }, { timeout: 15000, maximumAge: 600000, enableHighAccuracy: false });
   };
   input.addEventListener('focus', () => { load(); render(); });
   input.addEventListener('pointerdown', load);
@@ -1167,6 +1193,20 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
   clear.onclick = () => { input.value = ''; lastLabel = ''; clear.hidden = true; showErr(''); onChange(); input.focus(); render(); };
   return { load, close, open: () => { load(); render(); }, top: () => { const q = input.value.trim(); return q && Places.isReady() ? Places.search(q)[0] || null : null; } };
 }
+// 「方圆 10 / 25 / 50 / 100 英里」: a small segmented control; its pill slides (--dur-mid)
+function radiusHTML(r){
+  return `<div class="pk-rad"><span id="radLab">${L('方圆', 'Within')}</span><div class="pk-rad-track" role="radiogroup" aria-labelledby="radLab"><span class="pk-rad-ind" aria-hidden="true"></span>${RADII.map(v =>
+    `<button type="button" role="radio" data-rad="${v}" aria-checked="${v === r}" tabindex="${v === r ? 0 : -1}">${v}</button>`).join('')}</div><span>${L('英里', 'miles')}</span></div>`;
+}
+function bindRadius(box, onChange){
+  const track = box.querySelector('.pk-rad-track'); if (!track) return;
+  const btns = [...track.querySelectorAll('[data-rad]')];
+  const show = r => { const i = RADII.indexOf(r); track.style.setProperty('--i', i); btns.forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; }); };
+  show(+(btns.find(b => b.getAttribute('aria-checked') === 'true') || btns[1]).dataset.rad);
+  btns.forEach(b => b.onclick = () => { const r = +b.dataset.rad; show(r); onChange(r); });
+  track.onkeydown = e => { const i = btns.findIndex(b => b.getAttribute('aria-checked') === 'true'); const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return; e.preventDefault(); const n = btns[(i + d + btns.length) % btns.length]; n.focus(); n.click(); };
+}
 // Pickers inside forms (post form, profile) bind themselves the first time they get focus
 document.addEventListener('focusin', e => { const i = e.target; if (i && i.matches && i.matches('.pk input') && !i.dataset.pkBound) bindPicker(i).open(); });
 // M0 stubs, replaced in later steps (near chip, place picker fields)
@@ -1176,7 +1216,8 @@ function drawNearChip(el){
   if (!el) return;
   const near = new URLSearchParams(location.hash.split('?')[1] || '').get('near');
   const paint = () => { const w = getWhere(), n = w && (w.kind === 'here' ? w.label || '' : w.kind === 'region' && lang === 'zh' && w.sub ? w.sub : w.label);
-    el.innerHTML = `<a class="near-chip" href="#/?edit=1">${PIN}<span>${w ? L(`${n} 附近`, `Near ${n}`) : L('选个地方，按远近排', 'Pick a place to sort by distance')}</span><span class="sr-only">${L('换个地方', 'Change place')}</span></a>`; };
+    el.innerHTML = `<div class="near-wrap"><a class="near-chip" href="#/?edit=1">${PIN}<span>${w ? L(`${n} 附近`, `Near ${n}`) : L('选个地方，按远近排', 'Pick a place to sort by distance')}</span><span class="sr-only">${L('换个地方', 'Change place')}</span></a>${w ? radiusHTML(radiusOf(w)) : ''}</div>`;
+    if (w) bindRadius(el, r => { setWhere(Object.assign(getWhere() || w, { r })); if (Array.isArray(cache) && typeof renderFind === 'function') renderFind(); }); };
   paint();
   // Opened straight from a link: load the places, then sort the list that is already on screen
   if (!Places.isReady() && (near || getWhere())) Places.ready().then(() => {
@@ -2742,11 +2783,13 @@ function viewLanding(params = new URLSearchParams()){
     <div class="lp-card rise">
       <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>')}</h1>
       ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('城市或邮编，比如 西雅图', 'City or ZIP, e.g. Seattle') })}
+      ${radiusHTML(radiusOf(saved))}
       <button class="btn or block" id="lpGo" ${saved ? '' : 'disabled'}>${L('搜索', 'Search')}</button>
     </div>
     <footer class="lp-foot">${demoNote()}<div class="lp-links"><a href="#/new">${L('我有雪具想借出去', 'I have gear to lend')}</a><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></div></footer>`;
   bindTop();
-  const input = $('#where'), go = $('#lpGo');
+  const input = $('#where'), go = $('#lpGo'); let rad = radiusOf(saved);
+  bindRadius($('.lp-card'), r => { rad = r; if (choice) choice.r = r; const w = getWhere(); if (w && choice && w.q === choice.q) setWhere(Object.assign(w, { r })); });
   const ready = () => { const t = input.value.trim(); go.disabled = !(choice || /^\d{5}$/.test(t) || (t && Places.isReady() && Places.search(t).length)); };
   const pk = bindPicker(input, { here: true, featured: true, onPick: h => { choice = h; ready(); goFind(h); }, onChange: () => { choice = null; ready(); } });
   go.onclick = async () => {   // Search = the chosen place, else the top row for what is typed
@@ -2765,8 +2808,9 @@ function viewLanding(params = new URLSearchParams()){
 // From a pick or Search on the landing page to the list, with the trip when it should play
 function goFind(h){
   if (tripCancel) return;
+  const rr = document.querySelector('.lp-card .pk-rad-track [aria-checked=true]'); h = Object.assign({}, h, { r: rr ? +rr.dataset.rad : radiusOf(h) });
   const play = tripWanted(h); setWhere(h);
-  if (play) trip(h); else location.hash = '#/find?near=' + encodeURIComponent(h.q);
+  if (play) trip(h).then(() => afterTrip(h)); else { location.hash = '#/find?near=' + encodeURIComponent(h.q); afterTrip(h); }
 }
 // Snow: three layers of flakes on a canvas; one still frame when motion is reduced
 function startSnow(cv){
@@ -2801,7 +2845,7 @@ function startSnow(cv){
   return () => { pause(); clearTimeout(resizeT); document.removeEventListener('visibilitychange', onVis); removeEventListener('resize', onResize); document.removeEventListener('bim-theme', onTheme); };
 }
 /* ===== end §landing ===== */
-/* ===== §trip (puppy) ===== 选好地点后：雪地美国地图 → 飞过去 → 雷达扫一圈 → 淡出到列表（1.8 秒，点一下或按任意键跳过） */
+/* ===== §trip (puppy) ===== 选好地点后：雪地美国地图 → 飞过去 → 雷达扫一圈 → 淡出到列表（约 3 秒，点一下或按任意键跳过） */
 const TRIP_US = [-126, -51, 62, 27];   // lower 48: x = lng, y = -lat
 let tripCancel = null;
 function tripWanted(h){
@@ -2816,10 +2860,10 @@ function trip(h){
     try { sessionStorage.setItem('bim_trip_at', String(Date.now())); } catch {}
     const k = Math.cos(h.lat * Math.PI / 180), cx = h.lng * k, cy = -h.lat;
     const W = innerWidth, H = innerHeight, aspect = W / H;
-    const R = 60 / 69.05;                       // 60-mile ring in map units (1 unit = 1° of latitude)
+    const R = radiusOf(h) / 69.05;              // ring = the chosen radius, in map units (1 unit = 1° of latitude)
     const fit = (x, y, w, h0) => { const hh = Math.max(h0, w / aspect); return [x + w / 2 - hh * aspect / 2, y + h0 / 2 - hh / 2, hh * aspect, hh]; };
     const from = fit(TRIP_US[0] * k, TRIP_US[1], TRIP_US[2] * k, TRIP_US[3]);
-    const tall = Math.max(3, 2 * R / .8 / aspect);   // 3° tall, more on a narrow phone so the ring fits
+    const tall = Math.max(1.6, 2 * R / .75 / Math.min(1, aspect));   // the ring fills about 3/4 of the narrow side
     const to = fit(cx - tall / 2 * aspect, cy - tall / 2, tall * aspect, tall);
     const px = to[3] / H;                       // map units per screen pixel at the end
     const sector = (a0, a1) => { const p = a => [cx + R * Math.sin(a * Math.PI / 180), cy - R * Math.cos(a * Math.PI / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${cx} ${cy}L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z`; };
@@ -2853,7 +2897,7 @@ function trip(h){
       removeEventListener('popstate', onPop, true); removeEventListener('keydown', onKey, true);
       el.classList.add(cls);
       const end = () => { el.remove(); live.remove(); if (snow) snow.remove(); if (lpSnowStop) lpSnowStop(); lpKeepSnow = false; resolve(); };
-      const ms = durMs(cls === 'skip' ? '--dur-quick' : '--dur-mid'); ms ? setTimeout(end, ms) : end();
+      const ms = durMs(cls === 'skip' ? '--dur-quick' : '--dur-slow'); ms ? setTimeout(end, ms) : end();
       live.textContent = L(`找到 ${found} 件`, `Found ${found}`);
     };
     const onKey = () => finish('skip'), onPop = () => finish('skip');
@@ -2863,14 +2907,16 @@ function trip(h){
     // beat 1: card lifts away while the map fades in (CSS); beat 2: fly
     requestAnimationFrame(() => { if (cardClone) cardClone.classList.add('gone'); });
     const dist = Math.hypot(h.lng - (TRIP_US[0] + TRIP_US[2] / 2), h.lat + (TRIP_US[1] + TRIP_US[3] / 2));
-    const fly = Math.min(600, 300 + dist * 25), bump = Math.min(.5, dist / 80);
-    const t0 = 100, tSweep = t0 + fly, spin = durMs('--dur-spin');
+    // About 3.3 s in all: gentle fly-in, a short settle, one unhurried sweep, a beat to look, a soft fade into the list
+    const u = durMs('--dur-mid') / 300;   // 1 normally; the trip never runs with reduced motion
+    const fly = Math.min(1100, 800 + dist * 10) * u, bump = Math.min(.35, dist / 100);
+    const t0 = 250 * u, tSweep = t0 + fly + 150 * u, spin = durMs('--dur-spin') * 1.5;
     later(t0, () => tweens.push(tween(fly, e => {
       const c = [lerp(from[0] + from[2] / 2, to[0] + to[2] / 2, e), lerp(from[1] + from[3] / 2, to[1] + to[3] / 2, e)];
       const hh = Math.exp(lerp(Math.log(from[3]), Math.log(to[3]), e)) * (1 + bump * Math.sin(Math.PI * e)), ww = hh * aspect;
       svg.setAttribute('viewBox', `${c[0] - ww / 2} ${c[1] - hh / 2} ${ww} ${hh}`);
     }, { ease: easeInOut })));
-    later(tSweep - 50, () => pin.classList.add('on'));
+    later(t0 + fly - 100 * u, () => pin.classList.add('on'));
     // beat 3: ring draws, the radar turns once, dots pop as the leading edge passes them
     later(tSweep, () => {
       ring.style.strokeDashoffset = '0';
@@ -2891,12 +2937,15 @@ function trip(h){
       };
       const poll = () => { if (Array.isArray(cache)) place(tripPoints()); else if (performance.now() - t1 < spin * .7) later(80, poll); else place(isGuest() ? null : []); };
       poll();
-      wedgeG.style.opacity = '1';
+      wedgeG.style.transition = 'opacity var(--dur-calm) var(--ease)'; wedgeG.style.opacity = '1';
       tweens.push(tween(spin, e => wedgeG.setAttribute('transform', `rotate(${e * 360} ${cx} ${cy})`), { ease: t => t }));
     });
-    later(tSweep + spin, () => finish('out'));
+    later(tSweep + spin + 150 * u, () => finish('out'));
   });
 }
+// The one hand-off after a place is chosen (trip played or skipped): the list is already on screen.
+// A later step (e.g. picking rental days) slots in here.
+function afterTrip(h){}
 // Points for the radar: listings the find page has loaded so far (null = guests without the area column)
 function tripPoints(){
   if (!Array.isArray(cache)) return [];
