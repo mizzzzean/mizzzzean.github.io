@@ -719,6 +719,52 @@ html:has(dialog[open]){overflow:hidden}
 [data-music-btn]:active svg{transform:scale(.86)}
 [data-music-btn] .m-off{stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset var(--dur-mid) var(--ease)}
 [data-music-btn][aria-pressed="false"] .m-off{stroke-dashoffset:0}
+dialog.intro{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog.intro[open]{display:grid;grid-template-rows:auto 1fr;animation:bim-fade var(--dur-mid) var(--ease) both}
+dialog.intro::backdrop{background:var(--bg)}
+dialog.intro.closing{animation:intro-out var(--dur-mid) var(--ease) both}
+@keyframes intro-out{to{opacity:0;transform:scale(.98)}}
+.intro-band{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:10px 20px;min-height:56px;background:var(--band);color:var(--band-ink)}
+.intro-band :focus-visible{outline-color:var(--focus-on-band)}
+.intro-band .linkbtn{color:var(--band-ink);text-decoration-color:var(--band-muted)}
+.intro-word{display:inline-flex;align-items:center;gap:8px;font:900 var(--fs-12) var(--display);font-stretch:125%;letter-spacing:.02em}
+.intro-word b{color:var(--accent-on-band)}
+.intro-main{display:grid;min-height:0}
+.intro-story{display:none}
+.intro-col{overflow:auto;overscroll-behavior:contain;width:min(100% - 40px,460px);margin:0 auto;padding:var(--sp-5) 0 calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:var(--sp-4)}
+@media (min-width:900px){
+.intro-main{grid-template-columns:minmax(300px,38%) 1fr}
+.intro-band .intro-word{visibility:hidden}
+.intro-story{display:flex;flex-direction:column;justify-content:flex-end;gap:var(--sp-4);position:relative;overflow:hidden;padding:48px;background:var(--band);color:var(--band-ink)}
+.intro-story .intro-word{font-size:var(--fs-21)}
+.intro-story .ridge{color:var(--ridge);width:100%;height:56px}
+.intro-col{width:min(100% - 64px,460px);justify-content:center}
+}
+.intro-of{margin:0 0 8px;color:var(--muted);font-size:var(--fs-8)}
+.intro-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.intro-bars i{position:relative;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.intro-bars i.on::after{content:"";position:absolute;inset:0;background:var(--orange);transform-origin:left;animation:bim-bar var(--dur-calm) var(--ease) both}
+.intro-step{display:flex;flex-direction:column;gap:var(--sp-4)}
+.intro-step h1{margin:0;font:var(--fw-title) var(--fs-21)/1.2 var(--display);outline:none}
+.intro-in-r{animation:bim-from-right var(--dur-calm) var(--ease)}
+.intro-in-l{animation:bim-from-left var(--dur-calm) var(--ease)}
+.intro-who{display:flex;gap:var(--sp-4);align-items:flex-end}
+.intro-av{width:76px;height:76px;font-size:var(--fs-21)}
+.intro-avs{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--sp-4)}
+.intro-avs button{width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line);transition:box-shadow var(--dur-fast) var(--ease),transform var(--dur-brisk) var(--ease-back)}
+.intro-avs button img{display:block;width:100%;height:100%;border-radius:50%}
+.intro-avs button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--orange)}
+.intro-avs button:active,dialog.intro .opt:active,dialog.intro .pill:active{transform:scale(.94)}
+dialog.intro .opt,dialog.intro .pill{transition:background-color var(--dur-brisk) var(--ease),border-color var(--dur-brisk) var(--ease),color var(--dur-brisk) var(--ease),transform var(--dur-brisk) var(--ease-back)}
+.intro-pop{animation:bim-settle var(--dur-calm) var(--ease)}
+.intro-act{display:flex;align-items:center;gap:var(--sp-4);margin-top:var(--sp-2)}
+.intro-act .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0}
+.intro-gem{font-size:40px;line-height:1;color:var(--accent-text);animation:bim-pop var(--dur-slow) var(--ease-back) both}
+.intro-recap{margin:0;display:grid;gap:var(--sp-2)}
+.intro-recap div{display:flex;justify-content:space-between;gap:var(--sp-4);padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--card)}
+.intro-recap dt,.intro-recap .no{color:var(--muted);font-weight:400}.intro-recap dd{margin:0;font-weight:var(--fw-ui);text-align:right}
+.dock.intro-dock-in{animation:bim-dock-in var(--dur-calm) var(--ease) both}
+.tb a img.intro-pop,.tb a svg.intro-pop{animation:bim-settle var(--dur-calm) var(--ease)}
 /* ===== end §intro and §music ===== */
 </style>
 </head>
@@ -2173,10 +2219,140 @@ async function viewMe(){
   paintCard();
 }
 
-/* ===== §intro (puppy) ===== M0 占位：Dev C 最后做第一次使用的介绍 */
-function maybeIntro(){}
-function openIntro({ again = false } = {}){}
-function savedVibe(){ return ''; }
+/* ===== §intro (puppy) ===== 第一次登录的介绍：每项都是用户自己填或点的；可跳过，每个账号只自动出现一次。
+   撤销：删掉这段和样式里的 .intro 规则，换回 M0 的三个空函数。 */
+const INTRO_AV = (() => {
+  const svg = (bg, body) => 'data:image/svg+xml;base64,' + btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="${bg}"/>${body}</svg>`);
+  const rot = (n, f) => Array.from({ length: n }, (_, i) => f(i * 360 / n)).join('');
+  return [
+    ['snow', '雪花', 'Snowflake', svg('#0F2A20', `<g stroke="#FAF0DA" stroke-width="4" stroke-linecap="round" fill="none" transform="translate(48 48)">${rot(3, a => `<path transform="rotate(${a})" d="M0-26V26M0-17l-7-7M0-17l7-7M0 17l-7 7M0 17l7 7"/>`)}</g>`)],
+    ['pine', '松树', 'Pine', svg('#F6EBD3', '<path d="M48 14 30 42h9L25 62h14L22 80h52L57 62h14L57 42h9Z M44 80h8v8h-8Z" fill="#0F2A20"/>')],
+    ['peak', '雪山', 'Mountain', svg('#0F2A20', '<path d="M8 78 36 38l10 13 12-19 30 46Z" fill="#A9B3A2"/><path d="M36 38l-7 10 5-1 4 4 4-6ZM58 32l-8 12 5-1 4 3 5-5Z" fill="#FAF0DA"/><path d="M48 12l7 7-7 7-7-7Z" fill="#FF5A1F"/>')],
+    ['board', '单板', 'Snowboard', svg('#FF5A1F', '<g transform="rotate(-35 48 48)"><rect x="40" y="10" width="16" height="76" rx="8" fill="#0F2A20"/><path d="M38 32h20v5H38ZM38 59h20v5H38Z" fill="#FAF0DA"/></g>')],
+    ['skis', '双板', 'Skis', svg('#F6EBD3', '<g fill="#0F2A20"><path d="M30 86 36 14a4 4 0 0 1 6 0l-2 72Z" transform="rotate(-12 38 50)"/><path d="M52 86 58 14a4 4 0 0 1 6 0l-2 72Z" transform="rotate(12 58 50)"/></g><rect x="24" y="48" width="48" height="5" rx="2" fill="#FF5A1F"/>')],
+    ['sun', '太阳', 'Sun', svg('#A9B3A2', `<circle cx="48" cy="44" r="16" fill="#FF5A1F"/><g stroke="#FF5A1F" stroke-width="4" stroke-linecap="round">${rot(8, a => `<path d="M48 18v-6" transform="rotate(${a} 48 44)"/>`)}</g><path d="M0 84 26 64l14 10 16-14 40 24v12H0Z" fill="#0F2A20"/>`)],
+  ];
+})();
+function savedVibe(){ try { const v = localStorage.getItem('bim_vibe'); return v === 'i' || v === 'e' ? v : ''; } catch { return ''; } }
+let introAsking = false;
+const introFree = () => currentDockIndex() != null && !document.querySelector('dialog[open], .sheet-bg, #trip');
+function maybeIntro(){
+  if (!session || introAsking || !introFree()) return;
+  const uid = session.uid;
+  try { if (localStorage.getItem('bim_intro:' + uid)) return; } catch { return; }
+  if (store.sget('bim_intro_no:' + uid)) return;
+  introAsking = true;
+  api.getProfile().then(p => {
+    p = p || {};
+    if (p.name || p.avatar || p.ride || p.base) return store.sset('bim_intro_no:' + uid, '1');
+    if (session?.uid === uid && introFree()) openIntro();
+  }).catch(() => {}).finally(() => { introAsking = false; });
+}
+function openIntro({ again = false } = {}){
+  if (!session || document.querySelector('dialog.intro')) return;
+  const uid = session.uid, DK = 'bim_intro_draft:' + uid, p = again ? profile : {};
+  let s = null; try { s = JSON.parse(store.sget(DK) || 'null'); } catch {}
+  s = s || { step:0, name:p.name || '', avatar:p.avatar || '', ride:p.ride || '', level:p.level || '', vibe:again ? savedVibe() : '', base:p.base || '' };
+  const keep = () => store.sset(DK, JSON.stringify(s));
+  const d = document.createElement('dialog'); d.className = 'intro'; d.setAttribute('aria-labelledby', 'inH');
+  const word = `<span class="intro-word"><b aria-hidden="true">◆</b>BeforeItMelts</span>`;
+  d.innerHTML = `<div class="intro-band">${word}<button type="button" class="linkbtn intro-skip">${L('先逛逛', 'Look around first')}</button></div>
+<div class="intro-main"><div class="intro-story" aria-hidden="true">${word}${RIDGE}</div>
+<div class="intro-col"><div><p class="intro-of"></p><div class="intro-bars">${'<i></i>'.repeat(4)}</div></div><div class="intro-step"></div></div></div>`;
+  document.body.appendChild(d);
+  d.addEventListener('cancel', e => e.preventDefault());
+  const body = $('.intro-step', d), bars = d.querySelectorAll('.intro-bars i');
+  const has = r => s.ride === r || s.ride === 'both';
+  const flip = r => { const sb = r === 'snowboard' ? !has('snowboard') : has('snowboard'), sk = r === 'ski' ? !has('ski') : has('ski'); s.ride = sb && sk ? 'both' : sb ? 'snowboard' : sk ? 'ski' : ''; };
+  const avHTML = () => s.avatar ? `<img src="${esc(s.avatar)}" alt="">` : esc(([...s.name.trim()][0] || '?').toUpperCase());
+  const go = `<button type="button" class="btn or block intro-go">${L('继续', 'Continue')}</button>`;
+  const back = `<button type="button" class="linkbtn intro-back">${L('上一步', 'Back')}</button>`;
+  const pill = (attr, v, label, on) => `<button type="button" class="pill ${on ? 'on' : ''}" ${attr}="${v}" aria-pressed="${on}">${label}</button>`;
+  const STEPS = [
+    () => `<h1 id="inH" tabindex="-1" class="rise">${L('先认识一下你', 'Let’s start with you')}</h1>
+<div class="rise"><div class="intro-who"><div class="pf-av intro-av">${avHTML()}</div>
+<div class="field m-0 grow"><label for="inName">${L('你的名字', 'Your name')}</label><input type="text" id="inName" maxlength="30" autocomplete="nickname" value="${esc(s.name)}"></div></div>
+<div class="intro-avs" role="group" aria-label="${L('选一个头像', 'Pick a picture')}">${INTRO_AV.map(([k, zh, en, u]) => `<button type="button" data-av="${k}" aria-pressed="${s.avatar === u}" aria-label="${L(zh, en)}"><img src="${u}" alt=""></button>`).join('')}</div>
+<div class="chips mt-3"><button type="button" class="softbtn sm" data-ini>${L('用名字首字', 'Use my initial')}</button><label class="cp softbtn sm">${L('上传照片', 'Upload a photo')}<input type="file" id="inFile" accept="image/*" hidden></label></div></div>
+<div class="intro-act rise">${go}</div>`,
+    () => `<h1 id="inH" tabindex="-1" class="rise">${L('你平时滑什么？', 'What do you ride?')}</h1>
+<div class="rise"><div class="field m-0"><div class="opts">${optHTML('data-r', 'snowboard', L('单板', 'Snowboard'), has('snowboard'))}${optHTML('data-r', 'ski', L('双板', 'Ski'), has('ski'))}</div><span class="hint">${L('两个都滑就都选。', 'Pick both if both are true.')}</span></div>
+<div class="field"><label>${L('段位（选填）', 'Rank (optional)')}</label><div class="chips">${LEVELS.map(x => pill('data-lv', x[0], L(x[1], x[2]), s.level === x[0])).join('')}</div></div>
+<div class="field"><label>${L('i 人还是 e 人（选填）', 'Introvert or extrovert (optional)')}</label><div class="chips">${pill('data-vb', 'i', L('i 人（内向）', 'Introvert'), s.vibe === 'i')}${pill('data-vb', 'e', L('e 人（外向）', 'Extrovert'), s.vibe === 'e')}</div><span class="hint">${L('发布雪具时会帮你先选好', 'It is picked for you when you post gear')}</span></div></div>
+<div class="intro-act rise">${back}${go}</div>`,
+    () => `<h1 id="inH" tabindex="-1" class="rise">${L('你常在哪儿？', 'Where are you usually?')}</h1>
+<div class="rise">${placeField({ id:'inBase', value:s.base })}<span class="hint">${L('只有你自己能看到。发布雪具时会帮你填好交接地点。', 'Only you can see it. It fills in the handoff place when you post gear.')}</span></div></div>
+<div class="intro-act rise">${back}<button type="button" class="linkbtn intro-skipstep">${L('跳过这步', 'Skip this')}</button>${go}</div>`,
+    () => `<div class="intro-gem" aria-hidden="true">◆</div><h1 id="inH" tabindex="-1" class="rise">${L('好了，可以去找雪具了', 'All set. Go find some gear.')}</h1>
+<dl class="intro-recap">${[[L('名字', 'Name'), s.name.trim()], [L('滑什么', 'Ride'), rideLabel(s.ride)], [L('常在哪', 'Area'), s.base.trim()]].map(([k, v]) => `<div class="rise"><dt>${k}</dt><dd>${v ? esc(v) : `<span class="no">${L('没填', 'Not set')}</span>`}</dd></div>`).join('')}</dl>
+<div class="intro-act rise"><button type="button" class="btn or block intro-done">${L('去找雪具', 'Find gear')}</button></div>`,
+  ];
+  const pop = el => replay(el, 'intro-pop');
+  const err = m => { let e = $('.err', body); if (!e) { e = document.createElement('div'); e.className = 'err'; body.appendChild(e); } e.textContent = m; };
+  function bind(n){
+    if (n === 0) {
+      const name = $('#inName', body), av = $('.intro-av', body);
+      const paint = () => { av.innerHTML = avHTML(); body.querySelectorAll('[data-av]').forEach(b => b.setAttribute('aria-pressed', String(INTRO_AV.find(x => x[0] === b.dataset.av)[3] === s.avatar))); };
+      name.oninput = () => { s.name = name.value; keep(); if (!s.avatar) av.textContent = ([...s.name.trim()][0] || '?').toUpperCase(); };
+      body.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { s.avatar = INTRO_AV.find(x => x[0] === b.dataset.av)[3]; keep(); paint(); pop(av); });
+      $('[data-ini]', body).onclick = () => { s.avatar = ''; keep(); paint(); pop(av); };
+      $('#inFile', body).onchange = async e => { const f = e.target.files[0]; if (!f) return;
+        try { s.avatar = await shrinkImage(f); } catch (ex) { return err(emsg(ex.message)); }
+        keep(); paint(); pop(av); };
+    }
+    if (n === 1) {
+      body.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { flip(b.dataset.r); keep(); body.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', has(x.dataset.r))); pop(b); });
+      const chips = (attr, key) => body.querySelectorAll(`[${attr}]`).forEach(b => b.onclick = () => {
+        s[key] = s[key] === b.getAttribute(attr) ? '' : b.getAttribute(attr); keep();
+        body.querySelectorAll(`[${attr}]`).forEach(x => { const on = x.getAttribute(attr) === s[key]; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+        pop(b); });
+      chips('data-lv', 'level'); chips('data-vb', 'vibe');
+    }
+    if (n === 2) { const i = $('#inBase', body); i.oninput = () => { s.base = i.value; keep(); }; }
+    body.querySelectorAll('.intro-go').forEach(b => b.onclick = () => next(n));
+    body.querySelectorAll('.intro-back').forEach(b => b.onclick = () => show(n - 1, -1));
+    body.querySelectorAll('.intro-skipstep').forEach(b => b.onclick = () => { s.base = ''; next(n); });
+    body.querySelectorAll('.intro-done').forEach(b => b.onclick = () => finish('#/find'));
+  }
+  async function next(n){
+    if (n === 0 && !s.name.trim()) { err(L('名字不能空着', 'Name cannot be empty')); return $('#inName', body).focus(); }
+    const ctl = body.querySelectorAll('button, input'); ctl.forEach(c => c.disabled = true); d.setAttribute('aria-busy', 'true');
+    try {
+      const name = s.name.trim(), base = s.base.trim();
+      await api.saveProfile(name, s.avatar, s.ride, base);
+      let level = profile.level || '';
+      if (s.level !== level) { try { await api.setLevel(s.level); level = s.level; } catch {} }
+      setProfile({ ...profile, name, avatar:s.avatar, ride:s.ride, base, level });
+      if (n === 1) { try { s.vibe ? localStorage.setItem('bim_vibe', s.vibe) : localStorage.removeItem('bim_vibe'); } catch {} }
+      const slot = $('#barSlot'); if (slot && !slot.hidden) setDock(currentDockIndex());
+      show(n + 1, 1);
+    } catch (ex) { ctl.forEach(c => c.disabled = false); err(emsg(ex.message)); }
+    finally { d.removeAttribute('aria-busy'); }
+  }
+  function show(n, dir){
+    s.step = n; keep();
+    bars.forEach((b, k) => b.classList.toggle('on', k <= n));
+    $('.intro-of', d).textContent = L(`第 ${n + 1} 步，共 4 步`, `Step ${n + 1} of 4`);
+    body.innerHTML = STEPS[n](); bind(n);
+    if (dir) replay(body, dir > 0 ? 'intro-in-r' : 'intro-in-l');
+    $('.intro-col', d).scrollTop = 0;
+    $('#inH', d).focus({ preventScroll:true });
+  }
+  function finish(to){
+    try { localStorage.setItem('bim_intro:' + uid, '1'); } catch {}
+    store.sset(DK, null);
+    d.classList.add('closing');
+    const done = () => {
+      try { d.close(); } catch {} d.remove();
+      if (to && location.hash !== to) location.hash = to;
+      requestAnimationFrame(() => { replay($('.dock'), 'intro-dock-in'); replay($('.tb a:last-child img, .tb a:last-child svg'), 'intro-pop'); });
+    };
+    const t = durMs('--dur-mid'); t ? setTimeout(done, t) : done();
+  }
+  $('.intro-skip', d).onclick = () => finish(null);
+  d.showModal();
+  show(Math.min(s.step || 0, 3), 0);
+}
 /* ===== end §intro ===== */
 /* ===== §12 Privacy page ===== */
 /* ================= 隐私政策和免责声明 ================= */
