@@ -2229,7 +2229,7 @@ function renderFind(){
   const st = $('#stabs'); st.hidden = !sizes.length;   // §size：有人填了尺码才出现
   st.innerHTML = sizes.length ? `<span class="stabs-l">${L('尺码', 'Size')}</span>` + [['all', L('全部', 'All')], ...sizes.map(z => [z, esc(z)])].map(([v, n]) => `<button class="${filters.size === v ? 'on' : ''}" data-z="${esc(v)}">${n}</button>`).join('') : '';
   st.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { filters.size = b.dataset.z; renderFind(); });
-  drawWhen(base1, drawWhenDir);
+  lastBase1 = base1; drawWhen(base1, drawWhenDir);
   $('#lh').innerHTML = L(`<b>${base.length}</b> 件可租`, `<b>${base.length}</b> available`);
   const groups = groupNear(base, getWhere());
   const grouped = groups.some(g => g.key !== 'all');
@@ -2274,7 +2274,9 @@ function writeWhenUrl(){ const q = new URLSearchParams(location.hash.split('?')[
   if (filters.from) { q.set('from', filters.from); q.set('to', filters.to || filters.from); } else { q.delete('from'); q.delete('to'); }
   try { history.replaceState(history.state, '', location.pathname + location.search + '#/find' + (q.toString() ? '?' + q : '')); } catch {} }
 function setDates(w){ filters.from = w ? w.from : ''; filters.to = w ? w.to : ''; W.set(w || null); if (w) stripWk = weekOf(w.from); writeWhenUrl(); renderFind(); }
-async function pickDays(){ const r = await W.sheet({ from:filters.from || null, to:filters.to || null, counts:null }); if (r !== undefined) setDates(r); }
+let lastBase1 = [];   // 日子之外筛过的那一份：日子条和日子面板里的小点都从这里数
+async function pickDays(){ const counts = new Map(); lastBase1.forEach(l => (l.available_days || []).forEach(d => counts.set(d, (counts.get(d) || 0) + 1)));
+  const r = await W.sheet({ from:filters.from || null, to:filters.to || null, counts }); if (r !== undefined) setDates(r); }
 // 一周的日子条：周一开始；0 = 这周，最多往后 25 周
 let stripWk = 0; const MAX_WK = 25;
 const monday = k => { const t = parseYmd(todayStr()); return ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() - ((t.getDay() + 6) % 7) + 7 * k)); };
@@ -2631,7 +2633,7 @@ function tripMap(pick){
   const R = (pick.approx ? 15 : 6) / 69.05;
   return `<svg class="tm" viewBox="${cx - w / 2} ${cy - h / 2} ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <rect x="${cx - w}" y="${cy - h}" width="${w * 2}" height="${h * 2}" class="tm-sea"/><g transform="scale(${k} 1)" class="tm-land">${us.map(x => `<path d="${x.d}"/>`).join('')}</g>
-    <circle cx="${cx}" cy="${cy}" r="${R}" class="tm-ring" pathLength="1" stroke-dasharray="1"/><rect x="${cx - .07}" y="${cy - .07}" width=".14" height=".14" transform="rotate(45 ${cx} ${cy})" class="tm-pin"/></svg>`;
+    <circle cx="${cx}" cy="${cy}" r="${R}" class="tm-ring" pathLength="1" stroke-dasharray="1"/><rect x="${cx - .11}" y="${cy - .11}" width=".22" height=".22" transform="rotate(45 ${cx} ${cy})" class="tm-pin"/></svg>`;
 }
 // 价格拆开：平日几天 × 多少、周末几天 × 多少、一共
 function priceRows(l, ds){
