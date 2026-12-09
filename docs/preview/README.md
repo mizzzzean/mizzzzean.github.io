@@ -4,15 +4,16 @@
 
 ## 录屏
 
-[walkthrough.mp4](walkthrough.mp4)（约 87 秒，手机尺寸，中文字幕）：第一次登录的介绍、首页和方圆、搜「西雅」和雷达、找雪具、预约弹窗、我的租赁（我租的 / 我借出的）、发布雪具、我的、Frost 主题和 English、背景音乐。视频里把音乐调大了，网页里会更轻。
+[walkthrough.mp4](walkthrough.mp4)（约 93 秒，手机尺寸，中文字幕）：第一次登录的介绍、首页和方圆、搜「西雅」再挑几天、雷达、找雪具、预约弹窗、我的租赁（我租的 / 我借出的）、发布雪具、我的、Frost 主题和 English、背景音乐。视频里把音乐调大了，网页里会更轻。
 
-[walkthrough.gif](walkthrough.gif)（约 13 秒）：首页、搜地点、雷达。
+[walkthrough.gif](walkthrough.gif)（约 15 秒）：首页、搜地点、挑日子、雷达。
 
 ## 截图（手机 390×844）
 
 | | 她的主题 | Frost |
 |---|---|---|
 | 首页 | <img src="her-phone-1-landing.png" width="200"> | <img src="frost-phone-1-landing.png" width="200"> |
+| 挑日子 | <img src="her-phone-9-dates.png" width="200"> | <img src="frost-phone-9-dates.png" width="200"> |
 | 雷达 | <img src="her-phone-5-trip.png" width="200"> | <img src="frost-phone-5-trip.png" width="200"> |
 | 找雪具 | <img src="her-phone-2-list.png" width="200"> | <img src="frost-phone-2-list.png" width="200"> |
 | 预约 | <img src="her-phone-3-booking.png" width="200"> | <img src="frost-phone-3-booking.png" width="200"> |
