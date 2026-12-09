@@ -1,113 +1,68 @@
 #!/usr/bin/env node
-// Remake the pictures in docs/preview/ from this branch, in DEMO mode only (sample data in the
+// Remake the screenshots in docs/preview/ from this branch, in DEMO mode only (sample data in the
 // browser; every request that leaves localhost is blocked, so no real users, emails or contacts).
 //
 //   npm install && npx playwright install chromium
-//   FFMPEG=/path/to/ffmpeg node scripts/capture-preview.mjs      (ffmpeg with libx264 + gif, for the video)
+//   node scripts/capture-preview.mjs
 //
-// Output: docs/preview/<theme>-<size>-<view>.png for theme her|frost, size phone|desktop,
-// view 1-signin|2-list|3-detail|4-post; walkthrough.mp4 (phone, ≤30 s) and walkthrough.gif.
+// Output: docs/preview/<theme>-<size>-<view>.png for theme her|frost, size phone (390×844) | desktop (1440×900):
+//   1-landing, 2-list (signed in, grouped by distance), 3-booking (dialog with days picked), 4-post,
+//   5-trip (radar sweep), 6-rentals, 7-me, 8-intro (first sign-in).
+// The walkthrough video (walkthrough.mp4 / .gif) is recorded separately (see docs/preview/README.md).
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { readFileSync, mkdirSync, existsSync, statSync, readdirSync, rmSync, renameSync } from 'node:fs';
+import { readFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { join, extname, normalize, sep } from 'node:path';
-import { execFileSync } from 'node:child_process';
 
 const root = process.cwd();
 const out = join(root, 'docs', 'preview');
 mkdirSync(out, { recursive: true });
-
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 const demo = html.replace(/^const SUPABASE_URL = '[^']*';/m, "const SUPABASE_URL = '';");
 if (demo === html) throw new Error('SUPABASE_URL line not found; refusing to capture outside DEMO mode');
-
+const types = { '.png': 'image/png', '.txt': 'text/plain', '.json': 'application/json' };
 const server = createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
   if (p === '/index.html') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(demo); }
   const f = normalize(join(root, p));
   if (!f.startsWith(root + sep) || !existsSync(f) || !statSync(f).isFile()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'content-type': { '.png': 'image/png', '.txt': 'text/plain' }[extname(f)] || 'application/octet-stream' });
-  res.end(readFileSync(f));
+  res.writeHead(200, { 'content-type': types[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f));
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/`;
 
 const SIZES = { phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }, desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 } };
-const pause = (page, ms = 700) => page.waitForTimeout(ms);
 const errors = [];
-
-async function newContext(browser, size, theme, extra = {}) {
-  const ctx = await browser.newContext({ ...SIZES[size], ...extra });
+const browser = await chromium.launch();
+for (const theme of ['her', 'frost']) for (const size of Object.keys(SIZES)) {
+  const ctx = await browser.newContext(SIZES[size]);
   await ctx.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort('blockedbyclient'));
   await ctx.addInitScript(t => { try { if (t === 'frost') localStorage.setItem('bim_theme', 'frost'); } catch {} }, theme);
-  return ctx;
+  const page = await ctx.newPage(); page.on('pageerror', e => errors.push(`${theme}-${size}: ${e.message}`));
+  const w = ms => page.waitForTimeout(ms);
+  const shot = view => page.screenshot({ path: join(out, `${theme}-${size}-${view}.png`) });
+  await page.goto(base); await w(1200); await shot('1-landing');
+  // first sign-in shows the introduction
+  await page.goto(base + '#/signin'); await w(400);
+  await page.fill('#email', 'rider@example.test'); await page.click('#go'); await w(500); await page.fill('#code', '123456'); await page.click('#go'); await w(1600);
+  await page.fill('#inName', 'Rider').catch(() => {}); await page.locator('dialog.intro .avc-t[data-avc]').nth(3).click().catch(() => {}); await w(700); await shot('8-intro');
+  await page.locator('dialog.intro .intro-skip').click().catch(() => {}); await w(700);
+  // pick a place: the trip mid-sweep, then the grouped list
+  await page.goto(base + '#/'); await page.evaluate(() => sessionStorage.clear()); await w(600);
+  await page.locator('#where').fill(''); await page.locator('#where').click(); await page.locator('#where').pressSequentially('seattle', { delay: 20 });
+  await page.waitForSelector('#whereList .pk-opt'); await page.keyboard.press('Enter'); await w(2500); await shot('5-trip');
+  await page.waitForFunction(() => !document.getElementById('trip'), null, { timeout: 8000 }); await w(900); await shot('2-list');
+  // booking dialog with three days
+  await page.locator('[data-book]').first().click(); await w(1000);
+  const days = page.locator('dialog[open] [data-day]:not([disabled])'); const n = await days.count();
+  for (const i of [0, 2, 4]) if (i < n) { await days.nth(i).click(); await w(250); }
+  await w(500); await shot('3-booking'); await page.keyboard.press('Escape'); await w(600);
+  await page.goto(base + '#/rentals'); await w(1200); await shot('6-rentals');
+  await page.goto(base + '#/me'); await w(1000); await shot('7-me');
+  await page.goto(base + '#/new'); await w(1000); await shot('4-post');
+  await ctx.close();
 }
-function watch(page, label) {
-  page.on('pageerror', e => errors.push(`${label}: ${e.message}`));
-}
-async function signIn(page) {
-  await page.fill('#email', 'rider@example.test');
-  await page.click('#go'); await pause(page);
-  await page.fill('#code', '123456');
-  await page.click('#go'); await pause(page, 1200);
-}
-async function openDetail(page) {
-  const b = page.locator('[data-book]').first();
-  await b.scrollIntoViewIfNeeded(); await b.click(); await pause(page, 900);
-  // Keep the opened card in view.
-  await page.locator('[data-book]').first().evaluate(el => (el.closest('.tk') || el).scrollIntoView({ block: 'start' }));
-  await page.evaluate(() => window.scrollBy(0, -12)); await pause(page, 300);
-}
-
-const browser = await chromium.launch();
-for (const theme of ['her', 'frost']) {
-  for (const size of Object.keys(SIZES)) {
-    const ctx = await newContext(browser, size, theme);
-    const page = await ctx.newPage(); watch(page, `${theme}-${size}`);
-    const shot = async view => page.screenshot({ path: join(out, `${theme}-${size}-${view}.png`) });
-    await page.goto(base); await pause(page, 1200);
-    await shot('1-signin');
-    await signIn(page);
-    await page.evaluate(() => window.scrollTo(0, 0)); await shot('2-list');
-    await openDetail(page); await shot('3-detail');
-    await page.goto(base + '#/new'); await pause(page, 1200); await shot('4-post');
-    await ctx.close();
-  }
-}
-
-// Walkthrough video on the phone size: sign in, browse, open a listing, switch to Frost, post form.
-const vidDir = join(out, '.video-tmp'); rmSync(vidDir, { recursive: true, force: true });
-const vctx = await newContext(browser, 'phone', 'her', { deviceScaleFactor: 1, recordVideo: { dir: vidDir, size: { width: 390, height: 844 } } });
-const vp = await vctx.newPage(); watch(vp, 'video');
-await vp.goto(base); await pause(vp, 1500);
-await vp.locator('#email').pressSequentially('rider@example.test', { delay: 45 }); await pause(vp, 400);
-await vp.click('#go'); await pause(vp, 900);
-await vp.locator('#code').pressSequentially('123456', { delay: 90 }); await pause(vp, 300);
-await vp.click('#go'); await pause(vp, 1800);
-await vp.mouse.wheel(0, 500); await pause(vp, 1000); await vp.mouse.wheel(0, -500); await pause(vp, 800);
-await openDetail(vp); await pause(vp, 1800);
-await vp.evaluate(() => window.scrollTo(0, 0)); await pause(vp, 600);
-await vp.click('[data-theme-btn]'); await pause(vp, 2000);
-await vp.mouse.wheel(0, 400); await pause(vp, 1200); await vp.evaluate(() => window.scrollTo(0, 0)); await pause(vp, 600);
-await vp.goto(base + '#/new'); await pause(vp, 2200);
-await vp.mouse.wheel(0, 500); await pause(vp, 1400);
-await vctx.close();
-await browser.close();
-server.close();
-
-const webm = readdirSync(vidDir).find(f => f.endsWith('.webm'));
-const ffmpeg = process.env.FFMPEG || 'ffmpeg';
-try {
-  const mp4 = join(out, 'walkthrough.mp4'), gif = join(out, 'walkthrough.gif');
-  execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', join(vidDir, webm), '-t', '30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '26', '-preset', 'slow', '-movflags', '+faststart', '-an', mp4]);
-  execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', join(vidDir, webm), '-t', '30', '-vf',
-    'fps=6,scale=260:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=bayer:bayer_scale=4', gif]);
-  rmSync(vidDir, { recursive: true, force: true });
-  for (const f of [mp4, gif]) console.log(`${f.slice(root.length + 1)}  ${(statSync(f).size / 1e6).toFixed(2)} MB`);
-} catch (e) {
-  renameSync(join(vidDir, webm), join(out, 'walkthrough.webm')); rmSync(vidDir, { recursive: true, force: true });
-  console.log(`ffmpeg not usable (${e.message.split('\n')[0]}); kept docs/preview/walkthrough.webm. Set FFMPEG=/path/to/ffmpeg.`);
-}
-console.log(`${readdirSync(out).filter(f => f.endsWith('.png')).length} screenshots in docs/preview/`);
-if (errors.length) { console.log('page errors:\n  ' + errors.join('\n  ')); process.exit(1); }
+await browser.close(); server.close();
+console.log(errors.length ? 'page errors:\n  ' + errors.join('\n  ') : 'no page errors; screenshots in docs/preview/');
+process.exit(errors.length ? 1 : 0);

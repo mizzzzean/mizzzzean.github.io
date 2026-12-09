@@ -78,6 +78,7 @@
   --g-goggles:#ECDDFA; --g-goggles-ink:#5E2E8F; --g-other:#F7E9BF; --g-other-ink:#725608;
   --st-pending:var(--orange-soft); --st-booked:var(--ok-soft); --st-gone:#F8E1DD; --st-gone-ink:var(--danger);
   --dur-brisk:.25s; --dur-mid:.3s; --dur-calm:.4s; --dur-slow:.6s; --dur-spin:.8s; --dur-breathe:1.6s;
+  --ease-slide:cubic-bezier(.32,.72,0,1);   /* 换页滑动：像手机原生那样先快后稳 */
   --ease:cubic-bezier(.2,.8,.2,1); --ease-back:cubic-bezier(.2,1.4,.4,1); --ease-io:cubic-bezier(.65,0,.35,1);
 }
 /* ===== §her theme refined (puppy) =====
@@ -152,7 +153,7 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 .go.alt{background:var(--card);color:var(--ink);border-color:var(--line-strong)}
 /* ===== §v2 find (puppy) ===== 找雪具：地点那一行、筛选、分组标题、.gc 雪具卡片 */
 .near-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-top:var(--sp-2);min-height:36px}
-.near-n{font-size:var(--fs-8);color:var(--muted)} .near-n b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.near-n{font-size:var(--fs-8);color:var(--muted);white-space:nowrap;flex:none;align-self:flex-start;padding-top:9px} .near-n b{font-family:var(--mono);font-weight:500;color:var(--ink)}
 .chiprow{display:flex;gap:var(--sp-2);margin-top:var(--sp-2);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.chiprow::-webkit-scrollbar{display:none}
 .chiprow .gtabs{margin-top:0;flex:none} .chiprow .stabs{align-items:center;flex-wrap:nowrap}
 .grp-h{display:flex;align-items:baseline;gap:var(--sp-2);margin:var(--sp-5) 0 var(--sp-2);font:var(--fw-title) var(--fs-14)/1.3 var(--display)}
@@ -236,6 +237,12 @@ html .seg .seg-ind{background:var(--orange);border-color:var(--orange)} html .se
 .pcard{background:linear-gradient(135deg,var(--band),color-mix(in srgb,var(--band) 75%,var(--orange)))}
 .ms-h h2::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
 .rq.s-pending .st,.rq.s-booked .st,.rq.s-gone .st{background:var(--card)}
+/* 骨架卡片：浅色块，轻轻呼吸（减少动态效果时不动） */
+.skel{display:grid;gap:10px;padding:var(--sp-4) 18px;margin:0 0 var(--sp-3);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
+.skel i{display:block;height:12px;border-radius:var(--r-pill);background:var(--soft);animation:bim-skel var(--dur-breathe) ease-in-out infinite}
+.skel i:first-child{width:45%;height:16px} .skel i:nth-child(2){width:80%} .skel i:nth-child(3){width:60%}
+#list > .skel:first-child,#rPanel > .skel:first-child{margin-top:var(--sp-4)}
+@keyframes bim-skel{50%{opacity:.5}}
 /* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -687,7 +694,7 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 @keyframes bim-fade{from{opacity:0}}
 @keyframes bim-from-right{from{opacity:0;transform:translateX(32px)}}
 @keyframes bim-from-left{from{opacity:0;transform:translateX(-32px)}}
-@keyframes bim-settle{40%{transform:scale(1.12)}}
+@keyframes bim-settle{40%{transform:scale(1.05)}}
 @keyframes bim-pop{from{transform:scale(.2);opacity:0}}
 @keyframes bim-breathe{50%{box-shadow:0 0 0 5px transparent;opacity:.55}}
 @keyframes bim-bar{from{transform:scaleX(0)}}
@@ -727,7 +734,7 @@ dialog.dlg.closing{animation:bim-dlg-out var(--dur-quick) ease-in both} dialog.d
 .dlg-foot .btn.or{flex:1}
 @media (max-width:599px){dialog.dlg,dialog.dlg.wide{width:100%;margin:auto 0 0;border-bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;max-height:92dvh} dialog.dlg[open]{animation:bim-sheet-in var(--dur-calm) var(--ease) both} dialog.dlg.closing{animation:bim-sheet-out var(--dur-mid) ease-in both} .dlg-foot .btn{flex:1}}
 html:has(dialog[open]){overflow:hidden}
-@keyframes bim-dlg-in{from{opacity:0;transform:translateY(12px) scale(.98)}} @keyframes bim-dlg-out{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes bim-dlg-in{from{opacity:0;transform:translateY(16px)}} @keyframes bim-dlg-out{to{opacity:0;transform:translateY(12px)}}
 @keyframes bim-sheet-in{from{transform:translateY(100%)}} @keyframes bim-sheet-out{to{transform:translateY(100%)}}
 /* ===== end §dialog ===== */
 /* ===== §dock (puppy) ===== 浮动的三格导航 + 单独的 ＋；指示块靠 --i 滑动，不用量尺寸 */
@@ -743,15 +750,29 @@ html:has(dialog[open]){overflow:hidden}
 @media (hover:hover) and (pointer:fine){.tb a:not([aria-current]):hover{color:var(--ink);background:var(--soft)}}
 .tb .dot{position:absolute;top:8px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 2px var(--card)}
 .tb .dot.settle{animation:bim-settle var(--dur-calm) ease-out}
-.tb .dot:not([hidden]){animation:bim-pop var(--dur-brisk) var(--ease-back)}
+.tb .dot:not([hidden]){animation:bim-fade var(--dur-mid) var(--ease)}
 .dock .fab{flex:none;width:56px;height:56px;border-radius:50%;background:var(--orange);color:var(--orange-ink);box-shadow:var(--shadow-accent);display:grid;place-items:center;transition:transform var(--dur-fast) var(--ease)} .dock .fab:active{transform:scale(.94)}
 .dock .fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 @media (min-width:760px){.dock{bottom:24px}}
 @keyframes bim-dock-in{from{opacity:0;transform:translate(-50%,16px)}}
 /* 换页的动画：往右的 tab 从右边滑进来，往左从左边，其他页面轻轻浮上来 */
-:root[data-nav=fwd] #app > :not(.band){animation:bim-from-right var(--dur-calm) var(--ease) both}
-:root[data-nav=back] #app > :not(.band){animation:bim-from-left var(--dur-calm) var(--ease) both}
-:root[data-nav=rise] #app > :not(.band){animation:bim-rise var(--dur-brisk) var(--ease) both}
+:root[data-nav=fwd] #app > :not(.band){animation:bim-from-right var(--dur-calm) var(--ease-slide) both}
+:root[data-nav=back] #app > :not(.band){animation:bim-from-left var(--dur-calm) var(--ease-slide) both}
+/* View Transitions：整页左右滑，顶栏和 dock 留在原地；有名字的元素彼此变形 */
+.band{view-transition-name:band} .dock{view-transition-name:dock}
+.near-chip{view-transition-name:place} .lp-card .pk{view-transition-name:place}
+html.vt #app > *,html.vt dialog.dlg[open],html.vt dialog.dlg[open]::backdrop{animation:none!important}
+:root[data-nav=still] #app .rise,#app .rise.seen,dialog.dlg.no-enter[open]{animation:none}
+::view-transition-group(*){animation-duration:var(--dur-calm);animation-timing-function:var(--ease-slide)}
+html[data-vt=fwd]::view-transition-old(root){animation:vt-out-l var(--dur-calm) var(--ease-slide) both}
+html[data-vt=fwd]::view-transition-new(root){animation:vt-in-r var(--dur-calm) var(--ease-slide) both}
+html[data-vt=back]::view-transition-old(root){animation:vt-out-r var(--dur-calm) var(--ease-slide) both}
+html[data-vt=back]::view-transition-new(root){animation:vt-in-l var(--dur-calm) var(--ease-slide) both}
+@keyframes vt-out-l{to{transform:translateX(-100%)}} @keyframes vt-in-r{from{transform:translateX(100%)}}
+@keyframes vt-out-r{to{transform:translateX(100%)}} @keyframes vt-in-l{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+:root[data-nav=rise] #app > :not(.band){animation:bim-fade var(--dur-brisk) var(--ease) both}
+:root[data-nav=fwd] #app .rise,:root[data-nav=back] #app .rise,html.vt #app .rise{animation:none}
 :root[data-nav=up] #app > *{animation:bim-up var(--dur-calm) var(--ease) both}
 @keyframes bim-up{from{opacity:0;transform:translateY(48px) scale(.98)}}
 #myGear .card.settle,a.card.settle{animation:bim-settle-soft var(--dur-calm) ease-out}
@@ -1552,7 +1573,7 @@ const langBtn = () => `<button class="me lg" data-lang aria-label="${L('Switch t
 // Frost 主题开关：EN 旁边一颗雪花按钮，选择记在 localStorage（bim_theme）。删掉这三行 + 下面 topHTML/si-lang 里的 ${themeBtn()} + bindTop 里那一行即可撤销
 const SNOWFLAKE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>`;
 const themeBtn = () => `<button class="me th" data-theme-btn aria-pressed="${document.documentElement.dataset.theme === 'frost'}" aria-label="${L('Frost 主题', 'Frost theme')}" title="${L('Frost 主题', 'Frost theme')}">${SNOWFLAKE}</button>`;
-function setTheme(on){ const r = document.documentElement; if (on) r.dataset.theme = 'frost'; else delete r.dataset.theme; try { on ? localStorage.setItem('bim_theme', 'frost') : localStorage.removeItem('bim_theme'); } catch {} const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#0B2340' : '#0F2A20'; document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', String(on)));  document.dispatchEvent(new Event('bim-theme')); }
+function setTheme(on){ const apply = () => { const r = document.documentElement; if (on) r.dataset.theme = 'frost'; else delete r.dataset.theme; try { on ? localStorage.setItem('bim_theme', 'frost') : localStorage.removeItem('bim_theme'); } catch {} const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#0B2340' : '#0F2A20'; document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', String(on)));  document.dispatchEvent(new Event('bim-theme')); }; if (vtOK()) { delete document.documentElement.dataset.vt; vtRun(apply); } else apply(); }   // 整页颜色一起淡入淡出
 /* ===== end §frost theme toggle ===== */
 /* ===== §music (puppy) =====
    背景音乐：浏览器里现合成的铃铛版《Jingle Bells》副歌（1857，公有领域），没有音频文件。
@@ -1742,6 +1763,41 @@ function setDock(i){
   tb.querySelectorAll(':scope > a').forEach((a, k) => k === i ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
 function setBar(which){ setDock(which ? currentDockIndex() ?? 0 : null); }   // 旧名字，留给还没改的地方
+/* round 2：换页像原生 app 一样左右滑。tab 顺序 找雪具 → 我的租赁 → 我的；更深的页面从右边进、从左边回。
+   支持 View Transitions 的浏览器：顶栏和 dock 不动，内容整页滑；卡片「长」成对话框、头像飞到「我的」。不支持就用下面的 CSS 动画。
+   路由是 Dev A 的：这里只是把 route 包一层，不改它。 */
+const vtOK = () => !!document.startViewTransition && prefersMotion();
+function vtRun(update, done){ const r = document.documentElement; r.classList.add('vt'); const t = document.startViewTransition(update);
+  t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {}).finally(() => { r.classList.remove('vt');
+    document.querySelectorAll('#app .rise').forEach(e => e.classList.add('seen')); delete r.dataset.nav; delete r.dataset.vt; done?.(); }); return t; }   // 中途被打断也不报错
+function morph(fromEl, name, update, toEl){
+  if (!vtOK() || !fromEl) return update();
+  fromEl.style.viewTransitionName = name;
+  vtRun(() => { fromEl.style.viewTransitionName = ''; update(); const to = toEl?.(); if (to) { to.style.viewTransitionName = name; to.classList.add('no-enter'); } },
+        () => { const to = toEl?.(); if (to) to.style.viewTransitionName = ''; });
+}
+const moveCards = then => vtRun(() => { document.documentElement.dataset.nav = 'still'; return then(); });
+// 等新页面的数据到了再滑（最多 400ms，之后滑过去时显示骨架卡片）
+function dataLanded(ms = 400){
+  return new Promise(res => { const ok = () => !document.querySelector('#app [data-loading]');
+    if (ok()) return res(); const mo = new MutationObserver(() => { if (ok()) { mo.disconnect(); clearTimeout(t); res(); } });
+    mo.observe(document.getElementById('app'), { childList:true, subtree:true }); const t = setTimeout(() => { mo.disconnect(); res(); }, ms); });
+}
+const navRank = h => h === '' ? -1 : h === 'find' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'me' ? 2 : h === 'new' ? 'up' : 3;
+let navFrom = null;
+const routeInner = route;
+route = function(){
+  const to = routePath(), from = navFrom; navFrom = to;
+  const a = from == null ? null : navRank(from), b = navRank(to);
+  const dir = b === 'up' ? 'up' : a == null || a === 'up' || a === b ? 'rise' : b > a ? 'fwd' : 'back';
+  const run = () => { routeInner(); document.documentElement.dataset.nav = dir; };
+  if (!vtOK() || dir === 'rise' || dir === 'up' || from === '' || document.getElementById('trip')) return run();   // 从落地页出发时交给 Dev A 的地图动画
+  const av = to === 'me' ? $('.tb a:nth-of-type(3) :is(img,svg)') : null;   // 头像从 dock 飞到「我的」的资料卡
+  if (av) av.style.viewTransitionName = 'meav';
+  document.documentElement.dataset.vt = dir;   // 只给 ::view-transition 选方向
+  vtRun(async () => { if (av) av.style.viewTransitionName = ''; routeInner(); document.documentElement.dataset.nav = 'still'; await dataLanded(); const pf = to === 'me' && $('#pfAv'); if (pf) pf.style.viewTransitionName = 'meav'; },
+        () => { const pf = $('#pfAv'); if (pf) pf.style.viewTransitionName = ''; });
+};
 // 换页动画只放一次：第一个子元素动画结束就清掉，之后同一页里重画不会再滑
 document.addEventListener('animationend', e => { if (e.target.parentElement && e.target.parentElement.id === 'app') delete document.documentElement.dataset.nav; });
 /* ===== end §dock ===== */
@@ -1793,7 +1849,7 @@ function adminLinkHTML(){
 /* ===== §dialog (puppy) ===== 原生 <dialog>：挡住后面、Tab 不跑出去、打开/关上都有动画；旧浏览器退回原来的底部小窗 */
 const XSVG = `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 let dlgSeq = 0;
-function openDialog({ title = '', body = '', foot = '', cls = '', blocking = false, onClose } = {}){
+function openDialog({ title = '', body = '', foot = '', cls = '', blocking = false, onClose, onDismiss } = {}){
   if (typeof HTMLDialogElement !== 'function' || !HTMLDialogElement.prototype.showModal) {   // Safari < 15.4
     const el = openSheet(title, '', body + (foot ? `<div class="dlg-foot">${foot}</div>` : ''));
     if (cls) el.classList.add(...cls.split(' ').filter(Boolean));
@@ -1805,16 +1861,18 @@ function openDialog({ title = '', body = '', foot = '', cls = '', blocking = fal
   d.innerHTML = `<div class="dlg-head"><h2 id="${id}" tabindex="-1" class="grow">${esc(title)}</h2><button type="button" class="dlg-x" aria-label="${L('关闭', 'Close')}">${XSVG}</button></div><div class="dlg-body">${body}</div>${foot ? `<div class="dlg-foot">${foot}</div>` : ''}`;
   document.body.appendChild(d); d.showModal(); $('h2', d).focus();
   let closing = null;
-  const close = () => closing || (closing = new Promise(res => {
+  const close = (opts = {}) => closing || (closing = new Promise(res => {
     let over = false; const done = () => { if (over) return; over = true; try { d.close(); } catch {} d.remove(); if (opener && opener.isConnected) opener.focus(); onClose?.(); res(); };
+    if (opts.instant) return done();   // 变形回卡片时：马上拿掉，由 View Transition 来动
     d.classList.add('closing');
     if (getComputedStyle(d).animationDuration === '0s') return done();   // 「减少动态效果」：马上关
     d.addEventListener('animationend', e => { if (e.target === d) done(); });
     setTimeout(done, durMs('--dur-mid') + 200);   // 保险：动画事件没来也会关
   }));
-  d.addEventListener('cancel', e => { e.preventDefault(); close(); });   // Esc
-  d.addEventListener('click', e => { if (!blocking && e.target === d) close(); });   // 点背景
-  $('.dlg-x', d).onclick = close;
+  const dismiss = () => onDismiss ? onDismiss() : close();   // Esc / ✕ / 点背景
+  d.addEventListener('cancel', e => { e.preventDefault(); dismiss(); });
+  d.addEventListener('click', e => { if (!blocking && e.target === d) dismiss(); });
+  $('.dlg-x', d).onclick = dismiss;
   d._close = close;
   return { el:d, close };
 }
@@ -1892,7 +1950,7 @@ async function viewFind(params = new URLSearchParams()){
     + `${demoNote()}<div class="near-row"><div id="nearSlot"></div><span class="near-n" id="lh"></span></div>
     <div class="tabs" id="tabs"></div><div class="chiprow"><div class="gtabs" id="gtabs"></div><div class="gtabs stabs" id="stabs" hidden></div></div>
     <div id="guestNote"></div>
-    <div id="list"><p class="loading">${L('正在加载…', 'Loading…')}</p></div>${footerHTML()}`;
+    <div id="list">${skelCards()}</div>${footerHTML()}`;
   bindTop();
   drawNearChip($('#nearSlot'));
   try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty"><p>${esc(emsg(e.message))}</p></div>`; return; }
@@ -1937,7 +1995,7 @@ function renderFind(){
   $('#guestNote').innerHTML = isGuest() && !grouped ? `<div class="demo">${L('登录后能看到哪些离你近', 'Sign in to see which ones are near you')} <button type="button" class="linkbtn" data-login>${L('登录', 'Sign in')}</button></div>` : '';
   $('#list').innerHTML = base.length ? renderGroups(groups) : `<div class="empty">${gIcon('goggles')}<h3>${L('暂时还没有东西', 'Nothing here yet')}</h3></div>`;
   $('#app').querySelectorAll('[data-login]').forEach(b => b.onclick = toSignIn);
-  $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => bookDialog(cache.find(x => x.id === b.dataset.book)));
+  $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => bookDialog(cache.find(x => x.id === b.dataset.book), b.closest('.gc')));
   if (!isGuest()) {
     $('#list').insertAdjacentHTML('beforeend', `<p class="hint ta-c mt-4">${L('想要的那天没有？', 'Nothing on the day you want?')} <button type="button" class="linkbtn" id="homeAl">${L('设个提醒', 'Set an alert')}</button>${L('，有货了发邮件告诉你。', ' and we will email you when one shows up.')}</p>`);
     $('#homeAl').onclick = () => alertSheet(null, filters.brand, '', filters.gender);
@@ -1953,6 +2011,8 @@ const GICONS = {
   other:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>' };
 const gKey = k => GICONS[k] ? k : 'other';
 const gIcon = k => `<span class="gi" data-g="${gKey(k)}" aria-hidden="true"><svg viewBox="0 0 24 24">${GICONS[gKey(k)]}</svg></span>`;
+// 骨架卡片：数据还没到时占住位置（不再出现「正在加载…」那行字）；data-loading 让换页等它一下
+const skelCards = (n = 3) => Array.from({ length:n }, () => `<div class="skel" data-loading aria-hidden="true"><i></i><i></i><i></i></div>`).join('') + `<p class="sr-only" role="status">${L('正在加载', 'Loading')}</p>`;
 const dayChip = d => `<span class="chip day"><span class="mono">${md(d)}</span> ${wd(d)}</span>`;
 function cardHTML(l){
   const t = todayStr(), guest = isGuest();
@@ -1975,7 +2035,7 @@ function cardHTML(l){
 const T_BOOK = () => L('预约', 'Book'), T_CLOSE = () => L('收起', 'Close');
 const T_HOLD = () => L('等待回复，48小时内有效', 'Waiting for a reply, open for 48 hours');   // §security (puppy)
 // 预约对话框：挡住后面，里面挑日子（可以不连着），写去哪滑，发送后关上，提示，然后「我的租赁」轻轻一跳
-function bookDialog(l){
+function bookDialog(l, card){
   const t = todayStr(), open = (l.available_days || []).filter(d => d >= t), picked = new Set();
   const months = [...new Set(open.map(d => d.slice(0, 7)))]; let mi = 0;
   const priced = d => hasNum(l.price) && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price);
@@ -1989,43 +2049,54 @@ function bookDialog(l){
     <div class="row mt-2"><span class="grow"></span><button type="button" class="linkbtn mute" data-rp>${L('举报', 'Report')}</button></div>
     <div class="err" id="bkErr" role="alert"></div>`;
   const foot = `<span class="bkd-sum" id="bkSum"></span><button type="button" class="btn or" id="bkGo" disabled>${L('发送预约', 'Send request')}</button>`;
-  const { el, close } = openDialog({ title: itemName(l), body, foot, blocking:true, cls:'bkd' });
-  el.dataset.g = gKey(l.pass_brand); $('.dlg-head', el).insertAdjacentHTML('afterbegin', gIcon(l.pass_brand));
-  const cal = $('#bkCal', el), go = $('#bkGo', el), err = $('#bkErr', el);
-  const sum = () => { const n = picked.size, tot = hasNum(l.price) && n ? money(l, [...picked].reduce((a, d) => a + Number(priceOn(l, d)), 0)) : '';
-    $('#bkSum', el).innerHTML = n ? `${L(`${n} 天`, `${n} ${n === 1 ? 'day' : 'days'}`)}${tot ? ` <span class="mono">${tot}</span>` : ''}` : `<span class="hint">${L('还没选日子', 'No days yet')}</span>`;
-    go.disabled = !n;
-    $('#bkPicked', el).innerHTML = [...picked].sort().map(d => `<button type="button" class="pill on rise" data-unpick="${d}" aria-label="${L('去掉', 'Remove')} ${md(d)}"><span class="mono">${md(d)}</span> ${wd(d)} ✕</button>`).join('');
-    $('#bkPicked', el).querySelectorAll('[data-unpick]').forEach(b => b.onclick = () => { picked.delete(b.dataset.unpick); b.classList.add('leaving'); setTimeout(() => { draw(); sum(); }, durMs('--dur-quick')); }); };
-  const draw = dir => {
-    if (!months.length) { cal.innerHTML = `<p class="hint">${L('这件暂时没有能借的日子', 'No open days right now')}</p>`; return; }
-    const [y, m] = months[mi].split('-').map(Number);
-    cal.innerHTML = calendarHTML({ y, m: m - 1 });
-    const grid = $('.cal', cal);
-    grid.querySelectorAll('.d[data-day]').forEach(b => { const d = b.dataset.day;
-      if (!open.includes(d)) { b.disabled = true; return; }
-      b.classList.add('av'); b.setAttribute('aria-pressed', String(picked.has(d)));
-      if (priced(d)) $('.n', b).textContent = money(l, priceOn(l, d));
-      b.onclick = () => { if (!picked.has(d) && picked.size >= 31) return err.textContent = L('一次最多 31 天', 'Up to 31 days at a time');
-        picked.has(d) ? picked.delete(d) : picked.add(d); b.setAttribute('aria-pressed', String(picked.has(d))); err.textContent = ''; sum(); }; });
-    cal.querySelectorAll('[data-nav]').forEach(b => { const k = mi + Number(b.dataset.nav); b.disabled = k < 0 || k >= months.length; b.onclick = () => { mi = k; draw(Number(b.dataset.nav)); }; });
-    if (dir) grid.style.animation = `${dir > 0 ? 'bim-from-right' : 'bim-from-left'} var(--dur-calm) var(--ease)`;
-    // 方向键在日子之间移动（左右一天，上下一周），空格/回车选
-    grid.onkeydown = e => { const step = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7 }[e.key]; if (!step) return;
-      const all = [...grid.querySelectorAll('.d[data-day]')]; let i = all.indexOf(document.activeElement); if (i < 0) return; e.preventDefault();
-      for (i += step; i >= 0 && i < all.length; i += step > 0 ? 1 : -1) if (!all[i].disabled) { all[i].focus(); break; } };
+  let el, close;   // 卡片「长」成预约对话框（View Transitions）；不支持时照旧打开
+  const build = () => {
+    ({ el, close } = openDialog({ title: itemName(l), body, foot, blocking:true, cls:'bkd', onDismiss: () => backToCard() }));
+    el.dataset.g = gKey(l.pass_brand); $('.dlg-head', el).insertAdjacentHTML('afterbegin', gIcon(l.pass_brand));
+    const cal = $('#bkCal', el), go = $('#bkGo', el), err = $('#bkErr', el);
+    const sum = () => { const n = picked.size, tot = hasNum(l.price) && n ? money(l, [...picked].reduce((a, d) => a + Number(priceOn(l, d)), 0)) : '';
+      $('#bkSum', el).innerHTML = n ? `${L(`${n} 天`, `${n} ${n === 1 ? 'day' : 'days'}`)}${tot ? ` <span class="mono">${tot}</span>` : ''}` : `<span class="hint">${L('还没选日子', 'No days yet')}</span>`;
+      go.disabled = !n;
+      $('#bkPicked', el).innerHTML = [...picked].sort().map(d => `<button type="button" class="pill on rise" data-unpick="${d}" aria-label="${L('去掉', 'Remove')} ${md(d)}"><span class="mono">${md(d)}</span> ${wd(d)} ✕</button>`).join('');
+      $('#bkPicked', el).querySelectorAll('[data-unpick]').forEach(b => b.onclick = () => { picked.delete(b.dataset.unpick); b.classList.add('leaving'); setTimeout(() => { draw(); sum(); }, durMs('--dur-quick')); }); };
+    const draw = dir => {
+      if (!months.length) { cal.innerHTML = `<p class="hint">${L('这件暂时没有能借的日子', 'No open days right now')}</p>`; return; }
+      const [y, m] = months[mi].split('-').map(Number);
+      cal.innerHTML = calendarHTML({ y, m: m - 1 });
+      const grid = $('.cal', cal);
+      grid.querySelectorAll('.d[data-day]').forEach(b => { const d = b.dataset.day;
+        if (!open.includes(d)) { b.disabled = true; return; }
+        b.classList.add('av'); b.setAttribute('aria-pressed', String(picked.has(d)));
+        if (priced(d)) $('.n', b).textContent = money(l, priceOn(l, d));
+        b.onclick = () => { if (!picked.has(d) && picked.size >= 31) return err.textContent = L('一次最多 31 天', 'Up to 31 days at a time');
+          picked.has(d) ? picked.delete(d) : picked.add(d); b.setAttribute('aria-pressed', String(picked.has(d))); err.textContent = ''; sum(); }; });
+      cal.querySelectorAll('[data-nav]').forEach(b => { const k = mi + Number(b.dataset.nav); b.disabled = k < 0 || k >= months.length; b.onclick = () => { mi = k; draw(Number(b.dataset.nav)); }; });
+      if (dir) grid.style.animation = `${dir > 0 ? 'bim-from-right' : 'bim-from-left'} var(--dur-calm) var(--ease)`;
+      // 方向键在日子之间移动（左右一天，上下一周），空格/回车选
+      grid.onkeydown = e => { const step = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7 }[e.key]; if (!step) return;
+        const all = [...grid.querySelectorAll('.d[data-day]')]; let i = all.indexOf(document.activeElement); if (i < 0) return; e.preventDefault();
+        for (i += step; i >= 0 && i < all.length; i += step > 0 ? 1 : -1) if (!all[i].disabled) { all[i].focus(); break; } };
+    };
+    draw(); sum();
+    $('[data-rp]', el).onclick = () => reportSheet(l);
+    go.onclick = async () => {
+      const resort = $('#bkResort', el).value.trim(), words = $('#bkNote', el).value.trim();
+      if (!resort) { err.textContent = L('写一下去哪里滑雪吧', 'Tell them where you are riding'); $('#bkResort', el).focus(); return; }
+      err.textContent = ''; go.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = L('发送中…', 'Sending…');
+      try { const res = await api.book(l.id, [...picked].sort(), L('去 ', 'Going to ') + resort + (words ? '；' + words : '')); cache = null;
+        const sent = res && res.expires_at ? T_HOLD() : L('已提交，等对方同意', 'Sent. Waiting for a yes');   // 服务器给了有效期（迁移跑过了）才说 48 小时
+        await close(); toast(DEMO ? sent + L('（预览模式不会真的发邮件）', ' (preview mode sends no real email)') : sent);
+        replay($('.tb a:nth-of-type(2) svg'), 'settle'); viewFind(); }
+      catch (ex) { err.textContent = emsg(ex.message); go.removeAttribute('aria-busy'); go.textContent = L('发送预约', 'Send request'); go.disabled = !picked.size; } };
   };
-  draw(); sum();
-  $('[data-rp]', el).onclick = () => reportSheet(l);
-  go.onclick = async () => {
-    const resort = $('#bkResort', el).value.trim(), words = $('#bkNote', el).value.trim();
-    if (!resort) { err.textContent = L('写一下去哪里滑雪吧', 'Tell them where you are riding'); $('#bkResort', el).focus(); return; }
-    err.textContent = ''; go.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = L('发送中…', 'Sending…');
-    try { const res = await api.book(l.id, [...picked].sort(), L('去 ', 'Going to ') + resort + (words ? '；' + words : '')); cache = null;
-      const sent = res && res.expires_at ? T_HOLD() : L('已提交，等对方同意', 'Sent. Waiting for a yes');   // 服务器给了有效期（迁移跑过了）才说 48 小时
-      await close(); toast(DEMO ? sent + L('（预览模式不会真的发邮件）', ' (preview mode sends no real email)') : sent);
-      replay($('.tb a:nth-of-type(2) svg'), 'settle'); viewFind(); }
-    catch (ex) { err.textContent = emsg(ex.message); go.removeAttribute('aria-busy'); go.textContent = L('发送预约', 'Send request'); go.disabled = !picked.size; } };
+  // 关上时缩回那张卡片（不支持 View Transitions 或卡片已经不在时，照常滑下去）
+  const backToCard = () => {
+    if (!vtOK() || !card || !card.isConnected || !el) return close();
+    el.style.viewTransitionName = 'bkm';
+    return new Promise(res => vtRun(() => { el.style.viewTransitionName = ''; close({ instant:true }); card.style.viewTransitionName = 'bkm'; },
+      () => { card.style.viewTransitionName = ''; res(); }));
+  };
+  morph(card, 'bkm', build, () => el);
 }
 /* ===== §report (puppy) ===== */
 // 举报：只有管理员看得到，被举报的人不知道是谁（隐私政策里写过）
@@ -2083,7 +2154,7 @@ function dateBlock(days){
 function rqCard(r){
   const db = dateBlock(r.days.map(d => d.day || d));
   const g = gKey((r.b && r.b.pass_brand) || (r.d && r.d.l && r.d.l.pass_brand));
-  return `<div class="rq-wrap" data-key="${esc(r.key)}"><div class="rq-in"><article class="rq s-${r.st}" data-g="${g}">${db.html}<div class="rq-b">
+  return `<div class="rq-wrap" data-key="${esc(r.key)}"><div class="rq-in"><article class="rq s-${r.st}" data-g="${g}" data-m="${esc(r.mkey || '')}">${db.html}<div class="rq-b">
     <h3>${r.gone ? '' : gIcon(g)}${esc(r.item)}</h3>${r.meta ? `<div class="gc-meta">${r.meta}</div>` : ''}<div class="row"><span class="st ${r.st}">${r.badge}</span>${r.sub ? `<span class="hint">${r.sub}</span>` : ''}</div>
     ${db.chips}${r.extra || ''}${r.actions ? `<div class="row mt-1 rq-act">${r.actions}</div>` : ''}</div></article></div></div>`;
 }
@@ -2093,7 +2164,7 @@ const btn2 = (label, act, cls = '') => `<button type="button" class="btn sm ${cl
 async function viewRentals(settleKey){
   setDock(1);
   const app = $('#app');
-  app.innerHTML = band(`<h1>${L('我的租赁', 'My rentals')}</h1>`) + `${demoNote()}<div class="seg mt-3" id="rSeg" role="tablist" hidden></div><div id="rPanel"><p class="loading">${L('正在加载…', 'Loading…')}</p></div>`;
+  app.innerHTML = band(`<h1>${L('我的租赁', 'My rentals')}</h1>`) + `${demoNote()}<div class="seg mt-3" id="rSeg" role="tablist" hidden></div><div id="rPanel">${skelCards(2)}</div>`;
   bindTop();
   if (DEMO) await api.seedRentals().catch(() => {});
   const [bs, mine] = await Promise.all([api.myBookings().catch(() => []), api.myListings().catch(() => [])]);
@@ -2145,6 +2216,7 @@ async function viewRentals(settleKey){
     if (dir) P.style.animation = `${dir > 0 ? 'bim-from-right' : 'bim-from-left'} var(--dur-calm) var(--ease)`;
     if (settleKey) { const c = P.querySelector(`[data-key="${CSS.escape(settleKey)}"] .rq`); if (c) c.classList.add('settle'); settleKey = null; }
     bindPanel(P);
+    P.querySelectorAll('.rq[data-m]').forEach(e => { if (e.dataset.m) e.style.viewTransitionName = 'rq-' + e.dataset.m.replace(/[^a-zA-Z0-9_-]/g, '_'); });   // 同一张卡在新的组里接着出现
     if (rSide === 'o' && justPosted) { const c = P.querySelector(`[data-editpass="${CSS.escape(String(justPosted))}"]`); if (c) { c.classList.add('settle'); c.scrollIntoView({ block:'center', behavior: prefersMotion() ? 'smooth' : 'auto' }); } justPosted = null; }
     if (rSide === 'o' && mine.length) {
       P.querySelectorAll('[data-editpass]').forEach(c => { c.onclick = () => editSheet(c.dataset.editpass); c.onkeydown = e => { if (e.key === 'Enter') editSheet(c.dataset.editpass); }; });
@@ -2155,7 +2227,7 @@ async function viewRentals(settleKey){
   seg.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { if (b.dataset.side === rSide) return; const dir = b.dataset.side === 'o' ? 1 : -1; rSide = b.dataset.side;
     seg.style.setProperty('--i', rSide === 'o' ? 1 : 0); seg.querySelectorAll('[data-side]').forEach(x => x.setAttribute('aria-selected', String(x === b))); draw(dir); });
   // 卡片离开：先收起来（高度 → 0），再重画；跑到新组的那张轻轻一跳
-  const leave = (wrap, then) => { const done = () => then(); if (durMs('--dur-mid') === 0) return done(); wrap.classList.add('leaving'); let ran = false;
+  const leave = (wrap, then) => { if (vtOK()) return moveCards(then); const done = () => then(); if (durMs('--dur-mid') === 0) return done(); wrap.classList.add('leaving'); let ran = false;
     const go = () => { if (!ran) { ran = true; done(); } }; wrap.addEventListener('transitionend', e => { if (e.propertyName === 'grid-template-rows') go(); }); setTimeout(go, durMs('--dur-mid') + 150); };
   const two = (b, run) => { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = L('再点一次确认', 'Tap again to confirm'); b.classList.add('danger'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = b.dataset.label; b.classList.remove('danger'); } }, 3000); return; } run(); };
   function bindPanel(P){
@@ -2236,7 +2308,7 @@ async function viewMe(){
 
     <section class="ms sm2"><div class="ms-h"><h2>${L('有货提醒我', 'Gear alerts')}</h2><span id="alCnt"></span></div>
       <p class="hint">${L('想要的那天还没有？设个提醒，有人挂出来就告诉你。', 'Nothing on the day you want? Set an alert and we tell you when one opens up.')}</p>
-      <div id="alList"></div><button class="btn sm mt-2" id="alNew">${L('新提醒', 'New alert')}</button></section>
+      <div id="alList">${skelCards(1)}</div><button class="btn sm mt-2" id="alNew">${L('新提醒', 'New alert')}</button></section>
 
     <section class="ms sm2" ${AI_ON ? '' : 'hidden'}><div class="ms-h"><h2>${L('AI 助手', 'AI assistant')}</h2></div>
       <p class="hint">${L('让你自己的 AI 助手（ChatGPT、Claude）替你查雪具、设提醒、发预约、看状态。同意别人的预约，仍然只能你本人点。', 'Let your own AI assistant (ChatGPT, Claude) look for gear, keep your alerts, send booking requests and check where things stand. Saying yes to a request stays your own tap.')}</p>
