@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#0F2A20">
 <!-- 网站一句话介绍：改这里的同时也改下面 SITE_COPY（页面里显示的那份） -->
 <title>BeforeItMelts · 雪季很短，装备别闲着</title>
-<meta name="description" content="附近雪友的闲置雪板、雪镜、雪裤，按天互租 · 线下交接">
+<meta name="description" content="跟附近的雪友借雪具，按天算钱。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BeforeItMelts">
 <meta property="og:title" content="BeforeItMelts · 雪季很短，装备别闲着">
-<meta property="og:description" content="附近雪友的闲置雪板、雪镜、雪裤，按天互租 · 线下交接">
+<meta property="og:description" content="跟附近的雪友借雪具，按天算钱。">
 <meta property="og:url" content="https://beforeitmelts.fyi/">
 <meta property="og:image" content="https://beforeitmelts.fyi/og.png">
 <meta property="og:image:width" content="1200">
@@ -38,7 +38,7 @@
    e.g. "===== §ice theme (puppy) =====" … "===== end §ice theme =====", each as a block comment.
 */
 /* ===== §1 Theme colours and base ===== */
-/* 雪场缆车票的感觉：松林墨绿 + 雪地白 + 巡逻橙。卡片像一张缆车票（右边撕票口），雪场用雪道标志（● 无限次 / ◆ 限天数） */
+/* 雪场的感觉：松林墨绿 + 雪地白 + 巡逻橙。卡片右边有撕票口，◆ 是她的小标记 */
 :root{
   --bg:#F6EBD3; --card:#FFF9EA; --ink:#0F2A20; --muted:#666A5E; --faint:#A39F92;
   --line:#E5D9BE; --soft:#EFE2C8;
@@ -115,7 +115,7 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 .mk.u{background:var(--ok);border-radius:var(--r-round)}
 .mk.l{background:var(--ink);transform:rotate(45deg) scale(.9)}
 .mk.x{background:var(--faint);border-radius:var(--r-1)}
-/* 缆车票卡片 */
+/* 雪具卡片（右边撕票口） */
 .tk{position:relative;display:grid;grid-template-columns:1fr 108px;background:var(--card);border-radius:var(--r-6);margin:10px 0;border:1px solid var(--line)}
 .tk::before,.tk::after{content:"";position:absolute;right:99px;width:18px;height:18px;border-radius:var(--r-round);background:var(--bg);border:1px solid var(--line)}
 .tk::before{top:-10px;clip-path:inset(50% 0 0 0)}
@@ -427,9 +427,9 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background
 footer.legal a{font-weight:700}
 /* ===== §site copy, a11y, report (puppy) ===== */
 /* 一句话介绍 + 先逛逛（登录页） */
-.si-def{text-align:center;margin:4px 0 0;color:var(--band-muted);font-size:var(--fs-8);line-height:1.55}
-.si-def b{display:block;color:var(--band-ink);font-size:var(--fs-13);font-weight:800;margin-bottom:2px}
-.si .si-look{display:flex;margin:2px auto 0;min-height:44px;align-items:center;font-size:var(--fs-8)}
+.si-def{text-align:center;margin:2px 0 0;color:var(--band-muted);font-size:var(--fs-8);line-height:1.55}
+.si-def b{display:block;color:var(--band-ink);font-size:var(--fs-14);font-weight:800}
+.si .btn.si-look{margin-top:10px;min-height:44px}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* ICE THEME 开关的样子（EN 旁边）；小按钮和页脚链接的点击范围放大到约 44px，样子不变 */
 .si-lang{display:flex;gap:8px}
@@ -490,8 +490,8 @@ footer.legal a{font-weight:700}
      §6 DEMO backend (data in the browser)
      §7 Shared snippets
      §8 Sign-in page
-     §9 Find page (我找卡)
-     §10 My listings (我有卡)
+     §9 Find page (找雪具)
+     §10 My listings (我的雪具)
      §11 Profile
      §12 Privacy page
      §13 Publish / edit sheet
@@ -855,8 +855,8 @@ const SLOGAN = () => L('嘘，山上下雪了', "Shh. It's snowing up there.");
 // 网站是做什么的：一句标题 + 一句说明，只在这里改（<head> 里的 title / description / og 也要跟着改）
 const SITE_COPY = {
   head: () => L('雪季很短，装备别闲着', "The season is short — don't let gear sit idle."),
-  sub: () => L('附近雪友的闲置雪板、雪镜、雪裤，按天互租 · 线下交接', 'Rent boards, goggles and pants from riders nearby, by the day. Hand off in person.'),
-  look: () => L('先逛逛 →', 'Look around first →'),
+  sub: () => '',   // 第二句先空着，等她挑（候选在 helper3/BOARD.md）；空着就不显示
+  look: () => L('随便看看', 'Just looking'),   // 不登录看列表的按钮
 };
 /* ===== end §site copy ===== */
 const GICON = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
@@ -867,7 +867,7 @@ function viewSignIn(){
   const app = $('#app');
   const draw = step => {
     app.innerHTML = `<div class="si"><div class="si-lang">${langBtn()}${themeBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${RIDGE}
-        <p class="si-tag">${SLOGAN()}</p><p class="si-def"><b>${SITE_COPY.head()}</b>${SITE_COPY.sub()}</p><button type="button" class="linkbtn si-look" data-guest-go>${SITE_COPY.look()}</button>${demoNote()}
+        <p class="si-tag">${SLOGAN()}</p><p class="si-def"><b>${SITE_COPY.head()}</b>${SITE_COPY.sub()}</p>${demoNote()}
         ${step === 'email' ? `
           <div class="title">${L('登录', 'Sign in')}</div>
           <form id="f1"><div class="field"><input type="email" id="email" inputmode="email" autocomplete="email" aria-label="${L('邮箱', 'Email')}" placeholder="you@example.com" value="${esc(email)}"></div>
@@ -879,7 +879,8 @@ function viewSignIn(){
           <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" aria-label="${L('6 位验证码', '6-digit code')}" maxlength="6" placeholder="······"></div>
           <button class="btn or block" id="go">${L('登录', 'Sign in')}</button><div class="err" id="err"></div></form>
           <p class="hint" style="margin:10px 0 0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`}
-        <p class="si-foot"><button class="linkbtn si-guest" id="guestGo" data-guest-go>${L('不登录，先逛逛', 'Just look around')}</button>　·　<a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
+        <button type="button" class="btn block ghost si-look" id="guestGo" data-guest-go>${SITE_COPY.look()}</button>
+        <p class="si-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
       </div>`;
     oauthErr = '';
     bindTop();
@@ -900,8 +901,8 @@ function viewSignIn(){
   draw(store.sget('snowpass_email') ? 'code' : 'email');
 }
 
-/* ===== §9 Find page (我找卡) ===== */
-/* ================= 我找卡 ================= */
+/* ===== §9 Find page (找雪具) ===== */
+/* ================= 找雪具 ================= */
 const filters = { brand:'all', gender:'all', date:'', size:'all' };   // size: §size (puppy)
 let wk = 0, curWeek = []; const MAXWK = 25;   // 主页正在看第几周（0 = 本周）
 let cache = null;
@@ -1062,8 +1063,8 @@ function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? 
       if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
       try { await api.addAlert(brand, day, gender, $('#alIntro', sh).value.trim()); closeSheet(); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
       catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; }
-/* ===== §10 My listings (我有卡) ===== */
-/* ================= 我有卡 ================= */
+/* ===== §10 My listings (我的雪具) ===== */
+/* ================= 我的雪具 ================= */
 function mineListHTML(mine){
   const t = todayStr();
   return mine.length ? mine.map(l => { const days = l.days || [];
@@ -1130,7 +1131,7 @@ async function viewMe(){
       <div id="alList"></div><button class="softbtn" id="alNew">${L('新提醒', 'New alert')}</button></section>
 
     <section class="ms sm2" ${AI_ON ? '' : 'hidden'}><div class="ms-h"><h2>${L('AI 助手', 'AI assistant')}</h2></div>
-      <p class="hint">${L('让你自己的 AI 助手（ChatGPT、Claude）替你查卡、设提醒、发预约、看状态。同意别人的预约，仍然只能你本人点。', 'Let your own AI assistant (ChatGPT, Claude) look for passes, keep your alerts, send booking requests and check where things stand. Saying yes to a request stays your own tap.')}</p>
+      <p class="hint">${L('让你自己的 AI 助手（ChatGPT、Claude）替你查雪具、设提醒、发预约、看状态。同意别人的预约，仍然只能你本人点。', 'Let your own AI assistant (ChatGPT, Claude) look for gear, keep your alerts, send booking requests and check where things stand. Saying yes to a request stays your own tap.')}</p>
       <div id="keyBox"></div></section>
 
     <div class="rows">
@@ -1208,7 +1209,7 @@ async function viewMe(){
       <div class="keybox">${esc(key)}</div>
       <p class="hint" style="margin:0 0 14px">${L('它只认你一个人，自己留着用就好。', 'It is yours alone, so keep it to yourself.')}</p>
       <button class="btn dark block" id="keyCopy">${L('复制给助手的话', 'Copy a note for your assistant')}</button>`);
-    $('#keyCopy', sh).onclick = () => copy(L(`这是我在 BeforeItMelts（https://beforeitmelts.fyi）的小暗号：${key}\n请用它帮我查哪天有卡、管理我的提醒、发预约、看预约状态。`, `Here is my passphrase for BeforeItMelts (https://beforeitmelts.fyi): ${key}\nPlease use it to look up open passes, manage my alerts, send booking requests and check their status for me.`)); };
+    $('#keyCopy', sh).onclick = () => copy(L(`这是我在 BeforeItMelts（https://beforeitmelts.fyi）的小暗号：${key}\n请用它帮我查哪天有雪具、管理我的提醒、发预约、看预约状态。`, `Here is my passphrase for BeforeItMelts (https://beforeitmelts.fyi): ${key}\nPlease use it to look up open gear, manage my alerts, send booking requests and check their status for me.`)); };
   const drawKey = async () => { let k = null; try { k = await api.myKey(); } catch {}
     const box = $('#keyBox');
     box.innerHTML = k ? `<div class="wcard"><b>${esc(k.prefix)}… · ${k.active ? L('开着', 'On') : L('已停用', 'Off')}</b>
@@ -1218,7 +1219,7 @@ async function viewMe(){
     $('#keyNew').onclick = async () => { try { const key = await api.createKey(); await drawKey(); showKey(key); } catch (ex) { toast(emsg(ex.message)); } }; };
   if (AI_ON) drawKey();
 
-  // ---- 我的雪卡、已出、已收 ----
+  // ---- 我的雪具、已出、已收 ----
   const row = (day, title, sub) => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(day)}</span><b>${esc(title)}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
   const nDays = n => L(`${n} 天`, `${n} ${n === 1 ? 'day' : 'days'}`);
   try { const mine = await api.myListings();
@@ -1263,7 +1264,7 @@ const POLICY = () => L([
     '头像、常驻城市和提醒只有你自己能看到。',
     '举报只有管理员能看到，被举报的人不会知道是谁举报的。']],
   ['邮件', ['我们只发四种邮件：登录验证码、有人预约了你的雪具、你的预约被同意了、你设了提醒的东西出现了。后三种可以在「我的资料」里关掉。没有广告邮件。']],
-  ...(AI_ON ? [['AI 助手', ['你可以在「我」里生成一把钥匙交给自己的 AI 助手。它能替你查哪天有卡、管理你的提醒、发预约，拿不到别人的联系方式和邮箱。钥匙随时可以关掉。']]] : []),
+  ...(AI_ON ? [['AI 助手', ['你可以在「我」里生成一把钥匙交给自己的 AI 助手。它能替你查哪天有雪具、管理你的提醒、发预约，拿不到别人的联系方式和邮箱。钥匙随时可以关掉。']]] : []),
   ['用到的服务', [
     'Supabase（数据库和登录）、Google（Google 登录）、Brevo（发邮件，会收到你的邮箱和邮件内容）、GitHub Pages 和 Cloudflare（网站托管和域名）、Google Fonts（字体）。',
     '我们不卖数据，没有广告，没有第三方统计，本站也不经手任何付款。']],
@@ -1436,7 +1437,7 @@ function viewNew(){
   bindTop();
   bindForm(app, null, 'new', async (data, days, website) => { await api.create(data, days, website); cache = null; toast(L('发布成功', 'Posted')); location.hash = '#/me'; });
 }
-/* 编辑雪卡：在「我」页上弹出的小窗，保存后回到「我」页 */
+/* 编辑雪具：在「我」页上弹出的小窗，保存后回到「我」页 */
 async function editSheet(id){
   let l; try { l = (await api.myListings()).find(x => x.id === id); } catch (e) { toast(emsg(e.message)); return; }
   if (!l) { toast(emsg('找不到这件东西')); return; }
@@ -1485,7 +1486,7 @@ async function viewAdmin(sub){
   }
   const active = all.filter(l => l.status === 'active').length; const t = todayStr();
   app.innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('后台', 'Admin')}</h1><p class="sub">${L(`共 ${all.length} 件，${active} 件展示中。`, `${all.length} items, ${active} showing.`)}</p>`) + `
-    <div class="chips" style="margin-top:12px"><a class="btn or" href="#/admin/new">${L('＋ 代发一张', '＋ Post for someone')}</a><button class="btn" id="logoutAdmin">${L('退出后台', 'Leave admin')}</button></div>
+    <div class="chips" style="margin-top:12px"><a class="btn or" href="#/admin/new">${L('＋ 代发一件', '＋ Post for someone')}</a><button class="btn" id="logoutAdmin">${L('退出后台', 'Leave admin')}</button></div>
     ${all.map(l => `<a class="card" href="#/admin/edit/${esc(l.id)}" style="display:block;text-decoration:none">
         <div class="row1"><div><span class="prod">${esc(itemName(l))}</span>${genBadge(l)}<div class="kicker">${esc(l.nickname)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''} ${l.created_by === 'admin' ? `<span class="badge w">${L('代发', 'By admin')}</span>` : ''}</div></div><span class="btn sm">${L('编辑', 'Edit')}</span></div>
         <div class="meta">${contacts().filter(([k]) => l[k]).map(([k, n]) => `${n} ${esc(l[k])}`).join(' · ')}</div>
