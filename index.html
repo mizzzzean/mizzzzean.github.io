@@ -107,6 +107,9 @@ body{transition:background-color var(--dur-mid) var(--ease),color var(--dur-mid)
 /* §v2 band (puppy)：顶上一行 56px；下面有标题/返回时留 16px */
 .top{min-height:56px}
 .band{display:flow-root}
+.top-r .me{white-space:nowrap}
+@media (max-width:420px){.band .top-r{gap:4px} .band .me{height:36px;min-width:36px;padding:0 8px}}
+@media (max-width:380px){.band .word{font-size:var(--fs-12);gap:6px}}
 .band > :not(.top):not(.vh):last-child{margin-bottom:16px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .word{font-weight:900;font-stretch:125%;font-size:var(--fs-15);letter-spacing:.02em;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
