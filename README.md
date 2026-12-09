@@ -55,9 +55,22 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
 node scripts/preview.mjs
 ```
 
-👀 本地打开预览，只用示例数据，碰不到正式数据库。Mac 可双击 `preview.command`，Windows 双击 `preview.bat`。截图过几天补上 ✨
+👀 本地打开预览，只用示例数据，碰不到正式数据库。Mac 可双击 `preview.command`，Windows 双击 `preview.bat`。
 
-Opens locally with sample data, away from your database. Double-click `preview.command` (Mac) or `preview.bat` (Windows). Screenshots coming soon ✨
+Opens locally with sample data, away from your database. Double-click `preview.command` (Mac) or `preview.bat` (Windows).
+
+<p>
+  <img src="docs/preview/walkthrough.gif" width="240" alt="录屏：登录、看列表、打开一件雪具、换成 Frost、发布表单 / Walkthrough: sign in, list, open a listing, switch to Frost, post form">
+  <img src="docs/preview/her-phone-2-list.png" width="240" alt="你的主题，列表 / Your theme, list">
+  <img src="docs/preview/frost-phone-2-list.png" width="240" alt="Frost 主题，列表 / Frost theme, list">
+</p>
+
+🎬 [20 秒录屏 / 20-second video (mp4)](docs/preview/walkthrough.mp4)
+
+📸 [全部截图：两种主题，手机和电脑 / All screenshots: both themes, phone and desktop](docs/preview/)
+
+这些都是预览模式拍的，里面的人和联系方式是示例数据。
+All of these were taken in preview mode; the people and contacts in them are sample data.
 
 ### 想用的话 / If you want to use it
 
