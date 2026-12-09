@@ -18,23 +18,36 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
 
 ### 和 main 比，多了什么 / What's different from main
 
-| 分类 | 中文 | English |
-|---|---|---|
-| 🎨 **外观** | 改用 CSS 变量（`docs/DESIGN-SYSTEM.md`）；保留墨绿/米白/橙色，橙色按钮字改深绿、小字调深、最小 12px（删 `index.html` 的 `§her theme refined` 可还原） | CSS variables (`docs/DESIGN-SYSTEM.md`); pine/cream/orange stay, dark green text on orange buttons, darker small text, 12px min (delete `§her theme refined` in `index.html` to undo) |
-| ❄️ **Frost** | 可选冰雪主题，点小雪花切换，默认仍是你的主题 | Optional icy theme via snowflake toggle; yours stays default |
-| 🎿 **首页** | 标题、预览图和首页写明租雪具；Google 登录下加「随便看看」 | Title, preview & headline say snow gear rental; added 「随便看看」 under Google sign-in |
-| 🧤 **尺码** | 雪具新增尺码栏（选填） | Optional size field on gear |
-| 🚩 **举报** | 预约面板加「举报」链接，连到原有举报功能 | Report link in booking panel (uses existing feature) |
-| 👂 **无障碍** | 补上读屏标签（邮箱、验证码、筛选按钮） | Screen-reader labels (email, code, filter buttons) |
-| 🔑 **后台** | 后台认你登录的账号，在名单里就直接进，不用密码；先和旧密码一起用，确认能进后再关掉密码。不是管理员的人看不到「管理员入口」 | Admin goes by your signed-in account: on the list, you're in, no password. Runs alongside the old password first; switch the password off once you've checked. Non-admins don't see the Admin link |
-| ⏳ **预约** | 48 小时没被同意的预约自动取消，日子重新可租；每人每小时最多约 10 次；同一人约同一件东西，物主一天只收一封邮件 | Requests nobody accepts in 48 hours lapse and the days open again; 10 requests an hour per person; one owner email per renter and item a day |
-| 👍 **一次同意** | 对方一次约好几天，物主点一次「同意」或「拒绝」全部处理 | Several days asked at once: one tap accepts or declines them all |
-| 🎟️ **雪卡** | 旧雪卡数据都留着，但不再显示、也不能重新上架；「其他物品」和描述照旧，都是用户自己写的 | Old ski-pass rows are kept but no longer shown and can't go back up; 「其他物品」 and descriptions are unchanged, whatever people type |
-| 🗂️ **SQL 历史** | `supabase/migrations/` 按时间存档 `claude/schema-transfer` 每版 SQL | `supabase/migrations/` archives each SQL version from `claude/schema-transfer` in order |
-| 🧪 **本地测 SQL** | 不用 Supabase 账号，本地脚本即可试跑 SQL | Replay SQL locally without a Supabase account |
-| ✅ **自动检查** | 推送 `puppy/*` 自动查语法、数据库函数、手机/电脑页面加载 | Pushes to `puppy/*` check syntax, DB functions & phone/desktop loads |
-| 🔖 **代码目录** | `index.html` 加目录和分节注释，代码未动 | TOC & section comments in `index.html`; code unchanged |
-| 📝 **说明** | 这份 README + `CLAUDE.md`；`main` 与 `claude/schema-transfer` 只加了 README | This README + `CLAUDE.md`; `main` & `claude/schema-transfer` only got a README |
+- 🎨 **主题微调：** 颜色、字号、圆角改成 CSS 变量（见 `docs/DESIGN-SYSTEM.md`）。仍保留你的墨绿、米白和橙色，只把橙色按钮字改成深绿、调深橙/灰小字、最小字号 12px。删掉 `index.html` 里的「§her theme refined」就能完全还原。
+  Colours, sizes and corners use CSS variables (see `docs/DESIGN-SYSTEM.md`). Your pine, cream and orange stay; orange buttons use dark green text, orange/grey text is slightly darker, and 12px is the minimum size. Delete "§her theme refined" in `index.html` to undo.
+- ❄️ **Frost 主题：** 可选的冰雪配色，点小雪花切换，默认还是你的主题。
+  Optional icy theme via the snowflake toggle; yours stays default.
+- 🎿 **首页与入口：** 标题、分享预览和首页文案写明租雪具；Google 登录下多了「随便看看」按钮。
+  Title, link preview and headline now say snow gear rental; added a 「随便看看」 button under Google sign-in.
+- 🧤 **雪具尺码：** 可选填的尺码栏。
+  Optional size field on gear.
+- 🚩 **举报入口：** 预约面板里加了「举报」链接，连到原有举报功能。
+  Report link in the booking panel, using your existing report feature.
+- 👂 **无障碍标签：** 补上读屏标签（邮箱、验证码、筛选按钮）。
+  Screen-reader labels for email, code and filter buttons.
+- 🔑 **后台免密：** 后台认你登录的账号，在名单里就直接进，不用密码；先和旧密码一起用，确认能进后再关掉密码。不是管理员的人看不到「管理员入口」。
+  Admin goes by your signed-in account: on the list, you're in, no password. Runs alongside the old password first; switch the password off once you've checked. Non-admins don't see the Admin link.
+- ⏳ **预约保护：** 48 小时没被同意的预约自动取消，日子重新可租；每人每小时最多约 10 次；同一人约同一件东西，物主一天只收一封邮件。
+  Requests nobody accepts in 48 hours lapse and the days open again; 10 requests an hour per person; one owner email per renter and item a day.
+- 👍 **一次同意：** 对方一次约好几天，物主点一次「同意」或「拒绝」全部处理。
+  Several days asked at once: one tap accepts or declines them all.
+- 🎟️ **下线雪卡：** 旧雪卡数据都留着，但不再显示、也不能重新上架；「其他物品」和描述照旧，都是用户自己写的。
+  Old ski-pass rows are kept but no longer shown and can't go back up; 「其他物品」 and descriptions are unchanged, whatever people type.
+- 🗂️ **SQL 历史：** `supabase/migrations/` 把 `claude/schema-transfer` 里每版 SQL 按时间单独存档，方便回查。
+  `supabase/migrations/`: every past SQL version from `claude/schema-transfer`, one file each in order.
+- 🧪 **本地测 SQL：** 不用 Supabase 账号，在电脑上就能跑一遍这些 SQL。
+  A small script to replay the SQL locally, no Supabase account needed.
+- ✅ **自动检查：** 推送到 `puppy/*` 时自动检查脚本语法、数据库函数、手机与电脑端打开是否报错。
+  Pushes to `puppy/*` auto-check script syntax, database functions, and phone/desktop page loads.
+- 🔖 **代码目录：** `index.html` 加了目录和分节注释，代码本身没动。
+  Table of contents and section comments in `index.html`; code unchanged.
+- 📝 **说明：** 这份 README，加上给你的 Claude 看的 `CLAUDE.md`；`main` 和 `claude/schema-transfer` 只加了 README，其余未动。
+  This README and a short `CLAUDE.md` for your Claude; `main` and `claude/schema-transfer` only got a README.
 
 ### 先看一眼 / Take a look
 
