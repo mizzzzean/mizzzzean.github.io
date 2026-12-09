@@ -585,8 +585,10 @@ html:has(dialog[open]){overflow:hidden}
 :root[data-nav=rise] #app > :not(.band){animation:bim-rise var(--dur-brisk) var(--ease) both}
 /* ===== end §dock ===== */
 /* ===== §intro and §music (puppy) ===== */
-[data-music-btn]{transition:opacity var(--dur-fast)}
-[data-music-btn][aria-pressed="false"]{opacity:.45}
+[data-music-btn] svg{transition:transform var(--dur-brisk) var(--ease-back)}
+[data-music-btn]:active svg{transform:scale(.86)}
+[data-music-btn] .m-off{stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset var(--dur-mid) var(--ease)}
+[data-music-btn][aria-pressed="false"] .m-off{stroke-dashoffset:0}
 /* ===== end §intro and §music ===== */
 </style>
 </head>
@@ -1118,7 +1120,9 @@ const BIMMusic = (() => {
   return { init, set, toggle: () => set(!on), isOn: () => on, state: () => ctx ? ctx.state : 'none', renderOffline, CAP, LOOP };
 })();
 /* ===== end §music ===== */
-const musicBtn = () => `<button class="me th" data-music-btn aria-pressed="${BIMMusic.isOn()}" aria-label="${L('背景音乐', 'Background music')}" title="${L('背景音乐', 'Background music')}">🎵</button>`;
+// 🎵 画成 SVG（和 ❄ 一样的线条），静音时多一道斜线；emoji 在每台设备上长得不一样，无头浏览器里还会变成方框
+const NOTE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="m-off" d="M3 3l18 18"/></svg>`;
+const musicBtn = () => `<button class="me th" data-music-btn aria-pressed="${BIMMusic.isOn()}" aria-label="${L('背景音乐', 'Background music')}" title="${L('背景音乐', 'Background music')}">${NOTE_ICON}</button>`;
 const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
 const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session ? '' : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
 const band = inner => `<header class="band">${topHTML()}${inner || ''}</header>`;
