@@ -4061,7 +4061,11 @@ function routeTo(h, params){
     const k = findKept(); if (!k) return viewLanding(params, { inFind: true });   // the card reads the saved place, radius and dates
     try { history.replaceState(null, '', location.pathname + location.search + k.href); } catch {}
     findQuietUntil = Date.now() + 600;
-    const back = () => { if (k.y && routePath() === 'find' && scrollY < 10) window.scrollTo(0, k.y); };
+    // scroll back once the list is tall enough (cards may still be landing); stop as soon as they touch anything
+    let moved = false; const stop = () => { moved = true; }; ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(e => addEventListener(e, stop, { once: true, capture: true, passive: true }));
+    const until = performance.now() + 1500;
+    const back = () => { if (!k.y || moved || routePath() !== 'find') return; if (Math.abs(scrollY - k.y) > 2) window.scrollTo(0, k.y);
+      if (Math.abs(scrollY - k.y) > 2 && performance.now() < until) requestAnimationFrame(back); };
     const p = viewFind(new URLSearchParams(k.href.split('?')[1] || '')); back(); p.then(back);   // drawn from the cache at once; again when fresh data lands
     return p;
   }
