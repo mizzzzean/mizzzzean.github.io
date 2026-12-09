@@ -1258,6 +1258,41 @@ function placeField({ id, value = '', label = '', hint = '' } = {}){
   return `<div class="field"><label for="${id}">${lab}</label>${pickerHTML({ id, value, name: city ? 'city' : '', placeholder: L('比如 西雅图 / 98105', 'e.g. Seattle or 98105') })}${h ? `<span class="hint">${h}</span>` : ''}${city ? '</div>' : ''}`;
 }
 /* ===== end §places ===== */
+/* ===== §when (puppy) ===== 哪几天：搜索卡、找雪具的日子面板、预约弹窗共用的日历。W0：接口先定下来，WhenCal / whenSheet 还是占位 */
+const WHEN_MAX = 31;   // book_days 一次最多 31 天
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const isYmd = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && ymd(parseYmd(s)) === s;
+// Keep a range valid: both dates real, from <= to, not over, from moved up to today, at most 31 days
+function cleanWhen(from, to){
+  if (!isYmd(from)) return null; if (!isYmd(to)) to = from;
+  if (to < from) return null; const t = todayStr(); if (to < t) return null; if (from < t) from = t;
+  if (to > addDays(from, WHEN_MAX - 1)) return null;
+  return { from, to };
+}
+function getWhen(){ try { const w = JSON.parse(localStorage.getItem('bim_when')); const c = w && cleanWhen(w.from, w.to); if (!c && w) localStorage.removeItem('bim_when'); return c; } catch { return null; } }
+function setWhen(w){ try { const c = w && cleanWhen(w.from, w.to); c ? localStorage.setItem('bim_when', JSON.stringify(c)) : localStorage.removeItem('bim_when'); } catch {} }
+function whenFromParams(params){ return params && params.get('from') ? cleanWhen(params.get('from'), params.get('to') || params.get('from')) : null; }
+// Every day from..to, inclusive
+function spanDays(from, to){ const out = []; for (let s = from; s <= to && out.length <= 400; s = addDays(s, 1)) out.push(s); return out; }
+// 「12/14，周六」 / 「12/14–16，3 天」 / 「12/30–1/2，4 天」; EN 'Sat, Dec 14' / 'Dec 14–16, 3 days'
+function whenText(w){
+  if (!w || !w.from) return '';
+  const a = parseYmd(w.from), b = parseYmd(w.to || w.from), n = spanDays(w.from, w.to || w.from).length;
+  const enDay = d => `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}`;
+  if (n === 1) return L(`${md(w.from)}，${wd(w.from)}`, `${WD()[a.getDay()]}, ${enDay(a)}`);
+  const same = a.getMonth() === b.getMonth();
+  return L(`${md(w.from)}–${same ? b.getDate() : md(w.to)}，${n} 天`, `${enDay(a)}–${same ? b.getDate() : enDay(b)}, ${n} days`);
+}
+// The one find URL: place, and dates when there are some
+function findHref(where, when){
+  let h = '#/find'; if (where && where.q) h += '?near=' + encodeURIComponent(where.q);
+  if (where && where.q && when && when.from) h += `&from=${when.from}&to=${when.to || when.from}`;
+  return h;
+}
+// W0 placeholders (same frozen interface; filled in W1/W2)
+const WhenCal = { mount(el, opts = {}){ let cur = opts.from ? { from: opts.from, to: opts.to || opts.from } : null; return { get: () => cur, set(w){ cur = w; }, destroy(){} }; } };
+function whenSheet({ from, to } = {}){ return Promise.resolve(undefined); }
+/* ===== end §when ===== */
 /* ===== §4 Auth and session ===== */
 /* ================= 登录 ================= */
 const DEMO = !SUPABASE_URL;
@@ -2681,8 +2716,8 @@ function calendarHTML(month){
   const first = new Date(month.y, month.m, 1);
   const n = new Date(month.y, month.m+1, 0).getDate();
   let h = `<div class="cal-head"><button type="button" data-nav="-1" aria-label="${L('上个月', 'Previous month')}">‹</button><b>${L(`${month.y}年${month.m+1}月`, `${MONTHS[month.m]} ${month.y}`)}</b><button type="button" data-nav="1" aria-label="${L('下个月', 'Next month')}">›</button></div><div class="cal">`;
-  h += WD().map(w => `<div class="wd">${w.slice(0, 2)}</div>`).join('');
-  for (let i=0; i<first.getDay(); i++) h += `<div class="d empty"></div>`;
+  h += [1,2,3,4,5,6,0].map(i => WD()[i]).map(w => `<div class="wd">${w.slice(0, 2)}</div>`).join('');   // weeks start on Monday (E15)
+  for (let i=0; i<(first.getDay()+6)%7; i++) h += `<div class="d empty"></div>`;
   for (let d=1; d<=n; d++){ const s = ymd(new Date(month.y, month.m, d)); h += `<button type="button" class="d" data-day="${s}">${d}<span class="n"></span></button>`; }
   return h + `</div>`;
 }
