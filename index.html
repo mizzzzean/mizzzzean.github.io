@@ -1132,6 +1132,9 @@ html.vt-route .scene[data-scene=full]{view-transition-name:scene}
 .app:has(> .band){position:relative;isolation:isolate;min-height:100svh}
 .app:has(> .band)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(64px,11vw,132px);z-index:-1;pointer-events:none;background:var(--sc-foot);-webkit-mask:var(--scene-foot) repeat-x left bottom/auto 100%,linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask:var(--scene-foot) repeat-x left bottom/auto 100%,linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
 /* strip：登录页上的一条（原来那根山脊线的位置） */
+/* dock 里「我的」的头像：大一点、带一圈细边，32 像素那张图在小屏和 1x 大屏上都看得清；dock 高度不变 */
+.dock .tb a img{width:28px;height:28px;margin:-3px 0;box-shadow:0 0 0 1.5px var(--card),0 0 0 2.5px var(--line)}
+.dock .tb a[aria-current=page] img{box-shadow:0 0 0 1.5px var(--orange),0 0 0 2.5px var(--orange-ink)}
 .si .scene{position:relative;inset:auto;height:72px;margin:20px -4px 4px;border-radius:var(--r-6)}
 @media (max-height:760px){.si .scene{height:44px;margin:10px -4px 0}}
 @media (max-height:620px){.si .scene{display:none}}
