@@ -1,0 +1,12 @@
+{
+  "name": "beforeitmelts-checks",
+  "private": true,
+  "description": "Local checks for BeforeItMelts (not needed to run the site)",
+  "type": "module",
+  "scripts": {
+    "test:migrations": "node scripts/test-migrations.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}
