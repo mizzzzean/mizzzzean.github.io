@@ -73,6 +73,10 @@
   --shadow-1:0 1px 3px rgba(15,42,32,.06); --shadow-2:0 1px 2px rgba(15,42,32,.06), 0 8px 24px rgba(15,42,32,.06); --shadow-3:0 12px 40px rgba(15,42,32,.18);
   --snow:rgba(250,240,218,.85);
   --map-sea:var(--band); --map-land:#EDE6D6; --map-line:#CDBF9F; --map-ring:var(--accent-text); --radar:rgba(255,90,31,.30);
+  /* 雪具颜色（round 2）：每种一个浅底 + 一个深字色，深字在浅底和卡片上都 ≥ 4.5:1 */
+  --g-snowboard:#FFE1CC; --g-snowboard-ink:#9A3412; --g-ski:#D9E9FB; --g-ski-ink:#1D4F8C; --g-pants:#D8F0E2; --g-pants-ink:#1C6B3F;
+  --g-goggles:#ECDDFA; --g-goggles-ink:#5E2E8F; --g-other:#F7E9BF; --g-other-ink:#725608;
+  --st-pending:var(--orange-soft); --st-booked:var(--ok-soft); --st-gone:#F8E1DD; --st-gone-ink:var(--danger);
   --dur-brisk:.25s; --dur-mid:.3s; --dur-calm:.4s; --dur-slow:.6s; --dur-spin:.8s; --dur-breathe:1.6s;
   --ease:cubic-bezier(.2,.8,.2,1); --ease-back:cubic-bezier(.2,1.4,.4,1); --ease-io:cubic-bezier(.65,0,.35,1);
 }
@@ -207,6 +211,32 @@ details[open] > .rq-fold{animation:bim-rise var(--dur-brisk) var(--ease)}
 details.closing > .rq-fold{grid-template-rows:0fr;opacity:0}
 details.closing summary::after{transform:rotate(45deg)}
 /* ===== end §v2 rentals ===== */
+/* ===== §v2 colour (puppy) ===== round 2：每种雪具一个颜色；分组标题用她的 ◆；状态用底色 */
+[data-g=snowboard]{--gt:var(--g-snowboard);--gt-ink:var(--g-snowboard-ink)} [data-g=ski]{--gt:var(--g-ski);--gt-ink:var(--g-ski-ink)}
+[data-g=pants]{--gt:var(--g-pants);--gt-ink:var(--g-pants-ink)} [data-g=goggles]{--gt:var(--g-goggles);--gt-ink:var(--g-goggles-ink)} [data-g=other]{--gt:var(--g-other);--gt-ink:var(--g-other-ink)}
+.gi{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:var(--r-ctl);background:var(--gt);color:var(--gt-ink)}
+.gi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gc .gc-top{align-items:center}
+.gc[data-g] .chip.day{background:var(--gt);color:var(--gt-ink)}
+.gc[data-g] .gc-name{color:var(--gt-ink)}
+.tabs button[data-g].on{color:var(--gt-ink);border-color:var(--gt-ink)}
+.grp-h::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg) translateY(-1px);margin-right:2px}
+.rq-g .grp-h::before{background:var(--line-strong)}
+.rq.s-pending{background:var(--st-pending)} .rq.s-booked{background:var(--st-booked)} .rq.s-gone{background:var(--st-gone)}
+.rq .rq-b h3{display:flex;align-items:center;gap:8px} .rq .gi{width:28px;height:28px} .rq .gi svg{width:18px;height:18px}
+.rq.s-pending .rq-c,.rq.s-booked .rq-c{background:var(--card)}
+.empty .gi{width:56px;height:56px;margin:0 auto var(--sp-3);border-radius:50%} .empty .gi svg{width:30px;height:30px}
+dialog.bkd .dlg-head{background:var(--gt);border-bottom-color:transparent} dialog.bkd .dlg-head h2{color:var(--gt-ink)}
+/* 卡片顶上一条雪具颜色；当前 tab 和分段用实心橙色；顶栏和资料卡底部一点暖光 */
+.gc[data-g] .gc-top{margin:calc(-1 * var(--sp-4)) -18px 0;padding:var(--sp-3) 18px;background:var(--gt);border-radius:var(--r-card) var(--r-card) 0 0}
+.gc[data-g] .gi{background:var(--card)}
+html .dock .tb-ind{background:var(--orange);box-shadow:none} html .dock .tb a[aria-current=page]{color:var(--orange-ink)}
+html .seg .seg-ind{background:var(--orange);border-color:var(--orange)} html .seg button[aria-selected=true]{color:var(--orange-ink)}
+.band{background:linear-gradient(180deg,var(--band) 0%,var(--band) 70%,color-mix(in srgb,var(--band) 85%,var(--orange)) 100%)}
+.pcard{background:linear-gradient(135deg,var(--band),color-mix(in srgb,var(--band) 75%,var(--orange)))}
+.ms-h h2::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
+.rq.s-pending .st,.rq.s-booked .st,.rq.s-gone .st{background:var(--card)}
+/* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
 .bk input[type=text]{width:100%;margin-top:10px}
@@ -437,7 +467,7 @@ a.go{display:block;text-align:center;text-decoration:none}
 .pc-link{color:var(--band-ink);margin-top:14px;position:relative;font-size:var(--fs-9)}
 .ms{margin:30px 0 0}
 .ms-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.ms-h h2{margin:0;font-size:var(--fs-16);font-weight:900}
+.ms-h h2{display:flex;align-items:center;gap:8px;margin:0;font-size:var(--fs-16);font-weight:900}
 .ms-h span{font-size:var(--fs-7);color:var(--muted);font-weight:700}
 .ms .hint{font-size:var(--fs-9);margin:6px 0 10px;display:block}
 .softbtn{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:var(--r-pill);background:var(--soft);color:var(--ink);font-weight:800;font-size:var(--fs-12);padding:13px 18px;cursor:pointer;text-decoration:none}
@@ -1870,7 +1900,7 @@ function renderFind(){
   if (!sizes.includes(filters.size)) filters.size = 'all';
   // 登录后只列出今天以后还有空的；游客看不到日期，全部列出
   const base = base0.filter(l => (filters.size === 'all' || l.size === filters.size) && (isGuest() || (l.available_days || []).some(d => d >= t)));
-  $('#tabs').innerHTML = [['all', L('全部', 'All')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}">${n}</button>`).join('');
+  $('#tabs').innerHTML = [['all', L('全部', 'All')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}" ${v === 'all' ? '' : `data-g="${v}"`}>${n}</button>`).join('');
   $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
   $('#gtabs').innerHTML = [['all', L('全部', 'All')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
   $('#gtabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filters.gender = b.dataset.g; renderFind(); });
@@ -1881,7 +1911,7 @@ function renderFind(){
   const groups = groupNear(base, getWhere());
   const grouped = groups.some(g => g.key !== 'all');
   $('#guestNote').innerHTML = isGuest() && !grouped ? `<div class="demo">${L('登录后能看到哪些离你近', 'Sign in to see which ones are near you')} <button type="button" class="linkbtn" data-login>${L('登录', 'Sign in')}</button></div>` : '';
-  $('#list').innerHTML = base.length ? renderGroups(groups) : `<div class="empty"><h3>${L('暂时还没有东西', 'Nothing here yet')}</h3></div>`;
+  $('#list').innerHTML = base.length ? renderGroups(groups) : `<div class="empty">${gIcon('goggles')}<h3>${L('暂时还没有东西', 'Nothing here yet')}</h3></div>`;
   $('#app').querySelectorAll('[data-login]').forEach(b => b.onclick = toSignIn);
   $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => bookDialog(cache.find(x => x.id === b.dataset.book)));
   if (!isGuest()) {
@@ -1890,6 +1920,15 @@ function renderFind(){
   }
 }
 // 雪具卡片 .gc：名字和价格、周末价、介绍、出租人/城市/距离、最近 5 个能借的日子、预约按钮
+// 雪具小图标（round 2：每种一个颜色）
+const GICONS = {
+  snowboard:'<rect x="9.5" y="2.5" width="5" height="19" rx="2.5" transform="rotate(35 12 12)"/><path d="M9 10.5l3.5 1.5M11.5 14l3.5 1.5"/>',
+  ski:'<path d="M8 21V6q0-3 2-3M16 21V6q0-3 2-3M5.5 14h5M13.5 14h5"/>',
+  pants:'<path d="M7 3h10l1.5 18h-4.5L12 11l-2 10H5.5z"/>',
+  goggles:'<path d="M3 9.5h18v4a3 3 0 0 1-3 3h-3l-3-2-3 2H6a3 3 0 0 1-3-3z"/>',
+  other:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>' };
+const gKey = k => GICONS[k] ? k : 'other';
+const gIcon = k => `<span class="gi" data-g="${gKey(k)}" aria-hidden="true"><svg viewBox="0 0 24 24">${GICONS[gKey(k)]}</svg></span>`;
 const dayChip = d => `<span class="chip day"><span class="mono">${md(d)}</span> ${wd(d)}</span>`;
 function cardHTML(l){
   const t = todayStr(), guest = isGuest();
@@ -1903,8 +1942,8 @@ function cardHTML(l){
     : days.length ? `<div class="gc-days">${days.slice(0, 5).map(dayChip).join('')}${days.length > 5 ? `<span class="gc-more">${L(`还有 ${days.length - 5} 天`, `${days.length - 5} more days`)}</span>` : ''}</div>` : '';
   const cta = guest ? `<button class="btn or gc-cta" data-login>${L('登录预约', 'Sign in to book')}</button>`
     : l.is_mine ? `<a class="btn gc-cta" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : `<button class="btn or gc-cta" data-book="${esc(l.id)}">${T_BOOK()}</button>`;
-  return `<article class="gc rise">
-    <div class="gc-top"><div class="grow"><h3 class="gc-name">${esc(itemName(l))}</h3>${genBadge(l)}</div><div class="gc-price">${price}</div></div>
+  return `<article class="gc rise" data-g="${gKey(l.pass_brand)}">
+    <div class="gc-top">${gIcon(l.pass_brand)}<div class="grow"><h3 class="gc-name">${esc(itemName(l))}</h3>${genBadge(l)}</div><div class="gc-price">${price}</div></div>
     ${!guest && wkend ? `<p class="gc-wk">${L('周末', 'Weekends')} <span class="mono">${money(l, l.price_weekend)}</span>${L('/天', '/day')}</p>` : ''}
     ${l.notes ? `<p class="gc-note">${esc(l.notes)}</p>` : ''}
     ${meta}${dayRow}${cta}</article>`;
@@ -1926,7 +1965,8 @@ function bookDialog(l){
     <div class="row mt-2"><span class="grow"></span><button type="button" class="linkbtn mute" data-rp>${L('举报', 'Report')}</button></div>
     <div class="err" id="bkErr" role="alert"></div>`;
   const foot = `<span class="bkd-sum" id="bkSum"></span><button type="button" class="btn or" id="bkGo" disabled>${L('发送预约', 'Send request')}</button>`;
-  const { el, close } = openDialog({ title: itemName(l), body, foot, blocking:true });
+  const { el, close } = openDialog({ title: itemName(l), body, foot, blocking:true, cls:'bkd' });
+  el.dataset.g = gKey(l.pass_brand); $('.dlg-head', el).insertAdjacentHTML('afterbegin', gIcon(l.pass_brand));
   const cal = $('#bkCal', el), go = $('#bkGo', el), err = $('#bkErr', el);
   const sum = () => { const n = picked.size, tot = hasNum(l.price) && n ? money(l, [...picked].reduce((a, d) => a + Number(priceOn(l, d)), 0)) : '';
     $('#bkSum', el).innerHTML = n ? `${L(`${n} 天`, `${n} ${n === 1 ? 'day' : 'days'}`)}${tot ? ` <span class="mono">${tot}</span>` : ''}` : `<span class="hint">${L('还没选日子', 'No days yet')}</span>`;
@@ -2018,8 +2058,9 @@ function dateBlock(days){
 }
 function rqCard(r){
   const db = dateBlock(r.days.map(d => d.day || d));
-  return `<div class="rq-wrap" data-key="${esc(r.key)}"><div class="rq-in"><article class="rq s-${r.st}">${db.html}<div class="rq-b">
-    <h3>${esc(r.item)}</h3>${r.meta ? `<div class="gc-meta">${r.meta}</div>` : ''}<div class="row"><span class="st ${r.st}">${r.badge}</span>${r.sub ? `<span class="hint">${r.sub}</span>` : ''}</div>
+  const g = gKey((r.b && r.b.pass_brand) || (r.d && r.d.l && r.d.l.pass_brand));
+  return `<div class="rq-wrap" data-key="${esc(r.key)}"><div class="rq-in"><article class="rq s-${r.st}" data-g="${g}">${db.html}<div class="rq-b">
+    <h3>${r.gone ? '' : gIcon(g)}${esc(r.item)}</h3>${r.meta ? `<div class="gc-meta">${r.meta}</div>` : ''}<div class="row"><span class="st ${r.st}">${r.badge}</span>${r.sub ? `<span class="hint">${r.sub}</span>` : ''}</div>
     ${db.chips}${r.extra || ''}${r.actions ? `<div class="row mt-1 rq-act">${r.actions}</div>` : ''}</div></article></div></div>`;
 }
 const grp = (title, items, open = true) => items.length ? (open ? `<section class="rq-g rise"><h2 class="grp-h">${title}<span class="n">${items.length}</span></h2>${items.map(rqCard).join('')}</section>`
@@ -2071,7 +2112,7 @@ async function viewRentals(settleKey){
   seg.style.setProperty('--i', rSide === 'o' ? 1 : 0);
   const panel = () => rSide === 'r'
     ? (all.r.length ? grp(L('等对方回复', 'Waiting for reply'), R.wait) + grp(L('已同意', 'Accepted'), R.ok) + grp(L('没约成', "Didn't work out"), R.gone) + grp(L('以前的', 'Earlier'), R.past, false)
-      : `<div class="empty mt-4 rise"><h3>${L('还没有预约', 'No requests yet')}</h3><a class="btn or mt-3" href="#/find">${L('去找雪具', 'Find gear')}</a></div>`)
+      : `<div class="empty mt-4 rise">${gIcon('snowboard')}<h3>${L('还没有预约', 'No requests yet')}</h3><a class="btn or mt-3" href="#/find">${L('去找雪具', 'Find gear')}</a></div>`)
     : grp(L('等你回复', 'Waiting for you'), O.wait) + grp(L('已借出', 'Lent out'), O.ok) + grp(L('没约成', "Didn't work out"), O.gone) + grp(L('以前的', 'Earlier'), O.past, false)
       + `<section class="rq-g rise"><h2 class="grp-h">${L('我的雪具', 'My gear')}<span class="n">${mine.length}</span></h2><div id="myGear">${mineListHTML(mine)}</div></section><section class="rq-g" id="wishSec" hidden><h2 class="grp-h">${L('想租的人', 'People looking')}</h2><p class="hint">${L('这些人设了提醒，想租你这类雪具。把那天挂成可租，他们就会收到邮件。', 'These people set an alert for gear like yours. Mark that day open and they get an email.')}</p><div id="wishList"></div></section>`;
   const items = [...all.r, ...all.o];
