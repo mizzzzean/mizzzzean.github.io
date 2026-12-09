@@ -334,6 +334,22 @@ node scripts/preview.mjs
 
 - 跑过之后，隐私政策里关于游客的那句会自动换成：「没登录的访客只能看到有哪些雪具，以及邮编前三位代表的大概区域；看不到名字、城市、日期、价格和联系方式。」不跑就不变。
 
+### S12 · 租借规则、押金、在哪还、几点取还（可选）
+
+- **谁来做：** Claude 准备好，你来运行
+
+- **先做完：** S8
+
+- **在哪里：** Supabase → SQL Editor
+
+- **做什么：** 打开 `supabase/migrations/202612091300_trip_details.sql`，整个文件复制进去，点 Run。只是给雪具加几样选填的东西：规则（从 8 条里选）、押金、在别的地方还、一般几点取 / 还；发布雪具时多一块「租借规则（选填）」。不改预约和同意的规则，游客看到的东西不变。
+
+- **怎么确认：** `select count(*) from information_schema.columns where table_name='public_listings' and column_name in ('rules','deposit','return_city','pickup_slot','return_slot');` → `5`。然后在网站上发布或编辑一件雪具，能看到「租借规则（选填）」那一块。
+
+- **不做会怎样：** 网页和现在一样：没有那一块；「我的租赁」的详情里显示物主写的介绍和「几点取、几点还，跟对方约好」。
+
+- **怎么撤回：** 用一个新的迁移往前修（删掉 `set_listing_trip`，把 `public_listings` 和 `my_bookings` 按 `202612091020_booking_holds.sql` 再建一次，删掉新加的五列）。
+
 **把下面这段贴给 Claude：**
 
 ```text
