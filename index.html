@@ -243,6 +243,32 @@ html .seg .seg-ind{background:var(--orange);border-color:var(--orange)} html .se
 .skel i:first-child{width:45%;height:16px} .skel i:nth-child(2){width:80%} .skel i:nth-child(3){width:60%}
 #list > .skel:first-child,#rPanel > .skel:first-child{margin-top:var(--sp-4)}
 @keyframes bim-skel{50%{opacity:.5}}
+/* 找雪具的日子条（顶栏里）：一周 7 天，选中的那天下面一块橙色跟着滑；换周整排滑 */
+.wstrip{margin:2px 0 12px} .wk{display:flex;align-items:center;gap:var(--sp-2);min-height:40px;color:var(--band-ink)}
+.wk-l{flex:1;font-size:var(--fs-8);font-weight:var(--fw-ui);color:var(--band-muted)}
+.wk-b{flex:none;width:36px;height:36px;border:1px solid var(--band-line-md);border-radius:var(--r-ctl);background:transparent;color:var(--band-ink);font-weight:var(--fw-ui);cursor:pointer;transition:opacity var(--dur-fast)} .wk-b:disabled{opacity:.35;cursor:default}
+.band .wk-pick{color:var(--band-ink);text-decoration-color:var(--band-line-lg)}
+.dts{position:relative;overflow:hidden;touch-action:pan-y;margin-top:6px}
+.dts-in{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dts-out{position:absolute;inset:0;pointer-events:none} .dts-out.out-l{animation:wk-out-l var(--dur-calm) var(--ease-slide) both} .dts-out.out-r{animation:wk-out-r var(--dur-calm) var(--ease-slide) both}
+.dts-in.in-r{animation:bim-from-right var(--dur-calm) var(--ease-slide)} .dts-in.in-l{animation:bim-from-left var(--dur-calm) var(--ease-slide)}
+@keyframes wk-out-l{to{opacity:0;transform:translateX(-24px)}} @keyframes wk-out-r{to{opacity:0;transform:translateX(24px)}}
+.dt{display:grid;justify-items:center;gap:1px;min-height:64px;padding:6px 0;border:0;border-radius:var(--r-ctl);background:var(--band-tile);color:var(--band-ink);cursor:pointer;font:inherit;transition:color var(--dur-calm) var(--ease-slide),background-color var(--dur-calm) var(--ease-slide)}
+.dt small{font-size:var(--fs-6);color:var(--band-muted);display:inline-flex;align-items:center;gap:2px} .dt.we small{color:var(--accent-on-band)}
+.dt b{font-size:var(--fs-12)} .dt i{font-style:normal;font-size:var(--fs-6);color:var(--band-muted)}
+.dt .snow{display:inline-flex;color:var(--accent-on-band)} .dt .snow svg{width:10px;height:10px}
+.dt.past{opacity:.4;cursor:default} .dt.zero b,.dt.zero small{opacity:.65}
+.dt[aria-pressed=true]{background:transparent;color:var(--orange-ink)} .dt[aria-pressed=true] :is(small,i,.snow){color:var(--orange-ink)}
+.dt-ind{position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc((100% - 36px) / 7);border-radius:var(--r-ctl);background:var(--orange);transform:translateX(calc(var(--i,0) * (100% + 6px)));transition:transform var(--dur-calm) var(--ease-slide),opacity var(--dur-quick)}
+.dt-ind[hidden]{display:block;opacity:0}
+.wstrip.unfolding{animation:bim-fade var(--dur-calm) var(--ease)}
+#whenSlot:has(.wstrip){view-transition-name:when}
+.wchip{display:flex;align-items:center;gap:4px;margin:2px 0 12px;animation:bim-fade var(--dur-brisk) var(--ease)}
+.wchip-b{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:var(--r-pill);background:var(--orange);color:var(--orange-ink);font:var(--fw-ui) var(--fs-10)/1 var(--display);cursor:pointer;view-transition-name:when}
+.wchip-x{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--band-ink);cursor:pointer}
+.gc-total{margin:0;font-weight:var(--fw-ui);color:var(--gt-ink,var(--ink))} .gc-total .mono{font-size:var(--fs-12)}
+.gc[data-g] .chip.day.ol{background:var(--card);box-shadow:inset 0 0 0 1px var(--gt)} .gc[data-g] .chip.day.on{background:var(--gt);color:var(--gt-ink);box-shadow:inset 0 0 0 1.5px var(--gt-ink)}
+.empty .row{justify-content:center;flex-wrap:wrap}
 /* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -1931,14 +1957,16 @@ function viewSignIn(next){
 
 /* ===== §9 Find page (找雪具) ===== */
 /* ================= 找雪具 ================= */
-const filters = { brand:'all', gender:'all', size:'all' };   // size: §size (puppy)
+const filters = { brand:'all', gender:'all', size:'all', from:'', to:'' };   // size: §size (puppy)
 let cache = null;
 
 async function viewFind(params = new URLSearchParams()){
   const near = params.get('near'); if (near) { const w = Places.search(near, { limit:1 })[0]; if (w) setWhere(w); }
+  const w = W.fromParams(params) || W.get(); filters.from = w ? w.from : ''; filters.to = w ? w.to : '';   // 日子：网址里的优先，其次上次存的
+  stripWk = filters.from ? weekOf(filters.from) : 0;
   setDock(0);
   const app = $('#app');
-  app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1>`)
+  app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1><div id="whenSlot"></div>`)
     + `${demoNote()}<div class="near-row"><div id="nearSlot"></div><span class="near-n" id="lh"></span></div>
     <div class="tabs" id="tabs"></div><div class="chiprow"><div class="gtabs" id="gtabs"></div><div class="gtabs stabs" id="stabs" hidden></div></div>
     <div id="guestNote"></div>
@@ -1946,6 +1974,7 @@ async function viewFind(params = new URLSearchParams()){
   bindTop();
   drawNearChip($('#nearSlot'));
   try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty"><p>${esc(emsg(e.message))}</p></div>`; return; }
+  if (w && !params.get('from')) writeWhenUrl();
   renderFind();
 }
 const hasNum = v => v != null && v !== '';
@@ -1968,12 +1997,14 @@ async function drawMyBookings(){
     try { await api.cancelBooking(id, day); toast(L('已取消预约', 'Booking cancelled')); viewFind(); } catch (ex) { toast(emsg(ex.message)); } });
 }
 function renderFind(){
-  const t = todayStr();
+  const t = todayStr(), guest = isGuest(), when = curWhen(), span = when ? W.span(when.from, when.to) : null;
   const base0 = cache.filter(l => (filters.brand === 'all' || l.pass_brand === filters.brand) && (filters.gender === 'all' || !l.gender || l.gender === filters.gender));
   const sizes = [...new Set(base0.map(l => l.size).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric:true }));   // §size
   if (!sizes.includes(filters.size)) filters.size = 'all';
-  // 登录后只列出今天以后还有空的；游客看不到日期，全部列出
-  const base = base0.filter(l => (filters.size === 'all' || l.size === filters.size) && (isGuest() || (l.available_days || []).some(d => d >= t)));
+  // 日子之外的筛选（雪具、男女、尺码）先做；日子条上的数字就从这里数，点哪天看到的件数和数字一样
+  const base1 = base0.filter(l => (filters.size === 'all' || l.size === filters.size) && (guest || (l.available_days || []).some(d => d >= t)));
+  // 再按日子：一天 = 那天有空；几天 = 每一天都有空；游客看不到日期，全部列出
+  const base = guest || !span ? base1 : base1.filter(l => span.every(d => hasDay(l, d)));
   $('#tabs').innerHTML = [['all', L('全部', 'All')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}" ${v === 'all' ? '' : `data-g="${v}"`}>${n}</button>`).join('');
   $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
   $('#gtabs').innerHTML = [['all', L('全部', 'All')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
@@ -1981,18 +2012,121 @@ function renderFind(){
   const st = $('#stabs'); st.hidden = !sizes.length;   // §size：有人填了尺码才出现
   st.innerHTML = sizes.length ? `<span class="stabs-l">${L('尺码', 'Size')}</span>` + [['all', L('全部', 'All')], ...sizes.map(z => [z, esc(z)])].map(([v, n]) => `<button class="${filters.size === v ? 'on' : ''}" data-z="${esc(v)}">${n}</button>`).join('') : '';
   st.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { filters.size = b.dataset.z; renderFind(); });
+  drawWhen(base1, drawWhenDir);
   $('#lh').innerHTML = L(`<b>${base.length}</b> 件可租`, `<b>${base.length}</b> available`);
   const groups = groupNear(base, getWhere());
   const grouped = groups.some(g => g.key !== 'all');
-  $('#guestNote').innerHTML = isGuest() && !grouped ? `<div class="demo">${L('登录后能看到哪些离你近', 'Sign in to see which ones are near you')} <button type="button" class="linkbtn" data-login>${L('登录', 'Sign in')}</button></div>` : '';
-  $('#list').innerHTML = base.length ? renderGroups(groups) : `<div class="empty">${gIcon('goggles')}<h3>${L('暂时还没有东西', 'Nothing here yet')}</h3></div>`;
+  $('#guestNote').innerHTML = guest && when ? `<div class="demo">${L('登录后才能按日子看哪件有空', 'Sign in to see what is free on your days')} <button type="button" class="linkbtn" data-login>${L('登录', 'Sign in')}</button></div>`
+    : guest && !grouped ? `<div class="demo">${L('登录后能看到哪些离你近', 'Sign in to see which ones are near you')} <button type="button" class="linkbtn" data-login>${L('登录', 'Sign in')}</button></div>` : '';
+  $('#list').innerHTML = base.length ? renderGroups(groups) : emptyFind(when, base1, span);
   $('#app').querySelectorAll('[data-login]').forEach(b => b.onclick = toSignIn);
-  $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => bookDialog(cache.find(x => x.id === b.dataset.book), b.closest('.gc')));
-  if (!isGuest()) {
+  $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => bookDialog(cache.find(x => x.id === b.dataset.book), b.closest('.gc'), curWhen()));
+  $('#list').querySelectorAll('[data-day1]').forEach(b => b.onclick = () => setDates({ from:b.dataset.day1, to:b.dataset.day1 }));
+  $('#list').querySelectorAll('[data-redates]').forEach(b => b.onclick = () => pickDays());
+  $('#list').querySelectorAll('[data-allf]').forEach(b => b.onclick = () => { filters.brand = 'all'; filters.gender = 'all'; filters.size = 'all'; renderFind(); });
+  $('#list').querySelectorAll('[data-alert]').forEach(b => b.onclick = () => alertSheet(null, filters.brand, filters.from, filters.gender));
+  if (!guest && base.length) {
     $('#list').insertAdjacentHTML('beforeend', `<p class="hint ta-c mt-4">${L('想要的那天没有？', 'Nothing on the day you want?')} <button type="button" class="linkbtn" id="homeAl">${L('设个提醒', 'Set an alert')}</button>${L('，有货了发邮件告诉你。', ' and we will email you when one shows up.')}</p>`);
-    $('#homeAl').onclick = () => alertSheet(null, filters.brand, '', filters.gender);
+    $('#homeAl').onclick = () => alertSheet(null, filters.brand, filters.from, filters.gender);
   }
 }
+/* ===== §find dates (puppy) ===== 找雪具的日子：一周日子条（左右滑）、几天的日子条换成一个日期块、按日子筛选、空的时候怎么办 */
+// 用 Dev A 的 §when；还没合进来时用下面这几行本地的（同样的存法 bim_when）
+const W = {
+  get: () => typeof getWhen === 'function' ? getWhen() : wGet(),
+  set: w => typeof setWhen === 'function' ? setWhen(w) : wSet(w),
+  text: w => typeof whenText === 'function' ? whenText(w) : wText(w),
+  span: (a, b) => typeof spanDays === 'function' ? spanDays(a, b) : wSpan(a, b),
+  fromParams: q => typeof whenFromParams === 'function' ? whenFromParams(q) : wParams(q),
+  sheet: o => typeof whenSheet === 'function' ? whenSheet(o) : Promise.resolve(undefined),
+  hasSheet: () => typeof whenSheet === 'function',
+};
+const addDays = (s, n) => { const d = parseYmd(s); return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
+function wSpan(a, b){ const out = []; for (let d = a; d <= b && out.length < 62; d = addDays(d, 1)) out.push(d); return out; }
+function wClean(w){ const t = todayStr(); if (!w || !/^\d{4}-\d\d-\d\d$/.test(w.from || '') || !/^\d{4}-\d\d-\d\d$/.test(w.to || '') || w.to < w.from || w.to < t) return null;
+  const from = w.from < t ? t : w.from; return wSpan(from, w.to).length > 31 ? null : { from, to:w.to }; }
+function wGet(){ try { return wClean(JSON.parse(localStorage.getItem('bim_when') || 'null')); } catch { return null; } }
+function wSet(w){ try { w ? localStorage.setItem('bim_when', JSON.stringify(w)) : localStorage.removeItem('bim_when'); } catch {} }
+const wParams = q => wClean({ from:q.get('from') || '', to:q.get('to') || q.get('from') || '' });
+function wText(w){ if (!w) return ''; const n = wSpan(w.from, w.to).length, a = parseYmd(w.from), z = parseYmd(w.to);
+  if (n === 1) return L(`${md(w.from)}，${wd(w.from)}`, `${wd(w.from)}, ${md(w.from)}`);
+  const r = a.getMonth() === z.getMonth() ? `${md(w.from)}–${z.getDate()}` : `${md(w.from)}–${md(w.to)}`; return L(`${r}，${n} 天`, `${r}, ${n} days`); }
+const curWhen = () => filters.from ? { from:filters.from, to:filters.to || filters.from } : null;
+const hasDay = (l, d) => (l._set || (l._set = new Set(l.available_days || []))).has(d);
+// 换日子只改网址（replaceState），不走 route：不重新加载、不回到顶上、不重放换页动画
+function writeWhenUrl(){ const q = new URLSearchParams(location.hash.split('?')[1] || '');
+  if (filters.from) { q.set('from', filters.from); q.set('to', filters.to || filters.from); } else { q.delete('from'); q.delete('to'); }
+  try { history.replaceState(history.state, '', location.pathname + location.search + '#/find' + (q.toString() ? '?' + q : '')); } catch {} }
+function setDates(w){ filters.from = w ? w.from : ''; filters.to = w ? w.to : ''; W.set(w || null); if (w) stripWk = weekOf(w.from); writeWhenUrl(); renderFind(); }
+async function pickDays(){ const r = await W.sheet({ from:filters.from || null, to:filters.to || null, counts:null }); if (r !== undefined) setDates(r); }
+// 一周的日子条：周一开始；0 = 这周，最多往后 25 周
+let stripWk = 0; const MAX_WK = 25;
+const monday = k => { const t = parseYmd(todayStr()); return ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() - ((t.getDay() + 6) % 7) + 7 * k)); };
+const weekOf = d => Math.max(0, Math.min(MAX_WK, Math.floor((parseYmd(d) - parseYmd(monday(0))) / (7 * 864e5))));
+const CAL_IC = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`;
+function drawWhen(base1, dir){
+  const slot = $('#whenSlot'); if (!slot) return;
+  const when = curWhen(), multi = when && when.from !== when.to, guest = isGuest();
+  if (multi || (guest && when)) {   // 几天：一个日期块 + ✕（游客没有日子条，有日子也只显示这个块）
+    slot.innerHTML = `<div class="wchip"><button type="button" class="wchip-b" id="whenChip">${CAL_IC}<span>${esc(W.text(when))}</span></button><button type="button" class="wchip-x" aria-label="${L('不按日子看', 'Show all days')}">${XSVG}</button></div>`;
+    $('#whenChip', slot).onclick = () => W.hasSheet() && pickDays();
+    $('.wchip-x', slot).onclick = () => { slot.classList.add('unfold'); setDates(null); };
+    return;
+  }
+  if (guest) { slot.innerHTML = ''; return; }
+  const t = todayStr(), m = monday(stripWk), days = Array.from({ length:7 }, (_, i) => addDays(m, i));
+  const count = d => base1.reduce((n, l) => n + (hasDay(l, d) ? 1 : 0), 0);
+  const sel = when ? days.indexOf(when.from) : -1;
+  const label = stripWk === 0 ? L('本周', 'This week') : stripWk === 1 ? L('下周', 'Next week') : `${md(days[0])}–${parseYmd(days[6]).getMonth() === parseYmd(days[0]).getMonth() ? parseYmd(days[6]).getDate() : md(days[6])}`;
+  const tiles = days.map(d => { const past = d < t, n = past ? 0 : count(d), dd = parseYmd(d).getDay(), we = dd === 0 || dd === 6;
+    return `<button type="button" class="dt${past ? ' past' : ''}${!past && !n ? ' zero' : ''}${we ? ' we' : ''}" data-day="${d}" ${past ? 'disabled' : ''} aria-pressed="${when && when.from === d}" aria-label="${md(d)} ${wd(d)}${d === t ? L('，今天', ', today') : ''}${past ? '' : L(`，${n} 件`, `, ${n} available`)}">
+      <small>${d === t ? `<span class="snow">${SNOWFLAKE}</span>${L('今天', 'Today')}` : wd(d)}</small><b class="mono">${md(d)}</b><i>${past ? '' : n ? L(`${n} 件`, `${n}`) : '—'}</i></button>`; }).join('');
+  let strip = $('.wstrip', slot);
+  if (!strip) {
+    slot.innerHTML = `<div class="wstrip"><div class="wk"><button type="button" class="wk-b" data-wk="-1" aria-label="${L('上一周', 'Previous week')}">‹</button><b class="wk-l"></b>${W.hasSheet() ? `<button type="button" class="linkbtn wk-pick">${L('选几天', 'Pick days')}</button>` : ''}<button type="button" class="wk-b" data-wk="1" aria-label="${L('下一周', 'Next week')}">›</button></div>
+      <div class="dts"><span class="dt-ind" hidden></span><div class="dts-in"></div></div></div>`;
+    strip = $('.wstrip', slot);
+    strip.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => shiftWeek(Number(b.dataset.wk)));
+    const pk = $('.wk-pick', strip); if (pk) pk.onclick = pickDays;
+    // 左右划换周（只认横着划，竖着滚不受影响）
+    const dts = $('.dts', strip); let x0 = null, y0 = 0;
+    dts.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
+    dts.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) { dts.dataset.swiped = '1'; shiftWeek(dx < 0 ? 1 : -1); } });
+    if (slot.classList.contains('unfold')) { slot.classList.remove('unfold'); strip.classList.add('unfolding'); }
+  }
+  $('.wk-l', strip).textContent = label;
+  strip.querySelector('[data-wk="-1"]').disabled = stripWk <= 0; strip.querySelector('[data-wk="1"]').disabled = stripWk >= MAX_WK;
+  const box = $('.dts', strip), inner = $('.dts-in', box);
+  if (dir && inner.innerHTML && prefersMotion()) {   // 旧的一周往一边滑走，新的一周从另一边滑进来
+    const old = inner.cloneNode(true); old.className = 'dts-in dts-out ' + (dir > 0 ? 'out-l' : 'out-r'); old.querySelectorAll('button').forEach(b => b.tabIndex = -1);
+    box.appendChild(old); setTimeout(() => old.remove(), durMs('--dur-calm') + 50);
+    inner.classList.remove('in-r', 'in-l'); void inner.offsetWidth; inner.classList.add(dir > 0 ? 'in-r' : 'in-l');
+  }
+  inner.innerHTML = tiles; strip.dataset.wk = String(stripWk);
+  const ind = $('.dt-ind', box); ind.hidden = sel < 0; if (sel >= 0) ind.style.setProperty('--i', sel);
+  inner.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { if (box.dataset.swiped) { delete box.dataset.swiped; return; }
+    const d = b.dataset.day; setDates(filters.from === d && filters.to === d ? null : { from:d, to:d }); });
+}
+function shiftWeek(k){ const n = Math.max(0, Math.min(MAX_WK, stripWk + k)); if (n === stripWk) return; stripWk = n;
+  // 选着的那天跟着挪 7 天（同一个星期几）；挪到过去了就改成今天
+  if (filters.from && filters.from === filters.to) { let d = addDays(filters.from, 7 * k); if (d < todayStr()) d = todayStr(); filters.from = filters.to = d; W.set(curWhen()); writeWhenUrl(); }
+  const keep = renderFind; drawWhenDir = k; keep(); drawWhenDir = 0; }
+let drawWhenDir = 0;
+// 没有东西时：一天 → 推荐附近有货的两天；几天 → 换几天 / 只看第一天；筛选太多 → 看全部
+function emptyFind(when, base1, span){
+  const icon = gIcon(filters.brand === 'all' ? 'goggles' : filters.brand), filtered = filters.brand !== 'all' || filters.gender !== 'all' || filters.size !== 'all';
+  if (!when || isGuest()) return `<div class="empty">${icon}<h3>${L('暂时还没有东西', 'Nothing here yet')}</h3>${filtered ? `<div class="row mt-3"><button type="button" class="btn sm" data-allf>${L('看全部', 'Show all')}</button></div>` : ''}</div>`;
+  const al = `<button type="button" class="btn sm" data-alert>${L('设个提醒', 'Set an alert')}</button>`;
+  if (span.length === 1) {
+    const t = todayStr(), near = Array.from({ length:14 }, (_, i) => addDays(monday(weekOf(when.from)), i)).filter(d => d >= t && d !== when.from)
+      .map(d => [d, base1.filter(l => hasDay(l, d)).length]).filter(x => x[1]).sort((a, b) => Math.abs(parseYmd(a[0]) - parseYmd(when.from)) - Math.abs(parseYmd(b[0]) - parseYmd(when.from))).slice(0, 2);
+    return `<div class="empty">${icon}<h3>${L(`${md(when.from)} 还没人出借`, `Nothing listed for ${md(when.from)}`)}</h3><div class="row mt-3">${near.map(([d, n]) => `<button type="button" class="btn sm" data-day1="${d}">${L(`看 ${md(d)}（${n} 件）`, `See ${md(d)} (${n})`)}</button>`).join('')}${al}</div></div>`;
+  }
+  const r = W.text(when).split(/，|, /)[0];
+  return `<div class="empty">${icon}<h3>${L(`${r} 没有能连着借 ${span.length} 天的`, `Nothing free for all ${span.length} days of ${r}`)}</h3><div class="row mt-3">${W.hasSheet() ? `<button type="button" class="btn sm" data-redates>${L('换几天', 'Change days')}</button>` : ''}<button type="button" class="btn sm" data-day1="${when.from}">${L(`只看 ${md(when.from)}`, `Just ${md(when.from)}`)}</button>${al}</div></div>`;
+}
+/* ===== end §find dates ===== */
 // 雪具卡片 .gc：名字和价格、周末价、介绍、出租人/城市/距离、最近 5 个能借的日子、预约按钮
 // 雪具小图标（round 2：每种一个颜色）
 const GICONS = {
@@ -2005,29 +2139,31 @@ const gKey = k => GICONS[k] ? k : 'other';
 const gIcon = k => `<span class="gi" data-g="${gKey(k)}" aria-hidden="true"><svg viewBox="0 0 24 24">${GICONS[gKey(k)]}</svg></span>`;
 // 骨架卡片：数据还没到时占住位置（不再出现「正在加载…」那行字）；data-loading 让换页等它一下
 const skelCards = (n = 3) => Array.from({ length:n }, () => `<div class="skel" data-loading aria-hidden="true"><i></i><i></i><i></i></div>`).join('') + `<p class="sr-only" role="status">${L('正在加载', 'Loading')}</p>`;
-const dayChip = d => `<span class="chip day"><span class="mono">${md(d)}</span> ${wd(d)}</span>`;
+const dayChip = (d, cls = '') => `<span class="chip day ${cls}"><span class="mono">${md(d)}</span> ${wd(d)}</span>`;
 function cardHTML(l){
-  const t = todayStr(), guest = isGuest();
+  const t = todayStr(), guest = isGuest(), when = curWhen(), span = when ? W.span(when.from, when.to) : null;
   const hasPrice = hasNum(l.price), wkend = hasPrice && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price);
-  const days = (l.available_days || []).filter(d => d >= t);
+  const days = (l.available_days || []).filter(d => d >= (when ? when.from : t));   // 选了日子：从那天开始列
+  const day1 = span && span.length === 1 ? span[0] : null, total = span && span.length > 1 && hasPrice ? span.reduce((a, d) => a + Number(priceOn(l, d)), 0) : null;
   const price = guest ? `<span class="gc-pu">${L('登录后看价格', 'Sign in for price')}</span>`
-    : hasPrice ? `<span class="gc-p">${money(l, l.price)}</span><span class="gc-pu">${L('/天', '/day')}</span>` : `<span class="gc-pu">${L('价格再聊', 'Price to discuss')}</span>`;
+    : hasPrice ? `<span class="gc-p">${money(l, day1 ? priceOn(l, day1) : l.price)}</span><span class="gc-pu">${L('/天', '/day')}</span>` : `<span class="gc-pu">${L('价格再聊', 'Price to discuss')}</span>`;
   const meta = guest ? (l.area ? `<div class="gc-meta"><span>${esc(l.area)}</span></div>` : '')
     : `<div class="gc-meta"><span class="who">${esc(l.nickname || '')}</span>${l.city ? `<span>${esc(l.city)}</span>` : ''}${l._mi != null ? `<span>${esc(distLabel(l._mi, l._approx))}</span>` : ''}</div>`;
   const dayRow = guest ? `<p class="gc-hint">${L('登录后看可租日期', 'Sign in to see open dates')}</p>`
-    : days.length ? `<div class="gc-days">${days.slice(0, 5).map(dayChip).join('')}${days.length > 5 ? `<span class="gc-more">${L(`还有 ${days.length - 5} 天`, `${days.length - 5} more days`)}</span>` : ''}</div>` : '';
+    : days.length ? `<div class="gc-days">${days.slice(0, 5).map(d => dayChip(d, span ? (span.includes(d) ? 'on' : 'ol') : '')).join('')}${days.length > 5 ? `<span class="gc-more">${L(`还有 ${days.length - 5} 天`, `${days.length - 5} more days`)}</span>` : ''}</div>` : '';
   const cta = guest ? `<button class="btn or gc-cta" data-login>${L('登录预约', 'Sign in to book')}</button>`
     : l.is_mine ? `<a class="btn gc-cta" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : `<button class="btn or gc-cta" data-book="${esc(l.id)}">${T_BOOK()}</button>`;
   return `<article class="gc rise" data-g="${gKey(l.pass_brand)}">
     <div class="gc-top">${gIcon(l.pass_brand)}<div class="grow"><h3 class="gc-name">${esc(itemName(l))}</h3>${genBadge(l)}</div><div class="gc-price">${price}</div></div>
-    ${!guest && wkend ? `<p class="gc-wk">${L('周末', 'Weekends')} <span class="mono">${money(l, l.price_weekend)}</span>${L('/天', '/day')}</p>` : ''}
+    ${!guest && span && span.length > 1 ? `<p class="gc-total">${total != null ? L(`这 ${span.length} 天一共 `, `${span.length} days: `) + `<span class="mono">${money(l, total)}</span>` : L('价格私聊', 'Price to discuss')}</p>` : ''}
+    ${!guest && wkend && !day1 ? `<p class="gc-wk">${L('周末', 'Weekends')} <span class="mono">${money(l, l.price_weekend)}</span>${L('/天', '/day')}</p>` : ''}
     ${l.notes ? `<p class="gc-note">${esc(l.notes)}</p>` : ''}
     ${meta}${dayRow}${cta}</article>`;
 }
 const T_BOOK = () => L('预约', 'Book'), T_CLOSE = () => L('收起', 'Close');
 const T_HOLD = () => L('等待回复，48小时内有效', 'Waiting for a reply, open for 48 hours');   // §security (puppy)
 // 预约对话框：挡住后面，里面挑日子（可以不连着），写去哪滑，发送后关上，提示，然后「我的租赁」轻轻一跳
-function bookDialog(l, card){
+function bookDialog(l, card, when){
   const t = todayStr(), open = (l.available_days || []).filter(d => d >= t), picked = new Set();
   const months = [...new Set(open.map(d => d.slice(0, 7)))]; let mi = 0;
   const priced = d => hasNum(l.price) && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price);
