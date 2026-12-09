@@ -517,6 +517,8 @@ body.lp .app{max-width:none;padding:0;min-height:100svh;position:relative}
 .lp-top .word{min-width:0;white-space:nowrap}
 @media (max-width:420px){ .lp-top{padding:0 12px} .lp-top .top-r{gap:4px} .lp-top .me{min-width:36px;height:36px;padding:0 8px} .lp-top .word{font-size:var(--fs-10);gap:6px} }
 .si-home{position:absolute;top:0;left:0;color:var(--band-ink)}
+.si-step.si-fwd{animation:bim-from-right var(--dur-calm) var(--ease) both}
+.si-step.si-back{animation:bim-from-left var(--dur-calm) var(--ease) both}
 .lp-card{position:relative;z-index:2;width:min(100% - 32px,440px);margin:0 auto;margin-top:max(96px,30svh);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-3);transition:margin-top var(--dur-calm) var(--ease)}
 body.lp-focus .lp-card{margin-top:max(72px,18svh)}
 .lp-q{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;font-weight:700}
@@ -749,7 +751,7 @@ html:has(dialog[open]){overflow:hidden}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261209040404';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261209084945';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -1694,10 +1696,10 @@ function viewSignIn(next){
   document.body.classList.add('signin');
   let email = store.sget('snowpass_email') || '';
   const app = $('#app');
-  const draw = step => {
+  const draw = (step, move = '') => {   // move: 'si-fwd' email → code, 'si-back' code → email (§2.3)
     app.innerHTML = `<div class="si"><a class="me si-home" href="#/" aria-label="${L('回首页', 'Back to home')}">‹</a><div class="si-lang">${langBtn()}${themeBtn()}${musicBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${RIDGE}
         <p class="si-tag">${SLOGAN()}</p><p class="si-def"><b>${SITE_COPY.head()}</b>${SITE_COPY.sub()}</p>${demoNote()}
-        ${step === 'email' ? `
+        <div class="si-step ${move}">${step === 'email' ? `
           <div class="title">${L('登录', 'Sign in')}</div>
           <form id="f1"><div class="field"><input type="email" id="email" inputmode="email" autocomplete="email" aria-label="${L('邮箱', 'Email')}" placeholder="you@example.com" value="${esc(email)}"></div>
           <button class="btn or block" id="go">${L('发送验证码', 'Email me a code')}</button><p class="hint mt-2 mb-0">${L('收一个 6 位验证码，不用设密码。', 'We send a 6-digit code. No password needed.')}</p><div class="err" id="err">${esc(oauthErr)}</div></form>
@@ -1707,7 +1709,7 @@ function viewSignIn(next){
           <div class="title">${L('输入 6 位验证码', 'Enter the 6-digit code')}</div><p class="hint mt-1 mb-0">${L(`已发到 ${esc(email)}，可能在垃圾邮件里。`, `Sent to ${esc(email)}. Check spam too.`)}</p>
           <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" aria-label="${L('6 位验证码', '6-digit code')}" maxlength="6" placeholder="······"></div>
           <button class="btn or block" id="go">${L('登录', 'Sign in')}</button><div class="err" id="err"></div></form>
-          <p class="hint mt-2 mb-0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`}
+          <p class="hint mt-2 mb-0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`}</div>
         <p class="si-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
       </div>`;
     oauthErr = '';
@@ -1717,9 +1719,9 @@ function viewSignIn(next){
       $('#f1').onsubmit = async e => { e.preventDefault(); email = $('#email').value.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return $('#err').textContent = L('邮箱格式不对', 'That email does not look right');
         const b = $('#go'); b.disabled = true; b.textContent = L('发送中…', 'Sending…');
-        try { await auth.send(email); store.sset('snowpass_email', email); draw('code'); } catch (ex) { $('#err').textContent = emsg(ex.message); b.disabled = false; b.textContent = L('发送验证码', 'Email me a code'); } };
+        try { await auth.send(email); store.sset('snowpass_email', email); draw('code', 'si-fwd'); } catch (ex) { $('#err').textContent = emsg(ex.message); b.disabled = false; b.textContent = L('发送验证码', 'Email me a code'); } };
     } else {
-      $('#backEmail').onclick = () => { store.sset('snowpass_email', null); draw('email'); };
+      $('#backEmail').onclick = () => { store.sset('snowpass_email', null); draw('email', 'si-back'); };
       $('#f2').onsubmit = async e => { e.preventDefault(); const code = $('#code').value.trim();
         const b = $('#go'); b.disabled = true; b.textContent = L('登录中…', 'Signing in…');
         try { await auth.verify(email, code); store.sset('snowpass_email', null); await loadProfile(); location.hash = next; } catch (ex) { $('#err').textContent = emsg(ex.message); b.disabled = false; b.textContent = L('登录', 'Sign in'); } };

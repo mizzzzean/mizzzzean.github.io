@@ -18,8 +18,8 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
 
 ### 和 main 比，多了什么 / What's different from main
 
-- 🎨 **主题微调：** 颜色、字号、圆角改成 CSS 变量（见 `docs/DESIGN-SYSTEM.md`）。仍保留你的墨绿、米白和橙色，只把橙色按钮字改成深绿、调深橙/灰小字、最小字号 12px。删掉 `index.html` 里的「§her theme refined」就能完全还原。
-  Colours, sizes and corners use CSS variables (see `docs/DESIGN-SYSTEM.md`). Your pine, cream and orange stay; orange buttons use dark green text, orange/grey text is slightly darker, and 12px is the minimum size. Delete "§her theme refined" in `index.html` to undo.
+- 🎨 **主题微调：** 颜色、字号、圆角改成 CSS 变量（`docs/DESIGN-SYSTEM.md` 附带了完整组件清单、动效表和撤回办法）。仍保留你的墨绿、米白和橙色，只把橙色按钮字改成深绿、调深橙/灰小字、最小字号 12px，两套主题的对比度都通过了 axe 检查。删掉 `index.html` 里的「§her theme refined」就能完全还原。
+  Colours, sizes and corners use CSS variables (`docs/DESIGN-SYSTEM.md` now includes the component list, motion table, and how to undo). Your pine, cream and orange stay; orange buttons use dark green text, orange/grey text is slightly darker, 12px is the minimum size, and both themes pass axe contrast checks. Delete "§her theme refined" in `index.html` to undo.
 - 🧭 **底部悬浮三栏：** 底部换成了悬浮三栏（找雪具 / 我的租赁 / 我的）加旁边一颗圆形 `＋`，切换时高亮滑块和页面顺着方向滑动，新预约红点放在「我的租赁」上；头像从顶栏移走了。
   Floating 3-tab bottom bar (找雪具 / 我的租赁 / 我的) with a separate round `＋`, sliding highlight and directional page slide; the new-request red dot sits on 我的租赁, and the avatar left the top bar.
 - 🏂 **找雪具新卡片：** 去掉顶部「本周」日期条，所有有空档的雪具直接列出来；新卡片告别票根样式，显示名称、日租/周末价、物主描述、城市距离、最近 5 个可租日（更多显示「还有 N 天」）和一颗大「预约」按钮；顶栏更纤细、按钮 40px，单行筛选配「N 件可租」，游客态清晰提示登录看价、看日期和看距离。
@@ -32,6 +32,8 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
   **My rentals (work in progress):** this part is still being worked out — lots of edge cases and design details left to polish, and some behaviours may not be fully right yet; more fixes coming soon.
 - 👤 **更清爽的「我的」：** 现在只放个人卡片、提醒、设置（邮箱、语言、再看一遍介绍）、隐私和退出登录，不再混放雪具和预约。
   Profile now keeps only the profile card, alerts, settings (email, language, 再看一遍介绍), privacy, and sign-out — no gear or bookings mixed in.
+- ➕ **发布页与小动效：** 点 `＋` 从底部升起发布页，顺着「出租什么 / 在哪交接 / 什么时候能借 / 怎么联系你」一路填完（去掉了 `01 ·` 编号）；点日历变橙色并轻弹，点「发布」跳回「我借出的」且新卡片轻弹一下，「其他物品」和描述照旧由用户自己写。隐私页、两行简洁页脚、「不许举报我」提示框、登录输入框和管理员登录也一并翻新；所有小动效在手机开启「减少动态效果」时自动关闭。
+  The `＋` post page rises from the button and flows top-to-bottom (出租什么 / 在哪交接 / 什么时候能借 / 怎么联系你, no `01 ·` numbers); calendar taps turn orange with a bounce, 发布 lands on 我借出的 with a new-card bounce, and 其他物品 + descriptions stay user-typed. Privacy page, clean 2-line footer, "不许举报我" callout, sign-in input, and admin login were refreshed too; all motion stops when "reduce motion" is enabled.
 - 🪟 **顺滑弹窗：** 举报、「有货提醒」、编辑资料和编辑雪具都换成了真正的弹窗，会挡住背后页面、开关有动效，手机上从底部滑出。
   Report, "tell me when", edit profile, and edit gear now use real dialogs that block the background, animate smoothly, and slide up from the bottom on phones.
 - ✨ **统一组件：** 按钮、卡片、标签、输入框统一到同一套样式：一个橙色主按钮、淡橙选中标签、更圆润的卡片、输入框聚焦光晕。
