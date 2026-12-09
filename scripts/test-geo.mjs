@@ -89,5 +89,34 @@ if (!m) {
   const t0 = performance.now(); for (const q of ['s', 'se', 'sea', 'seat', 'seatt', 'seattl']) P.search(q); const per = (performance.now() - t0) / 6;
   ok(per < 8, `search takes ${per.toFixed(2)} ms per keystroke`);
 }
+// ---- ski resorts: geo/resorts.json and the §resorts search
+const resorts = JSON.parse(geo('resorts.json'));
+ok(resorts.length >= 150 && resorts.length <= 250, `resorts.json has ${resorts.length} resorts (150-250)`);
+ok(gzipSync(readFileSync(join(root, 'geo', 'resorts.json')), { level: 9 }).length / 1024 <= 8, 'resorts.json is at most 8 KB gzip');
+ok(resorts.every(r => r.n && /^[A-Z]{2}$/.test(r.s) && r.a > 18 && r.a < 72 && r.o > -170 && r.o < -66 && (!r.z || /^[㐀-鿿·]+$/.test(r.z))), 'every resort has a name, a state, a US point and (optional) a Chinese name');
+ok(new Set(resorts.map(r => r.n + '|' + r.s)).size === resorts.length, 'no duplicate resort name+state');
+ok(resorts.filter(r => r.z).length >= 60, `${resorts.filter(r => r.z).length} resorts have Chinese names`);
+const rm = src.match(/\/\* ===== §resorts \(puppy\) =====[\s\S]*?\/\* ===== end §resorts ===== \*\//);
+if (!rm) console.log('note  no §resorts block in index.html yet: resort search cases skipped');
+else {
+  const rctx = vm.createContext({ BUILD: 'test', lang: 'zh', window: {}, console, fetch: () => Promise.reject(new Error('no fetch in tests')) });
+  vm.runInContext(rm[0], rctx);
+  const R = vm.runInContext('Resorts', rctx); R._parse(resorts);
+  const top = (q, o) => (R.search(q, o)[0] || {});
+  const is = (q, n, o) => { const h = top(q, o); ok(h.n === n, `resort search "${q}" → ${n} first (got ${h.n})`); };
+  is('水晶', 'Crystal Mountain'); is('水晶山', 'Crystal Mountain'); is('史蒂文斯', 'Stevens Pass'); is('范尔', 'Vail'); is('帕克', 'Park City Mountain');
+  is('山口', 'Stevens Pass'); is('stev', 'Stevens Pass'); is('crystal', 'Crystal Mountain', { near: { lat: 47.61, lng: -122.33 } });
+  is('mt baker', 'Mt. Baker'); is('mount baker', 'Mt. Baker'); is('snoq', 'The Summit at Snoqualmie'); is('whistler', undefined);
+  is('summit', 'The Summit at Snoqualmie', { near: { lat: 47.61, lng: -122.33 } });
+  ok(R.search('s').length === 0 && R.search('').length === 0, 'resort search needs 2 Latin letters or 1 CJK character');
+  ok(R.search('mountain', { limit: 6 }).length === 6, 'resort search returns at most limit rows');
+  const nb = R.near(47.61, -122.33, 80).map(r => r.n);
+  ok(['Stevens Pass', 'Crystal Mountain', 'The Summit at Snoqualmie'].every(n => nb.includes(n)), `near Seattle (80 mi) has Stevens Pass, Crystal, Snoqualmie (got ${nb.join(', ')})`);
+  ok(R.near(47.61, -122.33, 80).every((r, i, a) => r.mi <= 80 && (!i || a[i - 1].mi <= r.mi)), 'near() is within the radius, nearest first');
+  ok(R.near(25.76, -80.19, 60).length === 0, 'no resorts near Miami');
+  ok(R.label('Crystal Mountain') === '水晶山' && R.label('Some Local Hill') === 'Some Local Hill', 'label(): Chinese name in Chinese, free text as typed');
+  vm.runInContext("lang = 'en'", rctx); ok(R.label('Crystal Mountain') === 'Crystal Mountain', 'label() in English is the English name');
+  const t1 = performance.now(); for (const q of ['c', 'cr', 'cry', 'crys', '水', '水晶']) R.search(q); ok((performance.now() - t1) / 6 < 4, 'resort search is fast per keystroke');
+}
 console.log(`${passed} geo checks passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
