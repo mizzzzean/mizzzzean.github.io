@@ -1814,7 +1814,7 @@ const realApi = {
 /* ================= 后端：预览模式（存在浏览器里）================= */
 const DEMO_PW = 'demo1234';
 const demoApi = (() => {
-  const KEY = 'snowpass_demo_v10', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
+  const KEY = 'snowpass_demo_v11', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
   const rid = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
   const now = () => new Date().toISOString();
   function seed(){
@@ -1832,6 +1832,25 @@ const demoApi = (() => {
         [A(0),A(1),A(3),A(4),A(10),A(11),A(20),A(21),A(22)]),
       L({ gender:'m', pass_brand:'pants', size:'M', city:'Salt Lake City 84101', nickname:'Kevin', instagram:'kevin.shreds', price:10, notes:'Burton 背带裤，M 码。' },
         [A(1),A(3),A(4),A(9),A(23),A(24)]),
+      // v11：其他物品 + 多几块板，按日子、尺码、雪场筛选时都有东西（示例数据，人名和账号都是编的）
+      L({ gender:'f', pass_brand:'snowboard', size:'152', resorts:['Crystal Mountain'], city:'Seattle 98115', nickname:'Coco', wechat:'coco_board_demo', price:28, price_weekend:32, notes:'Jones 全山板，软硬适中，适合刚会换刃。固定器 M 码。' },
+        [A(0),A(1),A(4),A(5),A(6),A(11),A(12)]),
+      L({ gender:'m', pass_brand:'ski', size:'177', resorts:['Brighton', 'Solitude', 'Snowbird'], city:'Salt Lake City 84106', nickname:'Dan', instagram:'dan.turns.demo', price:35, price_weekend:45, notes:'Salomon 双板，雪鞋 27.5 能直接上。周末价高一点。' },
+        [A(2),A(3),A(5),A(6),A(9),A(16)]),
+      L({ gender:'', pass_brand:'snowboard', size:'158', city:'Bellevue 98004', nickname:'Yuki', xhs:'Yuki滑雪日记', price:30, notes:'Capita 公园板，板底刚打过蜡。' },
+        [A(1),A(2),A(6),A(7),A(13),A(14)]),
+      L({ gender:'', pass_brand:'other', pass_product:'头盔', size:'M 55–59cm', resorts:['Stevens Pass'], city:'Seattle 98103', nickname:'Mina', wechat:'mina_helmet_demo', price:8, notes:'Smith 头盔，带 MIPS，可调大小。' },
+        [A(0),A(1),A(2),A(5),A(6),A(9)]),
+      L({ gender:'m', pass_brand:'other', pass_product:'雪鞋', size:'26.5', city:'Bellevue 98004', nickname:'Leo', instagram:'leo.boots.demo', price:12, notes:'Burton 单板鞋，BOA 快穿，穿过一季。' },
+        [A(1),A(2),A(3),A(7),A(8),A(13)]),
+      L({ gender:'', pass_brand:'other', pass_product:'雪杖', size:'120 cm', resorts:['Winter Park', 'Eldora'], city:'Denver 80205', nickname:'Nora', wechat:'nora_poles_demo', price:5, notes:'铝合金雪杖一对，长度不能调。' },
+        [A(0),A(2),A(4),A(5),A(12)]),
+      L({ gender:'f', pass_brand:'other', pass_product:'护具 护臀裤', size:'S', city:'Salt Lake City 84102', nickname:'Jun', xhs:'阿君不摔跤', price:6, notes:'Demon 护臀裤，洗干净了，第一次滑板很有用。' },
+        [A(3),A(4),A(5),A(10),A(11)]),
+      L({ gender:'', pass_brand:'other', pass_product:'手套', size:'M', city:'Seattle 98122', nickname:'Ruby', wechat:'ruby_gloves_demo', price:4, notes:'防水分指手套，里面有内胆。' },
+        [A(0),A(1),A(2),A(3),A(4),A(6),A(7)]),
+      L({ gender:'', pass_brand:'other', pass_product:'滑雪背包', size:'25L', resorts:['Copper Mountain', 'Breckenridge'], city:'Denver 80202', nickname:'Owen', instagram:'owen.packs.demo', price:7, notes:'Dakine 背包，背后能挂板，有水袋仓。' },
+        [A(5),A(6),A(7),A(8)]),
     ];
   }
   const load = () => sweep(store.get(KEY) || (() => { const s = seed(); store.set(KEY, s); return s; })());
