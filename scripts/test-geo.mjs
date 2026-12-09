@@ -74,12 +74,16 @@ if (!m) {
   // fromQ(): #/find?near= values round-trip
   for (const q of ['seattle', '西雅图', '80202', '太浩湖']) { const h = first(q); const r = P.fromQ(h.q); ok(r && r.lat === h.lat && r.label === h.label, `fromQ("${h.q}") round-trips`); }
   ok(P.fromQ('@47.66,-122.30').lat === 47.66, 'fromQ(@lat,lng)');
+  ok(P.fromQ('@39.75,-104.99').label === 'Denver' && P.fromQ('@47.66,-122.31').label === 'Seattle', `a position is named after the biggest town within 10 mi (got ${P.fromQ('@39.75,-104.99').label})`);
   ok(first('seattle-wa').label === 'Seattle' && first('lake-tahoe').kind === 'region', 'search() accepts #/find?near= values');
   // groupNear(): distance groups
   vm.runInContext(`setWhere(Places.fromQ('seattle-wa'))`, ctx);
-  const groups = vm.runInContext(`groupNear([{id:1,city:'Bellevue 98004'},{id:2,city:'Denver 80202'},{id:3,city:'UW附近'},{id:4,city:'Tacoma'},{id:5,city:'Seattle'}], getWhere())`, ctx);
-  const ids = k => (groups.find(g => g.key === k) || { items: [] }).items.map(x => x.id).join(',');
-  ok(ids('close') === '1,5' && ids('hour') === '4' && ids('far') === '2' && ids('none') === '3', `groupNear from Seattle: close 1,5 / hour 4 / far 2 / none 3 (got ${groups.map(g => g.key + ':' + g.items.map(x => x.id)).join(' ')})`);
+  const grp = r => { vm.runInContext(`setWhere(Object.assign(getWhere(), { r: ${r} }))`, ctx);
+    const g = vm.runInContext(`groupNear([{id:1,city:'Bellevue 98004'},{id:2,city:'Denver 80202'},{id:3,city:'UW附近'},{id:4,city:'Olympia'},{id:5,city:'Seattle'}], getWhere())`, ctx);
+    return g.map(x => x.key + ':' + x.items.map(i => i.id).join(',')).join(' '); };
+  ok(grp(25) === 'close:1,5 far:4,2 none:3', `groupNear within 25 mi of Seattle (got ${grp(25)})`);
+  ok(grp(100) === 'close:1,4,5 far:2 none:3', `groupNear within 100 mi (got ${grp(100)})`);
+  ok(vm.runInContext(`radiusOf({r:15})+'|'+radiusOf({r:50})+'|'+radiusOf(null)`, ctx) === '25|50|25', 'radius defaults to 25, keeps 10/25/50/100');
   ok(vm.runInContext(`distLabel(0.4,false)+'|'+distLabel(12.4,false)+'|'+distLabel(12.4,true)`, ctx) === '<1 英里|12 英里|约 12 英里', 'distLabel');
   // speed: one keystroke
   const t0 = performance.now(); for (const q of ['s', 'se', 'sea', 'seat', 'seatt', 'seattl']) P.search(q); const per = (performance.now() - t0) / 6;
