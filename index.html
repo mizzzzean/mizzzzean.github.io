@@ -512,13 +512,15 @@ body.lp .app{max-width:none;padding:0;min-height:100svh;position:relative}
 .lp-top .word{color:var(--band-ink)}
 .lp-top .me{min-width:40px;height:40px}
 .lp-top .lp-go{font-weight:var(--fw-ui);padding:0 12px;white-space:nowrap}
-.lp-top .top-r{gap:6px}
+.lp-top .top-r{gap:6px;flex:none}
+.lp-top .word{min-width:0;white-space:nowrap}
+@media (max-width:420px){ .lp-top{padding:0 12px} .lp-top .top-r{gap:4px} .lp-top .me{min-width:36px;height:36px;padding:0 8px} .lp-top .word{font-size:var(--fs-10);gap:6px} }
 .si-home{position:absolute;top:0;left:0;color:var(--band-ink)}
 .lp-card{position:relative;z-index:2;width:min(100% - 32px,440px);margin:0 auto;margin-top:max(96px,30svh);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-3);transition:margin-top var(--dur-calm) var(--ease)}
 body.lp-focus .lp-card{margin-top:max(72px,18svh)}
+.lp-q{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;font-weight:700}
 .lp-title{font-family:var(--display);font-weight:var(--fw-title);font-size:var(--fs-hero);line-height:1.1;letter-spacing:-.015em;color:var(--ink);margin:0 0 var(--sp-4)}
-.lp-card .btn.block{margin-top:var(--sp-3);display:flex;align-items:center;justify-content:center;gap:var(--sp-2)}
-.lp-card .btn.block svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.lp-card .btn.block{margin-top:var(--sp-3)}
 .lp-foot{position:absolute;z-index:2;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:0 var(--sp-4);text-align:center}
 .lp-foot .demo{margin:0;color:var(--accent-on-band);border-color:var(--accent-on-band);background:transparent}
 .lp-links{display:flex;gap:var(--sp-4);flex-wrap:wrap;justify-content:center}
@@ -842,7 +844,7 @@ const Places = (() => {
   // Areas: English name, Chinese name, centre place, close radius (miles).
   const REGIONS = [['Lake Tahoe', '太浩湖', 'South Lake Tahoe|CA', 35], ['Summit County, CO', '夏峰县', 'Frisco|CO', 20],
     ['Wasatch', '瓦萨奇', 'Salt Lake City|UT', 40], ['Bay Area', '湾区', 'San Francisco|CA', 50],
-    ['Puget Sound', '西雅图地区', 'Seattle|WA', 40], ['Front Range', '', 'Denver|CO', 50]];
+    ['Puget Sound', '西雅图一带', 'Seattle|WA', 40], ['Front Range', '', 'Denver|CO', 50]];
   const CLOSE = 15;
 
   function parse(placesTxt, zip3Txt, us48Json) {
@@ -1011,7 +1013,7 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
   const optHTML = (h, i) => {
     const inner = h.kind === 'here' ? `${PK_HERE}<span>${L('用我现在的位置', 'Use where I am')}</span>`
       : h.kind === 'zip' ? `<span><span class="pk-zip">${esc(h.label)}</span> <span class="pk-sub">${esc(h.sub)}</span></span>`
-      : h.kind === 'region' ? `<span><b>${esc(lang === 'zh' && h.sub ? h.sub : h.label)}</b></span>`
+      : h.kind === 'region' ? `<span><b>${esc(lang === 'zh' && h.sub ? h.sub : h.label)}</b> <span class="pk-sub">${L(`周围 ${h.r} 英里`, `within ${h.r} mi`)}</span></span>`
       : `<span><b>${esc(h.label)}</b> <span class="pk-sub">${esc(h.sub)}</span></span>`;
     return `<li class="pk-opt" role="option" id="${input.id}-o${i}" aria-selected="false" data-i="${i}">${inner}</li>`;
   };
@@ -1062,8 +1064,8 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
       if (active >= 0 && rows[active]) return pick(rows[active]);
       const q = input.value.trim();
       if (/^\d{5}$/.test(q)) return void Places.ready().then(() => pick(Places.search(q)[0])).catch(() => {});
-      if (rows.length === 1) return pick(rows[0]);
-      if (q) say(L('用上下键选一个，或者直接点。', 'Use the arrow keys to pick one, or tap it.'));
+      if (q && rows.length) return pick(rows[0]);   // nothing highlighted: the top row, as on Elsewhere
+      if (q) say(L('没找到这个地方，换个城市名或邮编试试。', 'No place by that name. Try a city or a ZIP.'));
     }
     else if (e.key === 'Escape') { if (!list.hidden) { e.preventDefault(); input.value = lastLabel; clear.hidden = !input.value; close(); onChange(); } }
     else if (e.key === 'Tab') close();
@@ -1072,7 +1074,7 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
   list.onmousedown = e => e.preventDefault();
   list.onclick = e => { const o = e.target.closest('.pk-opt'); if (o) pick(rows[+o.dataset.i]); };
   clear.onclick = () => { input.value = ''; lastLabel = ''; clear.hidden = true; showErr(''); onChange(); input.focus(); render(); };
-  return { load, close, open: () => { load(); render(); } };
+  return { load, close, open: () => { load(); render(); }, top: () => { const q = input.value.trim(); return q && Places.isReady() ? Places.search(q)[0] || null : null; } };
 }
 // Pickers inside forms (post form, profile) bind themselves the first time they get focus
 document.addEventListener('focusin', e => { const i = e.target; if (i && i.matches && i.matches('.pk input') && !i.dataset.pkBound) bindPicker(i).open(); });
@@ -1697,14 +1699,14 @@ function viewSignIn(next){
         ${step === 'email' ? `
           <div class="title">${L('登录', 'Sign in')}</div>
           <form id="f1"><div class="field"><input type="email" id="email" inputmode="email" autocomplete="email" aria-label="${L('邮箱', 'Email')}" placeholder="you@example.com" value="${esc(email)}"></div>
-          <button class="btn or block" id="go">${L('发送验证码', 'Email me a code')}</button><p class="hint" style="margin:8px 0 0">${L('收一个 6 位验证码，不用设密码。', 'We send a 6-digit code. No password needed.')}</p><div class="err" id="err">${esc(oauthErr)}</div></form>
+          <button class="btn or block" id="go">${L('发送验证码', 'Email me a code')}</button><p class="hint mt-2 mb-0">${L('收一个 6 位验证码，不用设密码。', 'We send a 6-digit code. No password needed.')}</p><div class="err" id="err">${esc(oauthErr)}</div></form>
           ${DEMO || GOOGLE_ON ? `<div class="or-line"><span>${L('或者', 'or')}</span></div>
-          <button class="btn block gg" id="googleGo" style="margin-top:0">${GICON}<span>${L('用 Google 登录', 'Continue with Google')}</span></button>` : ''}`
+          <button class="btn block gg mt-0" id="googleGo">${GICON}<span>${L('用 Google 登录', 'Continue with Google')}</span></button>` : ''}`
         : `
-          <div class="title">${L('输入 6 位验证码', 'Enter the 6-digit code')}</div><p class="hint" style="margin:4px 0 0">${L(`已发到 ${esc(email)}，可能在垃圾邮件里。`, `Sent to ${esc(email)}. Check spam too.`)}</p>
+          <div class="title">${L('输入 6 位验证码', 'Enter the 6-digit code')}</div><p class="hint mt-1 mb-0">${L(`已发到 ${esc(email)}，可能在垃圾邮件里。`, `Sent to ${esc(email)}. Check spam too.`)}</p>
           <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" aria-label="${L('6 位验证码', '6-digit code')}" maxlength="6" placeholder="······"></div>
           <button class="btn or block" id="go">${L('登录', 'Sign in')}</button><div class="err" id="err"></div></form>
-          <p class="hint" style="margin:10px 0 0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`}
+          <p class="hint mt-2 mb-0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`}
         <p class="si-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
       </div>`;
     oauthErr = '';
@@ -2461,7 +2463,6 @@ async function viewAdmin(sub){
 }
 
 /* ===== §landing (puppy) ===== 落地页 #/：雪、标题「去哪滑呀？」、搜城市或邮编。删掉这段（和 CSS 的 §landing/§snow）就没有落地页 */
-const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 let lpStop = null, lpSnowStop = null, lpKeepSnow = false;   // lpStop: leave #/ (the trip keeps the snow until it ends)
 function viewLanding(params = new URLSearchParams()){
   setDock(null);
@@ -2472,17 +2473,17 @@ function viewLanding(params = new URLSearchParams()){
     <header class="lp-top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session
       ? `<a class="me lp-go" href="#/find">${L('去找雪具', 'Find gear')}</a>` : `<a class="me lp-go" href="${signHref}">${L('登录', 'Sign in')}</a>`}</div></header>
     <div class="lp-card rise">
-      <h1 class="lp-title" id="lpTitle">${SITE_COPY.where()}</h1>
-      ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('搜城市或邮编，比如 西雅图 / 98105', 'City, area, or ZIP, e.g. Seattle or 98105') })}
-      <button class="btn or block" id="lpGo" ${saved ? '' : 'disabled'}><span>${L('搜索', 'Search')}</span>${ARROW}</button>
+      <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>')}</h1>
+      ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('城市或邮编，比如 西雅图', 'City or ZIP, e.g. Seattle') })}
+      <button class="btn or block" id="lpGo" ${saved ? '' : 'disabled'}>${L('搜索', 'Search')}</button>
     </div>
     <footer class="lp-foot">${demoNote()}<div class="lp-links"><a href="#/new">${L('我有雪具想借出去', 'I have gear to lend')}</a><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></div></footer>`;
   bindTop();
   const input = $('#where'), go = $('#lpGo');
-  const ready = () => { const t = input.value.trim(); go.disabled = !(choice || /^\d{5}$/.test(t)); };
-  bindPicker(input, { here: true, featured: true, onPick: h => { choice = h; ready(); goFind(h); }, onChange: () => { choice = null; ready(); } });
-  go.onclick = async () => {
-    if (!choice && /^\d{5}$/.test(input.value.trim())) { await Places.ready().catch(() => {}); choice = Places.search(input.value.trim())[0] || null; }
+  const ready = () => { const t = input.value.trim(); go.disabled = !(choice || /^\d{5}$/.test(t) || (t && Places.isReady() && Places.search(t).length)); };
+  const pk = bindPicker(input, { here: true, featured: true, onPick: h => { choice = h; ready(); goFind(h); }, onChange: () => { choice = null; ready(); } });
+  go.onclick = async () => {   // Search = the chosen place, else the top row for what is typed
+    if (!choice && input.value.trim()) { await Places.ready().catch(() => {}); choice = pk.top(); if (choice) { input.value = placeText(choice); pk.close(); } }
     if (choice) goFind(choice);
   };
   const coarse = matchMedia('(pointer:coarse)').matches;
