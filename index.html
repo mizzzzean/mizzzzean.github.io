@@ -694,6 +694,7 @@ html:has(dialog[open]){overflow:hidden}
 @media (hover:hover) and (pointer:fine){.tb a:not([aria-current]):hover{color:var(--ink);background:var(--soft)}}
 .tb .dot{position:absolute;top:8px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 2px var(--card)}
 .tb .dot.settle{animation:bim-settle var(--dur-calm) ease-out}
+.tb .dot:not([hidden]){animation:bim-pop var(--dur-brisk) var(--ease-back)}
 .dock .fab{flex:none;width:56px;height:56px;border-radius:50%;background:var(--orange);color:var(--orange-ink);box-shadow:var(--shadow-accent);display:grid;place-items:center;transition:transform var(--dur-fast) var(--ease)} .dock .fab:active{transform:scale(.94)}
 .dock .fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 @media (min-width:760px){.dock{bottom:24px}}
