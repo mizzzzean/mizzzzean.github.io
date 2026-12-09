@@ -202,6 +202,10 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 details.rq-g summary{cursor:pointer;list-style:none} details.rq-g summary::-webkit-details-marker{display:none}
 details.rq-g summary::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin-left:4px;transition:transform var(--dur-fast)} details.rq-g[open] summary::after{transform:rotate(-135deg)}
 #rPanel > .rq-g:first-child .grp-h{margin-top:var(--sp-4)}
+.rq-fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--dur-mid) var(--ease),opacity var(--dur-quick)} .rq-fold-in{min-height:0;overflow:hidden}
+details[open] > .rq-fold{animation:bim-rise var(--dur-brisk) var(--ease)}
+details.closing > .rq-fold{grid-template-rows:0fr;opacity:0}
+details.closing summary::after{transform:rotate(45deg)}
 /* ===== end §v2 rentals ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -708,7 +712,7 @@ html:has(dialog[open]){overflow:hidden}
 :root[data-nav=rise] #app > :not(.band){animation:bim-rise var(--dur-brisk) var(--ease) both}
 :root[data-nav=up] #app > *{animation:bim-up var(--dur-calm) var(--ease) both}
 @keyframes bim-up{from{opacity:0;transform:translateY(48px) scale(.98)}}
-#myGear .card.settle{animation:bim-settle var(--dur-calm) ease-out}
+#myGear .card.settle,a.card.settle{animation:bim-settle-soft var(--dur-calm) ease-out}
 .pcard.settle{animation:bim-settle-soft var(--dur-calm) ease-out}
 @keyframes bim-settle-soft{40%{transform:scale(1.02)}}
 .bkrow.leaving,.pill.leaving{opacity:0;transform:scale(.96);transition:opacity var(--dur-quick),transform var(--dur-quick)}
@@ -1978,7 +1982,7 @@ function rqCard(r){
     ${db.chips}${r.extra || ''}${r.actions ? `<div class="row mt-1 rq-act">${r.actions}</div>` : ''}</div></article></div></div>`;
 }
 const grp = (title, items, open = true) => items.length ? (open ? `<section class="rq-g rise"><h2 class="grp-h">${title}<span class="n">${items.length}</span></h2>${items.map(rqCard).join('')}</section>`
-  : `<details class="rq-g rise"><summary class="grp-h">${title}<span class="n">${items.length}</span></summary><div class="rise">${items.map(rqCard).join('')}</div></details>`) : '';
+  : `<details class="rq-g rise"><summary class="grp-h">${title}<span class="n">${items.length}</span></summary><div class="rq-fold"><div class="rq-fold-in">${items.map(rqCard).join('')}</div></div></details>`) : '';
 const btn2 = (label, act, cls = '') => `<button type="button" class="btn sm ${cls}" data-act="${act}" data-label="${esc(label)}">${label}</button>`;
 async function viewRentals(settleKey){
   setDock(1);
@@ -2049,6 +2053,10 @@ async function viewRentals(settleKey){
     const go = () => { if (!ran) { ran = true; done(); } }; wrap.addEventListener('transitionend', e => { if (e.propertyName === 'grid-template-rows') go(); }); setTimeout(go, durMs('--dur-mid') + 150); };
   const two = (b, run) => { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = L('再点一次确认', 'Tap again to confirm'); b.classList.add('danger'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = b.dataset.label; b.classList.remove('danger'); } }, 3000); return; } run(); };
   function bindPanel(P){
+    // 「以前的」：打开时内容浮上来；收起时高度慢慢收到 0 再真的关上（减少动态效果时马上关）
+    P.querySelectorAll('details.rq-g > summary').forEach(sm => sm.onclick = e => { const d = sm.parentElement; if (!d.open || d.classList.contains('closing')) return;
+      e.preventDefault(); const ms = durMs('--dur-mid'); if (!ms) { d.open = false; return; }
+      d.classList.add('closing'); setTimeout(() => { d.open = false; d.classList.remove('closing'); }, ms); });
     P.querySelectorAll('[data-copy]').forEach(c => c.onclick = async () => { try { await navigator.clipboard.writeText(c.dataset.copy); } catch { return copy(c.dataset.copy); } replay(c, 'flash'); toast(L('复制好了', 'Copied')); });
     P.querySelectorAll('[data-act]').forEach(b => { const wrap = b.closest('.rq-wrap'), r = items.find(x => x.key === wrap.dataset.key); if (!r) return;
       const act = b.dataset.act, side = all.r.includes(r) ? 'bim_req:' : 'bim_own:';
@@ -2596,6 +2604,7 @@ function bindRequests(sh, id){
 
 /* ===== §14 Admin ===== */
 /* ================= 管理员 ================= */
+let adminTouched = null;   // 刚改过的那件，回到列表时轻轻一跳
 async function viewAdmin(sub){
   setDock(null);
   const app = $('#app');
@@ -2622,7 +2631,7 @@ async function viewAdmin(sub){
       if (l) await api.adminUpdate(pw, l.id, data, days); else await api.adminCreate(pw, data, days);
       cache = null; toast(L('已保存', 'Saved')); location.hash = '#/admin'; });
     if (l) {
-      $('#toggleStatus').onclick = async () => { await api.adminSetStatus(pw, l.id, l.status === 'hidden' ? 'active' : 'hidden'); toast(L('已更新', 'Updated')); location.hash = '#/admin'; };
+      $('#toggleStatus').onclick = async () => { await api.adminSetStatus(pw, l.id, l.status === 'hidden' ? 'active' : 'hidden'); adminTouched = l.id; toast(L('已更新', 'Updated')); location.hash = '#/admin'; };
       $('#delBtn').onclick = async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = T_SURE_DEL(); return; }
         await api.adminDelete(pw, l.id); toast(L('已删除', 'Deleted')); location.hash = '#/admin'; };
     }
@@ -2631,18 +2640,18 @@ async function viewAdmin(sub){
   const active = all.filter(l => l.status === 'active').length; const t = todayStr();
   app.innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('后台', 'Admin')}</h1><p class="sub">${L(`共 ${all.length} 件，${active} 件展示中。`, `${all.length} items, ${active} showing.`)}</p>`) + `
     <div class="mt-3 chips"><a class="btn or" href="#/admin/new">${L('＋ 代发一件', '＋ Post for someone')}</a><button class="btn" id="logoutAdmin">${L('退出后台', 'Leave admin')}</button></div>
-    ${all.map(l => `<a class="db-nd card" href="#/admin/edit/${esc(l.id)}">
+    ${all.map(l => `<a class="db-nd card rise${l.id === adminTouched ? ' settle' : ''}" href="#/admin/edit/${esc(l.id)}">
         <div class="row1"><div><span class="prod">${esc(itemName(l))}</span>${genBadge(l)}<div class="kicker">${esc(l.nickname)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''} ${l.created_by === 'admin' ? `<span class="badge w">${L('代发', 'By admin')}</span>` : ''}</div></div><span class="btn sm">${L('编辑', 'Edit')}</span></div>
         <div class="meta">${contacts().filter(([k]) => l[k]).map(([k, n]) => `${n} ${esc(l[k])}`).join(' · ')}</div>
         <div class="mine-stats"><span>${L('可租', 'Open days')} <b>${(l.days || []).filter(d => d.status === 'available' && d.day >= t).length}</b>${L(' 天', '')}</span></div></a>`).join('') || `<div class="empty">${L('还没有雪具', 'No gear yet')}</div>`}`;
-  bindTop();
+  bindTop(); adminTouched = null;
   $('#logoutAdmin').onclick = () => { store.sset('snowpass_admin', null); location.hash = '#/'; };
   let us = null; try { us = await api.adminUsers(pw); } catch {}
   if (us) { const dt = v => v ? new Date(v).toLocaleDateString(lang === 'en' ? 'en-US' : 'zh-CN', { month:'numeric', day:'numeric' }) : '';
     app.insertAdjacentHTML('beforeend', `<section class="sec"><h3>${L('注册用户', 'Registered users')} · ${us.length}</h3>${us.map(u => `<div class="bkrow"><div class="mid"><b>${esc(u.name || L('（没填名字）', '(no name)'))}</b><small class="wb">${esc(u.email || '')}${u.google ? ' · Google' : ''}</small><small>${L('注册 ', 'Joined ')}${dt(u.created_at)}${u.last_sign_in_at ? L(' · 最近登录 ', ' · Last sign-in ') + dt(u.last_sign_in_at) : ''} · ${L(`发布 ${u.passes} 件 · 预约 ${u.bookings} 天`, `${u.passes} posts · ${u.bookings} booked days`)}</small></div></div>`).join('') || `<p class="hint">${L('还没有人注册', 'Nobody yet')}</p>`}</section>`); }
   let reps = []; try { reps = await api.adminReports(pw); } catch {}
   if (reps.length) { app.insertAdjacentHTML('beforeend', `<section class="sec"><h3>${L('举报', 'Reports')} · ${reps.length}</h3>${reps.map(r => `<div class="bkrow"><div class="mid"><b>${esc(r.pass_product || '')} · ${esc(r.nickname || '')}</b><small>${esc(r.reason)}</small><small>${esc(r.reporter_email || '')} · ${esc(String(r.created_at).slice(0, 10))}</small></div><button class="btn sm" data-rep="${esc(r.id)}">${L('处理完了', 'Done')}</button></div>`).join('')}</section>`);
-    app.querySelectorAll('[data-rep]').forEach(b => b.onclick = async () => { try { await api.adminCloseReport(pw, b.dataset.rep); viewAdmin(''); } catch (ex) { toast(emsg(ex.message)); } }); }
+    app.querySelectorAll('[data-rep]').forEach(b => b.onclick = async () => { try { await api.adminCloseReport(pw, b.dataset.rep); b.closest('.bkrow').classList.add('leaving'); setTimeout(() => viewAdmin(''), durMs('--dur-quick')); } catch (ex) { toast(emsg(ex.message)); } }); }
 }
 
 /* ===== §landing (puppy) ===== 落地页 #/：雪、标题「去哪滑呀？」、搜城市或邮编。删掉这段（和 CSS 的 §landing/§snow）就没有落地页 */
