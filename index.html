@@ -498,6 +498,7 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 .pk-x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:var(--r-ctl);display:flex;align-items:center;justify-content:center}
 .pk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 .pk-list{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:5;margin:0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-2);max-height:276px;overflow:auto;scroll-padding:6px;animation:bim-rise var(--dur-quick) var(--ease) both}
+.pk-list.pk-closing{opacity:0;transform:translateY(-4px);transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
 .pk-opt{display:flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:10px 12px;border-radius:var(--r-row);border-left:3px solid transparent;font-size:var(--fs-12);color:var(--ink);cursor:pointer;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
 .pk-opt b{font-weight:600}
 .pk-opt .pk-zip{font-family:var(--mono);font-weight:700}
@@ -508,6 +509,10 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 .pk-note{padding:10px 12px;font-size:var(--fs-8);color:var(--muted)}
 .pk-err{margin:var(--sp-2) 0 0;font-size:var(--fs-8);color:var(--danger);animation:bim-rise var(--dur-quick) var(--ease) both}
 @media (hover:hover) and (pointer:fine){ .pk-opt:hover{background:var(--bg)} .pk-opt[aria-selected=true]:hover{background:var(--orange-soft)} }
+.near-chip{animation:bim-rise var(--dur-brisk) var(--ease) both;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font-size:var(--fs-8);font-weight:var(--fw-ui);text-decoration:none;transition:border-color var(--dur-fast) var(--ease)}
+.near-chip svg{width:16px;height:16px;fill:none;stroke:var(--accent-text);stroke-width:2}
+@media (pointer:coarse){ .near-chip{min-height:44px;padding:8px 14px} }
+@media (hover:hover) and (pointer:fine){ .near-chip:hover{border-color:var(--focus)} }
 /* ===== end §place picker ===== */
 /* ===== §snow (puppy) ===== 落地页的雪（canvas） */
 #snow{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
@@ -820,7 +825,9 @@ const Places = (() => {
 
   function search(q, { limit = 6 } = {}) {
     if (!rows) return [];
-    const raw = String(q ?? '').normalize('NFKC').trim(); if (!searchable(raw)) return [];
+    const raw = String(q ?? '').normalize('NFKC').trim();
+    if (/^(@|[a-z0-9]+(-[a-z0-9]+)+$)/.test(raw)) { const h = fromQ(raw); if (h) return [h]; }   // a #/find?near= value
+    if (!searchable(raw)) return [];
     const digits = raw.replace(/\s/g, '');
     if (/^\d{3,5}$/.test(digits)) { const h = zipHit(digits); return h ? [h] : []; }
     const out = [], seen = new Set(); const add = h => { if (h && out.length < limit && !seen.has(h.q)) { seen.add(h.q); out.push(h); } };
@@ -898,7 +905,7 @@ function distLabel(mi, approx){
 }
 // Listings → groups by distance from w. Guests with the area column use its ZIP3 point.
 function groupNear(list, w){
-  if (!w || !Places.isReady()) return [{ key: 'all', title: '', items: list }];
+  if (!w || !Places.isReady() || (isGuest() && !list.some(l => l.area))) return [{ key: 'all', title: '', items: list }];
   const close = Math.max(15, w.kind === 'region' ? w.r : 15);
   const G = { close: [], hour: [], far: [], none: [] };
   for (const l of list) {
@@ -906,10 +913,10 @@ function groupNear(list, w){
     const p = z ? { lat: z.a, lng: z.o, approx: true } : l.city ? Places.locate(l.city) : null;
     if (!p) { G.none.push(l); continue; }
     const mi = miles(w.lat, w.lng, p.lat, p.lng);
-    const item = Object.assign({}, l, { _mi: mi, _approx: p.approx || !!w.approx });
+    const item = Object.assign({}, l, { _d: mi, _mi: isGuest() ? undefined : mi, _approx: p.approx || !!w.approx });
     (mi <= close ? G.close : mi <= HOUR_MI ? G.hour : G.far).push(item);
   }
-  G.far.sort((a, b) => a._mi - b._mi);
+  G.far.sort((a, b) => a._d - b._d);
   const T = { close: L('就在附近', 'Close by'), hour: L('一小时左右', 'About an hour away'), far: L('远一点的', 'Farther'), none: L('没写清楚在哪的', 'No location given') };
   return ['close', 'hour', 'far', 'none'].filter(k => G[k].length).map(k => ({ key: k, title: T[k], items: G[k] }));
 }
@@ -939,7 +946,13 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
   let rows = [], active = -1, lastLabel = input.value, composing = false;
   const say = t => { if (status) status.textContent = t; };
   const showErr = t => { if (!err) return; err.textContent = t; err.hidden = !t; };
-  const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-activedescendant', ''); active = -1; };
+  let closeT = 0;   // the list fades out (--dur-quick) instead of vanishing
+  const close = () => {
+    input.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-activedescendant', ''); active = -1;
+    if (list.hidden) return; const ms = durMs('--dur-quick');
+    if (!ms) { list.hidden = true; return; }
+    list.classList.add('pk-closing'); clearTimeout(closeT); closeT = setTimeout(() => { list.hidden = true; list.classList.remove('pk-closing'); }, ms);
+  };
   const highlight = i => {
     active = i; const opts = list.querySelectorAll('.pk-opt');
     opts.forEach((o, k) => o.setAttribute('aria-selected', String(k === i)));
@@ -967,6 +980,7 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
       say(rows.length ? L(`${rows.length} 个结果，上下键选择`, `${rows.length} results. Use the arrow keys.`) : '');
     }
     if (!html) { close(); return; }
+    clearTimeout(closeT); list.classList.remove('pk-closing');
     list.innerHTML = html; list.hidden = false; input.setAttribute('aria-expanded', 'true'); active = -1;
   };
   const load = () => { if (Places.isReady()) return; Places.ready().then(() => { if (document.activeElement === input) render(); }).catch(() => {}); };
@@ -1010,7 +1024,21 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
   return { load, close };
 }
 // M0 stubs, replaced in later steps (near chip, place picker fields)
-function drawNearChip(el){}
+// The place the find list is sorted by, as a chip; tapping it goes back to the landing box
+const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+function drawNearChip(el){
+  if (!el) return;
+  const near = new URLSearchParams(location.hash.split('?')[1] || '').get('near');
+  const paint = () => { const w = getWhere(), n = w && (w.kind === 'here' ? w.label || '' : w.kind === 'region' && lang === 'zh' && w.sub ? w.sub : w.label);
+    el.innerHTML = `<a class="near-chip" href="#/?edit=1">${PIN}<span>${w ? L(`${n} 附近`, `Near ${n}`) : L('选个地方，按远近排', 'Pick a place to sort by distance')}</span><span class="sr-only">${L('换个地方', 'Change place')}</span></a>`; };
+  paint();
+  // Opened straight from a link: load the places, then sort the list that is already on screen
+  if (!Places.isReady() && (near || getWhere())) Places.ready().then(() => {
+    if (!el.isConnected) return;
+    if (near) { const w = Places.fromQ(near); if (w) setWhere(w); }
+    paint(); if (Array.isArray(cache) && typeof renderFind === 'function') renderFind();
+  }).catch(() => {});
+}
 function placeField({ id, value = '', label = '', hint = '' } = {}){
   if (id === 'city') return `<div class="field"><label for="city">${L('交接城市和 zip code', 'Handoff city and zip code')}</label><input type="text" id="city" name="city" maxlength="60" placeholder="" value="${esc(value)}"></div>`;
   return `<div class="field"><label for="pfBase">${L('常驻地区/邮编（选填）', 'Home area / zip code (optional)')}</label><input type="text" id="pfBase" maxlength="60" value="${esc(value)}">`;

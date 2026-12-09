@@ -40,7 +40,7 @@ if (!m) {
   console.log('note  no §places block in index.html yet: search cases skipped');
 } else {
   const store = new Map();
-  const ctx = vm.createContext({ BUILD: 'test', console, L: (zh, en) => zh, localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) } });
+  const ctx = vm.createContext({ BUILD: 'test', console, L: (zh, en) => zh, isGuest: () => false, lang: 'zh', localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) } });
   vm.runInContext(m[0], ctx);
   const P = vm.runInContext('Places', ctx);
   P._parse(geo('places.txt'), geo('zip3.txt'), us48);
@@ -74,6 +74,7 @@ if (!m) {
   // fromQ(): #/find?near= values round-trip
   for (const q of ['seattle', '西雅图', '80202', '太浩湖']) { const h = first(q); const r = P.fromQ(h.q); ok(r && r.lat === h.lat && r.label === h.label, `fromQ("${h.q}") round-trips`); }
   ok(P.fromQ('@47.66,-122.30').lat === 47.66, 'fromQ(@lat,lng)');
+  ok(first('seattle-wa').label === 'Seattle' && first('lake-tahoe').kind === 'region', 'search() accepts #/find?near= values');
   // groupNear(): distance groups
   vm.runInContext(`setWhere(Places.fromQ('seattle-wa'))`, ctx);
   const groups = vm.runInContext(`groupNear([{id:1,city:'Bellevue 98004'},{id:2,city:'Denver 80202'},{id:3,city:'UW附近'},{id:4,city:'Tacoma'},{id:5,city:'Seattle'}], getWhere())`, ctx);
