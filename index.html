@@ -301,6 +301,7 @@ html .bkd-cal .cal .d.av.end{background:var(--orange);border-color:var(--orange)
 .td-q{margin:var(--sp-2) 0 0;padding:var(--sp-2) var(--sp-3);border-left:4px solid var(--gt);background:var(--soft);border-radius:0 var(--r-row) var(--r-row) 0;display:grid;gap:2px;font-size:var(--fs-8)}
 .td-checks{display:grid;gap:var(--sp-1)} .td-ck{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;background:var(--soft);border-radius:var(--r-row);font-size:var(--fs-10);cursor:pointer}
 .td-ck input{width:20px;height:20px;accent-color:var(--orange)} .td-ck.settle{animation:bim-settle-soft var(--dur-calm) var(--ease)}
+.td-picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-2)} .td-picks .badge{background:var(--gt);color:var(--gt-ink)}
 /* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -1637,7 +1638,7 @@ const realApi = {
 /* ================= 后端：预览模式（存在浏览器里）================= */
 const DEMO_PW = 'demo1234';
 const demoApi = (() => {
-  const KEY = 'snowpass_demo_v8', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
+  const KEY = 'snowpass_demo_v9', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
   const rid = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
   const now = () => new Date().toISOString();
   function seed(){
@@ -1647,9 +1648,9 @@ const demoApi = (() => {
     const L = (o, days) => ({ id:rid(), owner:'demo:someone', status:'active', created_by:'holder', created_at:now(), updated_at:now(),
       pass_product:'', city:'', price:null, currency:'USD', notes:'', wechat:'', instagram:'', xhs:'', ...o, days });
     return [
-      L({ gender:'f', pass_brand:'snowboard', city:'Denver 80202', nickname:'Lily', wechat:'lily_ski_demo', price:25, notes:'Burton 146，固定器 S 码。丹佛市区当面交接。' },
+      L({ gender:'f', pass_brand:'snowboard', city:'Denver 80202', nickname:'Lily', wechat:'lily_ski_demo', price:25, rules:['wax_ok','late_tell','damage_pay'], deposit:30, pickup_slot:'am', return_slot:'eve', notes:'Burton 146，固定器 S 码。丹佛市区当面交接。' },
         [A(0),A(1),A(2),A(5),A(6),A(7),A(12),A(13),A(14)]),
-      L({ gender:'m', vibe:'e', pass_brand:'ski', city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', price:30, price_weekend:40, notes:'170 全能板，带雪杖。UW 附近自取。押金 $5。', notes_weekend:'170 全能板，带雪杖。UW 附近自取。押金 $10。' },
+      L({ gender:'m', vibe:'e', pass_brand:'ski', city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', rules:['wax_needed','dry','no_lend'], deposit:50, return_city:'Bellevue 98004', pickup_slot:'pm', return_slot:'pm', price:30, price_weekend:40, notes:'170 全能板，带雪杖。UW 附近自取。押金 $5。', notes_weekend:'170 全能板，带雪杖。UW 附近自取。押金 $10。' },
         [A(0),A(2),A(3),A(4),A(8),A(9),A(15),A(16)]),
       L({ gender:'', vibe:'i', pass_brand:'goggles', city:'Bellevue 98004', nickname:'Momo', wechat:'momo_demo', price:8, notes:'Smith 柱面镜，很新。' },
         [A(0),A(1),A(3),A(4),A(10),A(11),A(20),A(21),A(22)]),
@@ -1717,7 +1718,7 @@ const demoApi = (() => {
       hit.forEach(x => Object.assign(x, { status:'pending', booked_by:u, booker_email:session.email, note:String(note || '').slice(0, 200), booked_at:now(), expires_at, request_id }));
       save(all); return wait({ request_id, expires_at }); },
     async myBookings(){ const u = me(); const out = [];
-      load().forEach(l => l.days.forEach(d => { if ((d.status === 'booked' || d.status === 'pending') && d.booked_by === u) out.push({ listing_id:l.id, day:d.day, status:d.status, note:d.note, expires_at:d.status === 'pending' ? d.expires_at || null : null, request_id:d.request_id || null, pass_brand:l.pass_brand, pass_product:l.pass_product, nickname:l.nickname, city:l.city, price:l.price, price_weekend:l.price_weekend, currency:l.currency, ...(d.status === 'booked' ? { wechat:l.wechat, instagram:l.instagram, xhs:l.xhs } : {}) }); }));
+      load().forEach(l => l.days.forEach(d => { if ((d.status === 'booked' || d.status === 'pending') && d.booked_by === u) out.push({ listing_id:l.id, day:d.day, status:d.status, note:d.note, expires_at:d.status === 'pending' ? d.expires_at || null : null, request_id:d.request_id || null, pass_brand:l.pass_brand, pass_product:l.pass_product, nickname:l.nickname, city:l.city, price:l.price, price_weekend:l.price_weekend, currency:l.currency, rules:l.rules || [], deposit:l.deposit ?? null, return_city:l.return_city || null, pickup_slot:l.pickup_slot || '', return_slot:l.return_slot || '', ...(d.status === 'booked' ? { wechat:l.wechat, instagram:l.instagram, xhs:l.xhs } : {}) }); }));
       return wait(out.sort((a,b) => a.day.localeCompare(b.day))); },
     async cancelBooking(id, day){ const u = me(); const all = load(); const l = all.find(x => x.id === id); const d = l && l.days.find(x => x.day === day && (x.status === 'booked' || x.status === 'pending'));
       if (!d || (d.booked_by !== u && l.owner !== u)) throw new Error('找不到这个预约');
@@ -1789,6 +1790,46 @@ if (!DEMO) ['create', 'update'].forEach(k => { const raw = api[k].bind(api);
       try { await supa.rpc('set_listing_size', { listing_id:id, size }); }
       catch (e) { if (!/PGRST202|Could not find the function/i.test(e.message)) toast(L('尺码没存上：', 'Size not saved: ') + emsg(e.message)); } }
     return r; }; });
+/* §trip details (puppy)：规则、押金、在别的地方还、几点取/还（migration 202612091300_trip_details.sql，选用）。没跑那个文件时：表单里没有这块，详情照旧 */
+let tripOn = DEMO ? true : null;
+async function checkTrip(){ if (tripOn !== null) return tripOn; try { const r = await fetch(`${SUPABASE_URL}/rest/v1/public_listings?select=rules&limit=1`, { headers: await supa.headers() }); tripOn = r.ok; } catch { tripOn = false; } return tripOn; }
+if (!DEMO) ['create', 'update'].forEach(k => { const raw = api[k].bind(api);
+  api[k] = async (...a) => { const data = a[k === 'create' ? 0 : 1], trip = data && data._trip; if (trip) delete data._trip;
+    const r = await raw(...a); const id = k === 'create' ? r : a[0];
+    if (trip && id) { try { await supa.rpc('set_listing_trip', { listing_id:id, rules:trip.rules, deposit:trip.deposit, return_city:trip.return_city, pickup_slot:trip.pickup_slot, return_slot:trip.return_slot }); }
+      catch (e) { if (!/PGRST202|Could not find the function/i.test(e.message)) toast(L('租借规则没存上：', 'Rules not saved: ') + emsg(e.message)); } }
+    return r; }; });
+const RULES = [['wax_ok', '还的时候不用打蜡', 'No need to wax it'], ['wax_needed', '还之前请打个蜡', 'Please wax it before returning'], ['dry', '用完擦干晾干再还', 'Dry it off before returning'],
+  ['late_tell', '晚还先说一声', "Tell me first if you'll be late"], ['late_day', '晚还一天按一天算', 'A late day counts as a day'], ['wear_ok', '正常划痕没关系', 'Normal scratches are fine'],
+  ['damage_pay', '弄坏了照价赔', 'Pay for real damage'], ['no_lend', '只能自己用，别转借', "Just you, don't lend it on"]];
+const RULE_PAIR = { wax_ok:'wax_needed', wax_needed:'wax_ok', late_tell:'late_day', late_day:'late_tell' };   // 互相矛盾的两条只能选一条
+const SLOTS = () => [['am', L('上午', 'Morning')], ['pm', L('下午', 'Afternoon')], ['eve', L('晚上', 'Evening')], ['', L('再约', 'Decide later')]];
+const ruleText = c => { const r = RULES.find(x => x[0] === c); return r ? L(r[1], r[2]) : ''; };
+const slotText = v => (SLOTS().find(x => x[0] === v) || [])[1] || '';
+function tripCardHTML(l){
+  const rules = new Set(l.rules || []), seg = (k, v) => `<div class="chips" data-slots="${k}">${SLOTS().map(([c, n]) => `<button type="button" class="pill ${v === c ? 'on' : ''}" data-v="${c}">${n}</button>`).join('')}</div>`;
+  return `<section class="sec" id="tripF" hidden><h3>${L('租借规则（选填）', 'Rental rules (optional)')}</h3>
+    <div class="chips" id="ruleChips">${RULES.map(([c]) => `<button type="button" class="pill ${rules.has(c) ? 'on' : ''}" data-rule="${c}">${ruleText(c)}</button>`).join('')}</div>
+    <div class="field mt-4"><label for="deposit">${L('押金（选填）', 'Deposit (optional)')}</label><input type="number" id="deposit" min="0" max="2000" step="1" inputmode="numeric" placeholder="${L('不要押金就空着', 'Leave empty for no deposit')}" value="${l.deposit ?? ''}"></div>
+    <label class="rowi sw mb-3"><span><b>${L('在别的地方还', 'Return somewhere else')}</b></span><input type="checkbox" id="retOther" ${l.return_city ? 'checked' : ''}><i></i></label>
+    <div id="retF" ${l.return_city ? '' : 'hidden'}>${placeField({ id:'retCity', value:l.return_city || '', label:L('还的地方', 'Return place') })}</div></div>
+    <div class="field"><label>${L('一般几点取', 'Usual pickup time')}</label>${seg('pickup', l.pickup_slot || '')}</div>
+    <div class="field mb-0"><label>${L('一般几点还', 'Usual return time')}</label>${seg('return', l.return_slot || '')}</div></section>`;
+}
+function bindTripCard(root){
+  const f = $('#tripF', root); if (!f) return;
+  checkTrip().then(on => { f.hidden = !on; });
+  f.querySelectorAll('[data-rule]').forEach(b => b.onclick = () => { const on = !b.classList.contains('on'); b.classList.toggle('on', on);
+    if (on && RULE_PAIR[b.dataset.rule]) f.querySelector(`[data-rule="${RULE_PAIR[b.dataset.rule]}"]`)?.classList.remove('on'); });
+  f.querySelectorAll('[data-slots]').forEach(g => g.querySelectorAll('[data-v]').forEach(b => b.onclick = () => g.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b))));
+  $('#retOther', f).onchange = e => { $('#retF', f).hidden = !e.target.checked; };
+}
+function tripFromForm(root){
+  const f = $('#tripF', root); if (!f || f.hidden) return null;
+  const dep = $('#deposit', f).value.trim(), slot = k => f.querySelector(`[data-slots="${k}"] .on`)?.dataset.v || '';
+  return { rules:[...f.querySelectorAll('[data-rule].on')].map(b => b.dataset.rule), deposit: dep === '' ? null : Math.max(0, Math.min(2000, Number(dep))),
+    return_city: $('#retOther', f).checked ? ($('#retCity', f).value || '').trim() || null : null, pickup_slot:slot('pickup'), return_slot:slot('return') };
+}
 const sizeBadge = l => l.size ? `<span class="badge gd sz">${esc(l.size)}</span>` : '';
 /* ===== end §size ===== */
 { const raw = api.myAlerts.bind(api); api.myAlerts = async () => ((await raw()) || []).filter(a => GEAR[a.pass_product]); }
@@ -2671,10 +2712,10 @@ function openTrip(r, side, card){
   const body = `<div class="td-top"><span class="st ${r.st}">${r.badge}</span>${r.sub ? `<span class="hint">${r.sub}</span>` : ''}${side === 'o' && r.d ? `<span class="hint">${L('来自 ', 'From ')}${esc(r.d.booker_email || '')}</span>` : ''}</div>
     ${step >= 0 ? `<ol class="td-prog" style-free>${steps.map((x, i) => `<li class="${i < step ? 'done' : i === step ? 'now' : ''}"><i></i><span>${x}</span></li>`).join('')}</ol>` : ''}
     ${sec(L('日期', 'Dates'), (seq ? `<p class="m-0 td-big">${n === 1 ? longDay(ds[0]) : L(`${longDay(ds[0])} 到 ${longDay(ds[n - 1])}，${n} 天`, `${longDay(ds[0])} to ${longDay(ds[n - 1])}, ${n} days`)}</p>` : `<div class="gc-days">${ds.map(d => dayChip(d)).join('')}</div>`)
-      + `<p class="hint mt-1 mb-0">${L('几点取、几点还，跟对方约好', 'Agree on pickup and return times together')}</p>`)}
-    ${sec(L('在哪取，在哪还', 'Pickup and return'), `<div class="td-map" id="tdMap"></div><div class="td-row"><span>${L('取', 'Pick up')}</span><span>${esc(l.city || L('问对方', 'Ask them'))}</span></div><div class="td-row"><span>${L('还', 'Return')}</span><span>${L('同一个地方', 'Same place')}</span></div>${resort ? `<div class="td-row"><span>${L('对方去', 'Riding at')}</span><span>${esc(resort)}</span></div>` : ''}<p class="hint mt-1 mb-0">${L('大概在这一带，具体在哪问对方', 'Roughly this area; ask them for the exact spot')}</p>`)}
-    ${sec(L('价格', 'Price'), priceRows(l, ds) + `<p class="hint mt-2 mb-0">${L('钱当面或者私下给，网站不经手', 'Pay in person or privately; the site never handles money')}</p>`)}
-    ${sec(L('规则', 'Rules'), `<ul class="td-rules">${SITE_RULES().map(x => `<li>${x}</li>`).join('')}</ul>${l.notes ? `<blockquote class="td-q"><b>${L('物主写的', 'From the owner')}</b><span>${esc(l.notes)}</span></blockquote>` : ''}${side === 'o' && r.listing_id ? `<a class="linkbtn" href="#/edit/${esc(r.listing_id)}">${L('改', 'Edit')}</a>` : ''}`)}
+      + `<p class="hint mt-1 mb-0">${l.pickup_slot || l.return_slot ? L(`一般${slotText(l.pickup_slot) || '再约'}取，${slotText(l.return_slot) || '再约'}还`, `Usually picked up: ${slotText(l.pickup_slot) || 'decide later'}; returned: ${slotText(l.return_slot) || 'decide later'}`) : L('几点取、几点还，跟对方约好', 'Agree on pickup and return times together')}</p>`)}
+    ${sec(L('在哪取，在哪还', 'Pickup and return'), `<div class="td-map" id="tdMap"></div><div class="td-row"><span>${L('取', 'Pick up')}</span><span>${esc(l.city || L('问对方', 'Ask them'))}</span></div><div class="td-row"><span>${L('还', 'Return')}</span><span>${l.return_city ? esc(l.return_city) : L('同一个地方', 'Same place')}</span></div>${resort ? `<div class="td-row"><span>${L('对方去', 'Riding at')}</span><span>${esc(resort)}</span></div>` : ''}<p class="hint mt-1 mb-0">${L('大概在这一带，具体在哪问对方', 'Roughly this area; ask them for the exact spot')}</p>`)}
+    ${sec(L('价格', 'Price'), priceRows(l, ds) + (l.deposit != null && l.deposit !== '' ? `<div class="td-row mt-2"><span>${L('押金', 'Deposit')}</span><span>${L(`<span class="mono">${money(l, l.deposit)}</span>，还了退`, `<span class="mono">${money(l, l.deposit)}</span>, back when returned`)}</span></div>` : '') + `<p class="hint mt-2 mb-0">${L('钱当面或者私下给，网站不经手', 'Pay in person or privately; the site never handles money')}</p>`)}
+    ${sec(L('规则', 'Rules'), `<ul class="td-rules">${SITE_RULES().map(x => `<li>${x}</li>`).join('')}</ul>${(l.rules || []).length ? `<div class="td-picks">${l.rules.map(c => `<span class="badge">${esc(ruleText(c))}</span>`).join('')}</div>` : ''}${l.notes ? `<blockquote class="td-q"><b>${L('物主写的', 'From the owner')}</b><span>${esc(l.notes)}</span></blockquote>` : ''}${side === 'o' && r.listing_id ? `<a class="linkbtn" href="#/edit/${esc(r.listing_id)}">${L('改', 'Edit')}</a>` : ''}`)}
     ${sec(L('联系', 'Contact'), side === 'r' ? (r.st === 'booked' || r.st === 'past' ? `<div class="rq-ct">${contacts().filter(([k]) => l[k]).map(([k, nm]) => `<button type="button" class="rq-c" data-copy="${esc(l[k])}"><span class="hint">${nm}</span><span class="mono">${esc(l[k])}</span></button>`).join('') || `<p class="hint m-0">${L('对方没留联系方式', 'No contact given')}</p>`}</div>` : `<p class="hint m-0">${L('对方同意后能看到联系方式', 'You see their contact once they accept')}</p>`)
       : `<p class="m-0">${esc((r.d && r.d.booker_email) || '')}</p>${r.d && r.d.note ? `<p class="hint mt-1 mb-0">${esc(r.d.note)}</p>` : ''}`)}
     ${r.gone ? '' : sec(L('交接清单', 'Handoff checklist'), `<div class="td-checks">${checks.map((x, i) => `<label class="td-ck"><input type="checkbox" data-ck="${i}" ${hand.includes(i) ? 'checked' : ''}><span>${x}</span></label>`).join('')}</div><p class="hint mt-1 mb-0">${L('只存在这台手机上', 'Saved on this phone only')}</p>`)}
@@ -3186,6 +3227,7 @@ function formHTML(l, mode){
         <div class="mb-0 field"><textarea id="notes" name="notes" maxlength="500" placeholder="${L('尺码、长度、品牌、新旧，怎么交接、押金…', 'Size, length, brand, condition, handoff, deposit…')}">${esc(l.notes)}</textarea></div>
       </details>
     </section>
+    ${mode.startsWith('admin') ? '' : tripCardHTML(l)}
     <section class="sec"><h3>${L('什么时候能借', 'When it can be borrowed')}</h3>
       <div class="mb-2 hint">${L('点一下日期 = <b class="c-acc">可租</b>，再点一下 = 不出租。', 'Tap a date to mark it <b class="c-acc">open</b>. Tap again to close it.')}</div>
       <div id="editCal"></div>
@@ -3217,6 +3259,7 @@ function calendarHTML(month){
 
 function bindForm(root, l, mode, onSubmit){
   if (!mode.startsWith('admin')) checkSize().then(on => { const f = $('#sizeF', root); if (f) f.hidden = !on; });   // §size
+  bindTripCard(root);   // §trip details
   const isNew = mode === 'new' || mode === 'admin-new';
   const st = {
     brand: GEAR[l?.pass_brand] ? l.pass_brand : 'snowboard', gender: l?.gender || '', vibe: l?.vibe || '',
@@ -3260,6 +3303,7 @@ function bindForm(root, l, mode, onSubmit){
       city:f.city.value.trim(), nickname:f.nickname.value.trim(), wechat:f.wechat.value.trim(), instagram:f.instagram.value.trim(), xhs:f.xhs.value.trim(),
       price:f.price.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
     const szF = $('#sizeF', root); if (szF && !szF.hidden) data.size = $('#sizeIn', root).value.trim();   // §size
+    const trip = tripFromForm(root); if (trip) { if (DEMO) Object.assign(data, trip); else data._trip = trip; }   // §trip details
     const t = todayStr();
     const days = [...st.days.values()].filter(d => d.day >= t).map(d => ({ day:d.day, status:'available', renter:'', price:null, deposit:false, deposit_amount:null, deposit_back:false, note:'' }));
     const fail = m => { err.textContent = emsg(m); err.scrollIntoView({ behavior:'smooth', block:'center' }); };
