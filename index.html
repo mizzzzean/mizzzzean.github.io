@@ -735,6 +735,10 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 .wc-sf{position:absolute;z-index:2;top:2px;left:50%;width:9px;height:9px;margin-left:-4.5px;fill:none;stroke:var(--accent-text);stroke-width:2.4}
 .wc-d.s .wc-sf,.wc-d.one .wc-sf,.wc-d.e .wc-sf{stroke:var(--orange-ink)}
 .wc-d.today.popped .wc-sf{animation:bim-pop var(--dur-slow) var(--ease-back) both}
+.wc-lab{display:block;margin-top:2px;font:600 9px/1 var(--mono);color:var(--muted)}
+.wc-d.s .wc-lab,.wc-d.e .wc-lab,.wc-d.one .wc-lab{color:var(--orange-ink)}
+.wc-n:has(.wc-lab){align-content:center;gap:0}
+.wc-d:has(.wc-lab) .wc-dot{bottom:auto;top:4px;left:auto;right:6px;margin:0}
 .wc-dot{position:absolute;z-index:2;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--gt-ink,var(--accent-text))}
 .wc-d.ring .wc-n{animation:bim-ring var(--dur-slow) var(--ease) both;outline:2px solid var(--danger);outline-offset:-2px}
 .wc-d:focus-visible{outline:none}.wc-d:focus-visible .wc-n{outline:2px solid var(--focus);outline-offset:1px}
@@ -1411,7 +1415,7 @@ function findHref(where, when){
   return h;
 }
 // WhenCal: one calendar for the search card, the dates sheet and booking. Tap a start, tap an end.
-// opts: {from, to, open: Set|null (null = every future day), counts: Map|null, dot: 'count'|'open', onChange(w), onEsc()}
+// opts: {from, to, open: Set|null (null = every future day), counts: Map|null, dot: 'count'|'open', label(day) → short text under the date (e.g. a price) | '', onChange(w), onEsc()}
 const SNOWF = '<svg class="wc-sf" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg>';
 const WhenCal = {
   mount(el, opts = {}){
@@ -1437,8 +1441,8 @@ const WhenCal = {
       el.querySelector('[data-nav="1"]').disabled = month.y * 12 + month.m >= mx.y * 12 + mx.m;
       let h = ''; for (let i = 0; i < (first.getDay() + 6) % 7; i++) h += '<span class="wc-e"></span>';
       for (let d = 1; d <= n; d++) { const s = ymd(new Date(month.y, month.m, d)), dow = new Date(month.y, month.m, d).getDay();
-        const c = counts && counts.get(s), dot = opts.dot === 'open' ? isOpen(s) : c > 0;
-        h += `<button type="button" class="wc-d${dow === 0 || dow === 6 ? ' we' : ''}${s === today ? ' today' : ''}" data-day="${s}" tabindex="-1" ${isOpen(s) ? '' : 'aria-disabled="true"'}>${s === today ? SNOWF : ''}<span class="wc-n">${d}</span>${dot ? '<i class="wc-dot"></i>' : ''}</button>`; }
+        const c = counts && counts.get(s), dot = opts.dot === 'open' ? isOpen(s) : c > 0, lab = opts.label && isOpen(s) ? opts.label(s) : '';
+        h += `<button type="button" class="wc-d${dow === 0 || dow === 6 ? ' we' : ''}${s === today ? ' today' : ''}" data-day="${s}" tabindex="-1" ${isOpen(s) ? '' : 'aria-disabled="true"'}>${s === today ? SNOWF : ''}<span class="wc-n">${d}${lab ? `<small class="wc-lab">${esc(lab)}</small>` : ''}</span>${dot ? '<i class="wc-dot"></i>' : ''}</button>`; }
       grid.innerHTML = h; grid.classList.remove('wc-next', 'wc-prev'); if (slide) { void grid.offsetWidth; grid.classList.add(slide); }
       paint(false);
     }
