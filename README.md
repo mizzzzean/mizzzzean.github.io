@@ -209,6 +209,17 @@ Each step says who does it, where, what, how to check it, what happens without i
 - **If skipped:** 账号和旧密码都能进后台。/ Both your account and the old password keep working.
 - **Undo:** 把 `202612091000_admin_gate_account.sql` 里 `_check_admin` 那一段再跑一次，密码就又能用了。/ Run the `_check_admin` part of `202612091000_admin_gate_account.sql` again and the password works again.
 
+### S11 · 没登录也能按远近看（可选）/ Rough area for visitors who aren't signed in (optional)
+- **Who:** Claude can prepare, TA runs
+- **Depends on:** S8
+- **Where:** Supabase → SQL Editor
+- **Do:** 打开 `supabase/migrations/202612091100_guest_area.sql`，整个文件复制进去，点 Run。只给游客看的列表视图 `guest_listings` 加一列 `area`：城市里写的邮编的前三位（`Denver 80202` → `802`），没有邮编就是空的。城市、完整邮编、名字、价格、日期和联系方式游客还是看不到。
+  Paste the whole of `supabase/migrations/202612091100_guest_area.sql` and click Run. It adds one column, `area`, to the guest view `guest_listings`: the first 3 digits of a ZIP written in the listing's city (`Denver 80202` → `802`), empty when there is none. Guests still can't see the city, the full ZIP, names, prices, dates or contacts.
+- **Check:** `select count(*) from information_schema.columns where table_name='guest_listings' and column_name='area';` → `1`。然后退出登录，在首页搜一个城市：列表按「就在附近 / 一小时左右 / 远一点的」分好组，不显示具体英里数。/ Then sign out and search a city on the landing page: the list is grouped (close by / about an hour / farther), with no mile numbers.
+- **If skipped:** 游客照样能搜、能看到雷达动画，但雷达上没有点，列表不分远近；登录的人照常按远近排。/ Guests can still search and see the radar, but with no dots and an ungrouped list; signed-in people get distance groups as usual.
+- **Undo:** 用一个新的迁移往前修：把 `202612091020_booking_holds.sql` 里 `guest_listings` 那一段再跑一次（会去掉 `area`）。/ Fix forward: run the `guest_listings` part of `202612091020_booking_holds.sql` again (it drops `area`).
+- 隐私政策那句话（游客能看到大概区域）等你确认了措辞再改，现在页面上的隐私政策不变。/ The privacy page sentence about the rough area changes only once you've approved its wording; until then the privacy page stays as it is.
+
 **把下面这段贴给 Claude / Paste this to Claude:**
 
 ```text
@@ -270,7 +281,7 @@ This uses the **real** database. Only look around; don't book, list or sign up.
 **DEMO mode** (no database, data kept in your browser): when `SUPABASE_URL` is empty the page runs on a built-in demo backend with sample listings. The admin password in DEMO mode is `demo1234`.
 
 ```sh
-mkdir -p /tmp/bim-demo && cp -r og.png version.txt next /tmp/bim-demo/
+mkdir -p /tmp/bim-demo && cp -r og.png version.txt next geo /tmp/bim-demo/
 sed "s|^const SUPABASE_URL = '.*';|const SUPABASE_URL = '';|" index.html > /tmp/bim-demo/index.html
 cd /tmp/bim-demo && python3 -m http.server 8001   # http://localhost:8001
 ```
