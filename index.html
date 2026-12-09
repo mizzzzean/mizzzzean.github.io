@@ -391,7 +391,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261208175717';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261209000512';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -522,6 +522,7 @@ const realApi = {
   deleteAlert: alert_id => supa.rpc('delete_alert', { alert_id }),
   report: (listing_id, reason) => supa.rpc('report_listing', { listing_id, reason }),
   adminReports: pw => supa.rpc('admin_reports', { pw }, true),
+  adminUsers: pw => supa.rpc('admin_users', { pw }, true),
   adminCloseReport: (pw, report_id) => supa.rpc('admin_close_report', { pw, report_id }, true),
   saveProfile: (name, avatar, ride, base) => supa.rpc('save_profile', { name, avatar, ride, base }),
   myKey: () => supa.rpc('my_api_key', {}),
@@ -601,6 +602,7 @@ const demoApi = (() => {
     async deleteAlert(id){ const u = me(); store.set(AKEY, (store.get(AKEY) || []).filter(a => !(a.id === id && a.user === u))); return wait(null); },
     async report(id, reason){ me(); const l = load().find(x => x.id === id); if (!l) throw new Error('找不到这张卡');
       const all = store.get(RKEY) || []; all.push({ id:rid(), listing_id:id, pass_product:l.pass_product, nickname:l.nickname, reason:String(reason).slice(0, 300), reporter_email:session.email, created_at:now() }); store.set(RKEY, all); return wait(null); },
+    async adminUsers(pw){ chkPw(pw); return wait([{ email:'a@b.co', name:'阿杰', created_at:'2026-12-08T10:00:00Z', last_sign_in_at:'2026-12-08T12:00:00Z', google:false, passes:1, bookings:2 }, { email:'lily@example.com', name:'', created_at:'2026-12-07T10:00:00Z', last_sign_in_at:null, google:true, passes:0, bookings:0 }]); },
     async adminReports(pw){ chkPw(pw); return wait((store.get(RKEY) || []).slice().reverse()); },
     async adminCloseReport(pw, id){ chkPw(pw); store.set(RKEY, (store.get(RKEY) || []).filter(r => r.id !== id)); return wait(null); },
     async listGuest(){ const t = todayStr(); return wait(load().filter(l => l.status === 'active' && l.days.some(x => x.status === 'available' && x.day >= t)).map(pub).map(({ wechat, instagram, xhs, price, price_weekend, currency, notes, available_days, nickname, city, ...rest }) => rest).sort((a,b) => b.updated_at.localeCompare(a.updated_at))); },
@@ -1285,6 +1287,9 @@ async function viewAdmin(sub){
         <div class="mine-stats"><span>${L('可租', 'Open days')} <b>${(l.days || []).filter(d => d.status === 'available' && d.day >= t).length}</b>${L(' 天', '')}</span></div></a>`).join('') || `<div class="empty">${L('还没有雪卡', 'No passes yet')}</div>`}`;
   bindTop();
   $('#logoutAdmin').onclick = () => { store.sset('snowpass_admin', null); location.hash = '#/'; };
+  let us = null; try { us = await api.adminUsers(pw); } catch {}
+  if (us) { const dt = v => v ? new Date(v).toLocaleDateString(lang === 'en' ? 'en-US' : 'zh-CN', { month:'numeric', day:'numeric' }) : '';
+    app.insertAdjacentHTML('beforeend', `<section class="sec"><h3>${L('注册用户', 'Registered users')} · ${us.length}</h3>${us.map(u => `<div class="bkrow"><div class="mid"><b>${esc(u.name || L('（没填名字）', '(no name)'))}</b><small style="word-break:break-all">${esc(u.email || '')}${u.google ? ' · Google' : ''}</small><small>${L('注册 ', 'Joined ')}${dt(u.created_at)}${u.last_sign_in_at ? L(' · 最近登录 ', ' · Last sign-in ') + dt(u.last_sign_in_at) : ''} · ${L(`雪卡 ${u.passes} 张 · 预约 ${u.bookings} 天`, `${u.passes} passes · ${u.bookings} booked days`)}</small></div></div>`).join('') || `<p class="hint">${L('还没有人注册', 'Nobody yet')}</p>`}</section>`); }
   let reps = []; try { reps = await api.adminReports(pw); } catch {}
   if (reps.length) { app.insertAdjacentHTML('beforeend', `<section class="sec"><h3>${L('举报', 'Reports')} · ${reps.length}</h3>${reps.map(r => `<div class="bkrow"><div class="mid"><b>${esc(r.pass_product || '')} · ${esc(r.nickname || '')}</b><small>${esc(r.reason)}</small><small>${esc(r.reporter_email || '')} · ${esc(String(r.created_at).slice(0, 10))}</small></div><button class="btn sm" data-rep="${esc(r.id)}">${L('处理完了', 'Done')}</button></div>`).join('')}</section>`);
     app.querySelectorAll('[data-rep]').forEach(b => b.onclick = async () => { try { await api.adminCloseReport(pw, b.dataset.rep); viewAdmin(''); } catch (ex) { toast(emsg(ex.message)); } }); }
