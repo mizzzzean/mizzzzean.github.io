@@ -100,6 +100,7 @@ a{color:inherit}
 body{transition:background-color var(--dur-mid) var(--ease),color var(--dur-mid) var(--ease)}
 .app{max-width:460px;margin:0 auto;min-height:100vh;padding:0 max(16px, env(safe-area-inset-right, 0px)) 110px max(16px, env(safe-area-inset-left, 0px))}
 .app.nobar{padding-bottom:40px}
+.app:not(.nobar){padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 /* ===== §2 Top band ===== */
 /* 顶部深色带 */
 .band{background:var(--band);color:var(--band-ink);margin:0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px));margin-top:calc(-1 * env(safe-area-inset-top, 0px))}
@@ -224,15 +225,6 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 /* ===== end §v2 callouts ===== */
 .band .demo{margin-top:12px}
 /* 底部 */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:0 max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px))}
-.tabbar .in{max-width:460px;margin:0 auto;display:grid;grid-template-columns:1fr 84px 1fr;align-items:end;height:62px}
-.tabbar a{text-decoration:none;text-align:center;font-weight:800;font-size:var(--fs-10);color:var(--muted);padding:0 0 12px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.tabbar a.on{color:var(--ink)}
-.tabbar a.on::before{content:"";width:22px;height:3px;background:var(--orange);border-radius:var(--r-1);margin-bottom:6px}
-.tabbar a:not(.on)::before{content:"";width:22px;height:3px;margin-bottom:6px}
-.tabbar .plus{align-self:center;justify-self:center;width:58px;height:58px;margin-top:-26px;border-radius:var(--r-round);background:var(--orange);color:var(--orange-ink);font-size:var(--fs-22);font-weight:400;line-height:1;padding:0;justify-content:center;box-shadow:var(--shadow-accent)}
-.tabbar .plus::before{display:none}
-.tabbar .plus span{font-size:var(--fs-2);font-weight:800;margin-top:-2px}
 /* ===== §5 Sign-in box and forms ===== */
 /* 登录 */
 .hero{padding:22px 0 8px;position:relative;overflow:hidden}
@@ -474,7 +466,6 @@ a.go{display:block;text-align:center;text-decoration:none}
 .dt.gone{opacity:.3;cursor:default}
 /* ===== §11 Publish button and privacy page ===== */
 /* 发布按钮 */
-.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:20;width:58px;height:58px;border-radius:var(--r-round);background:var(--orange);color:var(--orange-ink);font-size:var(--fs-22);line-height:1;text-decoration:none;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-accent)}
 select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237D8A84' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
 .rp{float:right;font-weight:600;font-size:var(--fs-6);color:var(--faint);text-decoration:none}
 .al-form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
@@ -580,6 +571,28 @@ html:has(dialog[open]){overflow:hidden}
 @keyframes bim-dlg-in{from{opacity:0;transform:translateY(12px) scale(.98)}} @keyframes bim-dlg-out{to{opacity:0;transform:translateY(8px) scale(.98)}}
 @keyframes bim-sheet-in{from{transform:translateY(100%)}} @keyframes bim-sheet-out{to{transform:translateY(100%)}}
 /* ===== end §dialog ===== */
+/* ===== §dock (puppy) ===== 浮动的三格导航 + 单独的 ＋；指示块靠 --i 滑动，不用量尺寸 */
+.dock{position:fixed;z-index:30;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),480px);display:flex;align-items:center;gap:8px;animation:bim-dock-in var(--dur-calm) var(--ease) both}
+.tb{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);height:64px;padding:6px;border-radius:var(--r-10);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-3)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tb{background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}}
+.tb-ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:var(--r-7);background:var(--orange-soft);box-shadow:inset 0 0 0 1px var(--orange-tint);transform:translateX(calc(var(--i,0)*100%));transition:transform var(--dur-mid) var(--ease)}
+.tb a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:var(--r-7);text-decoration:none;color:var(--muted);font:var(--fw-ui) var(--fs-6)/1.2 var(--display);transition:color var(--dur-fast) var(--ease)}
+.tb a svg,.tb a img{width:22px;height:22px} .tb a svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round} .tb a img{border-radius:50%;object-fit:cover}
+.tb a[aria-current=page]{color:var(--accent-text)}
+.tb a[aria-current=page] :is(svg,img){animation:bim-settle var(--dur-calm) ease-out}
+.tb a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.tb a:not([aria-current]):hover{color:var(--ink);background:var(--soft)}}
+.tb .dot{position:absolute;top:8px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 2px var(--card)}
+.tb .dot.settle{animation:bim-settle var(--dur-calm) ease-out}
+.dock .fab{flex:none;width:56px;height:56px;border-radius:50%;background:var(--orange);color:var(--orange-ink);box-shadow:var(--shadow-accent);display:grid;place-items:center;transition:transform var(--dur-fast) var(--ease)} .dock .fab:active{transform:scale(.94)}
+.dock .fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+@media (min-width:760px){.dock{bottom:24px}}
+@keyframes bim-dock-in{from{opacity:0;transform:translate(-50%,16px)}}
+/* 换页的动画：往右的 tab 从右边滑进来，往左从左边，其他页面轻轻浮上来 */
+:root[data-nav=fwd] #app > :not(.band){animation:bim-from-right var(--dur-calm) var(--ease) both}
+:root[data-nav=back] #app > :not(.band){animation:bim-from-left var(--dur-calm) var(--ease) both}
+:root[data-nav=rise] #app > :not(.band){animation:bim-rise var(--dur-brisk) var(--ease) both}
+/* ===== end §dock ===== */
 </style>
 </head>
 <body>
@@ -915,7 +928,7 @@ const api = DEMO ? demoApi : realApi;
 // 头像右上角的小红点：自己的雪具里有人申请预约、还没点同意
 let pendN = 0, pendAt = 0;
 const setDot = mine => { const t = todayStr(); pendN = (mine || []).reduce((a, l) => a + (l.days || []).filter(d => d.status === 'pending' && d.day >= t).length, 0); pendAt = Date.now();
-  document.querySelectorAll('#meDot').forEach(e => e.hidden = !pendN); };
+  document.querySelectorAll('#meDot,.tb .dot').forEach(e => e.hidden = !pendN); };
 // 只显示雪具，不显示旧雪卡。数据库跑了 202612091010_retire_pass_items 以后，服务器本来就不返回雪卡，这几行什么也不做；
 // 在她的数据库跑这个迁移之前留着当保险，跑完以后也可以留着。/ Gear-only filter: a no-op once the pass migration has run.
 { const raw = api.myListings.bind(api); api.myListings = async () => { const r = ((await raw()) || []).filter(isGear); setDot(r); return r; }; }
@@ -977,7 +990,7 @@ const BIMMusic = { init(){}, toggle(){}, isOn: () => { try { return localStorage
 /* ===== end §music ===== */
 const musicBtn = () => `<button class="me th" data-music-btn aria-pressed="${BIMMusic.isOn()}" aria-label="${L('背景音乐', 'Background music')}" title="${L('背景音乐', 'Background music')}">🎵</button>`;
 const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
-const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session ? `<span class="me-w"><a class="me av" id="meBtn" href="#/me" aria-label="${L('我的资料', 'My profile')}">${avatarHTML()}</a><i class="me-dot" id="meDot" ${pendN ? '' : 'hidden'}></i></span>` : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
+const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session ? '' : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
 const band = inner => `<header class="band">${topHTML()}${inner || ''}</header>`;
 const RIDGE = `<svg class="ridge" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 L46 30 L70 38 L118 8 L150 26 L176 18 L214 44 L250 22 L282 32 L318 4 L352 28 L376 20 L400 34" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M118 8 L106 14 L118 13 L128 17 Z M318 4 L306 11 L318 10 L329 13 Z" fill="currentColor"/></svg>`;
 function bindTop(){
@@ -986,14 +999,37 @@ function bindTop(){
   document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => setTheme(document.documentElement.dataset.theme !== 'frost'));   // §frost theme
   document.querySelectorAll('[data-music-btn]').forEach(b => b.onclick = () => BIMMusic.toggle());   // §music
 }
-function setBar(which){
-  $('#app').classList.toggle('nobar', !which);
-  $('#barSlot').innerHTML = which ? `<a class="fab" href="#/new" aria-label="${L('发布雪具', 'Post gear')}">＋</a>` : '';
-}
-/* ===== §dock (puppy) ===== M0 占位：setDock(0|1|2|null) 现在还是原来的 ＋ 按钮；B3 换成浮动的三格 dock */
+/* ===== §dock (puppy) ===== 浮动三格导航：找雪具 / 我的租赁 / 我的，加一个单独的 ＋。只画一次，换页只改 --i 和 aria-current，指示块才能滑 */
 const routePath = () => location.hash.replace(/^#\/?/, '').split('?')[0];
 function currentDockIndex(){ const h = routePath(); return h === '' || h === 'find' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'me' ? 2 : null; }
-function setDock(i){ setBar(i == null ? null : ['find', 'rentals', 'me'][i]); }
+const DOCK_ICON = {
+  find: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
+  rent: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
+  me: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+};
+let dockKey = '';
+function setDock(i){
+  const slot = $('#barSlot'), app = $('#app'); if (!slot) return;
+  app.classList.toggle('nobar', i == null);
+  if (i == null) { slot.hidden = true; return; }
+  const key = [lang, session?.uid || '', profile.avatar || ''].join('|');
+  if (key !== dockKey || !$('.dock', slot)) {
+    dockKey = key;
+    const tab = h => session ? h : '#/signin?next=' + encodeURIComponent(h);
+    slot.innerHTML = `<nav class="dock" aria-label="${L('主要页面', 'Main pages')}"><div class="tb"><span class="tb-ind" aria-hidden="true"></span>
+      <a href="#/find">${DOCK_ICON.find}<span>${L('找雪具', 'Find gear')}</span></a>
+      <a href="${tab('#/rentals')}">${DOCK_ICON.rent}<span>${L('我的租赁', 'My rentals')}</span><i class="dot" ${pendN ? '' : 'hidden'}></i></a>
+      <a href="${tab('#/me')}">${profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : DOCK_ICON.me}<span>${L('我的', 'Me')}</span></a></div>
+      <a class="fab" href="#/new" aria-label="${L('发布雪具', 'Post gear')}">${DOCK_ICON.plus}</a></nav>`;
+  }
+  slot.hidden = false;
+  const tb = $('.tb', slot); tb.style.setProperty('--i', i);
+  tb.querySelectorAll(':scope > a').forEach((a, k) => k === i ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+}
+function setBar(which){ setDock(which ? currentDockIndex() ?? 0 : null); }   // 旧名字，留给还没改的地方
+// 换页动画只放一次：第一个子元素动画结束就清掉，之后同一页里重画不会再滑
+document.addEventListener('animationend', e => { if (e.target.parentElement && e.target.parentElement.id === 'app') delete document.documentElement.dataset.nav; });
 /* ===== end §dock ===== */
 const gearName = k => GEAR[k] ? L(...GEAR[k]) : '';
 const isGear = l => !!GEAR[l.pass_brand];
@@ -1090,7 +1126,7 @@ const SITE_COPY = {
 /* ===== end §site copy ===== */
 const GICON = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
 function viewSignIn(){
-  setBar(null);
+  setDock(null);
   document.body.classList.add('signin');
   let email = store.sget('snowpass_email') || '';
   const app = $('#app');
@@ -1138,7 +1174,7 @@ let cache = null;
 
 async function viewFind(params = new URLSearchParams()){
   const near = params.get('near'); if (near) { const w = Places.search(near, { limit:1 })[0]; if (w) setWhere(w); }
-  setBar('find');
+  setDock(0);
   const app = $('#app');
   app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1>` + (isGuest() ? `<button type="button" class="back" id="guestBack" style="cursor:pointer;font-family:inherit;margin-bottom:14px">‹ ${L('返回', 'Back')}</button>` : `<div class="wk"><button id="wkPrev" aria-label="${L('上一周', 'Previous week')}">‹</button><b id="wkl"></b><button id="wkNext" aria-label="${L('下一周', 'Next week')}">›</button></div><div class="dates week" id="strip" aria-label="${L('按日期查看', 'Browse by date')}"></div>`))
     + `${demoNote()}${isGuest() ? `<div class="demo" style="border-style:solid">${L('游客模式：', 'Guest mode: ')}<button class="linkbtn" id="guestLogin">${L('登录', 'Sign in')}</button>${L('后可以看日期和价格，还能直接预约。', ' to see dates and prices, and to book.')}</div>` : ''}<div class="tabs" id="tabs"></div><div class="gtabs" id="gtabs"></div><div class="gtabs stabs" id="stabs" hidden></div>
@@ -1343,7 +1379,7 @@ function openSheet(title, sub, inner){
 const optHTML = (attr, val, label, on) => `<button type="button" class="opt ${on ? 'on' : ''}" ${attr}="${val}"><span>${label}</span><i></i></button>`;
 
 async function viewMe(){
-  setBar('me');
+  setDock(currentDockIndex() ?? 2);
   const app = $('#app');
   const rec = { out:0, in:0, has:false };
   app.innerHTML = band(`<div class="me-head"><a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('我', 'Me')}</h1></div>`) + `${demoNote()}
@@ -1550,7 +1586,7 @@ const POLICY = () => L([
   ['Changes and contact', [`When this page changes, we update it and the date above. Questions go to ${CONTACT_EMAIL}.`]],
 ]);
 function viewPrivacy(){
-  setBar(null);
+  setDock(null);
   $('#app').innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</h1><p class="sub">${L('最后更新：2026 年 12 月 8 日', 'Last updated December 8, 2026')}</p>`)
     + `<div class="policy">${POLICY().map(([h, ps]) => `${h ? `<h2>${h}</h2>` : ''}${ps.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}<p class="copy" style="margin-top:22px">${COPY()}</p></div>`;
   bindTop();
@@ -1670,7 +1706,7 @@ function bindForm(root, l, mode, onSubmit){
 
 const T_SURE_DEL = () => L('再点一次确认删除', 'Tap again to delete');
 function viewNew(){
-  setBar(null);
+  setDock(null);
   const app = $('#app');
   app.innerHTML = band(`<a class="back" href="#/me">‹ ${L('我的资料', 'My profile')}</a><h1>${L('发布雪具', 'Post gear')}</h1><p class="sub">${L('选物品、留联系方式、点可租的日期。', 'Pick the item, leave a contact, tap the open dates.')}</p>`) + formHTML(null, 'new');
   bindTop();
@@ -1730,7 +1766,7 @@ function bindRequests(sh, id){
 /* ===== §14 Admin ===== */
 /* ================= 管理员 ================= */
 async function viewAdmin(sub){
-  setBar(null);
+  setDock(null);
   const app = $('#app');
   // §security (puppy): 登录的账号在 admins 表里，就不用密码直接进（pw 传空）；数据库还没有 is_admin 时照旧用密码
   const byAccount = !store.sget('snowpass_admin') && !!session && await checkAdmin() === 'yes';
