@@ -560,6 +560,26 @@ footer.legal a{font-weight:700}
 .rise{animation:bim-rise var(--dur-brisk) var(--ease) both}
 .rise:nth-child(2){animation-delay:40ms}.rise:nth-child(3){animation-delay:80ms}.rise:nth-child(4){animation-delay:120ms}
 /* ===== end §v2 seg + rise ===== */
+/* ===== §dialog (puppy) ===== 抄 Elsewhere 对话框；手机上是从下面滑上来的底板 */
+dialog.dlg{padding:0;border:1px solid var(--line);border-radius:var(--r-sheet);background:var(--bg);color:var(--ink);width:min(100% - 32px,540px);max-width:none;max-height:min(88dvh,760px);box-shadow:var(--shadow-sheet);overflow:hidden}
+dialog.dlg.wide{width:min(100% - 32px,620px)}
+dialog.dlg[open]{display:flex;flex-direction:column;animation:bim-dlg-in var(--dur-mid) var(--ease) both}
+dialog.dlg::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+dialog.dlg[open]::backdrop{animation:bim-fade var(--dur-mid) var(--ease) both}
+dialog.dlg.closing{animation:bim-dlg-out var(--dur-quick) ease-in both} dialog.dlg.closing::backdrop{animation:bim-fade var(--dur-quick) ease-in reverse both}
+.dlg-head{display:flex;gap:12px;align-items:flex-start;padding:20px 20px 12px;border-bottom:1px solid var(--line)}
+.dlg-head h2{margin:0;font:var(--fw-title) var(--fs-17)/1.3 var(--display);outline:none}
+.dlg-x{flex:none;width:44px;height:44px;margin:-10px -12px -6px 0;border:0;border-radius:var(--r-ctl);background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background-color var(--dur-fast),color var(--dur-fast)}
+@media (hover:hover) and (pointer:fine){.dlg-x:hover{background:var(--soft);color:var(--ink)}}
+.dlg-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:16px 20px}
+.dlg-body .field label{color:var(--muted)}
+.dlg-foot{display:flex;gap:10px;align-items:center;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+.dlg-foot .btn.or{flex:1}
+@media (max-width:599px){dialog.dlg,dialog.dlg.wide{width:100%;margin:auto 0 0;border-bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;max-height:92dvh} dialog.dlg[open]{animation:bim-sheet-in var(--dur-calm) var(--ease) both} dialog.dlg.closing{animation:bim-sheet-out var(--dur-mid) ease-in both} .dlg-foot .btn{flex:1}}
+html:has(dialog[open]){overflow:hidden}
+@keyframes bim-dlg-in{from{opacity:0;transform:translateY(12px) scale(.98)}} @keyframes bim-dlg-out{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes bim-sheet-in{from{transform:translateY(100%)}} @keyframes bim-sheet-out{to{transform:translateY(100%)}}
+/* ===== end §dialog ===== */
 </style>
 </head>
 <body>
@@ -1020,12 +1040,42 @@ function adminLinkHTML(){
 }
 /* ===== end §security ===== */
 
-/* ===== §dialog (puppy) ===== M0 占位：openDialog 先套原来的底部小窗；B2 换成原生 <dialog> */
+/* ===== §dialog (puppy) ===== 原生 <dialog>：挡住后面、Tab 不跑出去、打开/关上都有动画；旧浏览器退回原来的底部小窗 */
+const XSVG = `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+let dlgSeq = 0;
 function openDialog({ title = '', body = '', foot = '', cls = '', blocking = false, onClose } = {}){
-  const el = openSheet(title, '', body + (foot ? `<div class="dlg-foot">${foot}</div>` : ''));
-  if (cls) el.classList.add(...cls.split(' ').filter(Boolean));
-  return { el, close: () => { closeSheet(); onClose?.(); } };
+  if (typeof HTMLDialogElement !== 'function' || !HTMLDialogElement.prototype.showModal) {   // Safari < 15.4
+    const el = openSheet(title, '', body + (foot ? `<div class="dlg-foot">${foot}</div>` : ''));
+    if (cls) el.classList.add(...cls.split(' ').filter(Boolean));
+    const close = () => { closeSheet(); onClose?.(); return Promise.resolve(); }; el._close = close;
+    return { el, close };
+  }
+  const opener = document.activeElement, id = 'dlgT' + (++dlgSeq);
+  const d = document.createElement('dialog'); d.className = ('dlg ' + cls).trim(); d.setAttribute('aria-labelledby', id);
+  d.innerHTML = `<div class="dlg-head"><h2 id="${id}" tabindex="-1" class="grow">${esc(title)}</h2><button type="button" class="dlg-x" aria-label="${L('关闭', 'Close')}">${XSVG}</button></div><div class="dlg-body">${body}</div>${foot ? `<div class="dlg-foot">${foot}</div>` : ''}`;
+  document.body.appendChild(d); d.showModal(); $('h2', d).focus();
+  let closing = null;
+  const close = () => closing || (closing = new Promise(res => {
+    let over = false; const done = () => { if (over) return; over = true; try { d.close(); } catch {} d.remove(); if (opener && opener.isConnected) opener.focus(); onClose?.(); res(); };
+    d.classList.add('closing');
+    if (getComputedStyle(d).animationDuration === '0s') return done();   // 「减少动态效果」：马上关
+    d.addEventListener('animationend', e => { if (e.target === d) done(); });
+    setTimeout(done, durMs('--dur-mid') + 200);   // 保险：动画事件没来也会关
+  }));
+  d.addEventListener('cancel', e => { e.preventDefault(); close(); });   // Esc
+  d.addEventListener('click', e => { if (!blocking && e.target === d) close(); });   // 点背景
+  $('.dlg-x', d).onclick = close;
+  d._close = close;
+  return { el:d, close };
 }
+// 原来的小窗内容放进对话框：sub 变成第一行提示；带 data-foot 的按钮挪到底部
+function dialogSheet(title, sub, inner, opts = {}){
+  const { el } = openDialog({ title, body: (sub ? `<p class="hint mb-3">${sub}</p>` : '') + inner, ...opts });
+  const btns = [...el.querySelectorAll('[data-foot]')];
+  if (btns.length && el.tagName === 'DIALOG') { const f = document.createElement('div'); f.className = 'dlg-foot'; btns.forEach(x => { x.classList.remove('block'); f.appendChild(x); }); el.appendChild(f); }
+  return el;
+}
+const closeDlg = el => el && el._close ? el._close() : (closeSheet(), Promise.resolve());
 /* ===== end §dialog ===== */
 /* ===== §8 Sign-in page ===== */
 /* ================= 登录页 ================= */
@@ -1221,30 +1271,29 @@ function toggleBook(btn){
 /* ===== §report (puppy) ===== */
 // 举报：只有管理员看得到，被举报的人不知道是谁（隐私政策里写过）
 function reportSheet(l){
-  const sh = openSheet(L('举报这件', 'Report this'), L('只有管理员能看到，对方不会知道是谁举报的。', 'Only the admin sees this. They are not told who sent it.'), `
+  const sh = dialogSheet(L('举报这件', 'Report this'), L('只有管理员能看到，对方不会知道是谁举报的。', 'Only the admin sees this. They are not told who sent it.'), `
     <div class="field"><label for="rpWhy">${L('原因', 'Reason')}</label><textarea id="rpWhy" rows="3" maxlength="300" placeholder="${L('比如：东西和描述不符、联系方式不对', 'e.g. not as described, wrong contact')}"></textarea></div>
-    <button class="btn or block" id="rpGo">${L('提交举报', 'Send report')}</button><div class="err" id="rpErr" role="alert"></div>`);
+    <button class="btn or block" id="rpGo" data-foot>${L('提交举报', 'Send report')}</button><div class="err" id="rpErr" role="alert"></div>`);
   const go = $('#rpGo', sh);
   go.onclick = async () => { const why = $('#rpWhy', sh).value.trim();
     if (!why) { $('#rpErr', sh).textContent = L('写一句原因吧', 'Write a short reason'); $('#rpWhy', sh).focus(); return; }
     go.disabled = true;
-    try { await api.report(l.id, why); closeSheet(); toast(L('已举报，谢谢', 'Reported. Thank you')); }
+    try { await api.report(l.id, why); await closeDlg(sh); toast(L('已举报，谢谢', 'Reported. Thank you')); }
     catch (ex) { $('#rpErr', sh).textContent = emsg(ex.message); go.disabled = false; } };
-  $('#rpWhy', sh).focus();
 }
 /* ===== end §report ===== */
 function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? b0 : 'snowboard', gender = g0 === 'm' || g0 === 'f' ? g0 : ''; const day0 = d0 && d0 >= tomorrowStr() ? d0 : tomorrowStr();
-    const sh = openSheet(L('有货了告诉我', 'Tell me when one opens'), L('说说你想要什么。有合适的挂出来，就发邮件告诉你。', 'Say what you are looking for. When something fits, we email you.'), `
+    const sh = dialogSheet(L('有货了告诉我', 'Tell me when one opens'), L('说说你想要什么。有合适的挂出来，就发邮件告诉你。', 'Say what you are looking for. When something fits, we email you.'), `
       <div class="field"><label for="alGear">${L('想租什么', 'What do you need')}</label><select id="alGear" class="inp">${GEAR_KEYS.filter(k => k !== 'other').map(k => `<option value="${k}" ${brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select></div>
       <div class="field"><label>${L('男 / 女', 'Men / Women')}</label><div class="opts" style="grid-template-columns:repeat(3,1fr)">${optHTML('data-g', 'm', GEN('m'), gender === 'm')}${optHTML('data-g', 'f', GEN('f'), gender === 'f')}${optHTML('data-g', '', L('都行', 'Either'), gender === '')}</div></div>
       <div class="field"><label for="alDay">${L('哪一天', 'Which day')}</label><input type="date" id="alDay" min="${tomorrowStr()}" value="${day0}"></div>
       <div class="field"><label for="alIntro">${L('自我介绍（选填）', 'About you (optional)')}</label><input type="text" id="alIntro" maxlength="150" placeholder="${L('滑了几年、单板还是双板、大概哪天去', 'How long you have been riding, board or skis, when you plan to go')}"><span class="hint">${L('出租人能看到这句话，看不到你的名字和邮箱。', 'Owners can read this line. They cannot see your name or email.')}</span></div>
-      <button class="btn or block" id="alGo">${L('保存提醒', 'Save alert')}</button><div class="err" id="alErr"></div>`);
+      <button class="btn or block" id="alGo" data-foot>${L('保存提醒', 'Save alert')}</button><div class="err" id="alErr"></div>`);
     $('#alGear', sh).onchange = e => { brand = e.target.value; };
     sh.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gender = b.dataset.g; sh.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); });
     $('#alGo', sh).onclick = async () => { const day = $('#alDay', sh).value;
       if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
-      try { await api.addAlert(brand, day, gender, $('#alIntro', sh).value.trim()); closeSheet(); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
+      try { await api.addAlert(brand, day, gender, $('#alIntro', sh).value.trim()); await closeDlg(sh); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
       catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; }
 /* ===== §rentals (puppy) ===== M0 占位：renderGroups / viewRentals；B4、B6 换成真的 */
 const renderGroups = groups => groups.map(g => g.items.map(cardHTML).join('')).join('');
@@ -1347,7 +1396,7 @@ async function viewMe(){
   // ---- 编辑资料 ----
   const editProfile = () => {
     let avatar = profile.avatar || '', ski = profile.ride === 'ski' || profile.ride === 'both', sb = profile.ride === 'snowboard' || profile.ride === 'both', level = profile.level || '';
-    const sh = openSheet(L('编辑资料', 'Edit profile'), '', `
+    const sh = dialogSheet(L('编辑资料', 'Edit profile'), '', `
       <div class="ed-top"><div><div class="pf-av" id="edAv"></div></div>
         <div style="flex:1;min-width:0"><div class="field" style="margin:0"><label for="pfName">${L('你的名字', 'Your name')}</label><input type="text" id="pfName" maxlength="30" value="${esc(displayName())}"></div></div></div>
       <div class="chips" style="margin-top:10px"><label class="softbtn sm" style="cursor:pointer">${L('换头像', 'New photo')}<input type="file" id="pfFile" accept="image/*" hidden></label>
@@ -1356,7 +1405,7 @@ async function viewMe(){
       <div class="field"><label>${L('段位（选填）', 'Rank (optional)')}</label><div class="chips">${LEVELS.map(x => `<button type="button" class="pill ${level===x[0]?'on':''}" data-lv="${x[0]}">${L(x[1], x[2])}</button>`).join('')}</div></div>
       ${placeField({ id:'pfBase', value: profile.base || '' })}
         <span class="hint">${L('只有你自己能看到。发布雪具时会帮你填好交接地点。', 'Only you can see it. It fills in the handoff place when you post gear.')}</span></div>
-      <button class="btn or block" id="pfSave" hidden>${L('保存', 'Save')}</button><div class="err" id="pfErr"></div>`);
+      <button class="btn or block" id="pfSave" data-foot hidden>${L('保存', 'Save')}</button><div class="err" id="pfErr"></div>`);
     const nameEl = $('#pfName', sh), baseEl = $('#pfBase', sh), saveBtn = $('#pfSave', sh), err = $('#pfErr', sh);
     const rideVal = () => ski && sb ? 'both' : ski ? 'ski' : sb ? 'snowboard' : '';
     const paint = () => { $('#edAv', sh).innerHTML = avatar ? `<img src="${esc(avatar)}" alt="">` : esc(([...(nameEl.value.trim() || displayName())][0] || '?').toUpperCase());
@@ -1392,7 +1441,7 @@ async function viewMe(){
   drawAlerts();
 
   // ---- AI 助手密钥 ----
-  const showKey = key => { const sh = openSheet(L('你的小暗号', 'Your passphrase'), L('只显示这一次。换了新暗号，旧的就不认了。', 'Shown only this once. A new passphrase replaces the old one right away.'), `
+  const showKey = key => { const sh = dialogSheet(L('你的小暗号', 'Your passphrase'), L('只显示这一次。换了新暗号，旧的就不认了。', 'Shown only this once. A new passphrase replaces the old one right away.'), `
       <div class="keybox">${esc(key)}</div>
       <p class="hint" style="margin:0 0 14px">${L('它只认你一个人，自己留着用就好。', 'It is yours alone, so keep it to yourself.')}</p>
       <button class="btn or block" id="keyCopy">${L('复制给助手的话', 'Copy a note for your assistant')}</button>`);
@@ -1631,10 +1680,10 @@ function viewNew(){
 async function editSheet(id){
   let l; try { l = (await api.myListings()).find(x => x.id === id); } catch (e) { toast(emsg(e.message)); return; }
   if (!l) { toast(emsg('找不到这件东西')); return; }
-  const back = () => { closeSheet(); viewMe(); };
-  const sh = openSheet(l.nickname || brandName(l), esc(brandName(l)) + ' · ' + (l.status === 'hidden' ? L('已下架，别人看不到。', 'Hidden. Nobody else can see it.') : L('正在展示中。', 'Showing now.')), `<div class="edit-in">${formHTML(l, 'edit')}</div>`);
-  sh.classList.add('wide');
-  bindForm(sh, l, 'edit', async (data, days) => { await api.update(id, data, days); cache = null; toast(L('已保存', 'Saved')); back(); });
+  document.querySelectorAll('dialog.dlg.edit-dlg').forEach(d => { try { d.close(); } catch {} d.remove(); });   // 重新打开时换掉旧的
+  const back = () => closeDlg(sh).then(viewMe);
+  const sh = dialogSheet(l.nickname || brandName(l), esc(brandName(l)) + ' · ' + (l.status === 'hidden' ? L('已下架，别人看不到。', 'Hidden. Nobody else can see it.') : L('正在展示中。', 'Showing now.')), `<div class="edit-in">${formHTML(l, 'edit')}</div>`, { cls:'wide edit-dlg', blocking:true });
+  bindForm(sh, l, 'edit', async (data, days) => { await api.update(id, data, days); cache = null; await back(); toast(L('已保存', 'Saved')); });
   bindRequests(sh, id);
   sh.querySelectorAll('[data-approve]').forEach(b => b.onclick = async () => {
     try { await api.approveBooking(id, b.dataset.approve); cache = null; toast(L('已同意', 'Accepted')); editSheet(id); } catch (ex) { toast(emsg(ex.message)); } });
