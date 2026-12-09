@@ -146,189 +146,189 @@ node scripts/preview.mjs
 <details>
 <summary>给 Claude 的详细步骤</summary>
 
-每一步写着谁来做、在哪里、做什么、怎么确认、不做会怎样、怎么撤回。`TA only` 是只有你能在后台点的；`Claude can prepare, TA runs` 是 Claude 准备好、你来运行；`Claude can do` 是 Claude 自己就能做。长的 SQL 在 `supabase/migrations/`，这里只写文件名。
+每一步写着谁来做、先做完、在哪里、做什么、怎么确认、不做会怎样、怎么撤回。「只能你本人来」是只有你能在后台点的；「Claude 准备好，你来运行」是 Claude 准备好、你来运行；「Claude 自己就能做」是 Claude 自己就能做。长的 SQL 在 `supabase/migrations/`，这里只写文件名。
 
 ### S1 · 历史 SQL 不用再跑
 
-- **Who:** Claude can do（只需检查）
+- **谁来做：** Claude 自己就能做（只需检查）
 
-- **Depends on:** —
+- **先做完：** —
 
-- **Where:** Supabase → SQL Editor
+- **在哪里：** Supabase → SQL Editor
 
-- **Do:** 不运行任何文件。`supabase/migrations/` 里开头写着 `reconstructed from claude/schema-transfer` 或 `NOT reconstructed … Known gap` 的文件，是数据库里早就有的东西，不用再跑。
+- **做什么：** 不运行任何文件。`supabase/migrations/` 里开头写着 `reconstructed from claude/schema-transfer` 或 `NOT reconstructed … Known gap` 的文件，是数据库里早就有的东西，不用再跑。
 
-- **Check:** `select count(*) from information_schema.columns where table_schema='public' and ((table_name='listings' and column_name in ('pinned','vibe')) or (table_name='alerts' and column_name='intro'));` → `3`
+- **怎么确认：** `select count(*) from information_schema.columns where table_schema='public' and ((table_name='listings' and column_name in ('pinned','vibe')) or (table_name='alerts' and column_name='intro'));` → `3`
 
-- **If skipped:** 没影响（这一步只是确认）。如果结果不是 3，说明线上数据库和历史文件不太一样，先问问 TA。
+- **不做会怎样：** 没影响（这一步只是确认）。如果结果不是 3，说明线上数据库和历史文件不太一样，先问问 TA。
 
-- **Undo:** —
+- **怎么撤回：** —
 
 ### S2 · 给 `puppy/dev` 开预览（可选）
 
-- **Who:** TA only
+- **谁来做：** 只能你本人来
 
-- **Depends on:** —
+- **先做完：** —
 
-- **Where:** Cloudflare dashboard → Workers & Pages → 这个网站的项目 → Settings → Builds → Branch control
+- **在哪里：** Cloudflare dashboard → Workers & Pages → 这个网站的项目 → Settings → Builds → Branch control
 
-- **Do:** 确认 “Preview branches” 包含 `puppy/dev`（或 All non-Production branches）。
+- **做什么：** 确认 “Preview branches” 包含 `puppy/dev`（或 All non-Production branches）。
 
-- **Check:** 推一次 `puppy/dev` 后，Deployments 里出现 `puppy/dev` 的部署，`https://puppy-dev.<项目名>.pages.dev/version.txt` 能打开。
+- **怎么确认：** 推一次 `puppy/dev` 后，Deployments 里出现 `puppy/dev` 的部署，`https://puppy-dev.<项目名>.pages.dev/version.txt` 能打开。
 
-- **If skipped:** 没有预览网址；正式网站不受影响。
+- **不做会怎样：** 没有预览网址；正式网站不受影响。
 
-- **Undo:** 把 Branch control 改回原来的设置。
+- **怎么撤回：** 把 Branch control 改回原来的设置。
 
 - 预览网址连的是正式数据库，看看没关系，发布、预约和删除留给正式网站。
 
 ### S3 · 预览上也能 Google 登录（可选）
 
-- **Who:** TA only
+- **谁来做：** 只能你本人来
 
-- **Depends on:** S2
+- **先做完：** S2
 
-- **Where:** Supabase dashboard → Authentication → URL Configuration → Redirect URLs
+- **在哪里：** Supabase dashboard → Authentication → URL Configuration → Redirect URLs
 
-- **Do:** Add URL → `https://puppy-dev.<项目名>.pages.dev/**`（和 S2 的预览网址同一个）。
+- **做什么：** Add URL → `https://puppy-dev.<项目名>.pages.dev/**`（和 S2 的预览网址同一个）。
 
-- **Check:** 在预览网址上用 Google 登录，登录完回到预览网址，而不是 beforeitmelts.fyi。
+- **怎么确认：** 在预览网址上用 Google 登录，登录完回到预览网址，而不是 beforeitmelts.fyi。
 
-- **If skipped:** 预览上 Google 登录会跳回正式网站；邮箱验证码登录不受影响。
+- **不做会怎样：** 预览上 Google 登录会跳回正式网站；邮箱验证码登录不受影响。
 
-- **Undo:** 在 Redirect URLs 里删掉这一行。
+- **怎么撤回：** 在 Redirect URLs 里删掉这一行。
 
 ### S4 · 雪具尺码（选填）
 
-- **Who:** Claude can prepare, TA runs
+- **谁来做：** Claude 准备好，你来运行
 
-- **Depends on:** S1
+- **先做完：** S1
 
-- **Where:** Supabase → SQL Editor
+- **在哪里：** Supabase → SQL Editor
 
-- **Do:** 打开 `supabase/migrations/202612090640_listing_size.sql`，整个文件复制进去，点 Run。只加一列 `listings.size`、给两个列表视图加上这一列、加一个函数 `set_listing_size`；不改已有的函数。
+- **做什么：** 打开 `supabase/migrations/202612090640_listing_size.sql`，整个文件复制进去，点 Run。只加一列 `listings.size`、给两个列表视图加上这一列、加一个函数 `set_listing_size`；不改已有的函数。
 
-- **Check:** `select (select count(*) from information_schema.columns where table_schema='public' and column_name='size' and table_name in ('listings','public_listings','guest_listings')) as cols, (select count(*) from pg_proc where proname='set_listing_size') as fn;` → `cols = 3, fn = 1`。然后在网站上发布/编辑雪具，表单里出现「尺码（选填）」。
+- **怎么确认：** `select (select count(*) from information_schema.columns where table_schema='public' and column_name='size' and table_name in ('listings','public_listings','guest_listings')) as cols, (select count(*) from pg_proc where proname='set_listing_size') as fn;` → `cols = 3, fn = 1`。然后在网站上发布/编辑雪具，表单里出现「尺码（选填）」。
 
-- **If skipped:** 网页和现在一样：表单里没有尺码，卡片上也没有尺码。
+- **不做会怎样：** 网页和现在一样：表单里没有尺码，卡片上也没有尺码。
 
-- **Undo:** 用一个新的迁移往前修（删函数、把两个视图改回没有 `size` 的版本、删列）。
+- **怎么撤回：** 用一个新的迁移往前修（删函数、把两个视图改回没有 `size` 的版本、删列）。
 
 - 如果 Run 报错 “cannot change name of view column” 之类：说明线上视图和历史文件不一样，什么都没改（整个文件是一个事务）。先问问 TA。
 
 ### S5 · 后台认账号（第一步，旧密码还能用）
 
-- **Who:** Claude can prepare, TA runs
+- **谁来做：** Claude 准备好，你来运行
 
-- **Depends on:** S1；`puppy/dev` 的网页已经合进 `main` 上线（现在线上的网页是不登录就调用后台函数的，跑了这个文件以后它的后台会进不去）。
+- **先做完：** S1；`puppy/dev` 的网页已经合进 `main` 上线（现在线上的网页是不登录就调用后台函数的，跑了这个文件以后它的后台会进不去）。
 
-- **Where:** Supabase → SQL Editor
+- **在哪里：** Supabase → SQL Editor
 
-- **Do:** 打开 `supabase/migrations/202612091000_admin_gate_account.sql`，整个文件复制进去，点 Run。加一个后台名单 `admins`；登录的账号在名单里就直接进后台；旧密码暂时还能用，但每个账号 15 分钟内最多试 5 次；不登录的人不能再调用后台函数；密码至少 8 位。
+- **做什么：** 打开 `supabase/migrations/202612091000_admin_gate_account.sql`，整个文件复制进去，点 Run。加一个后台名单 `admins`；登录的账号在名单里就直接进后台；旧密码暂时还能用，但每个账号 15 分钟内最多试 5 次；不登录的人不能再调用后台函数；密码至少 8 位。
 
-- **Check:** `select (select count(*) from pg_proc where proname in ('is_admin','_check_admin_pw')) as fns, (select count(*) from information_schema.routine_privileges where routine_name = 'admin_list' and grantee = 'anon') as anon_admin;` → `fns = 2, anon_admin = 0`
+- **怎么确认：** `select (select count(*) from pg_proc where proname in ('is_admin','_check_admin_pw')) as fns, (select count(*) from information_schema.routine_privileges where routine_name = 'admin_list' and grantee = 'anon') as anon_admin;` → `fns = 2, anon_admin = 0`
 
-- **If skipped:** 后台和现在一样，用密码进。
+- **不做会怎样：** 后台和现在一样，用密码进。
 
-- **Undo:** 用一个新的迁移往前修（把 admin_* 重新给 anon、`_check_admin` 换回旧的）。
+- **怎么撤回：** 用一个新的迁移往前修（把 admin_* 重新给 anon、`_check_admin` 换回旧的）。
 
 ### S6 · 把自己加进后台名单
 
-- **Who:** TA only（用你自己登录网站的邮箱）
+- **谁来做：** 只能你本人来（用你自己登录网站的邮箱）
 
-- **Depends on:** S5
+- **先做完：** S5
 
-- **Where:** Supabase → SQL Editor
+- **在哪里：** Supabase → SQL Editor
 
-- **Do:** `insert into admins(user_id) select id from auth.users where email = '你的邮箱' on conflict do nothing;`
+- **做什么：** `insert into admins(user_id) select id from auth.users where email = '你的邮箱' on conflict do nothing;`
 
-- **Check:** `select count(*) from admins a join auth.users u on u.id = a.user_id where u.email = '你的邮箱';` → `1`。然后在网站上登录，点页脚的「管理员入口」，不用输密码就进了后台。
+- **怎么确认：** `select count(*) from admins a join auth.users u on u.id = a.user_id where u.email = '你的邮箱';` → `1`。然后在网站上登录，点页脚的「管理员入口」，不用输密码就进了后台。
 
-- **If skipped:** 你还是用密码进后台，和现在一样。
+- **不做会怎样：** 你还是用密码进后台，和现在一样。
 
-- **Undo:** `delete from admins where user_id = (select id from auth.users where email = '你的邮箱');`
+- **怎么撤回：** `delete from admins where user_id = (select id from auth.users where email = '你的邮箱');`
 
 ### S7 · 不再显示雪卡
 
-- **Who:** Claude can prepare, TA runs
+- **谁来做：** Claude 准备好，你来运行
 
-- **Depends on:** S1
+- **先做完：** S1
 
-- **Where:** Supabase → SQL Editor
+- **在哪里：** Supabase → SQL Editor
 
-- **Do:** 打开 `supabase/migrations/202612091010_retire_pass_items.sql`，整个文件复制进去，点 Run。雪卡（epic / ikon / summit）一行都不删，只是收起来：还在展示的下架（原来的状态存在 `listings_pass_backup`），不能再上架，「我的雪具」「我的预约」「提醒」和后台列表里都不再出现。「其他物品」和描述不动。
+- **做什么：** 打开 `supabase/migrations/202612091010_retire_pass_items.sql`，整个文件复制进去，点 Run。雪卡（epic / ikon / summit）一行都不删，只是收起来：还在展示的下架（原来的状态存在 `listings_pass_backup`），不能再上架，「我的雪具」「我的预约」「提醒」和后台列表里都不再出现。「其他物品」和描述不动。
 
-- **Check:** `select (select count(*) from public_listings where pass_brand in ('epic','ikon','summit')) + (select count(*) from guest_listings where pass_brand in ('epic','ikon','summit')) + (select count(*) from listings where pass_brand in ('epic','ikon','summit') and status = 'active') as pass_items_shown, (select count(*) from public_listings where pass_brand = 'other') = (select count(*) from listings where pass_brand = 'other' and status = 'active') as other_all_shown;` → `pass_items_shown = 0, other_all_shown = true`。再在网站上发一件「其他物品」（自己写名字和描述），它会照常出现。
+- **怎么确认：** `select (select count(*) from public_listings where pass_brand in ('epic','ikon','summit')) + (select count(*) from guest_listings where pass_brand in ('epic','ikon','summit')) + (select count(*) from listings where pass_brand in ('epic','ikon','summit') and status = 'active') as pass_items_shown, (select count(*) from public_listings where pass_brand = 'other') = (select count(*) from listings where pass_brand = 'other' and status = 'active') as other_all_shown;` → `pass_items_shown = 0, other_all_shown = true`。再在网站上发一件「其他物品」（自己写名字和描述），它会照常出现。
 
-- **If skipped:** 网页本来就只显示雪具，看起来一样；只是数据库还会把雪卡交给网页。
+- **不做会怎样：** 网页本来就只显示雪具，看起来一样；只是数据库还会把雪卡交给网页。
 
-- **Undo:** 用一个新的迁移往前修（换回旧的函数；旧状态在 `listings_pass_backup`）。
+- **怎么撤回：** 用一个新的迁移往前修（换回旧的函数；旧状态在 `listings_pass_backup`）。
 
 ### S8 · 预约 48 小时过期、每小时最多 10 次、邮件不重复
 
-- **Who:** Claude can prepare, TA runs
+- **谁来做：** Claude 准备好，你来运行
 
-- **Depends on:** S4、S7（这个文件会重建两个列表视图，要用到 `size` 列和雪卡的规则）
+- **先做完：** S4、S7（这个文件会重建两个列表视图，要用到 `size` 列和雪卡的规则）
 
-- **Where:** Supabase → SQL Editor
+- **在哪里：** Supabase → SQL Editor
 
-- **Do:** 打开 `supabase/migrations/202612091020_booking_holds.sql`，整个文件复制进去，点 Run。没被同意的预约 48 小时后自动变回可租（不用定时任务；已经在等的预约从现在算 48 小时）；每人每小时最多 10 次预约；同一个人约同一件东西，24 小时内只给物主发一封邮件。
+- **做什么：** 打开 `supabase/migrations/202612091020_booking_holds.sql`，整个文件复制进去，点 Run。没被同意的预约 48 小时后自动变回可租（不用定时任务；已经在等的预约从现在算 48 小时）；每人每小时最多 10 次预约；同一个人约同一件东西，24 小时内只给物主发一封邮件。
 
-- **Check:** `select (select count(*) from information_schema.columns where table_name = 'listing_days' and column_name in ('expires_at','request_id')) as cols, (select count(*) from listing_days where status = 'pending' and expires_at is null) as pending_without_expiry, (select data_type from information_schema.routines where routine_name = 'book_days') as book_days_returns;` → `cols = 2, pending_without_expiry = 0, book_days_returns = jsonb`。之后在网站上预约，提示「等待回复，48小时内有效」。
+- **怎么确认：** `select (select count(*) from information_schema.columns where table_name = 'listing_days' and column_name in ('expires_at','request_id')) as cols, (select count(*) from listing_days where status = 'pending' and expires_at is null) as pending_without_expiry, (select data_type from information_schema.routines where routine_name = 'book_days') as book_days_returns;` → `cols = 2, pending_without_expiry = 0, book_days_returns = jsonb`。之后在网站上预约，提示「等待回复，48小时内有效」。
 
-- **If skipped:** 预约一直等到物主回复，和现在一样。
+- **不做会怎样：** 预约一直等到物主回复，和现在一样。
 
-- **Undo:** 用一个新的迁移往前修（换回旧的函数和视图；新加的列和表可以留着）。
+- **怎么撤回：** 用一个新的迁移往前修（换回旧的函数和视图；新加的列和表可以留着）。
 
 - 如果 Run 报错 “cannot change name of view column” 之类：说明 S4 还没跑或者线上视图不一样，什么都没改。先问问 TA。
 
 ### S9 · 一次同意 / 拒绝整个预约
 
-- **Who:** Claude can prepare, TA runs
+- **谁来做：** Claude 准备好，你来运行
 
-- **Depends on:** S8
+- **先做完：** S8
 
-- **Where:** Supabase → SQL Editor
+- **在哪里：** Supabase → SQL Editor
 
-- **Do:** 打开 `supabase/migrations/202612091030_approve_request.sql`，整个文件复制进去，点 Run。加两个函数 `approve_request`、`decline_request`；原来一天一天的同意、拒绝还在。
+- **做什么：** 打开 `supabase/migrations/202612091030_approve_request.sql`，整个文件复制进去，点 Run。加两个函数 `approve_request`、`decline_request`；原来一天一天的同意、拒绝还在。
 
-- **Check:** `select count(*) from pg_proc where proname in ('approve_request','decline_request');` → `2`。之后「收到的预约」里，一次约了几天的会合成一行，按钮写着「同意 N 天」。
+- **怎么确认：** `select count(*) from pg_proc where proname in ('approve_request','decline_request');` → `2`。之后「收到的预约」里，一次约了几天的会合成一行，按钮写着「同意 N 天」。
 
-- **If skipped:** 物主还是一天一个「同意」，和现在一样。
+- **不做会怎样：** 物主还是一天一个「同意」，和现在一样。
 
-- **Undo:** `drop function approve_request(uuid); drop function decline_request(uuid);`（网页会自动用回一天一天的按钮）
+- **怎么撤回：** `drop function approve_request(uuid); drop function decline_request(uuid);`（网页会自动用回一天一天的按钮）
 
 ### S10 · 关掉后台旧密码（可选）
 
-- **Who:** Claude can prepare, TA runs
+- **谁来做：** Claude 准备好，你来运行
 
-- **Depends on:** S6，并且你已经试过登录后不用密码能进后台
+- **先做完：** S6，并且你已经试过登录后不用密码能进后台
 
-- **Where:** Supabase → SQL Editor
+- **在哪里：** Supabase → SQL Editor
 
-- **Do:** 打开 `supabase/migrations/202612091040_admin_gate_final.sql`，整个文件复制进去，点 Run。以后只有后台名单里的账号能进，密码不再有用。名单是空的时候这个文件不会运行。
+- **做什么：** 打开 `supabase/migrations/202612091040_admin_gate_final.sql`，整个文件复制进去，点 Run。以后只有后台名单里的账号能进，密码不再有用。名单是空的时候这个文件不会运行。
 
-- **Check:** `select prosrc not like '%_check_admin_pw%' as password_off from pg_proc where proname = '_check_admin';` → `true`。再登录网站进一次后台，确认还能进。
+- **怎么确认：** `select prosrc not like '%_check_admin_pw%' as password_off from pg_proc where proname = '_check_admin';` → `true`。再登录网站进一次后台，确认还能进。
 
-- **If skipped:** 账号和旧密码都能进后台。
+- **不做会怎样：** 账号和旧密码都能进后台。
 
-- **Undo:** 把 `202612091000_admin_gate_account.sql` 里 `_check_admin` 那一段再跑一次，密码就又能用了。
+- **怎么撤回：** 把 `202612091000_admin_gate_account.sql` 里 `_check_admin` 那一段再跑一次，密码就又能用了。
 
 ### S11 · 没登录也能按远近看（可选）
 
-- **Who:** Claude can prepare, TA runs
+- **谁来做：** Claude 准备好，你来运行
 
-- **Depends on:** S8
+- **先做完：** S8
 
-- **Where:** Supabase → SQL Editor
+- **在哪里：** Supabase → SQL Editor
 
-- **Do:** 打开 `supabase/migrations/202612091100_guest_area.sql`，整个文件复制进去，点 Run。只给游客看的列表视图 `guest_listings` 加一列 `area`：城市里写的邮编的前三位（`Denver 80202` → `802`），没有邮编就是空的。城市、完整邮编、名字、价格、日期和联系方式游客还是看不到。
+- **做什么：** 打开 `supabase/migrations/202612091100_guest_area.sql`，整个文件复制进去，点 Run。只给游客看的列表视图 `guest_listings` 加一列 `area`：城市里写的邮编的前三位（`Denver 80202` → `802`），没有邮编就是空的。城市、完整邮编、名字、价格、日期和联系方式游客还是看不到。
 
-- **Check:** `select count(*) from information_schema.columns where table_name='guest_listings' and column_name='area';` → `1`。然后退出登录，在首页搜一个城市：列表按「方圆 N 英里内 / 远一点的」分好组，不显示具体英里数。
+- **怎么确认：** `select count(*) from information_schema.columns where table_name='guest_listings' and column_name='area';` → `1`。然后退出登录，在首页搜一个城市：列表按「方圆 N 英里内 / 远一点的」分好组，不显示具体英里数。
 
-- **If skipped:** 游客照样能搜、能看到雷达动画，但雷达上没有点，列表不分远近；登录的人照常按远近排。
+- **不做会怎样：** 游客照样能搜、能看到雷达动画，但雷达上没有点，列表不分远近；登录的人照常按远近排。
 
-- **Undo:** 用一个新的迁移往前修：把 `202612091020_booking_holds.sql` 里 `guest_listings` 那一段再跑一次（会去掉 `area`）。
+- **怎么撤回：** 用一个新的迁移往前修：把 `202612091020_booking_holds.sql` 里 `guest_listings` 那一段再跑一次（会去掉 `area`）。
 
 - 跑过之后，隐私政策里关于游客的那句会自动换成：「没登录的访客只能看到有哪些雪具，以及邮编前三位代表的大概区域；看不到名字、城市、日期、价格和联系方式。」不跑就不变。
 
@@ -336,11 +336,11 @@ node scripts/preview.mjs
 
 ```text
 请先读 puppy/dev 分支 README.md 里的「这个分支是什么」（包括折叠里的「给 Claude 的详细步骤」）和「给 Agent 的约定」。
-按编号顺序（S1, S2, ...）执行每一步：只做 Do 里写的内容，做完立刻跑 Check 并对比预期结果。
-遇到标着「TA only」的步骤，或 Check 结果不符时，先停下来问我。
+按编号顺序（S1, S2, ...）执行每一步：只做「做什么」里写的内容，做完立刻跑「怎么确认」并对比预期结果。
+遇到标着「只能你本人来」的步骤，或「怎么确认」结果不符时，先停下来问我。
 supabase/migrations 里开头写着 "reconstructed" 或 "Known gap" 的文件不要动，线上数据库里早就有了。
 合并或推送到 main 之前先问我确认。
-全部完成后，告诉我哪些步骤已完成、哪些在等我操作，以及每一步的 Check 结果。
+全部完成后，告诉我哪些步骤已完成、哪些在等我操作，以及每一步的确认结果。
 ```
 
 </details>
@@ -454,7 +454,7 @@ npm run check
 
 - 测试远离正式数据与正式后台：不在 beforeitmelts.fyi 或在线预览里调用 `admin_*`、预约、发布、提醒、注册或发验证码（在线预览连的是正式数据库）。
 
-- SQL 以未应用的迁移文件交付，并同步补充「和 main 比，多了什么」与「给 Claude 的详细步骤」（字段：ID · Who · Depends on · Where · Do · Check · If skipped · Undo）。始终写「迁移已写、未应用」，不写「已修复」。
+- SQL 以未应用的迁移文件交付，并同步补充「和 main 比，多了什么」与「给 Claude 的详细步骤」（字段：编号 · 谁来做 · 先做完 · 在哪里 · 做什么 · 怎么确认 · 不做会怎样 · 怎么撤回）。始终写「迁移已写、未应用」，不写「已修复」。
 
 - 依赖新 SQL 的页面代码在函数不存在时（PostgREST `PGRST202`）必须优雅回退到当前行为。
 
