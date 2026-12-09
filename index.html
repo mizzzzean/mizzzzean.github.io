@@ -3245,7 +3245,7 @@ async function viewAdmin(sub){
 
 /* ===== §landing (puppy) ===== 落地页 #/：雪、标题「去哪滑呀？」、搜城市或邮编。删掉这段（和 CSS 的 §landing/§snow）就没有落地页 */
 let lpStop = null, lpSnowStop = null, lpKeepSnow = false;   // lpStop: leave #/ (the trip keeps the snow until it ends)
-const CAL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const WR_CAL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 const HOME_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>';
 // The one search card: place (+ home chip), radius, dates, Search. Used on #/ and on 找雪具 when there is no search yet.
 function searchCardHTML(saved, when){
@@ -3254,7 +3254,7 @@ function searchCardHTML(saved, when){
       ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('城市或邮编，比如 西雅图', 'City or ZIP, e.g. Seattle') })}
       <div class="home-fold"><div id="homeSlot"></div></div>
       ${radiusHTML(radiusOf(saved))}
-      <button type="button" class="wr" id="whenRow" aria-expanded="false" aria-controls="whenFold">${CAL_IC}<span>${L('哪几天', 'Which days')}</span><span class="wr-v${when ? ' set' : ''}" id="whenVal">${when ? esc(whenText(when)) : L('随便哪天', 'Any day')}</span></button>
+      <button type="button" class="wr" id="whenRow" aria-expanded="false" aria-controls="whenFold">${WR_CAL_IC}<span>${L('哪几天', 'Which days')}</span><span class="wr-v${when ? ' set' : ''}" id="whenVal">${when ? esc(whenText(when)) : L('随便哪天', 'Any day')}</span></button>
       <div class="wfold" id="whenFold"><div><div id="whenCal"></div><button type="button" class="linkbtn wclear" id="whenClear">${L('不选了', 'Clear days')}</button></div></div>
       <button class="btn or block" id="lpGo" ${saved ? '' : 'disabled'}>${L('搜索', 'Search')}</button>
       <p class="sr-only" id="lpLive" aria-live="polite"></p>
