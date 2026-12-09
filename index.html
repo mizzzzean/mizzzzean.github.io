@@ -793,12 +793,12 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 @keyframes pk-spin{to{transform:rotate(360deg)}}
 .pk-err{margin:var(--sp-2) 0 0;font-size:var(--fs-8);color:var(--danger);animation:bim-rise var(--dur-quick) var(--ease) both}
 /* §resorts picker: chips + field in one box, the place picker's list */
-.rp{position:relative}
+.rsp{position:relative}   /* not .rp: that name is taken (line ~703) */
 .rp-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:52px;padding:7px 8px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);cursor:text;transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
 .rp-box:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-halo)}
 .rp-chips{display:contents}
-.rp .rp-in,.rp .rp-in:focus{flex:1 1 120px;width:auto;min-width:120px;min-height:36px;margin:0;border:0;border-radius:0;padding:0 4px;background:transparent;box-shadow:none;color:var(--ink);font-size:var(--fs-12);outline:none}   /* the box draws the border, not the field */
-.rp:has(.rp-list:not([hidden])){z-index:6}
+.rsp .rp-in,.rsp .rp-in:focus{flex:1 1 120px;width:auto;min-width:120px;min-height:36px;margin:0;border:0;border-radius:0;padding:0 4px;background:transparent;box-shadow:none;color:var(--ink);font-size:var(--fs-12);outline:none}   /* the box draws the border, not the field */
+.rsp:has(.rp-list:not([hidden])){z-index:6}
 .rp-chip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 2px 0 12px;border:var(--bw) solid var(--orange-tint);border-radius:var(--r-pill);background:var(--orange-soft);color:var(--accent-text);font-size:var(--fs-8);font-weight:600;white-space:nowrap;max-width:100%}
 .rp-chip.rp-new{animation:rp-in var(--dur-mid) var(--ease) both}
 .rp-chip.rp-out{animation:rp-out var(--dur-mid) var(--ease) both;pointer-events:none}
@@ -1687,7 +1687,7 @@ const ResortPicker = {
   mount(el, { values = [], near = null, max = 12, label = '', placeholder = '', onChange = () => {} } = {}){
     const id = 'rp' + (++rpSeq);
     let vals = [...new Set(values.map(v => String(v).trim()).filter(Boolean))].slice(0, max), rows = [], active = -1, composing = false;
-    el.innerHTML = `<div class="rp"><div class="rp-box"><span class="rp-chips"></span><input id="${id}" class="rp-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+    el.innerHTML = `<div class="rsp"><div class="rp-box"><span class="rp-chips"></span><input id="${id}" class="rp-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
       aria-controls="${id}List" aria-activedescendant="" ${label ? `aria-label="${esc(label)}"` : ''} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="60"
       placeholder="${esc(placeholder || L('输入雪场名，比如 水晶山 / Stevens', 'Type a resort, e.g. Crystal / Stevens'))}"></div>
       <ul id="${id}List" class="pk-list rp-list" role="listbox" hidden></ul></div><p class="sr-only" aria-live="polite"></p>`;
