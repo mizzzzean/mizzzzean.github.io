@@ -421,6 +421,9 @@ footer.legal a{font-weight:700}
 .me.lg,.me.th,.si-foot a,.si-foot .linkbtn,footer.legal a,.tk .rp{position:relative}
 .me.lg::after,.me.th::after{content:"";position:absolute;inset:-5px}
 .si-foot a::after,.si-foot .linkbtn::after,footer.legal a::after,.tk .rp::after{content:"";position:absolute;inset:-14px -4px}
+/* 尺码筛选（有人填了尺码才出现） */
+.stabs{flex-wrap:wrap;align-items:center}
+.stabs-l{font-size:12px;font-weight:800;color:var(--muted);margin-right:2px}
 /* 举报链接（预约展开里） */
 .tk .rp{display:block;margin:10px 0 0 auto;font-size:12px;font-weight:600;color:var(--muted)}
 
@@ -744,6 +747,25 @@ const setDot = mine => { const t = todayStr(); pendN = (mine || []).reduce((a, l
   document.querySelectorAll('#meDot').forEach(e => e.hidden = !pendN); };
 { const raw = api.myListings.bind(api); api.myListings = async () => { const r = ((await raw()) || []).filter(isGear); setDot(r); return r; }; }
 ['listPublic', 'listGuest', 'myBookings'].forEach(k => { const raw = api[k].bind(api); api[k] = async (...a) => ((await raw(...a)) || []).filter(isGear); });
+/* ===== §size (puppy) ===== */
+// 尺码（选填）：数据库里有 listings.size 才出现（supabase/migrations/202612090640_listing_size.sql）。
+// 没跑那个迁移时：表单里不显示尺码，卡片和筛选也没有尺码，跟原来一样。
+let sizeOn = DEMO ? true : null;   // null = 还没查过
+async function checkSize(){
+  if (sizeOn !== null) return sizeOn;
+  try { const r = await fetch(`${SUPABASE_URL}/rest/v1/public_listings?select=size&limit=1`, { headers: await supa.headers() }); sizeOn = r.ok; } catch { sizeOn = false; }
+  return sizeOn;
+}
+if (!DEMO) ['create', 'update'].forEach(k => { const raw = api[k].bind(api);
+  api[k] = async (...a) => { const data = a[k === 'create' ? 0 : 1]; const size = data && 'size' in data ? data.size : undefined;
+    if (size !== undefined) delete data.size;
+    const r = await raw(...a); const id = k === 'create' ? r : a[0];
+    if (size !== undefined && id) {   // 东西已经存好了；尺码没存上只提示，不让人重发
+      try { await supa.rpc('set_listing_size', { listing_id:id, size }); }
+      catch (e) { if (!/PGRST202|Could not find the function/i.test(e.message)) toast(L('尺码没存上：', 'Size not saved: ') + emsg(e.message)); } }
+    return r; }; });
+const sizeBadge = l => l.size ? `<span class="badge gd sz">${esc(l.size)}</span>` : '';
+/* ===== end §size ===== */
 { const raw = api.myAlerts.bind(api); api.myAlerts = async () => ((await raw()) || []).filter(a => GEAR[a.pass_product]); }
 const refreshDot = force => { if (!session) { pendN = 0; return; } if (!force && Date.now() - pendAt < 30000) return; pendAt = Date.now(); api.myListings().catch(() => {}); };
 
@@ -793,7 +815,7 @@ const isGear = l => !!GEAR[l.pass_brand];
 const itemName = l => !GEAR[l.pass_brand] ? (l.pass_product || '') : l.pass_brand === 'other' ? (l.pass_product || gearName('other')) : gearName(l.pass_brand);
 const GEN = g => g === 'm' ? L('男', 'Men') : g === 'f' ? L('女', 'Women') : '';
 const VIBE = v => v === 'i' ? L('i 人', 'Introvert') : v === 'e' ? L('e 人', 'Extrovert') : '';
-const genBadge = l => (l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '') + (VIBE(l.vibe) ? `<span class="badge gd vb" title="${L('出租人的性格', 'The owner’s personality')}">${VIBE(l.vibe)}</span>` : '');
+const genBadge = l => sizeBadge(l) + (l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '') + (VIBE(l.vibe) ? `<span class="badge gd vb" title="${L('出租人的性格', 'The owner’s personality')}">${VIBE(l.vibe)}</span>` : '');
 const brandName = itemName;
 
 /* ===== §a11y (puppy) ===== */
@@ -864,7 +886,7 @@ function viewSignIn(){
 
 /* ===== §9 Find page (我找卡) ===== */
 /* ================= 我找卡 ================= */
-const filters = { brand:'all', gender:'all', date:'' };
+const filters = { brand:'all', gender:'all', date:'', size:'all' };   // size: §size (puppy)
 let wk = 0, curWeek = []; const MAXWK = 25;   // 主页正在看第几周（0 = 本周）
 let cache = null;
 
@@ -872,7 +894,7 @@ async function viewFind(){
   setBar('find');
   const app = $('#app');
   app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1>` + (guest ? `<button type="button" class="back" id="guestBack" style="cursor:pointer;font-family:inherit;margin-bottom:14px">‹ ${L('返回', 'Back')}</button>` : `<div class="wk"><button id="wkPrev" aria-label="${L('上一周', 'Previous week')}">‹</button><b id="wkl"></b><button id="wkNext" aria-label="${L('下一周', 'Next week')}">›</button></div><div class="dates week" id="strip" aria-label="${L('按日期查看', 'Browse by date')}"></div>`))
-    + `${demoNote()}${guest ? `<div class="demo" style="border-style:solid">${L('游客模式：', 'Guest mode: ')}<button class="linkbtn" id="guestLogin">${L('登录', 'Sign in')}</button>${L('后可以看日期和价格，还能直接预约。', ' to see dates and prices, and to book.')}</div>` : ''}<div class="tabs" id="tabs"></div><div class="gtabs" id="gtabs"></div>
+    + `${demoNote()}${guest ? `<div class="demo" style="border-style:solid">${L('游客模式：', 'Guest mode: ')}<button class="linkbtn" id="guestLogin">${L('登录', 'Sign in')}</button>${L('后可以看日期和价格，还能直接预约。', ' to see dates and prices, and to book.')}</div>` : ''}<div class="tabs" id="tabs"></div><div class="gtabs" id="gtabs"></div><div class="gtabs stabs" id="stabs" hidden></div>
     <div id="myBk"></div>
     <div class="listhead"><b id="lh"></b></div>
     <div id="list"><div class="empty">${L('加载中…', 'Loading…')}</div></div>${footerHTML()}`;
@@ -903,12 +925,18 @@ async function drawMyBookings(){
 }
 function renderFind(){
   const t = todayStr();
-  const base = cache.filter(l => (filters.brand === 'all' || l.pass_brand === filters.brand) && (filters.gender === 'all' || !l.gender || l.gender === filters.gender));
+  const base0 = cache.filter(l => (filters.brand === 'all' || l.pass_brand === filters.brand) && (filters.gender === 'all' || !l.gender || l.gender === filters.gender));
+  const sizes = [...new Set(base0.map(l => l.size).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric:true }));   // §size
+  if (!sizes.includes(filters.size)) filters.size = 'all';
+  const base = base0.filter(l => filters.size === 'all' || l.size === filters.size);
   const tabs = () => {
     $('#tabs').innerHTML = [['all', L('全部', 'All')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}">${n}</button>`).join('');
     $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
     $('#gtabs').innerHTML = [['all', L('全部', 'All')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
     $('#gtabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filters.gender = b.dataset.g; renderFind(); });
+    const st = $('#stabs'); st.hidden = !sizes.length;   // §size：有人填了尺码才出现
+    st.innerHTML = sizes.length ? `<span class="stabs-l">${L('尺码', 'Size')}</span>` + [['all', L('全部', 'All')], ...sizes.map(z => [z, esc(z)])].map(([v, n]) => `<button class="${filters.size === v ? 'on' : ''}" data-z="${esc(v)}">${n}</button>`).join('') : '';
+    st.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { filters.size = b.dataset.z; renderFind(); });
   };
   const n张 = n => L(`${n} 件`, `${n}`);
   if (guest) {   // 游客看不到真实日期
@@ -1282,6 +1310,7 @@ function formHTML(l, mode){
       <select id="gearSel" class="inp" aria-label="${L('物品类型', 'Item type')}">${GEAR_KEYS.map(k => `<option value="${k}" ${l.pass_brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select>
       <div class="field" id="gearOther" ${l.pass_brand === 'other' ? '' : 'hidden'}><label for="gearName">${L('是什么东西', 'What is it')}</label><input type="text" id="gearName" maxlength="40" placeholder="${L('比如 护具、手套、雪服', 'e.g. pads, gloves, jacket')}" value="${esc(l.pass_brand === 'other' ? l.pass_product : '')}"></div>
 
+      <div class="field" id="sizeF" hidden><label for="sizeIn">${L('尺码（选填）', 'Size (optional)')}</label><input type="text" id="sizeIn" maxlength="20" placeholder="${L('比如 155、M、26.5', 'e.g. 155, M, 26.5')}" value="${esc(l.size || '')}"></div>
       <div class="chips" id="genChips" style="margin-top:10px">${['m','f',''].map(g => `<button type="button" class="pill ${(l.gender || '')===g?'on':''}" data-gender="${g}">${g ? GEN(g) : L('通用', 'Unisex')}</button>`).join('')}</div>
     </section>
     <section class="sec"><h3>${L('02 · 怎么联系你', '02 · How to reach you')}</h3>
@@ -1322,6 +1351,7 @@ function calendarHTML(month){
 }
 
 function bindForm(root, l, mode, onSubmit){
+  if (!mode.startsWith('admin')) checkSize().then(on => { const f = $('#sizeF', root); if (f) f.hidden = !on; });   // §size
   const isNew = mode === 'new' || mode === 'admin-new';
   const st = {
     brand: GEAR[l?.pass_brand] ? l.pass_brand : 'snowboard', gender: l?.gender || '', vibe: l?.vibe || '',
@@ -1366,6 +1396,7 @@ function bindForm(root, l, mode, onSubmit){
     const data = { pass_brand:st.brand, pass_product:gname, gender:st.gender, vibe:st.vibe, resorts:[],
       city:f.city.value.trim(), nickname:f.nickname.value.trim(), wechat:f.wechat.value.trim(), instagram:f.instagram.value.trim(), xhs:f.xhs.value.trim(),
       price:f.price.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
+    const szF = $('#sizeF', root); if (szF && !szF.hidden) data.size = $('#sizeIn', root).value.trim();   // §size
     const t = todayStr();
     const days = [...st.days.values()].filter(d => d.day >= t).map(d => ({ day:d.day, status:'available', renter:'', price:null, deposit:false, deposit_amount:null, deposit_back:false, note:'' }));
     const fail = m => { err.textContent = emsg(m); err.scrollIntoView({ behavior:'smooth', block:'center' }); };
