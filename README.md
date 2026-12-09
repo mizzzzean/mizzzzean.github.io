@@ -141,6 +141,7 @@ node scripts/preview.mjs
 - 🗺️ **游客按距离分组：** 跑 S11（`202612091100_guest_area.sql`），游客也能看到距离分组（不显示具体英里数）和雷达点，隐私页说明也会自动切换；不跑也能用，游客看到不分组列表、雷达无点。
 
 - 🧾 **租借规则与押金：** 跑 S12（`202612091300_trip_details.sql`），发布页出现「租借规则（选填）」并显示在「详情 ›」里；不跑也能用，网页照常。
+- 📏 **后台代发也存尺码：** 跑 S13（`202612091400_admin_listing_size.sql`），后台「代发一件」和编辑时填的尺码也能存上；不跑也能用，后台存雪具时跳过尺码。
 
 - 🔗 **在线预览：** 在 Cloudflare 开分支预览（S2）、Supabase 加回调（S3），仅在线看分支时用到。
 
@@ -353,6 +354,22 @@ node scripts/preview.mjs
 - **不做会怎样：** 网页和现在一样：没有那一块；「我的租赁」的详情里显示物主写的介绍和「几点取、几点还，跟对方约好」。
 
 - **怎么撤回：** 用一个新的迁移往前修（删掉 `set_listing_trip`，把 `public_listings` 和 `my_bookings` 按 `202612091020_booking_holds.sql` 再建一次，删掉新加的五列）。
+
+### S13 · 后台代发时也存尺码（可选）
+
+- **谁来做：** Claude 准备好，你来运行
+
+- **先做完：** S4、S6
+
+- **在哪里：** Supabase → SQL Editor
+
+- **做什么：** 打开 `supabase/migrations/202612091400_admin_listing_size.sql`，整个文件复制进去，点 Run。只加一个函数 `admin_set_listing_size`：后台账号给任意一件雪具设尺码。不改表、视图和已有的函数。
+
+- **怎么确认：** `select count(*) from pg_proc where proname = 'admin_set_listing_size';` → `1`。然后在后台「代发一件」填个尺码保存，列表里那件显示这个尺码。
+
+- **不做会怎样：** 后台照常能代发和编辑，只是尺码存不上（自己发布的雪具不受影响，用的是 S4 的函数）。
+
+- **怎么撤回：** `drop function admin_set_listing_size(text, uuid, text);`
 
 **把下面这段贴给 Claude：**
 

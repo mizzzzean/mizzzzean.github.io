@@ -325,6 +325,25 @@ dialog.dlg:not(.bkd):not(.trip-d):not(.intro) .dlg-head{background:var(--soft)}
 /* §lines (puppy)：直接写在 svg 上的线宽也跟着 token 走 */
 svg[stroke="currentColor"][stroke-width="1.8"],svg [stroke="currentColor"][stroke-width="1.8"]{stroke-width:var(--icon-sw)}
 svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-width="2"]{stroke-width:var(--icon-sw-bold)}
+/* §size / §resorts (puppy)：尺码输入、雪场小标签、找雪具的两个下拉 */
+.sz-cm{display:flex;align-items:center;gap:var(--sp-2)} .sz-cm input{max-width:140px} .sz-cm span{color:var(--muted);font-weight:var(--fw-ui)}
+#sizeBox.swap > *,#alSizeBox.swap > *{animation:bim-fade var(--dur-brisk) var(--ease)}
+.rs-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:48px;padding:6px 8px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);cursor:text;transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.rs-box:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-halo)}
+.rs-box input[type=text]{flex:1;min-width:120px;min-height:34px;border:0;padding:4px;background:transparent;box-shadow:none}
+.rs-box input[type=text]:focus{box-shadow:none}
+.rs-chip{display:inline-flex;align-items:center;gap:2px;padding:4px 4px 4px 10px;border-radius:var(--r-pill);background:var(--g-snowboard,var(--orange-soft));color:var(--ink);font:var(--fw-ui) var(--fs-8)/1.2 var(--display);animation:bim-settle var(--dur-brisk) var(--ease);transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
+.rs-chip.out{opacity:0;transform:scale(.85)}
+.rs-chip button{display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:var(--fs-10);cursor:pointer}
+.rs-sug{display:flex;flex-wrap:wrap;gap:6px} .rs-sug:not(:empty){margin-top:6px}
+.gc-rs{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-8);color:var(--muted)} .gc-rs b{color:var(--ink);font-weight:var(--fw-ui)}
+.gc-rs svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--gt-ink,var(--accent-text));stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round}
+.bkd-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-2)} .bkd-rs{margin-top:var(--sp-2)}
+.chiprow .stabs{gap:var(--sp-2)}
+.fsel{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 4px 0 12px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-pill);background:var(--card);color:var(--muted);font:var(--fw-ui) var(--fs-8)/1.2 var(--display);white-space:nowrap;transition:border-color var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease)}
+.fsel select{border:0;background:transparent;color:var(--ink);font:inherit;padding:6px 4px;min-height:32px;max-width:190px;cursor:pointer}
+.fsel select:focus-visible{outline:none} .fsel:focus-within{outline:var(--focus-w) solid var(--focus);outline-offset:2px}
+.fsel.on{border-color:var(--accent-text);background:var(--orange-soft);color:var(--accent-text)}
 /* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:var(--bw) solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -1763,7 +1782,7 @@ const realApi = {
 /* ================= 后端：预览模式（存在浏览器里）================= */
 const DEMO_PW = 'demo1234';
 const demoApi = (() => {
-  const KEY = 'snowpass_demo_v9', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
+  const KEY = 'snowpass_demo_v10', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
   const rid = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
   const now = () => new Date().toISOString();
   function seed(){
@@ -1773,13 +1792,13 @@ const demoApi = (() => {
     const L = (o, days) => ({ id:rid(), owner:'demo:someone', status:'active', created_by:'holder', created_at:now(), updated_at:now(),
       pass_product:'', city:'', price:null, currency:'USD', notes:'', wechat:'', instagram:'', xhs:'', ...o, days });
     return [
-      L({ gender:'f', pass_brand:'snowboard', city:'Denver 80202', nickname:'Lily', wechat:'lily_ski_demo', price:25, rules:['wax_ok','late_tell','damage_pay'], deposit:30, pickup_slot:'am', return_slot:'eve', notes:'Burton 146，固定器 S 码。丹佛市区当面交接。' },
+      L({ gender:'f', pass_brand:'snowboard', size:'146', resorts:['Winter Park', 'Copper Mountain'], city:'Denver 80202', nickname:'Lily', wechat:'lily_ski_demo', price:25, rules:['wax_ok','late_tell','damage_pay'], deposit:30, pickup_slot:'am', return_slot:'eve', notes:'Burton 146，固定器 S 码。丹佛市区当面交接。' },
         [A(0),A(1),A(2),A(5),A(6),A(7),A(12),A(13),A(14)]),
-      L({ gender:'m', vibe:'e', pass_brand:'ski', city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', rules:['wax_needed','dry','no_lend'], deposit:50, return_city:'Bellevue 98004', pickup_slot:'pm', return_slot:'pm', price:30, price_weekend:40, notes:'170 全能板，带雪杖。UW 附近自取。押金 $5。', notes_weekend:'170 全能板，带雪杖。UW 附近自取。押金 $10。' },
+      L({ gender:'m', vibe:'e', pass_brand:'ski', size:'170', resorts:['Crystal Mountain', 'Stevens Pass', 'Summit at Snoqualmie'], city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', rules:['wax_needed','dry','no_lend'], deposit:50, return_city:'Bellevue 98004', pickup_slot:'pm', return_slot:'pm', price:30, price_weekend:40, notes:'170 全能板，带雪杖。UW 附近自取。押金 $5。', notes_weekend:'170 全能板，带雪杖。UW 附近自取。押金 $10。' },
         [A(0),A(2),A(3),A(4),A(8),A(9),A(15),A(16)]),
-      L({ gender:'', vibe:'i', pass_brand:'goggles', city:'Bellevue 98004', nickname:'Momo', wechat:'momo_demo', price:8, notes:'Smith 柱面镜，很新。' },
+      L({ gender:'', vibe:'i', pass_brand:'goggles', size:'均码', city:'Bellevue 98004', nickname:'Momo', wechat:'momo_demo', price:8, notes:'Smith 柱面镜，很新。' },
         [A(0),A(1),A(3),A(4),A(10),A(11),A(20),A(21),A(22)]),
-      L({ gender:'m', pass_brand:'pants', city:'Salt Lake City 84101', nickname:'Kevin', instagram:'kevin.shreds', price:10, notes:'Burton 背带裤，M 码。' },
+      L({ gender:'m', pass_brand:'pants', size:'M', city:'Salt Lake City 84101', nickname:'Kevin', instagram:'kevin.shreds', price:10, notes:'Burton 背带裤，M 码。' },
         [A(1),A(3),A(4),A(9),A(23),A(24)]),
     ];
   }
@@ -1866,7 +1885,7 @@ const demoApi = (() => {
       if (others[0]) { const rq = rid(); [5, 6].forEach(n => take(others[0], n, { status:'pending', request_id:rq, expires_at:new Date(Date.now() + 31 * 3600e3).toISOString() })); }
       if (others[1]) take(others[1], 9, { status:'booked' });
       if (others[2]) take(others[2], -8, { status:'booked' });
-      all.push({ id:rid(), owner:u, status:'active', created_by:'holder', created_at:now(), updated_at:now(), pass_brand:'goggles', pass_product:'', gender:'', city:'Seattle 98105', nickname:displayName() || 'Me', wechat:'me_demo', instagram:'', xhs:'', price:6, currency:'USD', notes:L('Oakley 雪镜，粉色镜片。', 'Oakley goggles, pink lens.'),
+      all.push({ id:rid(), owner:u, status:'active', created_by:'holder', created_at:now(), updated_at:now(), pass_brand:'goggles', pass_product:'', gender:'', size:'S', city:'Seattle 98105', nickname:displayName() || 'Me', wechat:'me_demo', instagram:'', xhs:'', price:6, currency:'USD', notes:L('Oakley 雪镜，粉色镜片。', 'Oakley goggles, pink lens.'),
         days:[{ day:d(3), status:'pending', booked_by:'demo:pat', booker_email:'pat@example.com', note:L('去 Stevens Pass；第一次滑双板', 'Going to Stevens Pass; first time on skis'), booked_at:now(), expires_at:new Date(Date.now() + 20 * 3600e3).toISOString(), request_id:rid() }, { day:d(4), status:'available' }, { day:d(10), status:'available' }] });
       save(all); store.set(k, 1);
       try { localStorage.setItem('bim_req:' + u, JSON.stringify({ seedgone: { key:'seedgone', listing_id:'gone', days:[d(2)], status:'pending', expires_at:null, item:L('双板', 'Skis'), who:'Sam', seenAt:Date.now() } })); } catch {}
@@ -1915,6 +1934,12 @@ if (!DEMO) ['create', 'update'].forEach(k => { const raw = api[k].bind(api);
       try { await supa.rpc('set_listing_size', { listing_id:id, size }); }
       catch (e) { if (!/PGRST202|Could not find the function/i.test(e.message)) toast(L('尺码没存上：', 'Size not saved: ') + emsg(e.message)); } }
     return r; }; });
+if (!DEMO) [['adminCreate', 1], ['adminUpdate', 2]].forEach(([k, at]) => { const raw = api[k].bind(api);   // §size：后台代发 / 编辑也存尺码（202612091400_admin_listing_size.sql）
+  api[k] = async (...a) => { const data = a[at]; const size = data && 'size' in data ? data.size : undefined; if (size !== undefined) delete data.size;
+    const r = await raw(...a); const id = k === 'adminCreate' ? r : a[1];
+    if (size !== undefined && id) { try { await supa.rpc('admin_set_listing_size', { pw:a[0], listing_id:id, size }); }
+      catch (e) { if (!/PGRST202|Could not find the function/i.test(e.message)) toast(L('尺码没存上：', 'Size not saved: ') + emsg(e.message)); } }
+    return r; }; });
 /* §trip details (puppy)：规则、押金、在别的地方还、几点取/还（migration 202612091300_trip_details.sql，选用）。没跑那个文件时：表单里没有这块，详情照旧 */
 let tripOn = DEMO ? true : null;
 async function checkTrip(){ if (tripOn !== null) return tripOn; try { const r = await fetch(`${SUPABASE_URL}/rest/v1/public_listings?select=rules&limit=1`, { headers: await supa.headers() }); tripOn = r.ok; } catch { tripOn = false; } return tripOn; }
@@ -1955,7 +1980,65 @@ function tripFromForm(root){
   return { rules:[...f.querySelectorAll('[data-rule].on')].map(b => b.dataset.rule), deposit: dep === '' ? null : Math.max(0, Math.min(2000, Number(dep))),
     return_city: $('#retOther', f).checked ? ($('#retCity', f).value || '').trim() || null : null, pickup_slot:slot('pickup'), return_slot:slot('return') };
 }
-const sizeBadge = l => l.size ? `<span class="badge gd sz">${esc(l.size)}</span>` : '';
+// 尺码按雪具分：单板 / 双板 = 长度 cm；雪裤 S–XL；雪镜 均码 / S / M / L；其他 = 随便写。以前随手写的尺码照原样显示
+const SIZE_KIND = { snowboard:'cm', ski:'cm', pants:['S', 'M', 'L', 'XL'], goggles:['均码', 'S', 'M', 'L'], other:'text' };
+const sizeKind = b => SIZE_KIND[b] || 'text';
+const sizeText = (z, b) => !z ? '' : z === '均码' ? L('均码', 'One size') : sizeKind(b) === 'cm' && /^\d{2,3}$/.test(z) ? z + ' cm' : z;
+const SIZE_ORDER = ['均码', 'XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const sizeSort = (a, b) => { const i = SIZE_ORDER.indexOf(a), j = SIZE_ORDER.indexOf(b);
+  return i >= 0 || j >= 0 ? (i < 0 ? 99 : i) - (j < 0 ? 99 : j) : a.localeCompare(b, undefined, { numeric:true }); };
+function sizeInputHTML(b, v = ''){ const k = sizeKind(b);
+  if (k === 'cm') return `<label for="sizeIn">${L('长度（选填）', 'Length (optional)')}</label><div class="sz-cm"><input type="number" id="sizeIn" min="60" max="220" step="1" inputmode="numeric" placeholder="${L('比如 155', 'e.g. 155')}" value="${/^\d{2,3}$/.test(v) ? esc(v) : ''}"><span>cm</span></div>`;
+  if (Array.isArray(k)) return `<label>${L('尺码（选填）', 'Size (optional)')}</label><div class="chips" id="sizeIn" role="group">${k.map(z => `<button type="button" class="pill ${v === z ? 'on' : ''}" data-sz="${z}" aria-pressed="${v === z}">${sizeText(z, b)}</button>`).join('')}${v && !k.includes(v) ? `<button type="button" class="pill on" data-sz="${esc(v)}" aria-pressed="true">${esc(v)}</button>` : ''}</div>`;
+  return `<label for="sizeIn">${L('尺码（选填）', 'Size (optional)')}</label><input type="text" id="sizeIn" maxlength="20" placeholder="${L('比如 均码、26.5', 'e.g. one size, 26.5')}" value="${esc(v)}">`;
+}
+// 读出尺码：'' = 没填；null = 长度不对
+function sizeValue(box, b){ const k = sizeKind(b), el = $('#sizeIn', box); if (!el) return '';
+  if (k === 'cm') { const v = el.value.trim(); if (!v) return ''; const n = Math.round(Number(v)); return n >= 60 && n <= 220 ? String(n) : null; }
+  if (Array.isArray(k)) return el.querySelector('.on')?.dataset.sz || '';
+  return el.value.trim().slice(0, 20); }
+// 换雪具时换尺码输入：同一类的值留着，换回来还在
+function bindSizeInput(box, getBrand){ let b = getBrand(); const keep = {};
+  const wire = () => box.querySelectorAll('[data-sz]').forEach(x => x.onclick = () => { const on = !x.classList.contains('on');
+    box.querySelectorAll('[data-sz]').forEach(y => { y.classList.toggle('on', on && y === x); y.setAttribute('aria-pressed', String(on && y === x)); }); });
+  wire();
+  return { redraw(){ const nb = getBrand(), kk = x => JSON.stringify(sizeKind(x)); if (kk(nb) === kk(b)) { b = nb; return; }
+    keep[kk(b)] = sizeValue(box, b) || ''; b = nb; box.innerHTML = sizeInputHTML(b, keep[kk(b)] || ''); wire();
+    box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } };
+}
+const sizeBadge = l => l.size ? `<span class="badge gd sz">${esc(sizeText(l.size, l.pass_brand))}</span>` : '';
+// 提醒里的尺码：add_alert 没有尺码这一栏，所以写在介绍前面「[尺码 155] …」，出租人看介绍时能看到
+const alertSizeOf = intro => { const m = /^\[尺码 ([^\]]{1,20})\]\s*/.exec(intro || ''); return m ? { size:m[1], rest:(intro || '').slice(m[0].length) } : { size:'', rest:intro || '' }; };
+/* §resorts (puppy)：只能在哪些雪场用（listings.resorts，选填）。不填 = 哪都行 */
+const MTN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l6.5-11 4 6.5 2.5-4L21 20z"/><path d="M8 13.2l1.5-1.7 1.6 1.7"/></svg>';
+const resortsOf = l => (Array.isArray(l.resorts) ? l.resorts : []).filter(Boolean);
+const resortsRow = (l, cls = 'gc-rs') => { const r = resortsOf(l); if (!r.length) return '';
+  const names = r.slice(0, 2).map(esc).join(' · ') + (r.length > 2 ? L(` 等 ${r.length} 个`, ` +${r.length - 2}`) : '');
+  return `<p class="${cls}">${MTN}<span>${L('只能在 ', 'Only at ')}<b>${names}</b>${L(' 用', '')}</span></p>`; };
+const resortSearch = q => { try { const r = globalThis.Resorts?.search?.(q) || []; return (Array.isArray(r) ? r : []).map(x => typeof x === 'string' ? x : x?.name).filter(Boolean); } catch { return []; } };
+function resortsFieldHTML(list){
+  return `<div class="field" id="rsF"><label for="rsIn">${L('只能在哪些雪场用（选填）', 'Only for these resorts (optional)')}</label>
+    <div class="rs-box" id="rsBox">${list.map(rsChip).join('')}<input type="text" id="rsIn" maxlength="40" autocomplete="off" placeholder="${L('输雪场名，回车加上', 'Type a resort, press Enter')}"></div>
+    <div class="rs-sug" id="rsSug"></div><span class="hint">${L('不填就是哪个雪场都能用', 'Leave empty if it can go anywhere')}</span></div>`;
+}
+const rsChip = n => `<span class="rs-chip" data-rs="${esc(n)}">${esc(n)}<button type="button" aria-label="${L('去掉 ', 'Remove ')}${esc(n)}">×</button></span>`;
+function bindResorts(root){
+  const box = $('#rsBox', root), inp = $('#rsIn', root), sug = $('#rsSug', root); if (!box) return () => [];
+  const list = () => [...box.querySelectorAll('[data-rs]')].map(x => x.dataset.rs);
+  const wire = c => { c.querySelector('button').onclick = () => { c.classList.add('out'); setTimeout(() => c.remove(), prefersMotion() ? 160 : 0); inp.focus(); }; };
+  box.querySelectorAll('[data-rs]').forEach(wire);
+  const add = n => { n = (n || '').trim().slice(0, 40); inp.value = ''; sug.innerHTML = ''; if (!n || list().some(x => x.toLowerCase() === n.toLowerCase()) || list().length >= 10) return;
+    inp.insertAdjacentHTML('beforebegin', rsChip(n)); wire(inp.previousElementSibling); };
+  const known = () => [...new Set([...(cache || []).flatMap(resortsOf)])];
+  inp.oninput = () => { const q = inp.value.trim().toLowerCase(); if (!q) return sug.innerHTML = '';
+    const hits = [...new Set([...resortSearch(q), ...known().filter(x => x.toLowerCase().includes(q))])].filter(x => !list().includes(x)).slice(0, 5);
+    sug.innerHTML = hits.map(h => `<button type="button" class="pill" data-pick="${esc(h)}">${esc(h)}</button>`).join('');
+    sug.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { add(b.dataset.pick); inp.focus(); }); };
+  inp.onkeydown = e => { if (e.key === 'Enter' || e.key === ',' || e.key === '，') { e.preventDefault(); add(inp.value); }
+    else if (e.key === 'Backspace' && !inp.value) box.querySelector('[data-rs]:last-of-type')?.remove(); };
+  box.onclick = e => { if (e.target === box) inp.focus(); };
+  return () => { if (inp.value.trim()) add(inp.value); return list(); };
+}
 /* ===== end §size ===== */
 { const raw = api.myAlerts.bind(api); api.myAlerts = async () => ((await raw()) || []).filter(a => GEAR[a.pass_product]); }
 const refreshDot = force => { if (!session) { pendN = 0; return; } if (!force && Date.now() - pendAt < 30000) return; pendAt = Date.now(); api.myListings().catch(() => {}); };
@@ -2366,7 +2449,7 @@ function viewSignIn(next){
 
 /* ===== §9 Find page (找雪具) ===== */
 /* ================= 找雪具 ================= */
-const filters = { brand:'all', gender:'all', size:'all', from:'', to:'' };   // size: §size (puppy)
+const filters = { brand:'all', gender:'all', size:'all', resort:'', from:'', to:'' };   // size: §size (puppy)
 let cache = null;
 
 async function viewFind(params = new URLSearchParams()){
@@ -2398,7 +2481,7 @@ async function drawMyBookings(){
   let bs = []; try { bs = await api.myBookings(); } catch { return; }
   const t = todayStr(); bs = bs.filter(b => b.day >= t);
   if (!bs.length) { box.innerHTML = ''; return; }
-  box.innerHTML = `<section class="mt-3 sec"><h3>${L(`我的预约 · ${bs.length} 天`, `My bookings · ${bs.length} ${bs.length === 1 ? 'day' : 'days'}`)}</h3>${bs.map(b => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(b.day)}</span><b>${esc(itemName(b))}</b> <span class="badge ${b.status === 'booked' ? 'g' : 'p'}">${b.status === 'booked' ? L('已确认', 'Confirmed') : b.expires_at ? T_HOLD() : L('等对方同意', 'Waiting for a yes')}</span>
+  box.innerHTML = `<section class="mt-3 sec"><h3>${L(`我的预约 · ${bs.length} 天`, `My bookings · ${bs.length} ${bs.length === 1 ? 'day' : 'days'}`)}</h3>${bs.map(b => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(b.day)}</span><b>${esc(itemName(b))}</b>${sizeBadge(b)} <span class="badge ${b.status === 'booked' ? 'g' : 'p'}">${b.status === 'booked' ? L('已确认', 'Confirmed') : b.expires_at ? T_HOLD() : L('等对方同意', 'Waiting for a yes')}</span>
       <small>${esc(b.nickname)}${b.city ? ' · ' + esc(b.city) : ''}${priceText0({ ...b, price:priceOn(b, b.day) })}</small>
       <small>${b.status === 'booked' ? contacts().filter(([k]) => b[k]).map(([k, n]) => n + ' ' + esc(b[k])).join(' · ') : L('对方同意后，这里会显示联系方式', 'Their contact shows here once they say yes')}</small></div>
       <button class="btn sm" data-cancel="${esc(b.listing_id)}|${b.day}">${L('取消', 'Cancel')}</button></div>`).join('')}</section>`;
@@ -2410,19 +2493,25 @@ async function drawMyBookings(){
 function renderFind(){
   const t = todayStr(), guest = isGuest(), when = curWhen(), span = when ? W.span(when.from, when.to) : null;
   const base0 = cache.filter(l => (filters.brand === 'all' || l.pass_brand === filters.brand) && (filters.gender === 'all' || !l.gender || l.gender === filters.gender));
-  const sizes = [...new Set(base0.map(l => l.size).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric:true }));   // §size
+  const sizes = filters.brand === 'all' ? [] : [...new Set(base0.map(l => l.size).filter(Boolean))].sort(sizeSort);   // §size：选了一种雪具才有，选项 = 这些雪具里真有的尺码
   if (!sizes.includes(filters.size)) filters.size = 'all';
+  const rsNear = (() => { try { const w = getWhere(), r = w && globalThis.Resorts?.near?.(w); if (Array.isArray(r) && r.length) return r.map(x => typeof x === 'string' ? x : x?.name).filter(Boolean); } catch {} return null; })();   // §resorts
+  const rsOpts = [...new Set(rsNear || base0.flatMap(resortsOf))].sort((a, b) => a.localeCompare(b));
+  if (!rsOpts.includes(filters.resort)) filters.resort = '';
   // 日子之外的筛选（雪具、男女、尺码）先做；日子条上的数字就从这里数，点哪天看到的件数和数字一样
-  const base1 = base0.filter(l => (filters.size === 'all' || l.size === filters.size) && (guest || (l.available_days || []).some(d => d >= t)));
+  const base1 = base0.filter(l => (filters.size === 'all' || l.size === filters.size) && (!filters.resort || !resortsOf(l).length || resortsOf(l).includes(filters.resort)) && (guest || (l.available_days || []).some(d => d >= t)));
   // 再按日子：一天 = 那天有空；几天 = 每一天都有空；游客看不到日期，全部列出
   const base = guest || !span ? base1 : base1.filter(l => span.every(d => hasDay(l, d)));
   $('#tabs').innerHTML = [['all', L('全部', 'All')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}" ${v === 'all' ? '' : `data-g="${v}"`}>${n}</button>`).join('');
   $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
   $('#gtabs').innerHTML = [['all', L('全部', 'All')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
   $('#gtabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filters.gender = b.dataset.g; renderFind(); });
-  const st = $('#stabs'); st.hidden = !sizes.length;   // §size：有人填了尺码才出现
-  st.innerHTML = sizes.length ? `<span class="stabs-l">${L('尺码', 'Size')}</span>` + [['all', L('全部', 'All')], ...sizes.map(z => [z, esc(z)])].map(([v, n]) => `<button class="${filters.size === v ? 'on' : ''}" data-z="${esc(v)}">${n}</button>`).join('') : '';
-  st.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { filters.size = b.dataset.z; renderFind(); });
+  const st = $('#stabs'); st.hidden = !sizes.length && !rsOpts.length;   // §size / §resorts：有选项才出现
+  st.innerHTML = (sizes.length ? `<label class="fsel${filters.size !== 'all' ? ' on' : ''}"><span>${L('尺码', 'Size')}</span><select id="szSel">${[['all', L('全部', 'All')], ...sizes.map(z => [z, sizeText(z, filters.brand)])].map(([v, n]) => `<option value="${esc(v)}" ${filters.size === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : '')
+    + (rsOpts.length ? `<label class="fsel${filters.resort ? ' on' : ''}"><span>${L('雪场', 'Resort')}</span><select id="rsSel"><option value="">${L('都行', 'Any')}</option>${rsOpts.map(r => `<option value="${esc(r)}" ${filters.resort === r ? 'selected' : ''}>${esc(L(`能在 ${r} 用`, `Usable at ${r}`))}</option>`).join('')}</select></label>` : '');
+  const szS = $('#szSel'), rsS = $('#rsSel');
+  if (szS) szS.onchange = () => { filters.size = szS.value; renderFind(); };
+  if (rsS) rsS.onchange = () => { filters.resort = rsS.value; renderFind(); };
   lastBase1 = base1; drawWhen(base1, drawWhenDir);
   $('#lh').innerHTML = L(`<b>${base.length}</b> 件可租`, `<b>${base.length}</b> available`);
   const groups = groupNear(base, getWhere());
@@ -2434,7 +2523,7 @@ function renderFind(){
   $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => bookDialog(cache.find(x => x.id === b.dataset.book), b.closest('.gc'), curWhen()));
   $('#list').querySelectorAll('[data-day1]').forEach(b => b.onclick = () => setDates({ from:b.dataset.day1, to:b.dataset.day1 }));
   $('#list').querySelectorAll('[data-redates]').forEach(b => b.onclick = () => pickDays());
-  $('#list').querySelectorAll('[data-allf]').forEach(b => b.onclick = () => { filters.brand = 'all'; filters.gender = 'all'; filters.size = 'all'; renderFind(); });
+  $('#list').querySelectorAll('[data-allf]').forEach(b => b.onclick = () => { filters.brand = 'all'; filters.gender = 'all'; filters.size = 'all'; filters.resort = ''; renderFind(); });
   $('#list').querySelectorAll('[data-alert]').forEach(b => b.onclick = () => alertSheet(null, filters.brand, filters.from, filters.gender));
   if (!guest && base.length) {
     $('#list').insertAdjacentHTML('beforeend', `<p class="hint ta-c mt-4">${L('想要的那天没有？', 'Nothing on the day you want?')} <button type="button" class="linkbtn" id="homeAl">${L('设个提醒', 'Set an alert')}</button>${L('，有货了发邮件告诉你。', ' and we will email you when one shows up.')}</p>`);
@@ -2537,7 +2626,7 @@ function shiftWeek(k){ const n = Math.max(0, Math.min(MAX_WK, stripWk + k)); if 
 let drawWhenDir = 0;
 // 没有东西时：一天 → 推荐附近有货的两天；几天 → 换几天 / 只看第一天；筛选太多 → 看全部
 function emptyFind(when, base1, span){
-  const icon = gIcon(filters.brand === 'all' ? 'goggles' : filters.brand), filtered = filters.brand !== 'all' || filters.gender !== 'all' || filters.size !== 'all';
+  const icon = gIcon(filters.brand === 'all' ? 'goggles' : filters.brand), filtered = filters.brand !== 'all' || filters.gender !== 'all' || filters.size !== 'all' || !!filters.resort;
   if (!when || isGuest()) return `<div class="empty">${icon}<h3>${L('暂时还没有东西', 'Nothing here yet')}</h3>${filtered ? `<div class="row mt-3"><button type="button" class="btn sm" data-allf>${L('看全部', 'Show all')}</button></div>` : ''}</div>`;
   const al = `<button type="button" class="btn sm" data-alert>${L('设个提醒', 'Set an alert')}</button>`;
   if (span.length === 1) {
@@ -2582,7 +2671,7 @@ function cardHTML(l){
     ${!guest && span && span.length > 1 ? `<p class="gc-total">${total != null ? L(`这 ${span.length} 天一共 `, `${span.length} days: `) + `<span class="mono">${money(l, total)}</span>` : L('价格私聊', 'Price to discuss')}</p>` : ''}
     ${!guest && wkend && !day1 ? `<p class="gc-wk">${L('周末', 'Weekends')} <span class="mono">${money(l, l.price_weekend)}</span>${L('/天', '/day')}</p>` : ''}
     ${l.notes ? `<p class="gc-note">${esc(l.notes)}</p>` : ''}
-    ${meta}${dayRow}${cta}</article>`;
+    ${guest ? '' : resortsRow(l)}${meta}${dayRow}${cta}</article>`;
 }
 const T_BOOK = () => L('预约', 'Book'), T_CLOSE = () => L('收起', 'Close');
 const T_HOLD = () => L('等待回复，48小时内有效', 'Waiting for a reply, open for 48 hours');   // §security (puppy)
@@ -2593,7 +2682,8 @@ function bookDialog(l, card, when){
   let pick = null;   // {from, to}，一天就是 from === to
   if (when && W.span(when.from, when.to).every(d => open.has(d))) pick = { from:when.from, to:when.to };
   const meta = `<div class="gc-meta bkd-meta"><span class="who">${esc(l.nickname || '')}</span>${l.city ? `<span>${esc(l.city)}</span>` : ''}${l._mi != null ? `<span>${esc(distLabel(l._mi, l._approx))}</span>` : ''}${hasNum(l.price) ? `<span class="grow"></span><span><span class="mono bkd-p">${money(l, l.price)}</span>${L('/天', '/day')}</span>` : ''}</div>`;
-  const body = `${meta}
+  const tags = sizeBadge(l) + (l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '');
+  const body = `${meta}${tags ? `<div class="bkd-tags">${tags}</div>` : ''}${resortsRow(l, 'gc-rs bkd-rs')}
     <h3 class="bkd-h">${L('选日子', 'Pick days')}</h3><p class="hint mb-2">${L('选连着的几天，只借一天就点一下', 'Pick days in a row, or tap once for one day')}</p>
     <div class="bkd-cal" id="bkCal"></div>
     <div class="field mt-4"><label for="bkResort">${L('去哪滑', 'Where are you riding')}</label><input type="text" id="bkResort" maxlength="40" placeholder="${L('比如 Crystal Mountain', 'e.g. Crystal Mountain')}"></div>
@@ -2662,14 +2752,18 @@ function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? 
     const sh = dialogSheet(L('有货了告诉我', 'Tell me when one opens'), L('说说你想要什么。有合适的挂出来，就发邮件告诉你。', 'Say what you are looking for. When something fits, we email you.'), `
       <div class="field"><label for="alGear">${L('想租什么', 'What do you need')}</label><select id="alGear" class="inp">${GEAR_KEYS.filter(k => k !== 'other').map(k => `<option value="${k}" ${brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select></div>
       <div class="field"><label>${L('男 / 女', 'Men / Women')}</label><div class="cols-3 opts">${optHTML('data-g', 'm', GEN('m'), gender === 'm')}${optHTML('data-g', 'f', GEN('f'), gender === 'f')}${optHTML('data-g', '', L('都行', 'Either'), gender === '')}</div></div>
+      <div class="field" id="alSize"><div id="alSizeBox">${sizeInputHTML(brand)}</div><span class="hint">${L('提醒还是按雪具和日子发；尺码会写在你的介绍前面，出租人一眼能看到', 'Alerts still go by gear and day; the size goes at the start of your note so owners see it')}</span></div>
       <div class="field"><label for="alDay">${L('哪一天', 'Which day')}</label><input type="date" id="alDay" min="${tomorrowStr()}" value="${day0}"></div>
       <div class="field"><label for="alIntro">${L('自我介绍（选填）', 'About you (optional)')}</label><input type="text" id="alIntro" maxlength="150" placeholder="${L('滑了几年、单板还是双板、大概哪天去', 'How long you have been riding, board or skis, when you plan to go')}"><span class="hint">${L('出租人能看到这句话，看不到你的名字和邮箱。', 'Owners can read this line. They cannot see your name or email.')}</span></div>
       <button class="btn or block" id="alGo" data-foot>${L('保存提醒', 'Save alert')}</button><div class="err" id="alErr"></div>`);
-    $('#alGear', sh).onchange = e => { brand = e.target.value; };
+    const alSz = bindSizeInput($('#alSizeBox', sh), () => brand);   // §size
+    $('#alGear', sh).onchange = e => { brand = e.target.value; alSz.redraw(); };
     sh.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gender = b.dataset.g; sh.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); });
     $('#alGo', sh).onclick = async () => { const day = $('#alDay', sh).value;
       if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
-      try { await api.addAlert(brand, day, gender, $('#alIntro', sh).value.trim()); await closeDlg(sh); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
+      const z = sizeValue($('#alSizeBox', sh), brand); if (z === null) return $('#alErr', sh).textContent = L('长度写 60 到 220 之间的数字（厘米）', 'Length: a number from 60 to 220 (cm)');
+      const intro = ((z ? `[尺码 ${z}] ` : '') + $('#alIntro', sh).value.trim()).slice(0, 150);
+      try { await api.addAlert(brand, day, gender, intro); await closeDlg(sh); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
       catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; }
 /* ===== §rentals (puppy) ===== 我的租赁：我借的（我的预约）和我借出的（我的雪具），按状态分组，没有日期条 */
 // 分组：就在附近 / 一小时左右 / 远一点的 / 没写清楚在哪的；没有地点时只有一组，不显示标题
@@ -2718,7 +2812,7 @@ async function viewRentals(settleKey){
   const [bs, mine] = await Promise.all([api.myBookings().catch(() => []), api.myListings().catch(() => [])]);
   if (!$('#rPanel')) return;
   const t = todayStr(), uid = session.uid, now = Date.now();
-  const itemOf = l => itemName(l), meta = (...xs) => xs.filter(Boolean).map((x, i) => `<span${i ? '' : ' class="who"'}>${esc(x)}</span>`).join('');
+  const itemOf = l => { const z = l.size || (cache || []).find(x => x.id === (l.listing_id || l.id))?.size; return itemName(l) + (z ? ' · ' + sizeText(z, l.pass_brand) : ''); }, meta = (...xs) => xs.filter(Boolean).map((x, i) => `<span${i ? '' : ' class="who"'}>${esc(x)}</span>`).join('');
   // 我借的
   const mine_r = groupReq(bs, b => (b.request_id || b.listing_id) + '|' + b.status).map(ds => { const b = ds[0];
     return { key:(b.request_id || b.listing_id + ds[0].day) + '|' + b.status, mkey:b.request_id || b.listing_id + ds[0].day, listing_id:b.listing_id, days:ds, status:b.status, expires_at:b.expires_at, item:itemOf(b), who:b.nickname, b }; });
@@ -2769,7 +2863,7 @@ async function viewRentals(settleKey){
     if (rSide === 'o' && mine.length) {
       P.querySelectorAll('[data-editpass]').forEach(c => { c.onclick = () => editSheet(c.dataset.editpass); c.onkeydown = e => { if (e.key === 'Enter') editSheet(c.dataset.editpass); }; });
       api.myWishes().then(ws => { ws = ws || []; const w = $('#wishSec'); if (!w) return; w.hidden = !ws.length;
-        $('#wishList').innerHTML = ws.length ? `<div class="wcard">${ws.map(x => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(x.day)}</span><b>${L('想租', 'Wants ')}${esc(gearName(x.pass_product))}</b>${x.gender ? ` <span class="badge gd">${GEN(x.gender)}</span>` : ''}${x.intro ? `<small>${esc(x.intro)}</small>` : ''}</div></div>`).join('')}</div>` : ''; }).catch(() => {});
+        $('#wishList').innerHTML = ws.length ? `<div class="wcard">${ws.map(x => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(x.day)}</span><b>${L('想租', 'Wants ')}${esc(gearName(x.pass_product))}</b>${x.gender ? ` <span class="badge gd">${GEN(x.gender)}</span>` : ''}${(a => (a.size ? ` <span class="badge gd sz">${esc(sizeText(a.size, x.pass_product))}</span>` : '') + (a.rest ? `<small>${esc(a.rest)}</small>` : ''))(alertSizeOf(x.intro))}</div></div>`).join('')}</div>` : ''; }).catch(() => {});
     }
   };
   seg.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { if (b.dataset.side === rSide) return; const dir = b.dataset.side === 'o' ? 1 : -1; rSide = b.dataset.side;
@@ -2840,11 +2934,11 @@ function openTrip(r, side, card){
   const checks = side === 'r' ? [L('取到了', 'Picked up'), L('一起看了板底和板刃', 'Checked base and edges together'), L('还了', 'Returned')] : [L('交出去了', 'Handed over'), L('收回来了', 'Got it back'), L('押金退了', 'Deposit returned')];
   const resort = side === 'o' && r.d && r.d.note ? (r.d.note.match(/^(?:去|Going to)\s*([^；;]+)/) || [])[1] : '';
   const sec = (title, html) => `<section class="td-s"><h3 class="td-h">${title}</h3>${html}</section>`;
-  const body = `<div class="td-top"><span class="st ${r.st}">${r.badge}</span>${r.sub ? `<span class="hint">${r.sub}</span>` : ''}${side === 'o' && r.d ? `<span class="hint">${L('来自 ', 'From ')}${esc(r.d.booker_email || '')}</span>` : ''}</div>
+  const body = `<div class="td-top"><span class="st ${r.st}">${r.badge}</span>${sizeBadge(l)}${r.sub ? `<span class="hint">${r.sub}</span>` : ''}${side === 'o' && r.d ? `<span class="hint">${L('来自 ', 'From ')}${esc(r.d.booker_email || '')}</span>` : ''}</div>
     ${step >= 0 ? `<ol class="td-prog" style-free>${steps.map((x, i) => `<li class="${i < step ? 'done' : i === step ? 'now' : ''}"><i></i><span>${x}</span></li>`).join('')}</ol>` : ''}
     ${sec(L('日期', 'Dates'), (seq ? `<p class="m-0 td-big">${n === 1 ? longDay(ds[0]) : L(`${longDay(ds[0])} 到 ${longDay(ds[n - 1])}，${n} 天`, `${longDay(ds[0])} to ${longDay(ds[n - 1])}, ${n} days`)}</p>` : `<div class="gc-days">${ds.map(d => dayChip(d)).join('')}</div>`)
       + `<p class="hint mt-1 mb-0">${l.pickup_slot || l.return_slot ? L(`一般${slotText(l.pickup_slot) || '再约'}取，${slotText(l.return_slot) || '再约'}还`, `Usually picked up: ${slotText(l.pickup_slot) || 'decide later'}; returned: ${slotText(l.return_slot) || 'decide later'}`) : L('几点取、几点还，跟对方约好', 'Agree on pickup and return times together')}</p>`)}
-    ${sec(L('在哪取，在哪还', 'Pickup and return'), `<div class="td-map" id="tdMap"></div><div class="td-row"><span>${L('取', 'Pick up')}</span><span>${esc(l.city || L('问对方', 'Ask them'))}</span></div><div class="td-row"><span>${L('还', 'Return')}</span><span>${l.return_city ? esc(l.return_city) : L('同一个地方', 'Same place')}</span></div>${resort ? `<div class="td-row"><span>${L('对方去', 'Riding at')}</span><span>${esc(resort)}</span></div>` : ''}<p class="hint mt-1 mb-0">${L('大概在这一带，具体在哪问对方', 'Roughly this area; ask them for the exact spot')}</p>`)}
+    ${sec(L('在哪取，在哪还', 'Pickup and return'), `<div class="td-map" id="tdMap"></div><div class="td-row"><span>${L('取', 'Pick up')}</span><span>${esc(l.city || L('问对方', 'Ask them'))}</span></div><div class="td-row"><span>${L('还', 'Return')}</span><span>${l.return_city ? esc(l.return_city) : L('同一个地方', 'Same place')}</span></div>${resortsOf(l).length ? `<div class="td-row"><span>${L('能在哪用', 'Resorts')}</span><span>${L('只能在 ', 'Only at ')}${resortsOf(l).map(esc).join('、')}${L(' 用', '')}</span></div>` : ''}${resort ? `<div class="td-row"><span>${L('对方去', 'Riding at')}</span><span>${esc(resort)}</span></div>` : ''}<p class="hint mt-1 mb-0">${L('大概在这一带，具体在哪问对方', 'Roughly this area; ask them for the exact spot')}</p>`)}
     ${sec(L('价格', 'Price'), priceRows(l, ds) + (l.deposit != null && l.deposit !== '' ? `<div class="td-row mt-2"><span>${L('押金', 'Deposit')}</span><span>${L(`<span class="mono">${money(l, l.deposit)}</span>，还了退`, `<span class="mono">${money(l, l.deposit)}</span>, back when returned`)}</span></div>` : '') + `<p class="hint mt-2 mb-0">${L('钱当面或者私下给，网站不经手', 'Pay in person or privately; the site never handles money')}</p>`)}
     ${sec(L('规则', 'Rules'), `<ul class="td-rules">${SITE_RULES().map(x => `<li>${x}</li>`).join('')}</ul>${(l.rules || []).length ? `<div class="td-picks">${l.rules.map(c => `<span class="badge">${esc(ruleText(c))}</span>`).join('')}</div>` : ''}${l.notes ? `<blockquote class="td-q"><b>${L('物主写的', 'From the owner')}</b><span>${esc(l.notes)}</span></blockquote>` : ''}${side === 'o' && r.listing_id ? `<a class="linkbtn" href="#/edit/${esc(r.listing_id)}">${L('改', 'Edit')}</a>` : ''}`)}
     ${sec(L('联系', 'Contact'), side === 'r' ? (r.st === 'booked' || r.st === 'past' ? `<div class="rq-ct">${contacts().filter(([k]) => l[k]).map(([k, nm]) => `<button type="button" class="rq-c" data-copy="${esc(l[k])}"><span class="hint">${nm}</span><span class="mono">${esc(l[k])}</span></button>`).join('') || `<p class="hint m-0">${L('对方没留联系方式', 'No contact given')}</p>`}</div>` : `<p class="hint m-0">${L('对方同意后能看到联系方式', 'You see their contact once they accept')}</p>`)
@@ -2999,7 +3093,7 @@ async function viewMe(){
   // ---- 提醒 ----
   const drawAlerts = async () => { let as = []; try { as = await api.myAlerts(); } catch {}
     $('#alCnt').textContent = L(`${as.length} 个提醒`, `${as.length} ${as.length === 1 ? 'alert' : 'alerts'}`);
-    $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => `<div class="bkrow rise">${gIcon(a.pass_product)}<div class="mid"><span class="dt2">${mdy(a.day)}</span><b>${esc(gearName(a.pass_product) || a.pass_product || '')}</b>${a.gender ? ` <span class="badge gd">${GEN(a.gender)}</span>` : ''}${a.intro ? `<small>${esc(a.intro)}</small>` : ''}${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}</div><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`).join('')}</div>` : '';
+    $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => `<div class="bkrow rise">${gIcon(a.pass_product)}<div class="mid"><span class="dt2">${mdy(a.day)}</span><b>${esc(gearName(a.pass_product) || a.pass_product || '')}</b>${a.gender ? ` <span class="badge gd">${GEN(a.gender)}</span>` : ''}${(x => (x.size ? ` <span class="badge gd sz">${esc(sizeText(x.size, a.pass_product))}</span>` : '') + (x.rest ? `<small>${esc(x.rest)}</small>` : ''))(alertSizeOf(a.intro))}${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}</div><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`).join('')}</div>` : '';
     $('#alList').querySelectorAll('[data-al]').forEach(b => b.onclick = async () => { try { await api.deleteAlert(b.dataset.al); const row = b.closest('.bkrow'); row.classList.add('leaving'); setTimeout(drawAlerts, durMs('--dur-quick')); } catch (ex) { toast(emsg(ex.message)); } }); };
   $('#alNew').onclick = () => alertSheet(drawAlerts);
   drawAlerts();
@@ -3386,13 +3480,14 @@ function formHTML(l, mode){
       <select id="gearSel" class="inp" aria-label="${L('物品类型', 'Item type')}">${GEAR_KEYS.map(k => `<option value="${k}" ${l.pass_brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select>
       <div class="field" id="gearOther" ${l.pass_brand === 'other' ? '' : 'hidden'}><label for="gearName">${L('是什么东西', 'What is it')}</label><input type="text" id="gearName" maxlength="40" placeholder="${L('比如 护具、手套、雪服', 'e.g. pads, gloves, jacket')}" value="${esc(l.pass_brand === 'other' ? l.pass_product : '')}"></div>
 
-      <div class="field" id="sizeF" hidden><label for="sizeIn">${L('尺码（选填）', 'Size (optional)')}</label><input type="text" id="sizeIn" maxlength="20" placeholder="${L('比如 155、M、26.5', 'e.g. 155, M, 26.5')}" value="${esc(l.size || '')}"></div>
+      <div class="field" id="sizeF" hidden><div id="sizeBox">${sizeInputHTML(l.pass_brand, l.size || '')}</div></div>
       <div class="mt-2 chips" id="genChips">${['m','f',''].map(g => `<button type="button" class="pill ${(l.gender || '')===g?'on':''}" data-gender="${g}">${g ? GEN(g) : L('通用', 'Unisex')}</button>`).join('')}</div>
     </section>
     <section class="sec"><h3>${L('在哪交接', 'Where to hand it off')}</h3>
       <div class="two"><input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="${L('每天价格，不填=私聊', 'Price per day, blank = ask')}" value="${l.price ?? ''}">
       <select name="currency" id="currency" class="inp"><option ${l.currency==='USD'?'selected':''}>USD</option><option ${l.currency==='RMB'?'selected':''}>RMB</option></select></div>
-      ${placeField({ id:'city', value: l.city })}
+      ${placeField({ id:'city', value: l.city, label:L('在哪交接 / 取货', 'Handoff / pickup place') })}
+      ${resortsFieldHTML(resortsOf(l))}
       <details class="mt-3 more" open><summary>${L('描述（选填）', 'Description (optional)')}</summary>
         <div class="mb-0 field"><textarea id="notes" name="notes" maxlength="500" placeholder="${L('尺码、长度、品牌、新旧，怎么交接、押金…', 'Size, length, brand, condition, handoff, deposit…')}">${esc(l.notes)}</textarea></div>
       </details>
@@ -3428,7 +3523,8 @@ function calendarHTML(month){
 }
 
 function bindForm(root, l, mode, onSubmit){
-  if (!mode.startsWith('admin')) checkSize().then(on => { const f = $('#sizeF', root); if (f) f.hidden = !on; });   // §size
+  checkSize().then(on => { const f = $('#sizeF', root); if (f) f.hidden = !on; });   // §size：后台代发也有
+  const rsGet = bindResorts(root);   // §resorts
   bindTripCard(root);   // §trip details
   const isNew = mode === 'new' || mode === 'admin-new';
   const st = {
@@ -3441,8 +3537,9 @@ function bindForm(root, l, mode, onSubmit){
   if (firstFuture) month = monthKey(parseYmd(firstFuture));
   const f = $('#lf', root);
 
+  const szIn = bindSizeInput($('#sizeBox', root), () => st.brand);   // §size
   const tintGear = () => { const sec = $('#gearSel', root).closest('.sec'); if (sec) sec.dataset.g = gKey(st.brand); }; tintGear();   // §6：选中的雪具颜色
-  $('#gearSel', root).onchange = e => { st.brand = e.target.value; tintGear(); $('#gearOther', root).hidden = st.brand !== 'other'; if (st.brand === 'other') $('#gearName', root).focus(); };
+  $('#gearSel', root).onchange = e => { st.brand = e.target.value; tintGear(); szIn.redraw(); $('#gearOther', root).hidden = st.brand !== 'other'; if (st.brand === 'other') $('#gearName', root).focus(); };
   f.querySelectorAll('[data-vibe]').forEach(c => c.onclick = () => { st.vibe = c.dataset.vibe; f.querySelectorAll('[data-vibe]').forEach(x => x.classList.toggle('on', x === c)); });
   f.querySelectorAll('[data-gender]').forEach(c => c.onclick = () => { st.gender = c.dataset.gender; f.querySelectorAll('[data-gender]').forEach(x => x.classList.toggle('on', x === c)); });
   const cls = s => st.booked.has(s) ? 'rt' : st.days.has(s) ? 'av' : '';
@@ -3474,7 +3571,8 @@ function bindForm(root, l, mode, onSubmit){
     const data = { pass_brand:st.brand, pass_product:gname, gender:st.gender, vibe:st.vibe,
       city:f.city.value.trim(), nickname:f.nickname.value.trim(), wechat:f.wechat.value.trim(), instagram:f.instagram.value.trim(), xhs:f.xhs.value.trim(),
       price:f.price.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
-    const szF = $('#sizeF', root); if (szF && !szF.hidden) data.size = $('#sizeIn', root).value.trim();   // §size
+    const szF = $('#sizeF', root); if (szF && !szF.hidden) { const z = sizeValue(szF, st.brand); if (z === null) { err.textContent = L('长度写 60 到 220 之间的数字（厘米）', 'Length: a number from 60 to 220 (cm)'); $('#sizeIn', root).focus(); return; } data.size = z; }   // §size
+    data.resorts = rsGet();   // §resorts：总是带上，不然 update_listing 会把它清空
     const trip = tripFromForm(root); if (trip) { if (DEMO) Object.assign(data, trip); else data._trip = trip; }   // §trip details
     const t = todayStr();
     const days = [...st.days.values()].filter(d => d.day >= t).map(d => ({ day:d.day, status:'available', renter:'', price:null, deposit:false, deposit_amount:null, deposit_back:false, note:'' }));
