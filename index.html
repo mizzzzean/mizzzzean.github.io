@@ -269,6 +269,15 @@ html .seg .seg-ind{background:var(--orange);border-color:var(--orange)} html .se
 .gc-total{margin:0;font-weight:var(--fw-ui);color:var(--gt-ink,var(--ink))} .gc-total .mono{font-size:var(--fs-12)}
 .gc[data-g] .chip.day.ol{background:var(--card);box-shadow:inset 0 0 0 1px var(--gt)} .gc[data-g] .chip.day.on{background:var(--gt);color:var(--gt-ink);box-shadow:inset 0 0 0 1.5px var(--gt-ink)}
 .empty .row{justify-content:center;flex-wrap:wrap}
+/* 预约日历：两头实心，中间一段浅色连成一条；能借的日子底下一个雪具颜色的点 */
+.bkd-cal .cal .d.av{position:relative}
+.bkd-cal .cal .d.av:not(.end):not(.inr)::after{content:"";position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--gt-ink,var(--accent-text))}
+html .bkd-cal .cal .d.av.inr{background:var(--orange-soft);border-color:var(--orange-soft);color:var(--ink);border-radius:0}
+html .bkd-cal .cal .d.av.end{background:var(--orange);border-color:var(--orange);color:var(--orange-ink);animation:bim-settle var(--dur-brisk) var(--ease)}
+.bkd-cal .cal .d.ring{animation:bim-ring-cell var(--dur-slow) var(--ease)} @keyframes bim-ring-cell{30%{box-shadow:0 0 0 4px color-mix(in srgb,var(--danger) 35%,transparent)}}
+.bkd-when{margin:0;font-weight:var(--fw-ui);color:var(--accent-text);min-height:1.4em}
+.wc-hint{margin:2px 0 0;font-size:var(--fs-8);color:var(--muted);min-height:1.2em} .wc-hint.bad{color:var(--danger)}
+.bkd-sum{flex:1;min-width:0;display:grid;gap:2px;font-size:var(--fs-8)} .bkd-rows{display:grid;color:var(--muted)} .bkd-sum b{font-size:var(--fs-10)}
 /* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -2347,59 +2356,79 @@ function cardHTML(l){
 const T_BOOK = () => L('预约', 'Book'), T_CLOSE = () => L('收起', 'Close');
 const T_HOLD = () => L('等待回复，48小时内有效', 'Waiting for a reply, open for 48 hours');   // §security (puppy)
 // 预约对话框：挡住后面，里面挑日子（可以不连着），写去哪滑，发送后关上，提示，然后「我的租赁」轻轻一跳
+// 预约对话框（dates-first）：只借连着的几天；从搜索带进来的日子已经选好；底下写清楚平日几天、周末几天、一共多少
 function bookDialog(l, card, when){
-  const t = todayStr(), open = (l.available_days || []).filter(d => d >= t), picked = new Set();
-  const months = [...new Set(open.map(d => d.slice(0, 7)))]; let mi = 0;
-  const priced = d => hasNum(l.price) && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price);
+  const t = todayStr(), openList = (l.available_days || []).filter(d => d >= t), open = new Set(openList);
+  const months = [...new Set(openList.map(d => d.slice(0, 7)))];
+  let pick = null;   // {from, to}，一天就是 from === to
+  if (when && W.span(when.from, when.to).every(d => open.has(d))) pick = { from:when.from, to:when.to };
+  let mi = Math.max(0, months.indexOf((pick ? pick.from : openList[0] || t).slice(0, 7)));
   const meta = `<div class="gc-meta bkd-meta"><span class="who">${esc(l.nickname || '')}</span>${l.city ? `<span>${esc(l.city)}</span>` : ''}${l._mi != null ? `<span>${esc(distLabel(l._mi, l._approx))}</span>` : ''}${hasNum(l.price) ? `<span class="grow"></span><span><span class="mono bkd-p">${money(l, l.price)}</span>${L('/天', '/day')}</span>` : ''}</div>`;
   const body = `${meta}
-    <h3 class="bkd-h">${L('选日子', 'Pick days')}</h3><p class="hint mb-2">${L('可以选不连着的几天', 'The days don’t have to be in a row')}</p>
-    <div class="bkd-cal" id="bkCal"></div><div class="chips mt-3" id="bkPicked"></div>
+    <h3 class="bkd-h">${L('选日子', 'Pick days')}</h3><p class="hint mb-2">${L('选连着的几天，只借一天就点一下', 'Pick days in a row, or tap once for one day')}</p>
+    <div class="bkd-cal" id="bkCal"></div><p class="bkd-when mt-2" id="bkWhen" aria-live="polite"></p><p class="wc-hint" id="bkHint" aria-live="polite"></p>
     <div class="field mt-4"><label for="bkResort">${L('去哪滑', 'Where are you riding')}</label><input type="text" id="bkResort" maxlength="40" placeholder="${L('比如 Crystal Mountain', 'e.g. Crystal Mountain')}"></div>
     <div class="field"><label for="bkNote">${L('留句话', 'Add a note')}</label><input type="text" id="bkNote" maxlength="150"></div>
     <p class="hint">${L('提交后对方会收到邮件。对方同意了才算数，同意后你就能看到联系方式。', 'They get an email. It counts once they say yes, and then you can see how to reach them.')}</p>
     <div class="row mt-2"><span class="grow"></span><button type="button" class="linkbtn mute" data-rp>${L('举报', 'Report')}</button></div>
     <div class="err" id="bkErr" role="alert"></div>`;
-  const foot = `<span class="bkd-sum" id="bkSum"></span><button type="button" class="btn or" id="bkGo" disabled>${L('发送预约', 'Send request')}</button>`;
+  const foot = `<div class="bkd-sum" id="bkSum"></div><button type="button" class="btn or" id="bkGo" disabled>${L('发送预约', 'Send request')}</button>`;
   let el, close;   // 卡片「长」成预约对话框（View Transitions）；不支持时照旧打开
   const build = () => {
     ({ el, close } = openDialog({ title: itemName(l), body, foot, blocking:true, cls:'bkd', onDismiss: () => backToCard() }));
     el.dataset.g = gKey(l.pass_brand); $('.dlg-head', el).insertAdjacentHTML('afterbegin', gIcon(l.pass_brand));
-    const cal = $('#bkCal', el), go = $('#bkGo', el), err = $('#bkErr', el);
-    const sum = () => { const n = picked.size, tot = hasNum(l.price) && n ? money(l, [...picked].reduce((a, d) => a + Number(priceOn(l, d)), 0)) : '';
-      $('#bkSum', el).innerHTML = n ? `${L(`${n} 天`, `${n} ${n === 1 ? 'day' : 'days'}`)}${tot ? ` <span class="mono">${tot}</span>` : ''}` : `<span class="hint">${L('还没选日子', 'No days yet')}</span>`;
-      go.disabled = !n;
-      $('#bkPicked', el).innerHTML = [...picked].sort().map(d => `<button type="button" class="pill on rise" data-unpick="${d}" aria-label="${L('去掉', 'Remove')} ${md(d)}"><span class="mono">${md(d)}</span> ${wd(d)} ✕</button>`).join('');
-      $('#bkPicked', el).querySelectorAll('[data-unpick]').forEach(b => b.onclick = () => { picked.delete(b.dataset.unpick); b.classList.add('leaving'); setTimeout(() => { draw(); sum(); }, durMs('--dur-quick')); }); };
+    const cal = $('#bkCal', el), go = $('#bkGo', el), err = $('#bkErr', el), hint = $('#bkHint', el);
+    const days = () => pick ? W.span(pick.from, pick.to) : [];
+    let shown = 0;   // 总价从上一次的数「数」到新的数
+    const sum = () => { const ds = days(), n = ds.length; go.disabled = !n;
+      $('#bkWhen', el).textContent = n ? W.text(pick) : '';
+      if (!n) { $('#bkSum', el).innerHTML = `<span class="hint">${L('还没选日子', 'No days yet')}</span>`; shown = 0; return; }
+      if (!hasNum(l.price)) { $('#bkSum', el).innerHTML = `<b>${L(`${n} 天`, `${n} ${n === 1 ? 'day' : 'days'}`)}</b><span class="hint">${L('价格私聊', 'Price to discuss')}</span>`; return; }
+      const we = ds.filter(isWeekend), wk = ds.length - we.length, pW = Number(priceOn(l, we[0] || '')), pD = Number(l.price), total = ds.reduce((a, d) => a + Number(priceOn(l, d)), 0);
+      const row = (k, c, p) => c ? `<span>${k} ${c} ${L('天', c === 1 ? 'day' : 'days')} × <span class="mono">${money(l, p)}</span></span>` : '';
+      const split = we.length && hasNum(l.price_weekend) && Number(l.price_weekend) !== pD;
+      $('#bkSum', el).innerHTML = `<div class="bkd-rows">${split ? row(L('平日', 'Weekday'), wk, pD) + row(L('周末', 'Weekend'), we.length, pW) : row('', n, pD)}</div><b>${L('一共', 'Total')} <span class="mono" id="bkTot">${money(l, shown)}</span></b>`;
+      const from = shown; shown = total; tween(durMs('--dur-brisk'), k => { const x = $('#bkTot', el); if (x) x.textContent = money(l, Math.round(mix(from, total, k))); }, { ease:easeOut }); };
     const draw = dir => {
       if (!months.length) { cal.innerHTML = `<p class="hint">${L('这件暂时没有能借的日子', 'No open days right now')}</p>`; return; }
       const [y, m] = months[mi].split('-').map(Number);
       cal.innerHTML = calendarHTML({ y, m: m - 1 });
-      const grid = $('.cal', cal);
+      const grid = $('.cal', cal), sel = new Set(days());
       grid.querySelectorAll('.d[data-day]').forEach(b => { const d = b.dataset.day;
-        if (!open.includes(d)) { b.disabled = true; return; }
-        b.classList.add('av'); b.setAttribute('aria-pressed', String(picked.has(d)));
-        if (priced(d)) $('.n', b).textContent = money(l, priceOn(l, d));
-        b.onclick = () => { if (!picked.has(d) && picked.size >= 31) return err.textContent = L('一次最多 31 天', 'Up to 31 days at a time');
-          picked.has(d) ? picked.delete(d) : picked.add(d); b.setAttribute('aria-pressed', String(picked.has(d))); err.textContent = ''; sum(); }; });
+        if (!open.has(d)) { b.disabled = true; b.setAttribute('aria-disabled', 'true'); return; }
+        b.classList.add('av'); const end = pick && (d === pick.from || d === pick.to);
+        b.classList.toggle('inr', sel.has(d) && !end); b.classList.toggle('end', !!end); b.setAttribute('aria-pressed', String(!!end));
+        if (hasNum(l.price) && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price)) $('.n', b).textContent = money(l, priceOn(l, d));
+        b.onclick = () => tap(d); });
       cal.querySelectorAll('[data-nav]').forEach(b => { const k = mi + Number(b.dataset.nav); b.disabled = k < 0 || k >= months.length; b.onclick = () => { mi = k; draw(Number(b.dataset.nav)); }; });
-      if (dir) grid.style.animation = `${dir > 0 ? 'bim-from-right' : 'bim-from-left'} var(--dur-calm) var(--ease)`;
+      if (dir) grid.style.animation = `${dir > 0 ? 'bim-from-right' : 'bim-from-left'} var(--dur-calm) var(--ease-slide)`;
       // 方向键在日子之间移动（左右一天，上下一周），空格/回车选
       grid.onkeydown = e => { const step = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7 }[e.key]; if (!step) return;
         const all = [...grid.querySelectorAll('.d[data-day]')]; let i = all.indexOf(document.activeElement); if (i < 0) return; e.preventDefault();
         for (i += step; i >= 0 && i < all.length; i += step > 0 ? 1 : -1) if (!all[i].disabled) { all[i].focus(); break; } };
     };
+    // 点日子：没选 → 这一天；已选一天 → 往后点连成一段（中间有借不了的就不连，告诉人）；已有一段 → 重新开始
+    const tap = d => { hint.textContent = ''; hint.classList.remove('bad'); err.textContent = '';
+      if (pick && pick.from === pick.to && d === pick.from) pick = null;
+      else if (pick && pick.from === pick.to && d > pick.from) {
+        let to = d; if (W.span(pick.from, d).length > 31) { to = addDays(pick.from, 30); hint.textContent = L('最多连着 31 天', 'Up to 31 days in a row'); }
+        const gap = W.span(pick.from, to).find(x => !open.has(x));
+        if (gap) { hint.textContent = L(`${md(gap)} 这天借不了，中间断开了。换一段连着的日子吧`, `${md(gap)} isn't open, so these days aren't in a row. Pick days next to each other.`); hint.classList.add('bad');
+          const c = cal.querySelector(`[data-day="${gap}"]`); if (c) replay(c, 'ring'); return; }
+        pick = { from:pick.from, to };
+      } else pick = { from:d, to:d };
+      draw(); sum(); const f = cal.querySelector(`[data-day="${d}"]`); if (f) f.focus(); };
     draw(); sum();
     $('[data-rp]', el).onclick = () => reportSheet(l);
     go.onclick = async () => {
       const resort = $('#bkResort', el).value.trim(), words = $('#bkNote', el).value.trim();
       if (!resort) { err.textContent = L('写一下去哪里滑雪吧', 'Tell them where you are riding'); $('#bkResort', el).focus(); return; }
       err.textContent = ''; go.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = L('发送中…', 'Sending…');
-      try { const res = await api.book(l.id, [...picked].sort(), L('去 ', 'Going to ') + resort + (words ? '；' + words : '')); cache = null;
+      try { const res = await api.book(l.id, days(), L('去 ', 'Going to ') + resort + (words ? '；' + words : '')); cache = null;
         const sent = res && res.expires_at ? T_HOLD() : L('已提交，等对方同意', 'Sent. Waiting for a yes');   // 服务器给了有效期（迁移跑过了）才说 48 小时
         await close(); toast(DEMO ? sent + L('（预览模式不会真的发邮件）', ' (preview mode sends no real email)') : sent);
-        replay($('.tb a:nth-of-type(2) svg'), 'settle'); viewFind(); }
-      catch (ex) { err.textContent = emsg(ex.message); go.removeAttribute('aria-busy'); go.textContent = L('发送预约', 'Send request'); go.disabled = !picked.size; } };
+        replay($('.tb a:nth-of-type(2) svg'), 'settle'); viewFind(new URLSearchParams(location.hash.split('?')[1] || '')); }
+      catch (ex) { err.textContent = emsg(ex.message); go.removeAttribute('aria-busy'); go.textContent = L('发送预约', 'Send request'); go.disabled = !pick; } };
   };
   // 关上时缩回那张卡片（不支持 View Transitions 或卡片已经不在时，照常滑下去）
   const backToCard = () => {
