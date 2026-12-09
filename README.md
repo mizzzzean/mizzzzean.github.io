@@ -106,7 +106,7 @@ BeforeItMelts（https://beforeitmelts.fyi）是附近雪友按天互租雪具的
 node scripts/preview.mjs
 ```
 
-👀 本地打开预览，只用示例数据，碰不到正式数据库。Mac 可双击 `preview.command`，Windows 双击 `preview.bat`。
+👀 在项目文件夹里运行它就会自动打开浏览器（8080 被占会自动换端口，不想自动打开就加 `--no-open`），只用示例数据，碰不到正式数据库；Mac 双击 `preview.command`、Windows 双击 `preview.bat` 也一样（没装 Node 会用中文提示安装）。
 
 <p>
   <img src="docs/preview/walkthrough.gif" width="240" alt="15 秒动图：飘雪落地页、选地点与日子、雷达飞入">
