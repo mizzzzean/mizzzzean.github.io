@@ -22,6 +22,8 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
   Colours, sizes and corners use CSS variables (see `docs/DESIGN-SYSTEM.md`). Your pine, cream and orange stay; orange buttons use dark green text, orange/grey text is slightly darker, and 12px is the minimum size. Delete "§her theme refined" in `index.html` to undo.
 - ❄️ **Frost 主题：** 可选的冰雪配色，点小雪花切换，默认还是你的主题。
   Optional icy theme via the snowflake toggle; yours stays default.
+- 🎵 **轻轻的铃铛声：** 顶栏多了个 `🎵` 按钮，浏览器里现合成的轻柔 Jingle Bells 铃铛（不用音频文件、音量上限 −30.9 dBFS）。默认开启，首次点击页面后约 2 秒渐入，切走标签页自动暂停，静音会记住。不需要的话删掉 `index.html` 里的 `§music`、`musicBtn`、`bindTop` 那行和 `BIMMusic.init()` 就好。
+  Soft Jingle Bells chimes synthesized in the browser (no audio file, capped at −30.9 dBFS) behind a new `🎵` button. On by default: fades in over ~2 s on first tap, pauses when the tab is hidden, remembers mute. To undo, delete `§music`, the `musicBtn` calls, the `bindTop` line, and `BIMMusic.init()` in `index.html`.
 - 🎿 **首页与入口：** 标题、分享预览和首页文案写明租雪具；Google 登录下多了「随便看看」按钮。
   Title, link preview and headline now say snow gear rental; added a 「随便看看」 button under Google sign-in.
 - 🧤 **雪具尺码：** 可选填的尺码栏。
