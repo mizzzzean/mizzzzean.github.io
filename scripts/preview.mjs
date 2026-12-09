@@ -3,11 +3,13 @@
 //
 //   node scripts/preview.mjs           DEMO mode: sample data kept in your browser, never her database
 //   node scripts/preview.mjs --live    her real Supabase database (look only; see the warning)
-//   options: --port 8080   --open (open the browser)
+//   options: --port 8080 (first port to try; a busy port moves on to the next free one)
+//            --no-open    (do not open the browser; by default it opens on Windows, macOS, Linux and WSL)
 //
 // 本地预览：默认是预览模式（示例数据，只存在你的浏览器里，不连正式数据库）。
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
+import { release } from 'node:os';
 import { join, extname, normalize, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
@@ -16,9 +18,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rootPrefix = root.endsWith(sep) ? root : root + sep;
 const args = process.argv.slice(2);
 const live = args.includes('--live');
-const open = args.includes('--open');
+const open = !args.includes('--no-open');   // --open is still accepted (it was the old switch)
 const portArg = args.indexOf('--port');
-const port = portArg >= 0 ? Number(args[portArg + 1]) : 8080;
+const firstPort = portArg >= 0 ? Number(args[portArg + 1]) : 8080;
+const TRIES = 20;
+let port = firstPort;
 
 function page() {
   // Read on every request, so edits to index.html show after a refresh.
@@ -52,13 +56,34 @@ const server = createServer((req, res) => {
   }
 });
 
+// A busy port: try the next one, up to TRIES ports.
 server.on('error', e => {
-  if (e.code === 'EADDRINUSE') console.error(`Port ${port} is busy. Try: node scripts/preview.mjs --port ${port + 1}`);
+  if (e.code === 'EADDRINUSE' && port < firstPort + TRIES - 1) { port++; return server.listen(port, '127.0.0.1'); }
+  if (e.code === 'EADDRINUSE') console.error(`\n  端口 ${firstPort}–${port} 都被占用了。换一个试试：node scripts/preview.mjs --port 9000\n  Ports ${firstPort}-${port} are all busy; try --port 9000.\n`);
   else console.error(e.message);
   process.exit(1);
 });
 
-server.listen(port, '127.0.0.1', () => {
+// Open the default browser. Tries each command in turn until one starts.
+const isWSL = process.platform === 'linux' && (!!process.env.WSL_DISTRO_NAME || /microsoft/i.test(release()));
+function openers(url) {
+  if (process.platform === 'win32') return [['cmd', ['/c', 'start', '""', url], { windowsVerbatimArguments: true }]];
+  if (process.platform === 'darwin') return [['open', [url]]];
+  // WSL: wslview if installed, else Windows' own explorer (also by full path, for WSL setups without Windows on PATH).
+  if (isWSL) return [['wslview', [url]], ['explorer.exe', [url]], ['/mnt/c/Windows/explorer.exe', [url]], ['xdg-open', [url]]];
+  return [['xdg-open', [url]]];
+}
+function openBrowser(url, list = openers(url)) {
+  if (!list.length) return;
+  const [cmd, argv, extra] = list[0];
+  try {
+    const child = spawn(cmd, argv, { stdio: 'ignore', detached: true, ...extra });
+    child.on('error', () => openBrowser(url, list.slice(1)));   // command not found: next one
+    child.unref();
+  } catch { openBrowser(url, list.slice(1)); }
+}
+
+server.on('listening', () => {
   const url = `http://localhost:${port}/`;
   try { page(); } catch (e) { console.error(e.message); process.exit(1); }
   console.log('');
@@ -69,9 +94,11 @@ server.listen(port, '127.0.0.1', () => {
   } else {
     console.log('  预览模式 DEMO: sample data, kept only in your browser. Her database is never used.');
   }
-  console.log(`\n  Open ${url}\n  (Ctrl+C to stop / 按 Ctrl+C 停止)\n`);
-  if (open) {
-    const cmd = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]];
-    try { spawn(cmd[0], cmd[1], { stdio: 'ignore', detached: true }).on('error', () => {}).unref(); } catch {}
-  }
+  if (port !== firstPort) console.log(`  (端口 ${firstPort} 被占用了，换成了 ${port} / port ${firstPort} was busy, using ${port})`);
+  const line = open ? `已经在浏览器里打开了：${url}（没打开的话复制这个地址）` : `在浏览器里打开这个地址：${url}`;
+  const bar = '='.repeat(64);
+  console.log(`\n  ${bar}\n\n     👉  ${line}\n\n  ${bar}\n\n  按 Ctrl+C 停止 / Ctrl+C to stop\n`);
+  if (open) openBrowser(url);
 });
+
+server.listen(port, '127.0.0.1');
