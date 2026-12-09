@@ -1188,11 +1188,19 @@ html.vt-route .scene[data-scene=full]{view-transition-name:scene}
 .scene[data-scene=band] .sc-l:not(.sc-sky){translate:0 var(--sc-py,0px)}
 /* 页脚：长页面最下面、dock 后面一道很淡的山影 */
 .app:has(> .band){position:relative;isolation:isolate;min-height:100svh}
-.app:has(> .band)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(64px,11vw,132px);z-index:-1;pointer-events:none;background:var(--sc-foot);-webkit-mask:var(--scene-foot) repeat-x left bottom/auto 100%,linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask:var(--scene-foot) repeat-x left bottom/auto 100%,linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
+.app:has(> .band)::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% - 50vw);bottom:0;height:clamp(64px,11vw,132px);z-index:-1;pointer-events:none;background:var(--sc-foot);-webkit-mask:var(--scene-foot) repeat-x left bottom/auto 100%,linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask:var(--scene-foot) repeat-x left bottom/auto 100%,linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
 /* strip：登录页上的一条（原来那根山脊线的位置） */
 /* dock 里「我的」的头像：大一点、带一圈细边，32 像素那张图在小屏和 1x 大屏上都看得清；dock 高度不变 */
 .dock .tb a img{width:28px;height:28px;margin:-3px 0;box-shadow:0 0 0 1.5px var(--card),0 0 0 2.5px var(--line)}
 .dock .tb a[aria-current=page] img{box-shadow:0 0 0 1.5px var(--orange),0 0 0 2.5px var(--orange-ink)}
+/* §item icons：彩色圆底小图标放进 .gi 时铺满、不描边；选择网格和头像选择一样的手感 */
+.gi.gi.gi:has(> svg.iic){background:transparent;border-radius:50%;padding:0} .gi svg.iic,.iip svg.iic{width:100%;height:100%;fill:initial;stroke:none;display:block}
+.iip{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:var(--sp-2)}
+.iip-t{display:grid;justify-items:center;gap:4px;padding:8px 2px;border:0;border-radius:var(--r-card);background:transparent;color:var(--ink);cursor:pointer;font:inherit;transition:background-color var(--dur-fast) var(--ease),transform var(--dur-brisk) var(--ease-back)}
+.iip-i{width:48px;height:48px;border-radius:50%;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line);transition:box-shadow var(--dur-fast) var(--ease)}
+.iip-t small{font-size:var(--fs-4);color:var(--muted);text-align:center;line-height:1.2}
+.iip-t[aria-checked=true] .iip-i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--orange)} .iip-t[aria-checked=true] small{color:var(--accent-text);font-weight:var(--fw-ui)}
+.iip-t:active{transform:scale(.92)} .iip-t:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .si .scene{position:relative;inset:auto;height:72px;margin:20px -4px 4px;border-radius:var(--r-6)}
 @media (max-height:760px){.si .scene{height:44px;margin:10px -4px 0}}
 @media (max-height:620px){.si .scene{display:none}}
@@ -3723,6 +3731,53 @@ function maybeIntro(){
     if (!quick && session?.uid === uid && introFree()) openIntro();
   }).catch(() => {}).finally(() => { introAsking = false; });
 }
+/* ===== §item icons (puppy) ===== 「其他物品」的物品头像：20 个小图标，和头像一个画法（扁平、三色、浅色圆底、32 像素认得出），但没有脸。
+   ITEM_ICON_SET = { key: { zh, en, svg } }；helper 3 的读法用 ITEM_ICONS（key → svg）和 ITEM_ICON_NAMES（key → [中, 英]）。
+   itemIconPickerHTML(cur) + bindItemIconPicker(root, onPick, target)：一格格的选择，点了图标飞到 target（和头像选择一样的 avMorph），onPick(key) 在落地前调用。 */
+const ITEM_ICON_SET = (() => {
+  const MINT = '#CDEFE0', PEACH = '#FFE0CC', BUTTER = '#FFF0B8', SKY = '#D3EAF8', LILAC = '#E4DCF7', ROSE = '#FBD7DF', W = '#FFF', K = '#23305E';
+  const N = {helmet:[0.7,-6.9,1.21],boots:[-0.7,-4.6,1.02],gloves:[2.1,-4.8,1.28],poles:[0.2,2.9,0.96],jacket:[-1.9,-3.6,1.02],pads:[0.3,0.5,1.09],kneepads:[-0.9,0,0.95],backpack:[1.9,1.4,1.07],boardbag:[1.2,-0.4,1.03],gaiter:[0.3,-3.9,1.08],beanie:[0.3,-1.1,1.11],baselayer:[-0.3,-0.9,0.95],socks:[-5.2,0.1,0.99],warmer:[0.3,-3.1,1.11],shovel:[-1.3,-1.7,0.94],sled:[-3.3,-8.9,0.93],actioncam:[0.3,-3.8,1.36],radio:[-0.9,-1.8,0.93],card:[2.1,1.5,1.05],other:[0.3,-7.8,1.21]};
+  const S = (w, c = K) => `stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+  const I = (k, zh, en, bg, body) => { const n = N[k] || [0, 0, 1];
+    return [k, { zh, en, svg: `<svg class="iic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="${bg}"/><g transform="translate(${48 + n[0]} ${48 + n[1]}) scale(${n[2]}) translate(-48 -48)">${body}</g></svg>` }]; };
+  const flake = (x, y, r, c) => `<g ${S(r / 5, c)}>` + [0, 60, 120].map(a => `<path d="M${x} ${y - r}V${y + r}" transform="rotate(${a} ${x} ${y})"/>`).join('') + '</g>';
+  return Object.fromEntries([
+    I('helmet', '头盔', 'Helmet', SKY, `<path d="M18 62a30 30 0 0 1 60 0v4H18z" fill="#FF7A1A"/><path d="M48 32a30 30 0 0 1 30 30v4H62a14 14 0 0 0-14-14z" fill="#E0611A"/><path d="M36 36q12-6 24 0M30 44q18-8 36 0" ${S(3, '#FFB070')}/><rect x="16" y="56" width="64" height="9" rx="4.5" fill="${K}"/><rect x="30" y="50" width="36" height="20" rx="10" fill="${K}"/><rect x="34" y="54" width="28" height="12" rx="6" fill="#8FD0F5"/><path d="M38 63l8-7" stroke="${W}" stroke-width="2.4" stroke-linecap="round"/><path d="M26 66q2 14 12 14" ${S(3)}/>`),
+    I('boots', '雪鞋', 'Boots', BUTTER, `<path d="M28 16h24v36l20 7q8 3 8 11v6H24z" fill="#3A6491"/><path d="M24 62h56v14H24z" fill="#2D4F75"/><rect x="20" y="74" width="62" height="8" rx="4" fill="#1F2B3A"/><path d="M28 16h24v8H28z" fill="#2D4F75"/><circle cx="44" cy="42" r="7" fill="#FF8A3C"/><circle cx="44" cy="42" r="2.4" fill="${W}"/><path d="M56 56l14 5" ${S(3, '#8FB8DA')}/>`),
+    I('gloves', '手套', 'Gloves', PEACH, `<g transform="rotate(-10 48 50)"><path d="M30 44q0-22 18-22t18 22v18H30z" fill="#E8483A"/><path d="M30 48q-10-6-12 2t10 14l2 2z" fill="#E8483A"/><path d="M48 22q18 0 18 22v18H56V40q0-14-8-18z" fill="#C83A2E"/><rect x="26" y="60" width="44" height="18" rx="6" fill="#23305E"/><path d="M32 69h32" ${S(2.6, '#8FB8DA')}/></g>`),
+    I('poles', '雪杖', 'Poles', MINT, `<path d="M30 14L52 82M66 14L44 82" ${S(4, '#5A6878')}/><path d="M30 14l4 12M66 14l-4 12" ${S(9, '#FF8A3C')}/><g fill="none" stroke="#23305E" stroke-width="3.4"><ellipse cx="50" cy="74" rx="8" ry="3"/><ellipse cx="46" cy="74" rx="8" ry="3"/></g>`),
+    I('jacket', '雪服上衣', 'Jacket', LILAC, `<path d="M36 18l12 6 12-6 20 10 4 30-12 4-4-18v44H32V44l-4 18-12-4 4-30z" fill="#2A9D8F"/><path d="M60 18l20 10 4 30-12 4-4-18v44H48V24z" fill="#21857A"/><path d="M36 18q12 12 24 0" fill="#1C6F66"/><path d="M48 26v52" ${S(2.6, '#FFE08A')}/><rect x="36" y="48" width="8" height="10" rx="2" fill="#21857A"/><rect x="54" y="48" width="8" height="10" rx="2" fill="#1C6F66"/>`),
+    I('pads', '护臀裤', 'Impact shorts', SKY, `<path d="M20 24h56l4 48H54l-6-22-6 22H16z" fill="#3B4252"/><rect x="20" y="24" width="56" height="9" rx="3" fill="#23293A"/><path d="M22 38q6-2 12 2v18q-6 4-14 2z" fill="#FF8A3C"/><path d="M74 38q-6-2-12 2v18q6 4 14 2z" fill="#FF8A3C"/><path d="M38 34q10 8 20 0" fill="#FF8A3C"/>`),
+    I('kneepads', '护膝', 'Knee pads', BUTTER, `<path d="M40 10h16v62H40z" fill="#5A7896"/><path d="M48 10h8v62h-8z" fill="#4A6582"/><path d="M36 70h20l14 6v8H36z" fill="#23305E"/><rect x="31" y="28" width="34" height="26" rx="13" fill="#FF8A3C"/><path d="M36 34q12-6 24 0" ${S(3, '#FFC08A')}/><path d="M34 26h28M34 56h28" ${S(5, '#1F2B3A')}/>`),
+    I('backpack', '背包', 'Backpack', PEACH, `<path d="M40 16q8-6 16 0" ${S(5, '#23305E')}/><rect x="24" y="18" width="48" height="62" rx="16" fill="#3A7BD5"/><path d="M52 18h4a16 16 0 0 1 16 16v30a16 16 0 0 1-16 16h-4z" fill="#2E64B0"/><rect x="32" y="50" width="32" height="22" rx="8" fill="#2E64B0"/><path d="M36 50h24" ${S(3, '#FFE08A')}/><path d="M24 34q-8 10 0 30" ${S(4, '#23305E')}/>`),
+    I('boardbag', '雪板包', 'Board bag', MINT, `<g transform="rotate(-35 48 48)"><rect x="38" y="6" width="20" height="84" rx="10" fill="#E8483A"/><path d="M48 6a10 10 0 0 1 10 10v64a10 10 0 0 1-10 10z" fill="#C83A2E"/><path d="M43 14v68" ${S(2.4, '#FFE08A')}/><circle cx="43" cy="16" r="3" fill="#FFE08A"/><path d="M38 24q-22 24 0 48" ${S(4, '#23305E')}/></g>`),
+    I('gaiter', '围脖面罩', 'Neck gaiter', ROSE, `<circle cx="48" cy="42" r="24" fill="#F3C9A2"/><path d="M24 40a24 24 0 0 1 48 0q-24-12-48 0z" fill="#3B4252"/><path d="M22 52h52v22q0 10-10 10H32q-10 0-10-10z" fill="#7E6BC4"/><path d="M48 52h26v22q0 10-10 10H48z" fill="#6A58AE"/><path d="M22 63h52M22 74h52" ${S(4, '#B9A2F0')}/>`),
+    I('beanie', '毛线帽', 'Beanie', SKY, `<circle cx="48" cy="20" r="9" fill="${W}"/><path d="M20 62a28 30 0 0 1 56 0z" fill="#FF6B5B"/><path d="M48 32a28 30 0 0 1 28 30H58q0-20-10-30z" fill="#E0554A"/><rect x="16" y="58" width="64" height="18" rx="7" fill="#D9483A"/><path d="M26 60v14M36 60v14M46 60v14M56 60v14M66 60v14" ${S(2.4, '#FF8B7E')}/>`),
+    I('baselayer', '保暖内衣', 'Base layer', LILAC, `<path d="M18 22l10-4 6 3 6-3 10 4 4 26h-7l-3-14v40H24V34l-3 14h-7z" fill="#F2A65A"/><path d="M28 30h20M28 38h20M28 46h20M28 54h20M32 26v44M40 26v44" ${S(1.6, '#C9762C')}/><path d="M60 26h20v6l-2 52h-7l-1-36-1 36h-7l-2-52z" fill="#DB8B3E"/><path d="M60 40h20M60 54h20M60 68h20" ${S(1.6, '#B26A24')}/>`),
+    I('socks', '雪地袜', 'Ski socks', BUTTER, `<path d="M36 12h24v44l12 10q8 8 0 16-8 6-16-2L36 64z" fill="${W}"/><path d="M36 12h24v10H36z" fill="#E8483A"/><path d="M36 32h24v6H36zM36 44h24v6H36z" fill="#3A7BD5"/><path d="M60 70q10 2 12 10" ${S(7, '#E8483A')}/><path d="M36 12h24v62l-8-8" fill="none"/>`),
+    I('warmer', '暖宝宝', 'Hand warmer', PEACH, `<path d="M36 26q-4-5 0-10M48 26q-4-5 0-10M60 26q-4-5 0-10" ${S(3.4, '#FF8A3C')}/><rect x="24" y="32" width="48" height="48" rx="12" fill="#F0564A"/><path d="M24 60h48v8a12 12 0 0 1-12 12H36a12 12 0 0 1-12-12z" fill="#CF3E33"/><path d="M36 48h24M36 56h24" ${S(3, '#FFC1B8')}/>`),
+    I('shovel', '雪铲', 'Shovel', MINT, `<g transform="rotate(-30 48 48)"><path d="M40 8h16M48 8v44" ${S(5, '#5A6878')}/><path d="M34 52h28v18q0 14-14 16-14-2-14-16z" fill="#FF8A3C"/><path d="M48 52h14v18q0 14-14 16z" fill="#E0701E"/></g>`),
+    I('sled', '雪橇', 'Sled', SKY, `<path d="M14 64q2 8 12 8h50q8 0 10-10" ${S(5, '#C9762C')}/><path d="M28 64v-8M68 64v-8" ${S(4, '#C9762C')}/><rect x="18" y="46" width="62" height="12" rx="6" fill="#E8483A"/><path d="M80 52q8-2 6-14" ${S(5, '#E8483A')}/><path d="M26 50h46" ${S(2.4, '#FF9C90')}/>`),
+    I('actioncam', '运动相机', 'Action cam', LILAC, `<rect x="22" y="28" width="52" height="40" rx="9" fill="#3B4252"/><path d="M22 52h52v7a9 9 0 0 1-9 9H31a9 9 0 0 1-9-9z" fill="#2A2F3B"/><circle cx="54" cy="46" r="13" fill="#23293A"/><circle cx="54" cy="46" r="8" fill="#5BA7E0"/><circle cx="51" cy="43" r="2.4" fill="${W}"/><rect x="28" y="34" width="12" height="6" rx="2" fill="#E8483A"/><path d="M40 68v10h16V68" fill="#5A6878"/>`),
+    I('radio', '对讲机', 'Radio', BUTTER, `<path d="M62 8v18" ${S(5, '#3B4252')}/><rect x="30" y="22" width="38" height="62" rx="9" fill="#FF8A3C"/><path d="M49 22h10a9 9 0 0 1 9 9v44a9 9 0 0 1-9 9H49z" fill="#E0701E"/><rect x="36" y="30" width="26" height="14" rx="3" fill="#BFE6E0"/><path d="M38 54h22M38 61h22M38 68h22" ${S(3, '#B85A14')}/>`),
+    I('card', '卡片', 'Card', SKY, `<g transform="rotate(-10 48 48)"><rect x="16" y="26" width="64" height="44" rx="8" fill="#3A7BD5"/><rect x="16" y="26" width="64" height="44" rx="8" fill="#FFFFFF" transform="translate(-3 -3)"/><path d="M22 54h26M22 61h18" ${S(3.4, '#BCD7EE')}/>${flake(62, 42, 10, '#3A7BD5')}</g>`),
+    I('other', '其他', 'Something else', ROSE, `<path d="M20 38l28-12 28 12v34L48 84 20 72z" fill="#D9A15E"/><path d="M48 50l28-12v34L48 84z" fill="#BF8443"/><path d="M20 38l28 12 28-12" fill="none"/><path d="M20 38l28 12v34L20 72z" fill="#E6B576"/><path d="M34 32l28 12v10" ${S(5, '#F4E3C3')}/><path d="M20 38l-6 10 28 12 6-10zM76 38l6 10-28 12-6-10z" fill="#E6B576"/>`),
+  ]);
+})();
+const ITEM_ICONS = Object.fromEntries(Object.entries(ITEM_ICON_SET).map(([k, v]) => [k, v.svg]));
+const ITEM_ICON_NAMES = Object.fromEntries(Object.entries(ITEM_ICON_SET).map(([k, v]) => [k, [v.zh, v.en]]));
+function itemIconPickerHTML(cur){
+  return `<div class="iip" role="radiogroup" aria-label="${L('物品头像', 'Item icon')}">${Object.entries(ITEM_ICON_SET).map(([k, v]) =>
+    `<button type="button" role="radio" class="iip-t" data-icon="${k}" aria-checked="${cur === k}"><span class="iip-i">${v.svg}</span><small>${esc(L(v.zh, v.en))}</small></button>`).join('')}</div>`;
+}
+function bindItemIconPicker(root, onPick, target){
+  root.querySelectorAll('.iip [data-icon]').forEach(b => b.onclick = () => {
+    root.querySelectorAll('.iip [data-icon]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    const to = typeof target === 'function' ? target() : target;
+    avMorph(b.querySelector('.iip-i'), to, () => onPick(b.dataset.icon));
+  });
+}
+/* ===== end §item icons ===== */
 /* ===== §scene (puppy) ===== 雪山场景：一个组件，几种用法 —— full（落地页、搜索卡片后面）、band（各页顶栏下面一条）、strip（登录页）、intro（介绍页）、
    页面最下面 dock 后面淡淡一道山影（CSS 的 .app::after，用同一组山画的遮罩）。
    山是同一个生成器按 600 宽一段段接出来的，宽屏也不会拉伸；视窗按盒子大小算好，山顶落在指定高度，字永远在天空里。
