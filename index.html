@@ -641,6 +641,11 @@ body.lp .app{max-width:none;padding:0;min-height:100svh;position:relative;displa
 .si-home{position:absolute;top:0;left:0;color:var(--band-ink)}
 .si-step.si-fwd{animation:bim-from-right var(--dur-calm) var(--ease) both}
 .si-step.si-back{animation:bim-from-left var(--dur-calm) var(--ease) both}
+.si-steps{display:grid}.si-steps>*{grid-area:1/1;min-width:0}
+.si-ghost{visibility:hidden;pointer-events:none}
+.si-ghost.leaving{visibility:visible;animation:si-out-l var(--dur-calm) var(--ease) forwards}
+.si-ghost.leaving.to-r{animation-name:si-out-r}
+@keyframes si-out-l{to{opacity:0;transform:translateX(-32px)}}@keyframes si-out-r{to{opacity:0;transform:translateX(32px)}}
 .lp-card{position:relative;z-index:2;width:min(100% - 32px,440px);margin:0 auto;margin-top:max(96px,30svh);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-3);transition:margin-top var(--dur-calm) var(--ease)}
 body.lp-focus .lp-card{margin-top:max(72px,18svh)}
 body.lp-dates .lp-card{margin-top:max(40px,9svh)}
@@ -769,7 +774,7 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 .wc-n:has(.wc-lab){align-content:center;gap:0}
 .wc-d:has(.wc-lab) .wc-dot{bottom:auto;top:4px;left:auto;right:6px;margin:0}
 .wc-dot{position:absolute;z-index:2;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--gt-ink,var(--accent-text))}
-.wc-d.ring .wc-n{animation:bim-ring var(--dur-slow) var(--ease) both;outline:2px solid var(--danger);outline-offset:-2px}
+.wc-d.ring .wc-n::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--danger);animation:bim-ring var(--dur-slow) var(--ease) forwards;pointer-events:none}
 .wc-d:focus-visible{outline:none}.wc-d:focus-visible .wc-n{outline:2px solid var(--focus);outline-offset:1px}
 .wc-hint{min-height:1.4em;margin:var(--sp-2) 0 0;font-size:var(--fs-8);color:var(--muted)}
 .wc-hint.bad{color:var(--danger)}
@@ -1526,7 +1531,7 @@ const WhenCal = {
       // a closed day in between (booking): no range; that day pulses once
       const gap = spanDays(from, end > cap ? cap : end).find(d => !isOpen(d));
       if (gap) { msg = L(`${md(gap)} 这天借不了，中间断开了。换一段连着的日子吧`, `${MONTHS[parseYmd(gap).getMonth()].slice(0, 3)} ${parseYmd(gap).getDate()} isn't open, so these days aren't in a row. Pick days next to each other.`); msgBad = true;
-        const g = grid.querySelector(`[data-day="${gap}"]`); if (g) { g.classList.remove('ring'); void g.offsetWidth; g.classList.add('ring'); } paint(); return; }
+        const g = grid.querySelector(`[data-day="${gap}"]`); if (g) { g.classList.remove('ring'); void g.offsetWidth; g.classList.add('ring'); const off = () => g.classList.remove('ring'); g.addEventListener('animationend', off, { once: true }); setTimeout(off, durMs('--dur-slow') + 100); } paint(); return; }
       if (end > cap) { end = cap; to = end; paint(); msg = L(`最多连着 ${WHEN_MAX} 天`, `At most ${WHEN_MAX} days in a row`); msgBad = false; hintEl.textContent = msg; opts.onChange && opts.onChange({ from, to }); return; }
       to = end; change();
     }
@@ -2264,19 +2269,21 @@ function viewSignIn(next){
   let email = store.sget('snowpass_email') || '';
   const app = $('#app');
   const draw = (step, move = '') => {   // move: 'si-fwd' email → code, 'si-back' code → email (§2.3)
-    app.innerHTML = `<div class="si"><a class="me si-home" href="#/" aria-label="${L('回首页', 'Back to home')}">‹</a><div class="si-lang">${langBtn()}${themeBtn()}${musicBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${RIDGE}
-        <p class="si-tag">${SLOGAN()}</p><p class="si-def"><b>${SITE_COPY.head()}</b>${SITE_COPY.sub()}</p>${demoNote()}
-        <div class="si-step ${move}">${step === 'email' ? `
+    // both steps share one grid cell (the other one is an invisible, id-free copy), so switching never moves the page
+    const emailH = `
           <div class="title">${L('登录', 'Sign in')}</div>
           <form id="f1"><div class="field"><input type="email" id="email" inputmode="email" autocomplete="email" aria-label="${L('邮箱', 'Email')}" placeholder="you@example.com" value="${esc(email)}"></div>
           <button class="btn or block" id="go">${L('发送验证码', 'Email me a code')}</button><p class="hint mt-2 mb-0">${L('收一个 6 位验证码，不用设密码。', 'We send a 6-digit code. No password needed.')}</p><div class="err" id="err">${esc(oauthErr)}</div></form>
           ${DEMO || GOOGLE_ON ? `<div class="or-line"><span>${L('或者', 'or')}</span></div>
-          <button class="btn block gg mt-0" id="googleGo">${GICON}<span>${L('用 Google 登录', 'Continue with Google')}</span></button>` : ''}`
-        : `
+          <button class="btn block gg mt-0" id="googleGo">${GICON}<span>${L('用 Google 登录', 'Continue with Google')}</span></button>` : ''}`;
+    const codeH = `
           <div class="title">${L('输入 6 位验证码', 'Enter the 6-digit code')}</div><p class="hint mt-1 mb-0">${L(`已发到 ${esc(email)}，可能在垃圾邮件里。`, `Sent to ${esc(email)}. Check spam too.`)}</p>
           <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" aria-label="${L('6 位验证码', '6-digit code')}" maxlength="6" placeholder="······"></div>
           <button class="btn or block" id="go">${L('登录', 'Sign in')}</button><div class="err" id="err"></div></form>
-          <p class="hint mt-2 mb-0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`}</div>
+          <p class="hint mt-2 mb-0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`;
+    app.innerHTML = `<div class="si"><a class="me si-home" href="#/" aria-label="${L('回首页', 'Back to home')}">‹</a><div class="si-lang">${langBtn()}${themeBtn()}${musicBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${RIDGE}
+        <p class="si-tag">${SLOGAN()}</p><p class="si-def"><b>${SITE_COPY.head()}</b>${SITE_COPY.sub()}</p>${demoNote()}
+        <div class="si-steps"><div class="si-step ${move}">${step === 'email' ? emailH : codeH}</div><div class="si-ghost${move ? ' leaving ' + (move === 'si-fwd' ? 'to-l' : 'to-r') : ''}" aria-hidden="true" inert>${(step === 'email' ? codeH : emailH).replace(/\sid="[^"]*"/g, '')}</div></div>
         <p class="si-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
       </div>`;
     oauthErr = '';
