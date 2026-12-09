@@ -631,7 +631,7 @@ const supa = {
     const headers = anon ? { apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type':'application/json' } : await this.headers();
     const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method:'POST', headers, body: JSON.stringify(body) });
     const txt = await r.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch {}
-    if (!r.ok) throw new Error((data && data.message) || '');
+    if (!r.ok) { const e = new Error((data && data.message) || ''); e.code = data && data.code; throw e; }   // code: PGRST202 = 数据库里还没有这个函数
     return data;
   },
 };
@@ -647,9 +647,9 @@ const realApi = {
   myWishes: () => supa.rpc('my_wishes', {}),
   deleteAlert: alert_id => supa.rpc('delete_alert', { alert_id }),
   report: (listing_id, reason) => supa.rpc('report_listing', { listing_id, reason }),
-  adminReports: pw => supa.rpc('admin_reports', { pw }, true),
-  adminUsers: pw => supa.rpc('admin_users', { pw }, true),
-  adminCloseReport: (pw, report_id) => supa.rpc('admin_close_report', { pw, report_id }, true),
+  adminReports: pw => supa.rpc('admin_reports', { pw }, !session),
+  adminUsers: pw => supa.rpc('admin_users', { pw }, !session),
+  adminCloseReport: (pw, report_id) => supa.rpc('admin_close_report', { pw, report_id }, !session),
   saveProfile: (name, avatar, ride, base) => supa.rpc('save_profile', { name, avatar, ride, base }),
   myKey: () => supa.rpc('my_api_key', {}),
   createKey: () => supa.rpc('create_api_key', {}),
@@ -662,11 +662,16 @@ const realApi = {
   update: (listing_id, listing, days) => supa.rpc('update_listing', { listing_id, listing, days }),
   setStatus: (listing_id, new_status) => supa.rpc('set_listing_status', { listing_id, new_status }),
   remove: listing_id => supa.rpc('delete_listing', { listing_id }),
-  adminList: pw => supa.rpc('admin_list', { pw }, true),
-  adminCreate: (pw, listing, days) => supa.rpc('admin_create', { pw, listing, days }, true),
-  adminUpdate: (pw, listing_id, listing, days) => supa.rpc('admin_update', { pw, listing_id, listing, days }, true),
-  adminSetStatus: (pw, listing_id, new_status) => supa.rpc('admin_set_status', { pw, listing_id, new_status }, true),
-  adminDelete: (pw, listing_id) => supa.rpc('admin_delete', { pw, listing_id }, true),
+  adminList: pw => supa.rpc('admin_list', { pw }, !session),
+  adminCreate: (pw, listing, days) => supa.rpc('admin_create', { pw, listing, days }, !session),
+  adminUpdate: (pw, listing_id, listing, days) => supa.rpc('admin_update', { pw, listing_id, listing, days }, !session),
+  adminSetStatus: (pw, listing_id, new_status) => supa.rpc('admin_set_status', { pw, listing_id, new_status }, !session),
+  adminDelete: (pw, listing_id) => supa.rpc('admin_delete', { pw, listing_id }, !session),
+  /* ===== §security (puppy): calls added with migrations 202612091000–202612091030 ===== */
+  isAdmin: () => supa.rpc('is_admin', {}, !session),
+  approveRequest: request_id => supa.rpc('approve_request', { request_id }),
+  declineRequest: request_id => supa.rpc('decline_request', { request_id }),
+  /* ===== end §security ===== */
 };
 
 /* ===== §6 DEMO backend (data in the browser) ===== */
@@ -681,7 +686,7 @@ const demoApi = (() => {
     const A = n => ({ day:d(n), status:'available' });
     const R = (n, renter, price, dep, back) => ({ day:d(n), status:'rented', renter, price, deposit:!!dep, deposit_amount:dep || null, deposit_back:!!back, note:'' });
     const L = (o, days) => ({ id:rid(), owner:'demo:someone', status:'active', created_by:'holder', created_at:now(), updated_at:now(),
-      pass_product:'', resorts:[], city:'', price:null, currency:'USD', notes:'', wechat:'', instagram:'', xhs:'', ...o, days });
+      pass_product:'', city:'', price:null, currency:'USD', notes:'', wechat:'', instagram:'', xhs:'', ...o, days });
     return [
       L({ gender:'f', pass_brand:'snowboard', city:'Denver 80202', nickname:'Lily', wechat:'lily_ski_demo', price:25, notes:'Burton 146，固定器 S 码。丹佛市区当面交接。' },
         [A(0),A(1),A(2),A(5),A(6),A(7),A(12),A(13),A(14)]),
@@ -693,7 +698,10 @@ const demoApi = (() => {
         [A(1),A(3),A(4),A(9),A(23),A(24)]),
     ];
   }
-  const load = () => store.get(KEY) || (() => { const s = seed(); store.set(KEY, s); return s; })();
+  const load = () => sweep(store.get(KEY) || (() => { const s = seed(); store.set(KEY, s); return s; })());
+  // §security (puppy): 48 小时没同意的预约自动变回可租（和数据库里的 _expire_holds 一样）
+  const sweep = all => { const n = Date.now(); all.forEach(l => (l.days || []).forEach(d => { if (d.status === 'pending' && d.expires_at && Date.parse(d.expires_at) < n) {
+    Object.assign(d, { status:'available', note:'' }); ['booked_by', 'booker_email', 'booked_at', 'expires_at', 'request_id'].forEach(k => delete d[k]); } })); return all; };
   const save = all => store.set(KEY, all);
   const pub = l => { const { owner, days, ...rest } = l; const t = todayStr();
     const { wechat, instagram, xhs, ...open } = rest;
@@ -746,16 +754,25 @@ const demoApi = (() => {
       if (!days.length) throw new Error('请先选日期');
       const hit = days.map(d => l.days.find(x => x.day === d && x.status === 'available'));
       if (hit.some(x => !x)) throw new Error('有的日期刚被别人约走了，请刷新再选');
-      hit.forEach(x => Object.assign(x, { status:'pending', booked_by:u, booker_email:session.email, note:String(note || '').slice(0, 200), booked_at:now() }));
-      save(all); return wait(null); },
+      const request_id = rid(), expires_at = new Date(Date.now() + 48 * 3600e3).toISOString();
+      hit.forEach(x => Object.assign(x, { status:'pending', booked_by:u, booker_email:session.email, note:String(note || '').slice(0, 200), booked_at:now(), expires_at, request_id }));
+      save(all); return wait({ request_id, expires_at }); },
     async myBookings(){ const u = me(); const out = [];
-      load().forEach(l => l.days.forEach(d => { if ((d.status === 'booked' || d.status === 'pending') && d.booked_by === u) out.push({ listing_id:l.id, day:d.day, status:d.status, note:d.note, pass_brand:l.pass_brand, pass_product:l.pass_product, nickname:l.nickname, city:l.city, price:l.price, price_weekend:l.price_weekend, currency:l.currency, ...(d.status === 'booked' ? { wechat:l.wechat, instagram:l.instagram, xhs:l.xhs } : {}) }); }));
+      load().forEach(l => l.days.forEach(d => { if ((d.status === 'booked' || d.status === 'pending') && d.booked_by === u) out.push({ listing_id:l.id, day:d.day, status:d.status, note:d.note, expires_at:d.status === 'pending' ? d.expires_at || null : null, request_id:d.request_id || null, pass_brand:l.pass_brand, pass_product:l.pass_product, nickname:l.nickname, city:l.city, price:l.price, price_weekend:l.price_weekend, currency:l.currency, ...(d.status === 'booked' ? { wechat:l.wechat, instagram:l.instagram, xhs:l.xhs } : {}) }); }));
       return wait(out.sort((a,b) => a.day.localeCompare(b.day))); },
     async cancelBooking(id, day){ const u = me(); const all = load(); const l = all.find(x => x.id === id); const d = l && l.days.find(x => x.day === day && (x.status === 'booked' || x.status === 'pending'));
       if (!d || (d.booked_by !== u && l.owner !== u)) throw new Error('找不到这个预约');
-      Object.assign(d, { status:'available', note:'' }); delete d.booked_by; delete d.booker_email; delete d.booked_at; save(all); return wait(null); },
+      Object.assign(d, { status:'available', note:'' }); delete d.booked_by; delete d.booker_email; delete d.booked_at; delete d.expires_at; delete d.request_id; save(all); return wait(null); },
     async approveBooking(id, day){ const all = load(); const d = mine(all, id).days.find(x => x.day === day && x.status === 'pending');
-      if (!d) throw new Error('找不到这个预约'); d.status = 'booked'; save(all); return wait(null); },
+      if (!d) throw new Error('找不到这个预约'); d.status = 'booked'; delete d.expires_at; save(all); return wait(null); },
+    /* ===== §security (puppy): DEMO versions of the new calls ===== */
+    async isAdmin(){ const e = new Error('Could not find the function public.is_admin'); e.code = 'PGRST202'; throw e; },   // 预览模式照旧用密码 demo1234
+    async approveRequest(rq){ const all = load(); const ds = all.filter(l => l.owner === me()).flatMap(l => l.days).filter(d => d.request_id === rq && d.status === 'pending');
+      if (!ds.length) throw new Error('这个预约已经过期或被取消了'); ds.forEach(d => { d.status = 'booked'; delete d.expires_at; }); save(all); return wait({ days:ds.length }); },
+    async declineRequest(rq){ const all = load(); const ds = all.filter(l => l.owner === me()).flatMap(l => l.days).filter(d => d.request_id === rq && d.status === 'pending');
+      if (!ds.length) throw new Error('这个预约已经过期或被取消了');
+      ds.forEach(d => { Object.assign(d, { status:'available', note:'' }); ['booked_by', 'booker_email', 'booked_at', 'expires_at', 'request_id'].forEach(k => delete d[k]); }); save(all); return wait({ days:ds.length }); },
+    /* ===== end §security ===== */
     async setStatus(id, s){ const all = load(); mine(all, id).status = s; save(all); return wait(null); },
     async remove(id){ const all = load(); mine(all, id); save(all.filter(l => l.id !== id)); return wait(null); },
     async adminList(pw){ chkPw(pw); return wait(load().map(full).sort((a,b) => b.created_at.localeCompare(a.created_at))); },
@@ -770,6 +787,8 @@ const api = DEMO ? demoApi : realApi;
 let pendN = 0, pendAt = 0;
 const setDot = mine => { const t = todayStr(); pendN = (mine || []).reduce((a, l) => a + (l.days || []).filter(d => d.status === 'pending' && d.day >= t).length, 0); pendAt = Date.now();
   document.querySelectorAll('#meDot').forEach(e => e.hidden = !pendN); };
+// 只显示雪具，不显示旧雪卡。数据库跑了 202612091010_retire_pass_items 以后，服务器本来就不返回雪卡，这几行什么也不做；
+// 在她的数据库跑这个迁移之前留着当保险，跑完以后也可以留着。/ Gear-only filter: a no-op once the pass migration has run.
 { const raw = api.myListings.bind(api); api.myListings = async () => { const r = ((await raw()) || []).filter(isGear); setDot(r); return r; }; }
 ['listPublic', 'listGuest', 'myBookings'].forEach(k => { const raw = api[k].bind(api); api[k] = async (...a) => ((await raw(...a)) || []).filter(isGear); });
 /* ===== §size (puppy) ===== */
@@ -803,6 +822,8 @@ const ERR_EN = {
   '管理员密码错误（预览模式密码：demo1234）':'Wrong admin password (preview password: demo1234)', '管理员密码错误':'Wrong admin password', '管理员密码还没有设置':'Admin password is not set yet',
   '金额请填数字':'Price must be a number', '日期太多了':'Too many dates', '今天发布太多了，明天再来吧':'Too many posts today. Try again tomorrow',
   '系统繁忙，请稍后再试':'Busy right now. Try again later', '一次最多预约 31 天':'Up to 31 days per request', '你预约的天数太多了，先取消一些再约':'You have too many days booked. Cancel some first',
+  '一小时内预约太多次了，过一会儿再试':'Too many requests in the last hour. Try again a bit later', '这个预约已经过期或被取消了':'That request has expired or was cancelled',
+  '只有管理员账号能进后台':'Only admin accounts can open this page', '试错次数太多，请 15 分钟后再试':'Too many wrong tries. Try again in 15 minutes', '雪卡已经不能出租了':'Ski passes can no longer be rented',
   '名字太长了':'That name is too long', '请选明天或以后的日期':'Pick tomorrow or a later day', '这个提醒已经有了':'You already have this alert', '提醒太多了，先删掉几个':'Too many alerts. Remove a few first', '今天举报太多了，明天再来吧':'Too many reports today. Try again tomorrow', '写一句原因吧':'Please add a short reason', '头像图片有问题，换一张试试':'That picture did not work. Try another one',
 };
 const emsg = m => (lang === 'en' && ERR_EN[m]) || m || L('出错了，请稍后再试', 'Something went wrong. Try again later');
@@ -811,7 +832,7 @@ const FUN = () => L('不许举报我，举报我的一辈子滑不到粉雪 + �
 const mdy = s => { const [y, m, d] = s.split('-'); return `${m}/${d}/${y}`; };
 const COPY = () => L('© 2026 BeforeItMelts · 版权所有，最终解释权归 ZZ', '© 2026 BeforeItMelts · All rights reserved. ZZ has the final say on how this site is interpreted.');
 const footerHTML = () => `<footer class="legal">
-  <p><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a>　·　<a href="#/admin">${L('管理员入口', 'Admin')}</a></p>
+  <p><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a>${adminLinkHTML()}</p>
   <p class="copy">${COPY()}</p>
 </footer>`;
 const demoNote = () => DEMO ? `<div class="demo">${L('预览模式：数据只存在你自己的浏览器里，随便点。', 'Preview mode: data stays in your own browser, so tap around freely.')}</div>` : '';
@@ -856,6 +877,29 @@ function a11ySync(root){
 new MutationObserver(ms => ms.forEach(m => m.type === 'attributes' ? a11ySync(m.target) : m.addedNodes.forEach(n => n.nodeType === 1 && a11ySync(n))))
   .observe(document.documentElement, { subtree:true, childList:true, attributes:true, attributeFilter:['class'] });
 /* ===== end §a11y ===== */
+
+/* ===== §security (puppy): admin account check, missing-function fallback, request helpers ===== */
+// 数据库还没有某个新函数时（迁移没跑），PostgREST 回 PGRST202：这时照旧用以前的做法
+const noFn = ex => !!ex && (ex.code === 'PGRST202' || ex.code === '42883');
+async function orOld(fn, old){ try { return await fn(); } catch (ex) { if (noFn(ex)) return old(); throw ex; } }
+// 管理员账号：'yes' / 'no' / 'old'（数据库里还没有 is_admin，照旧用密码）。按登录的人记在 sessionStorage
+const ADMIN_KEY = 'bim_admin_state';
+const adminWho = () => session?.uid || 'guest';
+function adminState(){ try { const v = JSON.parse(store.sget(ADMIN_KEY) || 'null'); return v && v.who === adminWho() ? v.s : null; } catch { return null; } }
+async function checkAdmin(){
+  const known = adminState(); if (known) return known;
+  let s = null;
+  try { s = (await api.isAdmin()) ? 'yes' : 'no'; } catch (ex) { s = noFn(ex) ? 'old' : null; }   // 网络出错：下次再问
+  if (s) store.sset(ADMIN_KEY, JSON.stringify({ who:adminWho(), s }));
+  return s;
+}
+// 页脚的「管理员入口」：数据库说这个账号不是管理员时才藏起来；没问过或者还是旧的密码方式，就照旧显示
+function adminLinkHTML(){
+  if (adminState() === 'no') return '';
+  if (!adminState()) setTimeout(() => checkAdmin().then(s => { if (s === 'no') document.querySelectorAll('[data-admin-link]').forEach(e => e.remove()); }), 0);
+  return `<span data-admin-link>　·　<a href="#/admin">${L('管理员入口', 'Admin')}</a></span>`;
+}
+/* ===== end §security ===== */
 
 /* ===== §8 Sign-in page ===== */
 /* ================= 登录页 ================= */
@@ -940,7 +984,7 @@ async function drawMyBookings(){
   let bs = []; try { bs = await api.myBookings(); } catch { return; }
   const t = todayStr(); bs = bs.filter(b => b.day >= t);
   if (!bs.length) { box.innerHTML = ''; return; }
-  box.innerHTML = `<section class="sec" style="margin-top:14px"><h3>${L(`我的预约 · ${bs.length} 天`, `My bookings · ${bs.length} ${bs.length === 1 ? 'day' : 'days'}`)}</h3>${bs.map(b => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(b.day)}</span><b>${esc(itemName(b))}</b> <span class="badge ${b.status === 'booked' ? 'g' : 'p'}">${b.status === 'booked' ? L('已确认', 'Confirmed') : L('等对方同意', 'Waiting for a yes')}</span>
+  box.innerHTML = `<section class="sec" style="margin-top:14px"><h3>${L(`我的预约 · ${bs.length} 天`, `My bookings · ${bs.length} ${bs.length === 1 ? 'day' : 'days'}`)}</h3>${bs.map(b => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(b.day)}</span><b>${esc(itemName(b))}</b> <span class="badge ${b.status === 'booked' ? 'g' : 'p'}">${b.status === 'booked' ? L('已确认', 'Confirmed') : b.expires_at ? T_HOLD() : L('等对方同意', 'Waiting for a yes')}</span>
       <small>${esc(b.nickname)}${b.city ? ' · ' + esc(b.city) : ''}${priceText0({ ...b, price:priceOn(b, b.day) })}</small>
       <small>${b.status === 'booked' ? contacts().filter(([k]) => b[k]).map(([k, n]) => n + ' ' + esc(b[k])).join(' · ') : L('对方同意后，这里会显示联系方式', 'Their contact shows here once they say yes')}</small></div>
       <button class="btn sm" data-cancel="${esc(b.listing_id)}|${b.day}">${L('取消', 'Cancel')}</button></div>`).join('')}</section>`;
@@ -1014,6 +1058,7 @@ function cardHTML(l){
     <div class="cslot"></div></article>`}`;
 }
 const T_BOOK = () => L('预约', 'Book'), T_CLOSE = () => L('收起', 'Close');
+const T_HOLD = () => L('等待回复，48小时内有效', 'Waiting for a reply, open for 48 hours');   // §security (puppy)
 function resetStub(tk){ const a = $('[data-book]', tk); if (a) a.textContent = T_BOOK(); }
 function toggleBook(btn){
   const tk = btn.closest('.tk'); const slot = $('.cslot', tk);
@@ -1041,7 +1086,9 @@ function toggleBook(btn){
     const resort = $('#bkResort', slot).value.trim(), words = $('#bkNote', slot).value.trim();
     if (!resort) { $('#bkErr', slot).textContent = L('写一下去哪里滑雪吧', 'Tell them where you are riding'); $('#bkResort', slot).focus(); return; }
     $('#bkErr', slot).textContent = ''; go.disabled = true; go.textContent = L('预约中…', 'Sending…');
-    try { await api.book(l.id, [...picked].sort(), L('去 ', 'Going to ') + resort + (words ? '；' + words : '')); cache = null; toast(DEMO ? L('已提交，等对方同意（预览模式不会真的发邮件）', 'Sent. Waiting for a yes (preview mode sends no real email)') : L('已提交，等对方同意', 'Sent. Waiting for a yes')); viewFind(); }
+    try { const res = await api.book(l.id, [...picked].sort(), L('去 ', 'Going to ') + resort + (words ? '；' + words : '')); cache = null;
+      const sent = res && res.expires_at ? T_HOLD() : L('已提交，等对方同意', 'Sent. Waiting for a yes');   // 服务器给了有效期（迁移跑过了）才说 48 小时
+      toast(DEMO ? sent + L('（预览模式不会真的发邮件）', ' (preview mode sends no real email)') : sent); viewFind(); }
     catch (ex) { $('#bkErr', slot).textContent = emsg(ex.message); label(); } };
 }
 /* ===== §report (puppy) ===== */
@@ -1328,7 +1375,7 @@ function viewPrivacy(){
 /* ================= 发布 / 编辑 ================= */
 // mode: 'new' | 'edit' | 'admin-new' | 'admin-edit'
 function formHTML(l, mode){
-  l = l || { pass_brand:'snowboard', pass_product:'', gender:'', resorts:[], currency:'USD', nickname: mode === 'new' ? displayName() : '', city: mode === 'new' ? (profile.base || '') : '' };
+  l = l || { pass_brand:'snowboard', pass_product:'', gender:'', currency:'USD', nickname: mode === 'new' ? displayName() : '', city: mode === 'new' ? (profile.base || '') : '' };
   const isNew = mode === 'new' || mode === 'admin-new';
   return `<form id="lf" novalidate>
     <section class="sec" id="bkSec" hidden><h3>${L('收到的预约', 'Requests')}</h3><div id="bkList"></div></section>
@@ -1411,15 +1458,13 @@ function bindForm(root, l, mode, onSubmit){
   };
   drawCal();
   const bkSec = $('#bkSec', root);
-  if (bkSec && st.booked.size) { bkSec.hidden = false;
-    $('#bkList', root).innerHTML = [...st.booked.values()].sort((a,b) => a.day.localeCompare(b.day)).map(d => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(d.day)}</span><span class="badge ${d.status === 'booked' ? 'g' : 'p'}">${d.status === 'booked' ? L('已同意', 'Accepted') : L('等你同意', 'Waiting for you')}</span><small>${esc(d.booker_email || '')}</small>${d.note ? `<small>${esc(d.note)}</small>` : ''}</div>
-      ${d.status === 'pending' ? `<button type="button" class="btn sm or" data-approve="${d.day}">${L('同意', 'Accept')}</button><button type="button" class="btn sm" data-ownercancel="${d.day}">${L('拒绝', 'Decline')}</button>` : `<button type="button" class="btn sm" data-ownercancel="${d.day}">${L('取消', 'Cancel')}</button>`}</div>`).join('') + `<p class="hint" style="margin:10px 0 0">${L('你同意了预约才算数。拒绝或取消后这天会重新变成可租。', 'A request counts once you accept it. Declining or cancelling opens the day again.')}</p>`; }
+  if (bkSec && st.booked.size) { bkSec.hidden = false; $('#bkList', root).innerHTML = requestsHTML([...st.booked.values()]); }
 
   f.onsubmit = async e => {
     e.preventDefault(); const err = $('#ferr', root); err.textContent = '';
     const gname = st.brand === 'other' ? $('#gearName', root).value.trim() : '';
     if (st.brand === 'other' && !gname) { err.textContent = L('写一下是什么东西', 'Say what the item is'); $('#gearName', root).focus(); return; }
-    const data = { pass_brand:st.brand, pass_product:gname, gender:st.gender, vibe:st.vibe, resorts:[],
+    const data = { pass_brand:st.brand, pass_product:gname, gender:st.gender, vibe:st.vibe,
       city:f.city.value.trim(), nickname:f.nickname.value.trim(), wechat:f.wechat.value.trim(), instagram:f.instagram.value.trim(), xhs:f.xhs.value.trim(),
       price:f.price.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
     const szF = $('#sizeF', root); if (szF && !szF.hidden) data.size = $('#sizeIn', root).value.trim();   // §size
@@ -1454,6 +1499,7 @@ async function editSheet(id){
   const sh = openSheet(l.nickname || brandName(l), esc(brandName(l)) + ' · ' + (l.status === 'hidden' ? L('已下架，别人看不到。', 'Hidden. Nobody else can see it.') : L('正在展示中。', 'Showing now.')), `<div class="edit-in">${formHTML(l, 'edit')}</div>`);
   sh.classList.add('wide');
   bindForm(sh, l, 'edit', async (data, days) => { await api.update(id, data, days); cache = null; toast(L('已保存', 'Saved')); back(); });
+  bindRequests(sh, id);
   sh.querySelectorAll('[data-approve]').forEach(b => b.onclick = async () => {
     try { await api.approveBooking(id, b.dataset.approve); cache = null; toast(L('已同意', 'Accepted')); editSheet(id); } catch (ex) { toast(emsg(ex.message)); } });
   sh.querySelectorAll('[data-ownercancel]').forEach(b => b.onclick = async () => {
@@ -1464,21 +1510,58 @@ async function editSheet(id){
     await api.remove(id); cache = null; toast(L('已删除', 'Deleted')); back(); };
 }
 
+/* ===== §security (puppy): one Accept / Decline per request ===== */
+// 对方一次选的几天（同一个 request_id）合成一行，一个「同意」一个「拒绝」。数据库还没有 request_id 时，照旧一天一行。
+function requestsHTML(days){
+  days = days.slice().sort((a, b) => a.day.localeCompare(b.day));
+  const dayRow = d => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(d.day)}</span><span class="badge ${d.status === 'booked' ? 'g' : 'p'}">${d.status === 'booked' ? L('已同意', 'Accepted') : L('等你同意', 'Waiting for you')}</span><small>${esc(d.booker_email || '')}</small>${d.note ? `<small>${esc(d.note)}</small>` : ''}</div>
+      ${d.status === 'pending' ? `<button type="button" class="btn sm or" data-approve="${d.day}">${L('同意', 'Accept')}</button><button type="button" class="btn sm" data-ownercancel="${d.day}">${L('拒绝', 'Decline')}</button>` : `<button type="button" class="btn sm" data-ownercancel="${d.day}">${L('取消', 'Cancel')}</button>`}</div>`;
+  const out = [], groups = new Map();
+  days.forEach(d => {
+    if (d.status !== 'pending' || !d.request_id) return out.push(d);
+    if (!groups.has(d.request_id)) { const g = []; groups.set(d.request_id, g); out.push(g); }
+    groups.get(d.request_id).push(d);
+  });
+  const reqRow = g => { const d = g[0], ds = g.map(x => x.day).join(',');
+    return `<div class="bkrow"><div class="mid"><span class="dt2">${g.map(x => fmtDay(x.day)).join('、')}</span><span class="badge p">${L('等你同意', 'Waiting for you')}</span><small>${esc(d.booker_email || '')}</small>${d.note ? `<small>${esc(d.note)}</small>` : ''}</div>
+      <button type="button" class="btn sm or" data-approvereq="${esc(d.request_id)}" data-days="${ds}">${g.length > 1 ? L(`同意 ${g.length} 天`, `Accept ${g.length} days`) : L('同意', 'Accept')}</button><button type="button" class="btn sm" data-declinereq="${esc(d.request_id)}" data-days="${ds}">${L('拒绝', 'Decline')}</button></div>`; };
+  const hold = days.some(d => d.status === 'pending' && d.expires_at);
+  return out.map(x => Array.isArray(x) ? reqRow(x) : dayRow(x)).join('')
+    + `<p class="hint" style="margin:10px 0 0">${L('你同意了预约才算数。拒绝或取消后这天会重新变成可租。', 'A request counts once you accept it. Declining or cancelling opens the day again.')}${hold ? L('48 小时内没同意的预约会自动取消。', ' Requests you don’t accept within 48 hours are cancelled automatically.') : ''}</p>`;
+}
+// 一个请求一次处理；数据库里还没有 approve_request / decline_request 时，一天一天调用旧函数
+function bindRequests(sh, id){
+  const each = (b, fn) => async () => { for (const d of b.dataset.days.split(',')) await fn(id, d); };
+  sh.querySelectorAll('[data-approvereq]').forEach(b => b.onclick = async () => {
+    try { await orOld(() => api.approveRequest(b.dataset.approvereq), each(b, api.approveBooking)); cache = null; toast(L('已同意', 'Accepted')); editSheet(id); }
+    catch (ex) { toast(emsg(ex.message)); } });
+  sh.querySelectorAll('[data-declinereq]').forEach(b => b.onclick = async () => {
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = L('确认', 'Sure'); return; }
+    try { await orOld(() => api.declineRequest(b.dataset.declinereq), each(b, api.cancelBooking)); cache = null; toast(L('好了，这几天重新可租', 'Done. Those days are open again')); editSheet(id); }
+    catch (ex) { toast(emsg(ex.message)); } });
+}
+/* ===== end §security ===== */
+
 /* ===== §14 Admin ===== */
 /* ================= 管理员 ================= */
 async function viewAdmin(sub){
   setBar(null);
   const app = $('#app');
-  const pw = store.sget('snowpass_admin');
-  if (!pw) {
+  // §security (puppy): 登录的账号在 admins 表里，就不用密码直接进（pw 传空）；数据库还没有 is_admin 时照旧用密码
+  const byAccount = !store.sget('snowpass_admin') && !!session && await checkAdmin() === 'yes';
+  const pw = byAccount ? '' : store.sget('snowpass_admin');
+  if (!pw && !byAccount) {
     app.innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('管理员', 'Admin')}</h1>`) + `<div class="card"><form id="lg"><div class="field" style="margin-top:0"><input type="password" id="adminPw" placeholder="${L('管理员密码', 'Admin password')}" autocomplete="current-password"></div>
       <button class="btn dark block">${L('进入后台', 'Enter')}</button><div class="err" id="lerr"></div>${DEMO ? `<p class="hint" style="margin:8px 0 0">${L('预览模式密码：demo1234', 'Preview password: demo1234')}</p>` : ''}</form></div>`;
     bindTop();
     $('#lg').onsubmit = async e => { e.preventDefault(); const p = $('#adminPw').value;
-      try { await api.adminList(p); store.sset('snowpass_admin', p); viewAdmin(sub); } catch (ex) { $('#lerr').textContent = emsg(ex.message); } };
+      try { await api.adminList(p); store.sset('snowpass_admin', p); viewAdmin(sub); }
+      catch (ex) { $('#lerr').textContent = !session && /permission denied/i.test(ex.message) ? L('请先登录，再进后台', 'Sign in first, then open admin') : emsg(ex.message); } };   // §security (puppy): 没登录的人不能再调用 admin_*
     return;
   }
-  let all; try { all = await api.adminList(pw); } catch (ex) { store.sset('snowpass_admin', null); return viewAdmin(sub); }
+  let all; try { all = await api.adminList(pw); } catch (ex) {
+    if (byAccount) { store.sset(ADMIN_KEY, null); app.innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('管理员', 'Admin')}</h1>`) + `<div class="card"><div class="err">${esc(emsg(ex.message))}</div></div>`; bindTop(); return; }
+    store.sset('snowpass_admin', null); return viewAdmin(sub); }
   if (sub === 'new' || (sub && sub.startsWith('edit/'))) {
     const l = sub === 'new' ? null : all.find(x => x.id === sub.slice(5));
     app.innerHTML = band(`<a class="back" href="#/admin">‹ ${L('后台', 'Admin')}</a><h1>${l ? L('编辑雪具', 'Edit gear') : L('代发一件', 'Post for someone')}</h1>`) + formHTML(l, l ? 'admin-edit' : 'admin-new');

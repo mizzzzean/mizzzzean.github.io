@@ -34,6 +34,14 @@ A few of us tried some ideas on a copy of the site, all on this `puppy/dev` bran
   An optional size on gear.
 - 预约面板里有了「举报」链接，用的是你已有的举报功能。
   A Report link in the booking panel, using your existing report feature.
+- 后台改成认你登录的账号：你在后台名单里就直接进，不用密码；先和旧密码一起用，确认能进以后再关掉密码。不是管理员的人看不到「管理员入口」。
+  The admin page now goes by your signed-in account: if you're on the admin list you go straight in, no password. It runs alongside the old password first; once you've checked you can get in, the password can be switched off. People who aren't admins don't see the Admin link.
+- 预约 48 小时内没被同意会自动取消，那几天重新可租；每人每小时最多约 10 次；同一个人约同一件东西，一天只给物主发一封邮件。
+  Requests nobody accepts within 48 hours lapse and the days open again; each person can send at most 10 requests an hour; an owner gets one email per renter and item a day.
+- 对方一次约了好几天，物主点一次「同意」或「拒绝」就全部处理好。
+  When someone asks for several days at once, the owner accepts or declines them all with one tap.
+- 旧的雪卡数据都留着，但网站和数据库都不再显示雪卡，也不能重新上架。「其他物品」和描述照旧，都是用户自己写的。
+  Old ski-pass rows are kept, but neither the site nor the database shows them any more, and they can't be put back up. 「其他物品」 and descriptions are unchanged and are whatever people type.
 - `main` 和 `claude/schema-transfer` 只加了 README，别的都没动。
   `main` and `claude/schema-transfer` only got a README.
 
@@ -60,6 +68,10 @@ Most of it lives in the page and works as soon as it's merged. A few pieces need
 
 - 雪具尺码：在 Supabase 的 SQL Editor 里跑一个文件（下面的 S4）。不跑的话网页照常，只是没有尺码。
   Gear size: run one file in the Supabase SQL Editor (S4 below). Without it the page works as today, just without sizes.
+- 后台用账号登录：在 SQL Editor 里跑一个文件，再把自己加进后台名单（S5、S6）；确认不用密码能进以后，想关掉旧密码再跑一个（S10，可选）。网页要先合进 `main` 再做 S5。
+  Admin by account: run one file in the SQL Editor and add yourself to the admin list (S5, S6); once you can get in without the password, one more file switches the password off (S10, optional). Merge the page into `main` before S5.
+- 不再显示雪卡、预约 48 小时过期和每小时限制、一次同意整个预约：各跑一个文件（S7、S8、S9，都是可选的）。不跑的话网页照常，和现在一样。
+  No more ski passes, 48-hour expiry with the hourly limit, and one tap per request: one file each (S7, S8, S9, all optional). Without them the page works as it does today.
 - 这个分支的在线预览网址（S2，Cloudflare），以及在预览网址上用 Google 登录（S3，Supabase）。只有想在线上看这个分支时才用得到。
   An online preview link for this branch (S2, Cloudflare) and Google sign-in on that preview (S3, Supabase). Only useful if you want to see the branch online.
 
@@ -114,6 +126,66 @@ Each step says who does it, where, what, how to check it, what happens without i
 - **If skipped:** 网页和现在一样：表单里没有尺码，卡片上也没有尺码。/ The page stays as it is today: no size field, no size on cards.
 - **Undo:** 用一个新的迁移往前修（删函数、把两个视图改回没有 `size` 的版本、删列）。/ Fix forward with a new migration (drop the function, recreate both views without `size`, drop the column).
 - 如果 Run 报错 “cannot change name of view column” 之类：说明线上视图和历史文件不一样，什么都没改（整个文件是一个事务）。先问问 TA。/ If Run fails with something like "cannot change name of view column", the live views differ from the files and nothing was changed (the file is one transaction); ask her before going on.
+
+### S5 · 后台认账号（第一步，旧密码还能用）/ Admin by account, part 1 (password still works)
+- **Who:** Claude can prepare, TA runs
+- **Depends on:** S1；`puppy/dev` 的网页已经合进 `main` 上线（现在线上的网页是不登录就调用后台函数的，跑了这个文件以后它的后台会进不去）。/ S1, and the `puppy/dev` page already merged into `main` and live (today's live page calls the admin functions signed out, which this file stops).
+- **Where:** Supabase → SQL Editor
+- **Do:** 打开 `supabase/migrations/202612091000_admin_gate_account.sql`，整个文件复制进去，点 Run。加一个后台名单 `admins`；登录的账号在名单里就直接进后台；旧密码暂时还能用，但每个账号 15 分钟内最多试 5 次；不登录的人不能再调用后台函数；密码至少 8 位。
+  Paste the whole of `supabase/migrations/202612091000_admin_gate_account.sql` and click Run. It adds an admin list `admins`; an account on it goes straight in; the old password still works meanwhile, with at most 5 tries per account per 15 minutes; signed-out visitors can no longer call admin functions; passwords need 8+ characters.
+- **Check:** `select (select count(*) from pg_proc where proname in ('is_admin','_check_admin_pw')) as fns, (select count(*) from information_schema.routine_privileges where routine_name = 'admin_list' and grantee = 'anon') as anon_admin;` → `fns = 2, anon_admin = 0`
+- **If skipped:** 后台和现在一样，用密码进。/ Admin works as today, with the password.
+- **Undo:** 用一个新的迁移往前修（把 admin_* 重新给 anon、`_check_admin` 换回旧的）。/ Fix forward with a new migration (grant admin_* to anon again, restore the old `_check_admin`).
+
+### S6 · 把自己加进后台名单 / Add yourself to the admin list
+- **Who:** TA only（用你自己登录网站的邮箱 / with the email you sign in with）
+- **Depends on:** S5
+- **Where:** Supabase → SQL Editor
+- **Do:** `insert into admins(user_id) select id from auth.users where email = '你的邮箱 / your email' on conflict do nothing;`
+- **Check:** `select count(*) from admins a join auth.users u on u.id = a.user_id where u.email = '你的邮箱 / your email';` → `1`。然后在网站上登录，点页脚的「管理员入口」，不用输密码就进了后台。/ Then sign in on the site and tap 管理员入口 in the footer: you get in without typing the password.
+- **If skipped:** 你还是用密码进后台，和现在一样。/ You keep using the password, as today.
+- **Undo:** `delete from admins where user_id = (select id from auth.users where email = '你的邮箱 / your email');`
+
+### S7 · 不再显示雪卡 / Retire ski passes
+- **Who:** Claude can prepare, TA runs
+- **Depends on:** S1
+- **Where:** Supabase → SQL Editor
+- **Do:** 打开 `supabase/migrations/202612091010_retire_pass_items.sql`，整个文件复制进去，点 Run。雪卡（epic / ikon / summit）一行都不删，只是收起来：还在展示的下架（原来的状态存在 `listings_pass_backup`），不能再上架，「我的雪具」「我的预约」「提醒」和后台列表里都不再出现。「其他物品」和描述不动。
+  Paste the whole of `supabase/migrations/202612091010_retire_pass_items.sql` and click Run. No pass row is deleted; any still showing is hidden (old status saved in `listings_pass_backup`), none can be shown again, and passes no longer appear in My gear, My bookings, alerts or the admin list. 「其他物品」 and descriptions are untouched.
+- **Check:** `select (select count(*) from public_listings where pass_brand in ('epic','ikon','summit')) + (select count(*) from guest_listings where pass_brand in ('epic','ikon','summit')) + (select count(*) from listings where pass_brand in ('epic','ikon','summit') and status = 'active') as pass_items_shown, (select count(*) from public_listings where pass_brand = 'other') = (select count(*) from listings where pass_brand = 'other' and status = 'active') as other_all_shown;` → `pass_items_shown = 0, other_all_shown = true`。再在网站上发一件「其他物品」（自己写名字和描述），它会照常出现。/ Then post an 「其他物品」 on the site with your own name and description: it shows as usual.
+- **If skipped:** 网页本来就只显示雪具，看起来一样；只是数据库还会把雪卡交给网页。/ The page already shows gear only, so it looks the same; the database just still hands pass rows to the page.
+- **Undo:** 用一个新的迁移往前修（换回旧的函数；旧状态在 `listings_pass_backup`）。/ Fix forward with a new migration (restore the old functions; the old status is in `listings_pass_backup`).
+
+### S8 · 预约 48 小时过期、每小时最多 10 次、邮件不重复 / 48-hour expiry, 10 requests an hour, fewer emails
+- **Who:** Claude can prepare, TA runs
+- **Depends on:** S4、S7（这个文件会重建两个列表视图，要用到 `size` 列和雪卡的规则 / it rebuilds both list views with S4's `size` column and S7's pass rule）
+- **Where:** Supabase → SQL Editor
+- **Do:** 打开 `supabase/migrations/202612091020_booking_holds.sql`，整个文件复制进去，点 Run。没被同意的预约 48 小时后自动变回可租（不用定时任务；已经在等的预约从现在算 48 小时）；每人每小时最多 10 次预约；同一个人约同一件东西，24 小时内只给物主发一封邮件。
+  Paste the whole of `supabase/migrations/202612091020_booking_holds.sql` and click Run. Unanswered requests turn back into open days after 48 hours (no scheduled job; requests already waiting get 48 hours from now); at most 10 requests per person per hour; one owner email per renter and item per 24 hours.
+- **Check:** `select (select count(*) from information_schema.columns where table_name = 'listing_days' and column_name in ('expires_at','request_id')) as cols, (select count(*) from listing_days where status = 'pending' and expires_at is null) as pending_without_expiry, (select data_type from information_schema.routines where routine_name = 'book_days') as book_days_returns;` → `cols = 2, pending_without_expiry = 0, book_days_returns = jsonb`。之后在网站上预约，提示「等待回复，48小时内有效」。/ After that, booking on the site shows 「等待回复，48小时内有效」.
+- **If skipped:** 预约一直等到物主回复，和现在一样。/ Requests wait until the owner answers, as today.
+- **Undo:** 用一个新的迁移往前修（换回旧的函数和视图；新加的列和表可以留着）。/ Fix forward with a new migration (restore the old functions and views; the new columns and table can stay).
+- 如果 Run 报错 “cannot change name of view column” 之类：说明 S4 还没跑或者线上视图不一样，什么都没改。先问问 TA。/ If Run fails with something like "cannot change name of view column", S4 hasn't run or the live views differ; nothing was changed. Ask her before going on.
+
+### S9 · 一次同意 / 拒绝整个预约 / Accept or decline a whole request at once
+- **Who:** Claude can prepare, TA runs
+- **Depends on:** S8
+- **Where:** Supabase → SQL Editor
+- **Do:** 打开 `supabase/migrations/202612091030_approve_request.sql`，整个文件复制进去，点 Run。加两个函数 `approve_request`、`decline_request`；原来一天一天的同意、拒绝还在。
+  Paste the whole of `supabase/migrations/202612091030_approve_request.sql` and click Run. Adds `approve_request` and `decline_request`; the one-day accept and decline stay.
+- **Check:** `select count(*) from pg_proc where proname in ('approve_request','decline_request');` → `2`。之后「收到的预约」里，一次约了几天的会合成一行，按钮写着「同意 N 天」。/ After that, a request for several days shows as one row in 收到的预约 with a 「同意 N 天」 button.
+- **If skipped:** 物主还是一天一个「同意」，和现在一样。/ Owners keep one Accept per day, as today.
+- **Undo:** `drop function approve_request(uuid); drop function decline_request(uuid);`（网页会自动用回一天一天的按钮 / the page goes back to per-day buttons by itself）
+
+### S10 · 关掉后台旧密码（可选）/ Switch off the old admin password (optional)
+- **Who:** Claude can prepare, TA runs
+- **Depends on:** S6，并且你已经试过登录后不用密码能进后台 / S6, and you have checked that you get into admin signed in without the password
+- **Where:** Supabase → SQL Editor
+- **Do:** 打开 `supabase/migrations/202612091040_admin_gate_final.sql`，整个文件复制进去，点 Run。以后只有后台名单里的账号能进，密码不再有用。名单是空的时候这个文件不会运行。
+  Paste the whole of `supabase/migrations/202612091040_admin_gate_final.sql` and click Run. From then on only accounts on the admin list get in; the password no longer works. The file won't run while the list is empty.
+- **Check:** `select prosrc not like '%_check_admin_pw%' as password_off from pg_proc where proname = '_check_admin';` → `true`。再登录网站进一次后台，确认还能进。/ Then sign in and open admin once more to make sure you still get in.
+- **If skipped:** 账号和旧密码都能进后台。/ Both your account and the old password keep working.
+- **Undo:** 把 `202612091000_admin_gate_account.sql` 里 `_check_admin` 那一段再跑一次，密码就又能用了。/ Run the `_check_admin` part of `202612091000_admin_gate_account.sql` again and the password works again.
 
 **把下面这段贴给 Claude / Paste this to Claude:**
 
