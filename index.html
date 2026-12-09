@@ -468,6 +468,81 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background
 .policy h2{font-size:var(--fs-6);font-family:var(--mono);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:26px 0 8px}
 .policy p{margin:0 0 10px}
 footer.legal a{font-weight:700}
+/* ===== §landing (puppy) ===== 落地页 #/：雪、标题、搜地点。删掉这段和 JS 的 §landing 就回到原来的首页 */
+body.lp{background:var(--band);min-height:100svh}
+body.lp .app{max-width:none;padding:0;min-height:100svh;position:relative}
+.lp-top{position:relative;z-index:2;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--sp-4) 0;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);color:var(--band-ink);max-width:1120px;margin:0 auto}
+.lp-top .word{color:var(--band-ink)}
+.lp-top .me{min-width:40px;height:40px}
+.lp-top .lp-go{font-weight:var(--fw-ui);padding:0 12px;white-space:nowrap}
+.lp-top .top-r{gap:6px}
+.si-home{position:absolute;top:0;left:0;color:var(--band-ink)}
+.lp-card{position:relative;z-index:2;width:min(100% - 32px,440px);margin:0 auto;margin-top:max(96px,30svh);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-3);transition:margin-top var(--dur-calm) var(--ease)}
+body.lp-focus .lp-card{margin-top:max(72px,18svh)}
+.lp-title{font-family:var(--display);font-weight:var(--fw-title);font-size:var(--fs-hero);line-height:1.1;letter-spacing:-.015em;color:var(--ink);margin:0 0 var(--sp-4)}
+.lp-card .btn.block{margin-top:var(--sp-3);display:flex;align-items:center;justify-content:center;gap:var(--sp-2)}
+.lp-card .btn.block svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.lp-foot{position:absolute;z-index:2;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:0 var(--sp-4);text-align:center}
+.lp-foot .demo{margin:0;color:var(--accent-on-band);border-color:var(--accent-on-band);background:transparent}
+.lp-links{display:flex;gap:var(--sp-4);flex-wrap:wrap;justify-content:center}
+.lp-links a{color:var(--band-muted);font-size:var(--fs-6);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+body.lp :focus-visible{outline-color:var(--focus-on-band)}
+body.lp .lp-card :focus-visible{outline-color:var(--focus)}
+@media (min-width:760px){ .lp-top{padding:0 40px} .lp-card{padding:28px} }
+/* ===== end §landing ===== */
+/* ===== §place picker (puppy) ===== 城市/邮编搜索框和下拉列表（落地页、发布表单、我的资料共用） */
+.pk{position:relative}
+.pk input{width:100%;min-height:52px;padding:0 44px;border:1px solid var(--line-strong);border-radius:var(--r-ctl);font-size:var(--fs-13);background:var(--card);color:var(--ink);transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.pk input:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-halo);outline:none}
+.pk-ic{position:absolute;left:12px;top:16px;width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2;pointer-events:none}
+.pk-x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:var(--r-ctl);display:flex;align-items:center;justify-content:center}
+.pk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.pk-list{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:5;margin:0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-2);max-height:276px;overflow:auto;scroll-padding:6px;animation:bim-rise var(--dur-quick) var(--ease) both}
+.pk-list.pk-closing{opacity:0;transform:translateY(-4px);transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
+.pk-opt{display:flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:10px 12px;border-radius:var(--r-row);border-left:3px solid transparent;font-size:var(--fs-12);color:var(--ink);cursor:pointer;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.pk-opt b{font-weight:600}
+.pk-opt .pk-zip{font-family:var(--mono);font-weight:700}
+.pk-opt .pk-sub{color:var(--muted);font-size:var(--fs-8)}
+.pk-opt svg{width:18px;height:18px;fill:none;stroke:var(--accent-text);stroke-width:2;flex:none}
+.pk-opt[aria-selected=true]{background:var(--orange-soft);border-left-color:var(--orange);font-weight:600}
+.pk-head{padding:10px 12px 4px;font-size:var(--fs-6);color:var(--muted);font-weight:600}
+.pk-note{padding:10px 12px;font-size:var(--fs-8);color:var(--muted)}
+.pk-err{margin:var(--sp-2) 0 0;font-size:var(--fs-8);color:var(--danger);animation:bim-rise var(--dur-quick) var(--ease) both}
+@media (hover:hover) and (pointer:fine){ .pk-opt:hover{background:var(--bg)} .pk-opt[aria-selected=true]:hover{background:var(--orange-soft)} }
+.near-chip{animation:bim-rise var(--dur-brisk) var(--ease) both;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font-size:var(--fs-8);font-weight:var(--fw-ui);text-decoration:none;transition:border-color var(--dur-fast) var(--ease)}
+.near-chip svg{width:16px;height:16px;fill:none;stroke:var(--accent-text);stroke-width:2}
+@media (pointer:coarse){ .near-chip{min-height:44px;padding:8px 14px} }
+@media (hover:hover) and (pointer:fine){ .near-chip:hover{border-color:var(--focus)} }
+/* ===== end §place picker ===== */
+/* ===== §snow (puppy) ===== 落地页的雪（canvas） */
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
+/* ===== end §snow ===== */
+/* ===== §trip (puppy) ===== 选好地点后的小动画：雪地美国地图、飞过去、雷达扫一圈、淡出到列表。删掉这段和 JS 的 §trip 就直接跳到列表 */
+#trip{position:fixed;inset:0;z-index:40;background:var(--map-sea);overflow:hidden}
+#trip.out{opacity:0;transition:opacity var(--dur-mid) var(--ease)}
+#trip.skip{opacity:0;transition:opacity var(--dur-quick) var(--ease)}
+#trip svg.trip-map{position:absolute;inset:0;width:100%;height:100%;animation:bim-fade var(--dur-mid) linear both}
+.trip-land path{fill:var(--map-land);stroke:var(--map-line);stroke-width:1px;vector-effect:non-scaling-stroke}
+.trip-stip{fill:var(--card);opacity:.55}
+.trip-ring{fill:none;stroke:var(--map-ring);stroke-width:1.5px;vector-effect:non-scaling-stroke;transition:stroke-dashoffset var(--dur-calm) var(--ease)}
+.trip-wedge path{fill:var(--radar)}
+.trip-dot{fill:var(--orange);stroke:var(--map-sea);stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0}
+.trip-dot.far{fill:var(--map-line)}
+.trip-dot.on{opacity:1;animation:bim-pop var(--dur-brisk) var(--ease-back) both}
+.trip-dot.far.on{opacity:.6}
+.trip-halo{fill:none;stroke:var(--orange);stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0}
+.trip-halo.on{animation:bim-ring var(--dur-slow) var(--ease) both}
+.trip-pin{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--mark);outline:2px solid var(--map-sea);transform:rotate(45deg);opacity:0}
+.trip-pin.on{opacity:1;animation:trip-pin var(--dur-mid) var(--ease-back) both}
+@keyframes trip-pin{from{transform:rotate(45deg) scale(.2);opacity:0}}
+.trip-cap{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);padding:4px 10px;border-radius:var(--r-pill);background:var(--band);color:var(--band-ink);font-size:var(--fs-10);font-weight:600;white-space:nowrap;opacity:0;transition:opacity var(--dur-quick) var(--ease)}
+.trip-cap.on{opacity:1}
+.trip-skip{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-pill);background:var(--band);color:var(--band-ink);font-size:var(--fs-8);font-weight:600;cursor:pointer}
+#trip .lp-top{position:absolute;top:0;left:0;right:0}
+#trip .lp-card{position:absolute;left:0;right:0;transition:transform var(--dur-mid) var(--ease),opacity var(--dur-mid) var(--ease)}
+#trip .lp-card.gone{transform:translateY(-12px) scale(.98);opacity:0}
+#snow.trip-snow{z-index:41}
+/* ===== end §trip ===== */
 /* ===== §site copy, a11y, report (puppy) ===== */
 /* 一句话介绍 + 先逛逛（登录页） */
 .si-def{text-align:center;margin:2px 0 0;color:var(--band-muted);font-size:var(--fs-8);line-height:1.55}
@@ -684,13 +759,288 @@ function replay(el, className){ if (!el || !prefersMotion()) return; el.classLis
 // 读一个时长 token，返回毫秒（「减少动态效果」时是 0）
 function durMs(name){ const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); const n = parseFloat(v) || 0; return /ms$/.test(v) ? n : n * 1000; }
 /* ===== end §motion ===== */
-/* ===== §places (puppy) ===== M0 占位：Dev A 换成真的地点搜索。接口不要改 */
-const Places = { ready: () => Promise.resolve(), search: (q, { limit = 6 } = {}) => [], locate: cityText => null };
-function getWhere(){ try { const w = JSON.parse(localStorage.getItem('bim_where') || 'null'); return w && typeof w === 'object' ? w : null; } catch { return null; } }
-function setWhere(w){ try { w ? localStorage.setItem('bim_where', JSON.stringify(w)) : localStorage.removeItem('bim_where'); } catch {} }
-const groupNear = (list, where) => [{ key:'all', title:'', items:list }];
-const distLabel = (mi, approx) => '';
-function drawNearChip(el){}
+/* ===== §places (puppy) ===== 地点搜索：geo/ 里的美国城市和邮编，scripts/build-geo.mjs 生成 */
+// Place search for the landing box, the post form and the profile; distances for the find list.
+// Data: geo/places.txt, geo/zip3.txt, geo/us48.json (built by scripts/build-geo.mjs, US only).
+const Places = (() => {
+  let rows = null, byKey = null, zip3 = null, us48 = null, loading = null;
+  const located = new Map();
+  const norm = s => String(s ?? '').normalize('NFKC').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[.'’]/g, '').replace(/[,，]/g, ' ').replace(/\s+/g, ' ').trim();
+  const hasCJK = s => /[㐀-鿿]/.test(s);
+  const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const ST = { alabama:'AL', alaska:'AK', arizona:'AZ', arkansas:'AR', california:'CA', colorado:'CO', connecticut:'CT', delaware:'DE',
+    florida:'FL', georgia:'GA', hawaii:'HI', idaho:'ID', illinois:'IL', indiana:'IN', iowa:'IA', kansas:'KS', kentucky:'KY', louisiana:'LA',
+    maine:'ME', maryland:'MD', massachusetts:'MA', michigan:'MI', minnesota:'MN', mississippi:'MS', missouri:'MO', montana:'MT',
+    nebraska:'NE', nevada:'NV', 'new hampshire':'NH', 'new jersey':'NJ', 'new mexico':'NM', 'new york':'NY', 'north carolina':'NC',
+    'north dakota':'ND', ohio:'OH', oklahoma:'OK', oregon:'OR', pennsylvania:'PA', 'rhode island':'RI', 'south carolina':'SC',
+    'south dakota':'SD', tennessee:'TN', texas:'TX', utah:'UT', vermont:'VT', virginia:'VA', washington:'WA', 'west virginia':'WV',
+    wisconsin:'WI', wyoming:'WY', 'district of columbia':'DC' };
+  const STATES = new Set(Object.values(ST));
+  // Chinese names (and a few English short forms) → "Name|ST" in places.txt.
+  const ALIAS = {
+    '西雅图':'Seattle|WA', '贝尔维尤':'Bellevue|WA', '贝尔维':'Bellevue|WA', '雷德蒙德':'Redmond|WA', '柯克兰':'Kirkland|WA', '斯波坎':'Spokane|WA',
+    '波特兰':'Portland|OR', '丹佛':'Denver|CO', '博尔德':'Boulder|CO', '科罗拉多泉':'Colorado Springs|CO', '韦尔':'Vail|CO', '范尔':'Vail|CO',
+    '布雷肯里奇':'Breckenridge|CO', '阿斯彭':'Aspen|CO', '斯廷博特':'Steamboat Springs|CO', '盐湖城':'Salt Lake City|UT', '帕克城':'Park City|UT',
+    '普罗沃':'Provo|UT', '奥格登':'Ogden|UT', '波士顿':'Boston|MA', '剑桥':'Cambridge|MA', '纽约':'New York|NY', '伊萨卡':'Ithaca|NY',
+    '绮色佳':'Ithaca|NY', '普莱西德湖':'Lake Placid|NY', '费城':'Philadelphia|PA', '匹兹堡':'Pittsburgh|PA', '华盛顿特区':'Washington|DC',
+    '华盛顿':'Washington|DC', '芝加哥':'Chicago|IL', '香槟':'Champaign|IL', '安娜堡':'Ann Arbor|MI', '麦迪逊':'Madison|WI',
+    '明尼阿波利斯':'Minneapolis|MN', '旧金山':'San Francisco|CA', '三藩':'San Francisco|CA', '圣何塞':'San Jose|CA', '伯克利':'Berkeley|CA',
+    '洛杉矶':'Los Angeles|CA', '尔湾':'Irvine|CA', '圣地亚哥':'San Diego|CA', '猛犸':'Mammoth Lakes|CA', '猛犸湖':'Mammoth Lakes|CA',
+    '大熊湖':'Big Bear Lake|CA', '特拉基':'Truckee|CA', '南太浩湖':'South Lake Tahoe|CA', '里诺':'Reno|NV', '拉斯维加斯':'Las Vegas|NV',
+    '杰克逊':'Jackson|WY', '杰克逊霍尔':'Jackson|WY', '博兹曼':'Bozeman|MT', '大天空':'Big Sky|MT', '太阳谷':'Sun Valley|ID', '斯托':'Stowe|VT',
+    '基灵顿':'Killington|VT', '伯灵顿':'Burlington|VT', '安克雷奇':'Anchorage|AK', '檀香山':'Urban Honolulu|HI', '火奴鲁鲁':'Urban Honolulu|HI',
+    honolulu:'Urban Honolulu|HI', slc:'Salt Lake City|UT', nyc:'New York|NY', sf:'San Francisco|CA', la:'Los Angeles|CA', dc:'Washington|DC',
+    philly:'Philadelphia|PA', vegas:'Las Vegas|NV',
+  };
+  // Areas: English name, Chinese name, centre place, close radius (miles).
+  const REGIONS = [['Lake Tahoe', '太浩湖', 'South Lake Tahoe|CA', 35], ['Summit County, CO', '夏峰县', 'Frisco|CO', 20],
+    ['Wasatch', '瓦萨奇', 'Salt Lake City|UT', 40], ['Bay Area', '湾区', 'San Francisco|CA', 50],
+    ['Puget Sound', '西雅图地区', 'Seattle|WA', 40], ['Front Range', '', 'Denver|CO', 50]];
+  const CLOSE = 15;
+
+  function parse(placesTxt, zip3Txt, us48Json) {
+    rows = placesTxt.trim().split('\n').map(l => { const [n, s, a, o, p, k] = l.split('|'); return { n, s, a: +a, o: +o, p: +p, ski: k === '1', k: norm(n) }; });
+    byKey = new Map(rows.map(r => [`${r.n}|${r.s}`, r]));
+    zip3 = new Map(zip3Txt.trim().split('\n').map(l => { const [z, a, o, i] = l.split(','); return [z, { a: +a, o: +o, i: +i }]; }));
+    us48 = us48Json;
+  }
+  function ready() {
+    if (rows) return Promise.resolve();
+    if (!loading) {
+      const get = f => fetch(`geo/${f}?v=${BUILD}`).then(r => { if (!r.ok) throw new Error(`geo/${f} ${r.status}`); return f.endsWith('.json') ? r.json() : r.text(); });
+      loading = Promise.all([get('places.txt'), get('zip3.txt'), get('us48.json')]).then(([p, z, u]) => parse(p, z, u))
+        .catch(e => { loading = null; throw e; });
+    }
+    return loading;
+  }
+
+  const placeHit = r => ({ kind: 'place', q: slug(`${r.n} ${r.s}`), label: r.n, sub: r.s, lat: r.a, lng: r.o, r: CLOSE, approx: false });
+  const regionHit = ([en, zh, key, radius]) => { const c = byKey.get(key); return { kind: 'region', q: slug(en.replace(/,.*/, '')), label: en, sub: zh, lat: c.a, lng: c.o, r: radius, approx: false }; };
+  function zipHit(digits) {
+    const z = zip3.get(digits.slice(0, 3)); if (!z) return null; const p = rows[z.i];
+    return { kind: 'zip', q: digits.length === 5 ? digits : digits.slice(0, 3), label: digits.length === 5 ? digits : digits.slice(0, 3), sub: p ? `${p.n}, ${p.s}` : '', lat: z.a, lng: z.o, r: CLOSE, approx: true };
+  }
+  // Strength of a Chinese/alias match: 3 exact, 2 prefix, 1 substring, 0 none.
+  const cjkHit = (name, q) => name === q ? 3 : name.startsWith(q) ? 2 : name.includes(q) ? 1 : 0;
+  const searchable = q => { const t = q.trim(); return hasCJK(t) || /^\d{3,5}$/.test(t.replace(/\s/g, '')) || norm(t).replace(/[^a-z]/g, '').length >= 2; };
+
+  function search(q, { limit = 6 } = {}) {
+    if (!rows) return [];
+    const raw = String(q ?? '').normalize('NFKC').trim();
+    if (/^(@|[a-z0-9]+(-[a-z0-9]+)+$)/.test(raw)) { const h = fromQ(raw); if (h) return [h]; }   // a #/find?near= value
+    if (!searchable(raw)) return [];
+    const digits = raw.replace(/\s/g, '');
+    if (/^\d{3,5}$/.test(digits)) { const h = zipHit(digits); return h ? [h] : []; }
+    const out = [], seen = new Set(); const add = h => { if (h && out.length < limit && !seen.has(h.q)) { seen.add(h.q); out.push(h); } };
+    const nq = norm(raw);
+    // Aliases and areas first: exact, then prefix, then substring; places before areas on a tie.
+    const named = [];
+    if (hasCJK(raw)) {
+      for (const [k, v] of Object.entries(ALIAS)) { const s = hasCJK(k) ? cjkHit(k, raw) : 0; if (s && byKey.has(v)) named.push([s, 1, placeHit(byKey.get(v))]); }
+      for (const g of REGIONS) { const s = g[1] ? cjkHit(g[1], raw) : 0; if (s) named.push([s, 0, regionHit(g)]); }
+    } else {
+      if (ALIAS[nq] && byKey.has(ALIAS[nq])) named.push([3, 1, placeHit(byKey.get(ALIAS[nq]))]);
+      if (nq.length >= 3) for (const g of REGIONS) { const e = norm(g[0]); const s = e === nq ? 3 : e.startsWith(nq) ? 2 : 0; if (s) named.push([s, 0, regionHit(g)]); }
+    }
+    named.sort((x, y) => y[0] - x[0] || y[1] - x[1]).forEach(([, , h]) => add(h));
+    if (hasCJK(raw)) return out;
+    // Place names. A trailing state ("boulder co", "bellevue, washington") narrows the list.
+    let name = nq, st = null;
+    for (const [full, code] of Object.entries(ST)) if (name.endsWith(' ' + full) && name.length > full.length + 2) { name = name.slice(0, -full.length - 1); st = code; break; }
+    if (!st) { const m = name.match(/^(.*\S)\s+([a-z]{2})$/); if (m && STATES.has(m[2].toUpperCase()) && m[1].length >= 2) { name = m[1]; st = m[2].toUpperCase(); } }
+    const scored = [];
+    for (const r of rows) {
+      if (st && r.s !== st) continue;
+      const s = r.k === name ? 300 : r.k.startsWith(name) ? 200 : r.k.includes(' ' + name) ? 100 : -1;
+      if (s >= 0) scored.push([s + 10 * r.p + (r.ski ? 60 : 0) - 0.1 * r.k.length, r]);
+    }
+    scored.sort((x, y) => y[0] - x[0]);
+    for (const [, r] of scored) { if (out.length >= limit) break; add(placeHit(r)); }
+    return out;
+  }
+
+  // A listing's free-text city → {lat, lng, approx} or null. Never biased toward the searcher.
+  function locate(text) {
+    if (!rows) return null;
+    const key = String(text ?? ''); if (located.has(key)) return located.get(key);
+    let hit = null;
+    const t = key.normalize('NFKC');
+    const z = t.match(/(?:^|\D)(\d{5})(?:-\d{4})?(?!\d)/);
+    if (z) { const p = zip3.get(z[1].slice(0, 3)); if (p) hit = { lat: p.a, lng: p.o, approx: true }; }
+    if (!hit) {
+      const rest = t.replace(/\d+/g, ' ').trim();
+      for (const [k, v] of Object.entries(ALIAS)) if (hasCJK(k) && rest.includes(k) && byKey.has(v)) { const r = byKey.get(v); hit = { lat: r.a, lng: r.o, approx: false }; break; }
+      if (!hit && rest) {
+        let name = norm(rest), st = null;
+        const m = name.match(/^(.*\S)\s+([a-z]{2})$/); if (m && STATES.has(m[2].toUpperCase())) { name = m[1]; st = m[2].toUpperCase(); }
+        else for (const [full, code] of Object.entries(ST)) if (name.endsWith(' ' + full)) { name = name.slice(0, -full.length - 1); st = code; break; }
+        let best = null, bs = -1;
+        for (const r of rows) if (r.k === name && (!st || r.s === st)) { const s = r.p + (r.ski ? 6 : 0); if (s > bs) { bs = s; best = r; } }
+        if (best) hit = { lat: best.a, lng: best.o, approx: false };
+      }
+    }
+    located.set(key, hit); return hit;
+  }
+  // A #/find?near= value → the same object search() returns, or null.
+  function fromQ(q) {
+    if (!rows || !q) return null; q = String(q);
+    const at = q.match(/^@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
+    if (at) return { kind: 'here', q, label: '', sub: '', lat: +at[1], lng: +at[2], r: CLOSE, approx: false };
+    if (/^\d{3,5}$/.test(q)) return zipHit(q);
+    const g = REGIONS.find(g => slug(g[0].replace(/,.*/, '')) === q); if (g) return regionHit(g);
+    const r = rows.find(r => slug(`${r.n} ${r.s}`) === q); return r ? placeHit(r) : null;
+  }
+  const nearestName = (lat, lng) => { let b = null, bd = 1e9; for (const r of rows || []) { if (r.p < 6) continue; const d = miles(lat, lng, r.a, r.o); if (d < bd) { bd = d; b = r; } } return b ? b.n : ''; };
+  return { ready, isReady: () => !!rows, search, locate, fromQ, zip3: z => zip3 && zip3.get(String(z)) || null, us48: () => us48, nearestName, _parse: parse };
+})();
+
+const miles = (a1, o1, a2, o2) => { const r = Math.PI / 180, x = (o2 - o1) * r * Math.cos((a1 + a2) / 2 * r), y = (a2 - a1) * r; return 3958.8 * Math.hypot(x, y); };
+function getWhere(){ try { const w = JSON.parse(localStorage.getItem('bim_where')); return w && typeof w.lat === 'number' && typeof w.lng === 'number' ? w : null; } catch { return null; } }
+function setWhere(w){ try { w ? localStorage.setItem('bim_where', JSON.stringify({ q: w.q, kind: w.kind, label: w.label, sub: w.sub || '', lat: w.lat, lng: w.lng, r: w.r || 15, approx: !!w.approx })) : localStorage.removeItem('bim_where'); } catch {} }
+// "12 英里" / "约 12 英里" / "<1 英里"
+function distLabel(mi, approx){
+  if (mi == null) return '';
+  if (mi < 1) return L('<1 英里', '<1 mi');
+  const n = Math.round(mi);
+  return approx ? L(`约 ${n} 英里`, `about ${n} mi`) : L(`${n} 英里`, `${n} mi`);
+}
+// Listings → groups by distance from w. Guests with the area column use its ZIP3 point.
+function groupNear(list, w){
+  if (!w || !Places.isReady() || (isGuest() && !list.some(l => l.area))) return [{ key: 'all', title: '', items: list }];
+  const close = Math.max(15, w.kind === 'region' ? w.r : 15);
+  const G = { close: [], hour: [], far: [], none: [] };
+  for (const l of list) {
+    const z = l.area ? Places.zip3(l.area) : null;
+    const p = z ? { lat: z.a, lng: z.o, approx: true } : l.city ? Places.locate(l.city) : null;
+    if (!p) { G.none.push(l); continue; }
+    const mi = miles(w.lat, w.lng, p.lat, p.lng);
+    const item = Object.assign({}, l, { _d: mi, _mi: isGuest() ? undefined : mi, _approx: p.approx || !!w.approx });
+    (mi <= close ? G.close : mi <= HOUR_MI ? G.hour : G.far).push(item);
+  }
+  G.far.sort((a, b) => a._d - b._d);
+  const T = { close: L('就在附近', 'Close by'), hour: L('一小时左右', 'About an hour away'), far: L('远一点的', 'Farther'), none: L('没写清楚在哪的', 'No location given') };
+  return ['close', 'hour', 'far', 'none'].filter(k => G[k].length).map(k => ({ key: k, title: T[k], items: G[k] }));
+}
+const HOUR_MI = 60;
+// Place picker (.pk): a combobox with an Elsewhere-style dropdown. opts: {onPick(hit), onChange(), featured}
+const PK_FEATURED = ['seattle-wa', 'denver-co', 'salt-lake-city-ut', 'lake-tahoe', 'boston-ma', 'new-york-ny'];
+const PK_ICON = '<svg class="pk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+const PK_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const PK_HERE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
+// The text a chosen place shows in the field (and is saved as, in the post form and profile)
+function placeText(h){
+  if (!h) return '';
+  if (h.kind === 'zip') return h.sub ? `${h.label} ${h.sub}` : h.label;
+  if (h.kind === 'here') return L(`${h.label || '我'}附近`, `Near ${h.label || 'me'}`);
+  if (h.kind === 'region') return lang === 'zh' && h.sub ? h.sub : h.label;
+  return h.sub ? `${h.label}, ${h.sub}` : h.label;
+}
+function pickerHTML({ id, value = '', placeholder = '', labelledby = '', label = '' }){
+  return `<div class="pk">${PK_ICON}<input id="${id}" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}List" aria-activedescendant=""
+    ${labelledby ? `aria-labelledby="${labelledby}"` : label ? `aria-label="${esc(label)}"` : ''} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="60"
+    placeholder="${esc(placeholder)}" value="${esc(value)}"><button type="button" class="pk-x" ${value ? '' : 'hidden'} aria-label="${L('清除', 'Clear')}">${PK_X}</button>
+    <ul id="${id}List" class="pk-list" role="listbox" hidden></ul></div><p id="${id}Status" class="sr-only" aria-live="polite"></p><p class="pk-err" id="${id}Err" hidden></p>`;
+}
+function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = false, featured = false } = {}){
+  const box = input.closest('.pk'), list = box.querySelector('.pk-list'), clear = box.querySelector('.pk-x');
+  const status = document.getElementById(input.id + 'Status'), err = document.getElementById(input.id + 'Err');
+  let rows = [], active = -1, lastLabel = input.value, composing = false;
+  const say = t => { if (status) status.textContent = t; };
+  const showErr = t => { if (!err) return; err.textContent = t; err.hidden = !t; };
+  let closeT = 0;   // the list fades out (--dur-quick) instead of vanishing
+  const close = () => {
+    input.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-activedescendant', ''); active = -1;
+    if (list.hidden) return; const ms = durMs('--dur-quick');
+    if (!ms) { list.hidden = true; return; }
+    list.classList.add('pk-closing'); clearTimeout(closeT); closeT = setTimeout(() => { list.hidden = true; list.classList.remove('pk-closing'); }, ms);
+  };
+  const highlight = i => {
+    active = i; const opts = list.querySelectorAll('.pk-opt');
+    opts.forEach((o, k) => o.setAttribute('aria-selected', String(k === i)));
+    const el = opts[i]; input.setAttribute('aria-activedescendant', el ? el.id : '');
+    if (el) el.scrollIntoView({ block: 'nearest' });
+  };
+  const optHTML = (h, i) => {
+    const inner = h.kind === 'here' ? `${PK_HERE}<span>${L('用我现在的位置', 'Use where I am')}</span>`
+      : h.kind === 'zip' ? `<span><span class="pk-zip">${esc(h.label)}</span> <span class="pk-sub">${esc(h.sub)}</span></span>`
+      : h.kind === 'region' ? `<span><b>${esc(lang === 'zh' && h.sub ? h.sub : h.label)}</b></span>`
+      : `<span><b>${esc(h.label)}</b> <span class="pk-sub">${esc(h.sub)}</span></span>`;
+    return `<li class="pk-opt" role="option" id="${input.id}-o${i}" aria-selected="false" data-i="${i}">${inner}</li>`;
+  };
+  const render = () => {
+    const q = input.value.trim(); let html = '';
+    if (!Places.isReady()) { rows = []; html = `<li class="pk-note" role="presentation">${L('正在加载地点…', 'Loading places…')}</li>`; }
+    else if (!q) {
+      rows = []; if (here && navigator.geolocation) rows.push({ kind: 'here' });
+      const feat = featured ? PK_FEATURED.map(Places.fromQ).filter(Boolean) : [];
+      html = rows.map(optHTML).join('');
+      if (feat.length) { html += `<li class="pk-head" role="presentation">${L('常去的地方', 'Popular spots')}</li>`; feat.forEach(h => { html += optHTML(h, rows.length); rows.push(h); }); }
+    } else {
+      rows = Places.search(q, { limit: 6 });
+      html = rows.length ? rows.map(optHTML).join('') : `<li class="pk-note" role="presentation">${L('没找到这个地方，换个城市名或邮编试试。', 'No place by that name. Try a city or a ZIP.')}</li>`;
+      say(rows.length ? L(`${rows.length} 个结果，上下键选择`, `${rows.length} results. Use the arrow keys.`) : '');
+    }
+    if (!html) { close(); return; }
+    clearTimeout(closeT); list.classList.remove('pk-closing');
+    list.innerHTML = html; list.hidden = false; input.setAttribute('aria-expanded', 'true'); active = -1;
+  };
+  const load = () => { if (Places.isReady()) return; Places.ready().then(() => { if (document.activeElement === input) render(); }).catch(() => {}); };
+  const pick = h => {
+    if (!h) return;
+    if (h.kind === 'here') return locateMe();
+    input.value = placeText(h); lastLabel = input.value; clear.hidden = false; showErr(''); close(); onPick(h);
+  };
+  const locateMe = () => {
+    close(); say(L('正在找你的位置…', 'Finding where you are…'));
+    navigator.geolocation.getCurrentPosition(p => {
+      const lat = Math.round(p.coords.latitude * 100) / 100, lng = Math.round(p.coords.longitude * 100) / 100;
+      const h = { kind: 'here', q: `@${lat},${lng}`, label: Places.nearestName(lat, lng), sub: '', lat, lng, r: 15, approx: false };
+      pick(h);
+    }, () => { const t = L('没拿到位置，输城市或邮编也行。', "Couldn't get your location. A city or ZIP works too."); say(t); showErr(t); },
+    { timeout: 8000, maximumAge: 600000, enableHighAccuracy: false });
+  };
+  input.addEventListener('focus', () => { load(); render(); });
+  input.addEventListener('pointerdown', load);
+  input.addEventListener('compositionstart', () => { composing = true; });
+  input.addEventListener('compositionend', () => { composing = false; clear.hidden = !input.value; onChange(); render(); });
+  input.addEventListener('input', e => { if (composing || e.isComposing) return; clear.hidden = !input.value; showErr(''); onChange(); render(); });
+  input.addEventListener('keydown', e => {
+    const n = rows.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (list.hidden) render(); if (!rows.length) return; highlight(active < 0 ? (e.key === 'ArrowDown' ? 0 : n - 1) : (active + (e.key === 'ArrowDown' ? 1 : n - 1)) % n); }
+    else if (e.key === 'Enter') {
+      if (e.isComposing) return; e.preventDefault();
+      if (active >= 0 && rows[active]) return pick(rows[active]);
+      const q = input.value.trim();
+      if (/^\d{5}$/.test(q) && Places.isReady()) return pick(Places.search(q)[0]);
+      if (rows.length === 1) return pick(rows[0]);
+      if (q) say(L('用上下键选一个，或者直接点。', 'Use the arrow keys to pick one, or tap it.'));
+    }
+    else if (e.key === 'Escape') { if (!list.hidden) { e.preventDefault(); input.value = lastLabel; clear.hidden = !input.value; close(); onChange(); } }
+    else if (e.key === 'Tab') close();
+  });
+  input.addEventListener('blur', () => setTimeout(close, 0));
+  list.onmousedown = e => e.preventDefault();
+  list.onclick = e => { const o = e.target.closest('.pk-opt'); if (o) pick(rows[+o.dataset.i]); };
+  clear.onclick = () => { input.value = ''; lastLabel = ''; clear.hidden = true; showErr(''); onChange(); input.focus(); render(); };
+  return { load, close };
+}
+// M0 stubs, replaced in later steps (near chip, place picker fields)
+// The place the find list is sorted by, as a chip; tapping it goes back to the landing box
+const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+function drawNearChip(el){
+  if (!el) return;
+  const near = new URLSearchParams(location.hash.split('?')[1] || '').get('near');
+  const paint = () => { const w = getWhere(), n = w && (w.kind === 'here' ? w.label || '' : w.kind === 'region' && lang === 'zh' && w.sub ? w.sub : w.label);
+    el.innerHTML = `<a class="near-chip" href="#/?edit=1">${PIN}<span>${w ? L(`${n} 附近`, `Near ${n}`) : L('选个地方，按远近排', 'Pick a place to sort by distance')}</span><span class="sr-only">${L('换个地方', 'Change place')}</span></a>`; };
+  paint();
+  // Opened straight from a link: load the places, then sort the list that is already on screen
+  if (!Places.isReady() && (near || getWhere())) Places.ready().then(() => {
+    if (!el.isConnected) return;
+    if (near) { const w = Places.fromQ(near); if (w) setWhere(w); }
+    paint(); if (Array.isArray(cache) && typeof renderFind === 'function') renderFind();
+  }).catch(() => {});
+}
 function placeField({ id, value = '', label = '', hint = '' } = {}){
   if (id === 'city') return `<div class="field"><label for="city">${L('交接城市和 zip code', 'Handoff city and zip code')}</label><input type="text" id="city" name="city" maxlength="60" placeholder="" value="${esc(value)}"></div>`;
   return `<div class="field"><label for="pfBase">${L('常驻地区/邮编（选填）', 'Home area / zip code (optional)')}</label><input type="text" id="pfBase" maxlength="60" value="${esc(value)}">`;
@@ -700,10 +1050,11 @@ function placeField({ id, value = '', label = '', hint = '' } = {}){
 /* ================= 登录 ================= */
 const DEMO = !SUPABASE_URL;
 let session = store.get('snowpass_session');
-let guest = !session && store.sget('snowpass_guest') === '1';
-function setGuest(v){ guest = v; store.sset('snowpass_guest', v ? '1' : null); }
-const isGuest = () => guest;   // M0：Dev A 在 A3 改成 () => !session
-function toSignIn(){ setGuest(false); cache = null; location.hash = '#/'; route(); }
+const isGuest = () => !session;   // 没登录 = 游客（落地页和找雪具都能看）
+// 去登录，登录完回到现在这一页
+function toSignIn(){ cache = null; const h = location.hash || '#/'; if (/^#\/?signin/.test(h)) return route(); location.hash = '#/signin?next=' + encodeURIComponent(h); }
+// 登录后去哪：只接受站内的 #/ 地址
+const safeNext = n => typeof n === 'string' && /^#\/(?!signin)/.test(n) ? n : '#/find';
 const auth = {
   async send(email){
     // 同一个邮箱 60 秒内只发一次验证码（服务器那边也有同样的限制）
@@ -746,7 +1097,7 @@ const auth = {
     return session.access_token;
   },
 };
-function saveSession(s){ session = s; setGuest(false); cache = null; store.set('snowpass_session', s); setTimeout(() => refreshDot(), 0); return s; }
+function saveSession(s){ session = s; cache = null; store.set('snowpass_session', s); setTimeout(() => refreshDot(), 0); return s; }
 function signOut(){ session = null; pendN = 0; pendAt = 0; store.set('snowpass_session', null); store.sset('snowpass_email', null); setProfile(null); cache = null; location.hash = '#/'; route(); }
 
 /* 个人资料：名字和头像。没设名字时用 Google 名字或邮箱前半段；没头像时显示名字首字母大写 */
@@ -1255,17 +1606,18 @@ const SLOGAN = () => L('嘘，山上下雪了', "Shh. It's snowing up there.");
 const SITE_COPY = {
   head: () => L('雪季很短，装备别闲着', "The season is short — don't let gear sit idle."),
   sub: () => '',   // 第二句先空着，等她挑（候选在 helper3/BOARD.md）；空着就不显示
-  look: () => L('随便看看', 'Just looking'),   // 不登录看列表的按钮
+  where: () => L('去哪滑呀？❄️', 'Where are we riding? ❄️'),   // 落地页标题
 };
 /* ===== end §site copy ===== */
 const GICON = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
-function viewSignIn(){
+function viewSignIn(next){
+  next = safeNext(next);
   setDock(null);
   document.body.classList.add('signin');
   let email = store.sget('snowpass_email') || '';
   const app = $('#app');
   const draw = step => {
-    app.innerHTML = `<div class="si"><div class="si-lang">${langBtn()}${themeBtn()}${musicBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${RIDGE}
+    app.innerHTML = `<div class="si"><a class="me si-home" href="#/" aria-label="${L('回首页', 'Back to home')}">‹</a><div class="si-lang">${langBtn()}${themeBtn()}${musicBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${RIDGE}
         <p class="si-tag">${SLOGAN()}</p><p class="si-def"><b>${SITE_COPY.head()}</b>${SITE_COPY.sub()}</p>${demoNote()}
         ${step === 'email' ? `
           <div class="title">${L('登录', 'Sign in')}</div>
@@ -1278,14 +1630,12 @@ function viewSignIn(){
           <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" aria-label="${L('6 位验证码', '6-digit code')}" maxlength="6" placeholder="······"></div>
           <button class="btn or block" id="go">${L('登录', 'Sign in')}</button><div class="err" id="err"></div></form>
           <p class="hint" style="margin:10px 0 0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`}
-        <button type="button" class="btn block ghost si-look" id="guestGo" data-guest-go>${SITE_COPY.look()}</button>
         <p class="si-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
       </div>`;
     oauthErr = '';
     bindTop();
-    app.querySelectorAll('[data-guest-go]').forEach(b => b.onclick = () => { setGuest(true); cache = null; try { if (!(history.state && history.state.g)) history.pushState({ g:1 }, '', location.pathname + location.search + '#/'); } catch { location.hash = '#/'; } route(); });
     if (step === 'email') {
-      if ($('#googleGo')) $('#googleGo').onclick = async () => { try { await auth.google(); if (DEMO) route(); } catch (ex) { $('#err').textContent = emsg(ex.message); } };
+      if ($('#googleGo')) $('#googleGo').onclick = async () => { store.sset('bim_next', next); try { await auth.google(); if (DEMO) { store.sset('bim_next', null); location.hash = next; } } catch (ex) { $('#err').textContent = emsg(ex.message); } };
       $('#f1').onsubmit = async e => { e.preventDefault(); email = $('#email').value.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return $('#err').textContent = L('邮箱格式不对', 'That email does not look right');
         const b = $('#go'); b.disabled = true; b.textContent = L('发送中…', 'Sending…');
@@ -1294,7 +1644,7 @@ function viewSignIn(){
       $('#backEmail').onclick = () => { store.sset('snowpass_email', null); draw('email'); };
       $('#f2').onsubmit = async e => { e.preventDefault(); const code = $('#code').value.trim();
         const b = $('#go'); b.disabled = true; b.textContent = L('登录中…', 'Signing in…');
-        try { await auth.verify(email, code); store.sset('snowpass_email', null); await loadProfile(); route(); } catch (ex) { $('#err').textContent = emsg(ex.message); b.disabled = false; b.textContent = L('登录', 'Sign in'); } };
+        try { await auth.verify(email, code); store.sset('snowpass_email', null); await loadProfile(); location.hash = next; } catch (ex) { $('#err').textContent = emsg(ex.message); b.disabled = false; b.textContent = L('登录', 'Sign in'); } };
     }
   };
   draw(store.sget('snowpass_email') ? 'code' : 'email');
@@ -1930,16 +2280,191 @@ async function viewAdmin(sub){
     app.querySelectorAll('[data-rep]').forEach(b => b.onclick = async () => { try { await api.adminCloseReport(pw, b.dataset.rep); viewAdmin(''); } catch (ex) { toast(emsg(ex.message)); } }); }
 }
 
-/* ===== §landing (puppy) ===== M0 占位：Dev A 做真的落地页；现在 #/ 还是原来的首页 */
-function viewLanding(){ return viewFind(); }
+/* ===== §landing (puppy) ===== 落地页 #/：雪、标题「去哪滑呀？」、搜城市或邮编。删掉这段（和 CSS 的 §landing/§snow）就没有落地页 */
+const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+let lpStop = null, lpSnowStop = null, lpKeepSnow = false;   // lpStop: leave #/ (the trip keeps the snow until it ends)
+function viewLanding(params = new URLSearchParams()){
+  setDock(null);
+  document.body.classList.add('lp');
+  const saved = getWhere(); let choice = saved;
+  const signHref = '#/signin?next=' + encodeURIComponent('#/');
+  $('#app').innerHTML = `<canvas id="snow" aria-hidden="true"></canvas>
+    <header class="lp-top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session
+      ? `<a class="me lp-go" href="#/find">${L('去找雪具', 'Find gear')}</a>` : `<a class="me lp-go" href="${signHref}">${L('登录', 'Sign in')}</a>`}</div></header>
+    <div class="lp-card rise">
+      <h1 class="lp-title" id="lpTitle">${SITE_COPY.where()}</h1>
+      ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('搜城市或邮编，比如 西雅图 / 98105', 'City, area, or ZIP, e.g. Seattle or 98105') })}
+      <button class="btn or block" id="lpGo" ${saved ? '' : 'disabled'}><span>${L('搜索', 'Search')}</span>${ARROW}</button>
+    </div>
+    <footer class="lp-foot">${demoNote()}<div class="lp-links"><a href="#/new">${L('我有雪具想借出去', 'I have gear to lend')}</a><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></div></footer>`;
+  bindTop();
+  const input = $('#where'), go = $('#lpGo');
+  const ready = () => { const t = input.value.trim(); go.disabled = !(choice || /^\d{5}$/.test(t)); };
+  bindPicker(input, { here: true, featured: true, onPick: h => { choice = h; ready(); goFind(h); }, onChange: () => { choice = null; ready(); } });
+  go.onclick = async () => {
+    if (!choice && /^\d{5}$/.test(input.value.trim())) { await Places.ready().catch(() => {}); choice = Places.search(input.value.trim())[0] || null; }
+    if (choice) goFind(choice);
+  };
+  const coarse = matchMedia('(pointer:coarse)').matches;
+  input.addEventListener('focus', () => { if (coarse) document.body.classList.add('lp-focus'); });
+  input.addEventListener('blur', () => document.body.classList.remove('lp-focus'));
+  if (params.get('edit') === '1') { input.focus(); input.select(); }
+  // Load the place data when the browser is idle, so typing is instant (never before the page has painted)
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 3000)); let idleId = 0; const idleT = setTimeout(() => { idleId = idle(() => Places.ready().catch(() => {})); }, 2000);
+  lpSnowStop = startSnow($('#snow'));
+  lpStop = () => { if (!lpKeepSnow) { lpSnowStop(); lpSnowStop = null; } clearTimeout(idleT); if (idleId) (window.cancelIdleCallback || clearTimeout)(idleId); document.body.classList.remove('lp', 'lp-focus'); lpStop = null; };
+}
+// From a pick or Search on the landing page to the list, with the trip when it should play
+function goFind(h){
+  if (tripCancel) return;
+  const play = tripWanted(h); setWhere(h);
+  if (play) trip(h); else location.hash = '#/find?near=' + encodeURIComponent(h.q);
+}
+// Snow: three layers of flakes on a canvas; one still frame when motion is reduced
+function startSnow(cv){
+  if (!cv) return () => {};
+  const ctx = cv.getContext('2d'); let W = 0, H = 0, flakes = [], raf = 0, last = 0, colour = '', resizeT = 0, t = 0;
+  const LAYERS = [[0.8, 1.2, 18, 28, .45], [1.4, 1.9, 30, 42, .65], [2, 2.6, 45, 60, .85]];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const readColour = () => { colour = getComputedStyle(document.documentElement).getPropertyValue('--snow').trim() || 'rgba(250,240,218,.85)'; };
+  const size = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.max(40, Math.min(110, Math.round(W * H / 9000)));
+    flakes = Array.from({ length: n }, (_, i) => { const L_ = LAYERS[i % 3]; return { x: Math.random() * W, y: Math.random() * H, r: rnd(L_[0], L_[1]), v: rnd(L_[2], L_[3]), a: L_[4], p: Math.random() * 6.28 }; });
+  };
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = colour;
+    for (const f of flakes) { ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x + Math.sin(t * 0.6 + f.p) * 12, f.y, f.r, 0, 6.2832); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  };
+  const frame = now => {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; t += dt;
+    for (const f of flakes) { f.y += f.v * dt; if (f.y - f.r > H) { f.y = -f.r; f.x = Math.random() * W; } }
+    draw(); raf = requestAnimationFrame(frame);
+  };
+  const run = () => { if (!raf && prefersMotion() && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
+  const pause = () => { cancelAnimationFrame(raf); raf = 0; };
+  const onVis = () => document.hidden ? pause() : run();
+  const onResize = () => { clearTimeout(resizeT); resizeT = setTimeout(() => { size(); draw(); }, 150); };
+  const onTheme = () => { readColour(); draw(); };
+  readColour(); size(); draw(); run();
+  document.addEventListener('visibilitychange', onVis); addEventListener('resize', onResize); document.addEventListener('bim-theme', onTheme);
+  return () => { pause(); clearTimeout(resizeT); document.removeEventListener('visibilitychange', onVis); removeEventListener('resize', onResize); document.removeEventListener('bim-theme', onTheme); };
+}
 /* ===== end §landing ===== */
+/* ===== §trip (puppy) ===== 选好地点后：雪地美国地图 → 飞过去 → 雷达扫一圈 → 淡出到列表（1.8 秒，点一下或按任意键跳过） */
+const TRIP_US = [-126, -51, 62, 27];   // lower 48: x = lng, y = -lat
+let tripCancel = null;
+function tripWanted(h){
+  if (!prefersMotion() || durMs('--dur-spin') === 0) return false;
+  if (h.lng < TRIP_US[0] || h.lng > TRIP_US[0] + TRIP_US[2] || -h.lat < TRIP_US[1] || -h.lat > TRIP_US[1] + TRIP_US[3]) return false;
+  const prev = getWhere(); let at = 0; try { at = +sessionStorage.getItem('bim_trip_at') || 0; } catch {}
+  return !(prev && prev.q === h.q && Date.now() - at < 600000);   // same place within 10 minutes: no replay
+}
+function trip(h){
+  return new Promise(resolve => {
+    const us = Places.us48(); if (!us) { resolve(); return; }
+    try { sessionStorage.setItem('bim_trip_at', String(Date.now())); } catch {}
+    const k = Math.cos(h.lat * Math.PI / 180), cx = h.lng * k, cy = -h.lat;
+    const W = innerWidth, H = innerHeight, aspect = W / H;
+    const R = 60 / 69.05;                       // 60-mile ring in map units (1 unit = 1° of latitude)
+    const fit = (x, y, w, h0) => { const hh = Math.max(h0, w / aspect); return [x + w / 2 - hh * aspect / 2, y + h0 / 2 - hh / 2, hh * aspect, hh]; };
+    const from = fit(TRIP_US[0] * k, TRIP_US[1], TRIP_US[2] * k, TRIP_US[3]);
+    const tall = Math.max(3, 2 * R / .8 / aspect);   // 3° tall, more on a narrow phone so the ring fits
+    const to = fit(cx - tall / 2 * aspect, cy - tall / 2, tall * aspect, tall);
+    const px = to[3] / H;                       // map units per screen pixel at the end
+    const sector = (a0, a1) => { const p = a => [cx + R * Math.sin(a * Math.PI / 180), cy - R * Math.cos(a * Math.PI / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${cx} ${cy}L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z`; };
+    const wedge = Array.from({ length: 7 }, (_, i) => `<path d="${sector(-10 * (i + 1), -10 * i)}" style="opacity:${(1 - i / 6) * .86 + .14}"/>`).join('');
+    const el = document.createElement('div'); el.id = 'trip'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<svg class="trip-map" viewBox="${from.join(' ')}" preserveAspectRatio="xMidYMid slice">
+        <defs><pattern id="tripStip" patternUnits="userSpaceOnUse" width="${6 * px}" height="${6 * px}" patternTransform="scale(${1 / k} 1)"><circle class="trip-stip" cx="${3 * px}" cy="${3 * px}" r="${.6 * px}"/></pattern></defs>
+        <g class="trip-land" transform="scale(${k} 1)">${us.map(s => `<path d="${s.d}"/>`).join('')}<path d="${us.map(s => s.d).join('')}" style="fill:url(#tripStip);stroke:none"/></g>
+        <circle class="trip-ring" cx="${cx}" cy="${cy}" r="${R}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <g class="trip-wedge" style="opacity:0">${wedge}</g><g class="trip-dots"></g></svg>
+      <div class="trip-pin"></div><div class="trip-cap"></div>
+      <button type="button" class="trip-skip">${L('跳过', 'Skip')}</button>`;
+    // The landing's top bar and card stay on top for the first beat, then the card lifts away
+    const top = document.querySelector('.lp-top'), card = document.querySelector('.lp-card');
+    if (top) el.appendChild(top.cloneNode(true));
+    let cardClone = null; if (card) { cardClone = card.cloneNode(true); cardClone.classList.remove('rise'); cardClone.style.top = card.getBoundingClientRect().top + 'px'; cardClone.style.marginTop = '0'; el.appendChild(cardClone); }
+    const snow = document.getElementById('snow'); if (snow) { snow.classList.add('trip-snow'); document.body.appendChild(snow); }
+    document.body.appendChild(el);
+    const live = document.createElement('p'); live.className = 'sr-only'; live.setAttribute('aria-live', 'polite'); document.body.appendChild(live);
+    const name = placeText(h); live.textContent = L(`在找 ${name} 附近`, `Looking near ${name}`);
+    // The list renders underneath right away and loads while the map plays
+    cache = null; lpKeepSnow = true;
+    history.pushState(null, '', '#/find?near=' + encodeURIComponent(h.q)); route();
+    const svg = el.querySelector('svg'), ring = el.querySelector('.trip-ring'), wedgeG = el.querySelector('.trip-wedge'), dotsG = el.querySelector('.trip-dots');
+    const cap = el.querySelector('.trip-cap'), pin = el.querySelector('.trip-pin');
+    const timers = [], tweens = []; const later = (ms, f) => timers.push(setTimeout(f, ms));
+    let done = false, found = 0;
+    const finish = cls => {
+      if (done) return; done = true; tripCancel = null;
+      timers.forEach(clearTimeout); tweens.forEach(c => c());
+      removeEventListener('popstate', onPop, true); removeEventListener('keydown', onKey, true);
+      el.classList.add(cls);
+      const end = () => { el.remove(); live.remove(); if (snow) snow.remove(); if (lpSnowStop) lpSnowStop(); lpKeepSnow = false; resolve(); };
+      const ms = durMs(cls === 'skip' ? '--dur-quick' : '--dur-mid'); ms ? setTimeout(end, ms) : end();
+      live.textContent = L(`找到 ${found} 件`, `Found ${found}`);
+    };
+    const onKey = () => finish('skip'), onPop = () => finish('skip');
+    el.addEventListener('pointerdown', () => finish('skip'));
+    addEventListener('keydown', onKey, true); addEventListener('popstate', onPop, true);
+    tripCancel = () => finish('skip');
+    // beat 1: card lifts away while the map fades in (CSS); beat 2: fly
+    requestAnimationFrame(() => { if (cardClone) cardClone.classList.add('gone'); });
+    const dist = Math.hypot(h.lng - (TRIP_US[0] + TRIP_US[2] / 2), h.lat + (TRIP_US[1] + TRIP_US[3] / 2));
+    const fly = Math.min(600, 300 + dist * 25), bump = Math.min(.5, dist / 80);
+    const t0 = 100, tSweep = t0 + fly, spin = durMs('--dur-spin');
+    later(t0, () => tweens.push(tween(fly, e => {
+      const c = [lerp(from[0] + from[2] / 2, to[0] + to[2] / 2, e), lerp(from[1] + from[3] / 2, to[1] + to[3] / 2, e)];
+      const hh = Math.exp(lerp(Math.log(from[3]), Math.log(to[3]), e)) * (1 + bump * Math.sin(Math.PI * e)), ww = hh * aspect;
+      svg.setAttribute('viewBox', `${c[0] - ww / 2} ${c[1] - hh / 2} ${ww} ${hh}`);
+    }, { ease: easeInOut })));
+    later(tSweep - 50, () => pin.classList.add('on'));
+    // beat 3: ring draws, the radar turns once, dots pop as the leading edge passes them
+    later(tSweep, () => {
+      ring.style.strokeDashoffset = '0';
+      const r = 4 * px, t1 = performance.now();
+      cap.classList.add('on');
+      // Dots pop as the leading edge passes their bearing; listings still loading are added when they arrive
+      const place = pts => {
+        cap.textContent = pts === null ? L('登录后能看到哪些离你近', 'Sign in to see which ones are near you') : L(`附近 ${found} 件`, `${found} nearby`);
+        for (const p of pts || []) {
+          const x = p.lng * k, y = -p.lat, far = Math.hypot(x - cx, y - cy) > R;
+          const b = (Math.atan2(x - cx, -(y - cy)) * 180 / Math.PI + 360) % 360;
+          later(Math.max(0, b / 360 * spin - (performance.now() - t1)), () => {
+            if (!dotsG.isConnected) return;
+            dotsG.insertAdjacentHTML('beforeend', `<circle class="trip-halo on" cx="${x}" cy="${y}" r="${r}"/><circle class="trip-dot on${far ? ' far' : ''}" cx="${x}" cy="${y}" r="${r}"/>`);
+            if (!far) { found++; cap.textContent = L(`附近 ${found} 件`, `${found} nearby`); }
+          });
+        }
+      };
+      const poll = () => { if (Array.isArray(cache)) place(tripPoints()); else if (performance.now() - t1 < spin * .7) later(80, poll); else place(isGuest() ? null : []); };
+      poll();
+      wedgeG.style.opacity = '1';
+      tweens.push(tween(spin, e => wedgeG.setAttribute('transform', `rotate(${e * 360} ${cx} ${cy})`), { ease: t => t }));
+    });
+    later(tSweep + spin, () => finish('out'));
+  });
+}
+// Points for the radar: listings the find page has loaded so far (null = guests without the area column)
+function tripPoints(){
+  if (!Array.isArray(cache)) return [];
+  if (isGuest() && !cache.some(l => l.area)) return null;
+  const out = [];
+  for (const l of cache) { const z = l.area ? Places.zip3(l.area) : null; const p = z ? { lat: z.a, lng: z.o } : l.city ? Places.locate(l.city) : null; if (p) out.push(p); }
+  return out;
+}
+/* ===== end §trip ===== */
 /* ===== §15 Router and boot ===== */
 /* ================= 路由 ================= */
 // 路线：#/ 落地页（M0 还是原来的首页）、#/find、#/rentals（#/mine 同）、#/me、#/signin、#/new、#/edit/:id、#/admin、#/privacy
 let lastDock = null;
 function route(){
   const raw = location.hash.replace(/^#\/?/, ''); const h = raw.split('?')[0]; const params = new URLSearchParams(raw.split('?')[1] || '');
-  document.body.classList.remove('signin'); closeSheet();
+  document.body.classList.remove('signin'); if (lpStop) lpStop(); closeSheet();
   document.querySelectorAll('dialog.dlg').forEach(d => { try { d.close(); } catch {} d.remove(); });
   const di = currentDockIndex();
   document.documentElement.dataset.nav = di != null && lastDock != null && di !== lastDock ? (di > lastDock ? 'fwd' : 'back') : 'rise';
@@ -1952,19 +2477,18 @@ function route(){
 function routeTo(h, params){
   if (h.startsWith('privacy')) return viewPrivacy();
   if (h.startsWith('admin')) return viewAdmin(h.slice(6) || '');
-  if (h === 'signin') return session ? viewFind() : viewSignIn();
-  if (!session && !guest) return viewSignIn();
-  if (!session) { if (/^(mine|rentals|new|me|edit\/)/.test(h)) return toSignIn(); return h === 'find' ? viewFind(params) : viewLanding(); }
+  if (h === 'signin') { if (session) { location.replace('#' + safeNext(params.get('next')).slice(1)); return; } return viewSignIn(params.get('next')); }
+  if (!session && /^(mine|rentals|new|me|edit\/)/.test(h)) return toSignIn();   // 没登录：先登录，登录完回来
   if (h === 'rentals' || h.startsWith('mine')) return viewRentals();
   if (h.startsWith('me')) return viewMe();
   if (h.startsWith('new')) return viewNew();
   if (h.startsWith('edit/')) { const id = decodeURIComponent(h.slice(5)); try { history.replaceState(null, '', location.pathname + location.search + '#/me'); } catch {} viewMe(); return editSheet(id); }
   if (h === 'find') return viewFind(params);
-  return viewLanding();
+  return viewLanding(params);   // #/ 和不认识的地址
 }
 /* 浏览器会把旧页面存 10 分钟。这里每次打开都问一下线上的版本号，不一样就换一个地址重新加载，绕开旧的存货 */
 async function checkBuild(){
-  if (DEMO || BUILD === 'dev' || document.querySelector('.sheet-bg')) return;
+  if (DEMO || BUILD === 'dev' || document.querySelector('.sheet-bg, dialog.dlg[open], #trip')) return;
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache:'no-store' }); if (!r.ok) return;
     const v = (await r.text()).trim();
@@ -1977,8 +2501,8 @@ let oauthErr = '';
 async function boot(){
   const h = location.hash.slice(1);
   if (!DEMO && /(^|&)access_token=/.test(h)) {   // 从 Google 登录跳回来
-    const q = new URLSearchParams(h);
-    try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch {}
+    const q = new URLSearchParams(h); const next = safeNext(store.sget('bim_next')); store.sset('bim_next', null);
+    try { history.replaceState(null, '', location.pathname + location.search + next); } catch {}
     try { await auth.fromOAuth(q); } catch (ex) { oauthErr = emsg(ex.message); }
   } else if (/(^|&)error_description=/.test(h)) {
     oauthErr = L('Google 登录没有成功，请再试一次', 'Google sign-in did not go through. Please try again');
@@ -1986,8 +2510,6 @@ async function boot(){
   }
   window.addEventListener('hashchange', route);
   window.addEventListener('hashchange', () => refreshDot());
-  // 游客按浏览器/手机的返回：从主页直接回到登录页
-  window.addEventListener('popstate', e => { if (guest && !(e.state && e.state.g) && /^#?\/?$/.test(location.hash)) { setGuest(false); cache = null; route(); } });
   BIMMusic.init();
   route();
   checkBuild(); document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkBuild(); refreshDot(); } });

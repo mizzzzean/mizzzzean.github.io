@@ -4,7 +4,7 @@
   "description": "Local checks for BeforeItMelts (not needed to run the site)",
   "type": "module",
   "scripts": {
-    "check": "node scripts/check-syntax.mjs && node scripts/check-rpcs.mjs && node scripts/test-migrations.mjs && node scripts/check-page.mjs",
+    "check": "node scripts/check-syntax.mjs && node scripts/check-rpcs.mjs && node scripts/test-geo.mjs && node scripts/test-migrations.mjs && node scripts/check-page.mjs",
     "check:syntax": "node scripts/check-syntax.mjs",
     "check:rpcs": "node scripts/check-rpcs.mjs",
     "test:migrations": "node scripts/test-migrations.mjs",
