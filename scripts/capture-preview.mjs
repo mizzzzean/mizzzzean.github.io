@@ -7,7 +7,7 @@
 //
 // Output: docs/preview/<theme>-<size>-<view>.png for theme her|frost, size phone (390×844) | desktop (1440×900):
 //   1-landing, 2-list (signed in, grouped by distance), 3-booking (dialog with days picked), 4-post,
-//   5-trip (radar sweep), 6-rentals, 7-me, 8-intro (first sign-in).
+//   5-trip (radar sweep), 6-rentals, 7-me, 8-intro (first sign-in), 9-dates (the search card with its calendar open).
 // The walkthrough video (walkthrough.mp4 / .gif) is recorded separately (see docs/preview/README.md).
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -51,13 +51,13 @@ for (const theme of ['her', 'frost']) for (const size of Object.keys(SIZES)) {
   // pick a place: the trip mid-sweep, then the grouped list
   await page.goto(base + '#/'); await page.evaluate(() => sessionStorage.clear()); await w(600);
   await page.locator('#where').fill(''); await page.locator('#where').click(); await page.locator('#where').pressSequentially('seattle', { delay: 20 });
-  await page.waitForSelector('#whereList .pk-opt'); await page.keyboard.press('Enter'); await w(2500); await shot('5-trip');
+  await page.waitForSelector('#whereList .pk-opt'); await page.keyboard.press('Enter'); await w(900);
+  const cd = page.locator('#whenCal .wc-d:not([aria-disabled])'); await cd.nth(3).click(); await w(250); await cd.nth(4).click(); await w(700); await shot('9-dates');
+  await page.locator('#lpGo').click(); await w(2500); await shot('5-trip');
   await page.waitForFunction(() => !document.getElementById('trip'), null, { timeout: 8000 }); await w(900); await shot('2-list');
   // booking dialog with three days
   await page.locator('[data-book]').first().click(); await w(1000);
-  const days = page.locator('dialog[open] [data-day]:not([disabled])'); const n = await days.count();
-  for (const i of [0, 2, 4]) if (i < n) { await days.nth(i).click(); await w(250); }
-  await w(500); await shot('3-booking'); await page.keyboard.press('Escape'); await w(600);
+  await w(700); await shot('3-booking');   // the dialog opens with the searched days already picked await page.keyboard.press('Escape'); await w(600);
   await page.goto(base + '#/rentals'); await w(1200); await shot('6-rentals');
   await page.goto(base + '#/me'); await w(1000); await shot('7-me');
   await page.goto(base + '#/new'); await w(1000); await shot('4-post');
