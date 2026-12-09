@@ -587,7 +587,7 @@ footer.legal{padding-bottom:var(--sp-4)}
 #gearSel{margin-bottom:var(--sp-3)}
 /* ===== §landing (puppy) ===== 落地页 #/：雪、标题、搜地点。删掉这段和 JS 的 §landing 就回到原来的首页 */
 body.lp{background:var(--band);min-height:100svh}
-body.lp .app{max-width:none;padding:0;min-height:100svh;position:relative}
+body.lp .app{max-width:none;padding:0;min-height:100svh;position:relative;display:flex;flex-direction:column}
 .lp-top{position:relative;z-index:2;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--sp-4) 0;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);color:var(--band-ink);max-width:1120px;margin:0 auto}
 .lp-top .word{color:var(--band-ink)}
 .lp-top .me{min-width:40px;height:40px}
@@ -600,10 +600,19 @@ body.lp .app{max-width:none;padding:0;min-height:100svh;position:relative}
 .si-step.si-back{animation:bim-from-left var(--dur-calm) var(--ease) both}
 .lp-card{position:relative;z-index:2;width:min(100% - 32px,440px);margin:0 auto;margin-top:max(96px,30svh);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-3);transition:margin-top var(--dur-calm) var(--ease)}
 body.lp-focus .lp-card{margin-top:max(72px,18svh)}
+body.lp-dates .lp-card{margin-top:max(40px,9svh)}
+body.lp-find .lp-card{margin-top:max(64px,10svh);margin-bottom:120px}
+.lp-card{margin-bottom:var(--sp-4)}
+.home-fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dur-brisk) var(--ease)}
+.home-fold>div{min-height:0;overflow:hidden}
+.home-fold.open{grid-template-rows:1fr}
+.home-chip{display:inline-flex;align-items:center;gap:6px;margin-top:var(--sp-2);min-height:36px;padding:6px 12px;border:1px solid var(--orange-tint);border-radius:var(--r-pill);background:var(--orange-soft);color:var(--accent-text);font-size:var(--fs-8);font-weight:var(--fw-ui);cursor:pointer;transition:border-color var(--dur-fast) var(--ease)}
+.home-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+@media (pointer:coarse){ .home-chip{min-height:44px} }
 .lp-q{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;font-weight:700}
 .lp-title{font-family:var(--display);font-weight:var(--fw-title);font-size:var(--fs-hero);line-height:1.1;letter-spacing:-.015em;color:var(--ink);margin:0 0 var(--sp-4)}
 .lp-card .btn.block{margin-top:var(--sp-3)}
-.lp-foot{position:absolute;z-index:2;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:0 var(--sp-4);text-align:center}
+.lp-foot{position:relative;z-index:2;margin-top:auto;padding-top:var(--sp-6) !important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px)) !important;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:0 var(--sp-4);text-align:center}
 .lp-foot .demo{margin:0;color:var(--accent-on-band);border-color:var(--accent-on-band);background:transparent}
 .lp-links{display:flex;gap:var(--sp-4);flex-wrap:wrap;justify-content:center}
 .lp-links a{color:var(--band-muted);font-size:var(--fs-6);font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -676,6 +685,52 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 #trip .lp-card.gone{transform:translateY(-12px) scale(.98);opacity:0}
 #snow.trip-snow{z-index:41}
 /* ===== end §trip ===== */
+/* ===== §when (puppy) ===== 日历：开始和结束是主题色的圆角块，中间连成一条软色带；周末格子淡一点 */
+:root{--cal-wkend:color-mix(in srgb,var(--soft) 55%,var(--card))}
+.wc{user-select:none}
+.wc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2)}
+.wc-head b{font-family:var(--display);font-weight:var(--fw-title);font-size:var(--fs-12);color:var(--ink)}
+.wc-nav{width:44px;height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-size:var(--fs-14);cursor:pointer;transition:border-color var(--dur-fast) var(--ease),opacity var(--dur-fast) var(--ease)}
+.wc-nav:disabled{opacity:.35;cursor:default}
+@media (hover:hover) and (pointer:fine){ .wc-nav:not(:disabled):hover{border-color:var(--focus)} }
+.wc-wd{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:var(--fs-6);font-weight:600;color:var(--muted);margin-bottom:4px}
+.wc-wd .we{color:var(--accent-text)}
+.wc-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.wc-grid.wc-next{animation:bim-from-right var(--dur-calm) var(--ease) both}
+.wc-grid.wc-prev{animation:bim-from-left var(--dur-calm) var(--ease) both}
+.wc-d{position:relative;height:44px;border:0;padding:0;background:transparent;cursor:pointer;display:grid;place-items:center;font:600 var(--fs-10)/1 var(--mono);color:var(--ink)}
+.wc-d.we{background:var(--cal-wkend)}
+.wc-d[aria-disabled]{color:var(--faint);cursor:default;font-weight:400}
+.wc-d::before{content:"";position:absolute;top:4px;bottom:4px;left:0;right:0;background:var(--orange-soft);transform:scaleX(0);transform-origin:left center;opacity:0}
+.wc-d.in::before{opacity:1;transform:none;transition:transform var(--dur-calm) var(--ease),opacity var(--dur-quick) var(--ease);transition-delay:calc(var(--k,0) * 16ms)}
+.wc-d.s::before{left:50%;border-radius:0}.wc-d.e::before{right:50%}
+.wc-n{position:relative;z-index:1;display:grid;place-items:center;width:38px;height:38px;border-radius:var(--r-ctl);transition:background-color var(--dur-brisk) var(--ease),color var(--dur-brisk) var(--ease)}
+.wc-d.s .wc-n,.wc-d.e .wc-n,.wc-d.one .wc-n{background:var(--orange);color:var(--orange-ink);animation:bim-settle var(--dur-brisk) var(--ease) both}
+.wc-d.pv::before{opacity:1;transform:none;background:transparent;border-top:1.5px dashed var(--orange-tint);border-bottom:1.5px dashed var(--orange-tint)}
+.wc-d.today .wc-n{color:var(--accent-text)}
+.wc-d.today.s .wc-n,.wc-d.today.e .wc-n,.wc-d.today.one .wc-n{color:var(--orange-ink)}
+.wc-sf{position:absolute;z-index:2;top:2px;left:50%;width:9px;height:9px;margin-left:-4.5px;fill:none;stroke:var(--accent-text);stroke-width:2.4}
+.wc-d.s .wc-sf,.wc-d.one .wc-sf,.wc-d.e .wc-sf{stroke:var(--orange-ink)}
+.wc-d.today.popped .wc-sf{animation:bim-pop var(--dur-slow) var(--ease-back) both}
+.wc-dot{position:absolute;z-index:2;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--gt-ink,var(--accent-text))}
+.wc-d.ring .wc-n{animation:bim-ring var(--dur-slow) var(--ease) both;outline:2px solid var(--danger);outline-offset:-2px}
+.wc-d:focus-visible{outline:none}.wc-d:focus-visible .wc-n{outline:2px solid var(--focus);outline-offset:1px}
+.wc-hint{min-height:1.4em;margin:var(--sp-2) 0 0;font-size:var(--fs-8);color:var(--muted)}
+.wc-hint.bad{color:var(--danger)}
+/* the search card: a dates row that opens a folded calendar */
+.wr{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:48px;margin-top:var(--sp-3);padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-size:var(--fs-12);font-weight:600;cursor:pointer;transition:border-color var(--dur-fast) var(--ease)}
+.wr svg{width:20px;height:20px;fill:none;stroke:var(--accent-text);stroke-width:2;flex:none}
+.wr .wr-v{margin-left:auto;font-family:var(--mono);font-size:var(--fs-8);color:var(--muted);transition:opacity var(--dur-quick) var(--ease)}
+.wr .wr-v.set{color:var(--accent-text);font-weight:600}
+.wr[aria-expanded=true]{border-color:var(--focus)}
+@media (hover:hover) and (pointer:fine){ .wr:hover{border-color:var(--focus)} }
+.wfold{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dur-calm) var(--ease)}
+.wfold>div{min-height:0;overflow:hidden}
+.wfold.open{grid-template-rows:1fr}
+.wfold .wc{padding-top:var(--sp-3);opacity:0;transform:translateY(8px);transition:opacity var(--dur-calm) var(--ease),transform var(--dur-calm) var(--ease)}
+.wfold.open .wc{opacity:1;transform:none}
+.wclear{display:block;margin:0 0 0 auto}
+/* ===== end §when ===== */
 /* ===== §site copy, a11y, report (puppy) ===== */
 /* 一句话介绍 + 先逛逛（登录页） */
 .si-def{text-align:center;margin:2px 0 0;color:var(--band-muted);font-size:var(--fs-8);line-height:1.55}
@@ -1332,8 +1387,95 @@ function findHref(where, when){
   if (where && where.q && when && when.from) h += `&from=${when.from}&to=${when.to || when.from}`;
   return h;
 }
-// W0 placeholders (same frozen interface; filled in W1/W2)
-const WhenCal = { mount(el, opts = {}){ let cur = opts.from ? { from: opts.from, to: opts.to || opts.from } : null; return { get: () => cur, set(w){ cur = w; }, destroy(){} }; } };
+// WhenCal: one calendar for the search card, the dates sheet and booking. Tap a start, tap an end.
+// opts: {from, to, open: Set|null (null = every future day), counts: Map|null, dot: 'count'|'open', onChange(w), onEsc()}
+const SNOWF = '<svg class="wc-sf" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg>';
+const WhenCal = {
+  mount(el, opts = {}){
+    const today = todayStr(), maxDay = addDays(today, 183);
+    let from = opts.from || null, to = opts.from ? (opts.to || opts.from) : null, hover = null, msg = '', msgBad = false;
+    const firstOf = s => { const d = parseYmd(s); return { y: d.getFullYear(), m: d.getMonth() }; };
+    let month = firstOf(from || today), focusDay = from || today;
+    const open = opts.open || null, counts = opts.counts || null;
+    const isOpen = s => s >= today && s <= maxDay && (!open || open.has(s));
+    const aria = s => { const d = parseYmd(s); let t = L(`${d.getMonth() + 1}月${d.getDate()}日 ${wd(s)}`, `${WD()[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`);
+      if (s === today) t += L('，今天', ', today'); if (s === from) t += L('，开始', ', start'); if (to && to !== from && s === to) t += L('，结束', ', end');
+      else if (from && to && s > from && s < to) t += L('，在选的日子里', ', in your dates'); if (!isOpen(s) && s >= today) t += L('，借不了', ', not available'); return t; };
+    el.innerHTML = `<div class="wc"><div class="wc-head"><button type="button" class="wc-nav" data-nav="-1" aria-label="${L('上个月', 'Previous month')}">‹</button><b class="wc-month" aria-live="polite"></b><button type="button" class="wc-nav" data-nav="1" aria-label="${L('下个月', 'Next month')}">›</button></div>
+      <div class="wc-wd" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 0].map(i => `<span class="${i === 0 || i === 6 ? 'we' : ''}">${WD()[i].slice(0, 3)}</span>`).join('')}</div>
+      <div class="wc-grid" role="grid" aria-label="${L('选日子', 'Pick days')}"></div><p class="wc-hint" aria-live="polite"></p></div>`;
+    const grid = el.querySelector('.wc-grid'), head = el.querySelector('.wc-month'), hintEl = el.querySelector('.wc-hint');
+    const nav = d => { const n = new Date(month.y, month.m + d, 1); const k = n.getFullYear() * 12 + n.getMonth(), t0 = firstOf(today), mx = firstOf(maxDay);
+      if (k < t0.y * 12 + t0.m || k > mx.y * 12 + mx.m) return false; month = { y: n.getFullYear(), m: n.getMonth() }; draw(d > 0 ? 'wc-next' : 'wc-prev'); return true; };
+    function draw(slide){
+      head.textContent = L(`${month.y}年${month.m + 1}月`, `${MONTHS[month.m]} ${month.y}`);
+      const first = new Date(month.y, month.m, 1), n = new Date(month.y, month.m + 1, 0).getDate(), t0 = firstOf(today), mx = firstOf(maxDay);
+      el.querySelector('[data-nav="-1"]').disabled = month.y * 12 + month.m <= t0.y * 12 + t0.m;
+      el.querySelector('[data-nav="1"]').disabled = month.y * 12 + month.m >= mx.y * 12 + mx.m;
+      let h = ''; for (let i = 0; i < (first.getDay() + 6) % 7; i++) h += '<span class="wc-e"></span>';
+      for (let d = 1; d <= n; d++) { const s = ymd(new Date(month.y, month.m, d)), dow = new Date(month.y, month.m, d).getDay();
+        const c = counts && counts.get(s), dot = opts.dot === 'open' ? isOpen(s) : c > 0;
+        h += `<button type="button" class="wc-d${dow === 0 || dow === 6 ? ' we' : ''}${s === today ? ' today' : ''}" data-day="${s}" tabindex="-1" ${isOpen(s) ? '' : 'aria-disabled="true"'}>${s === today ? SNOWF : ''}<span class="wc-n">${d}</span>${dot ? '<i class="wc-dot"></i>' : ''}</button>`; }
+      grid.innerHTML = h; grid.classList.remove('wc-next', 'wc-prev'); if (slide) { void grid.offsetWidth; grid.classList.add(slide); }
+      paint(false);
+    }
+    // Classes only change on the cells that change, so only new picks animate
+    function paint(stagger = true){
+      let k = 0;
+      grid.querySelectorAll('.wc-d').forEach(b => { const s = b.dataset.day, single = from && from === to;
+        const isS = s === from, isE = !!to && s === to, inR = !!(from && to && s > from && s < to);
+        const pv = !!(from && from === to && hover && hover > from && s > from && s <= hover && isOpen(s));
+        b.classList.toggle('s', isS); b.classList.toggle('e', isE && !single); b.classList.toggle('one', isS && single);
+        if (inR || (isE && !single) || (isS && !single)) { if (!b.classList.contains('in')) { b.style.setProperty('--k', stagger ? Math.min(10, k) : 0); b.classList.add('in'); } k++; } else b.classList.remove('in');
+        b.classList.toggle('pv', pv); b.setAttribute('aria-pressed', String(isS || isE)); b.setAttribute('aria-label', aria(s)); b.tabIndex = s === focusDay ? 0 : -1; });
+      if (!grid.querySelector('.wc-d[tabindex="0"]')) { const f = grid.querySelector('.wc-d:not([aria-disabled])') || grid.querySelector('.wc-d'); if (f) f.tabIndex = 0; }
+      hintEl.textContent = msg; hintEl.classList.toggle('bad', msgBad);
+    }
+    const change = () => { msg = from ? (from === to ? whenText({ from, to }) : L(`连着选了 ${md(from)} 到 ${md(to)}，${spanDays(from, to).length} 天，中间几天也算上了`, `${whenText({ from, to })}, every day in between included`)) : ''; msgBad = false; paint(); opts.onChange && opts.onChange(from ? { from, to } : null); };
+    function pick(s){
+      if (!isOpen(s)) return;
+      focusDay = s; hover = null;
+      if (!from || from !== to || s < from) { from = to = s; return change(); }
+      if (s === from) { from = to = null; return change(); }
+      let end = s; const cap = addDays(from, WHEN_MAX - 1);
+      // a closed day in between (booking): no range; that day pulses once
+      const gap = spanDays(from, end > cap ? cap : end).find(d => !isOpen(d));
+      if (gap) { msg = L(`${md(gap)} 这天借不了，中间断开了。换一段连着的日子吧`, `${MONTHS[parseYmd(gap).getMonth()].slice(0, 3)} ${parseYmd(gap).getDate()} isn't open, so these days aren't in a row. Pick days next to each other.`); msgBad = true;
+        const g = grid.querySelector(`[data-day="${gap}"]`); if (g) { g.classList.remove('ring'); void g.offsetWidth; g.classList.add('ring'); } paint(); return; }
+      if (end > cap) { end = cap; to = end; paint(); msg = L(`最多连着 ${WHEN_MAX} 天`, `At most ${WHEN_MAX} days in a row`); msgBad = false; hintEl.textContent = msg; opts.onChange && opts.onChange({ from, to }); return; }
+      to = end; change();
+    }
+    grid.onclick = e => { const b = e.target.closest('.wc-d'); if (b && !b.hasAttribute('aria-disabled')) pick(b.dataset.day); };
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      grid.onpointerover = e => { const b = e.target.closest('.wc-d'); const s = b && b.dataset.day; if (s !== hover && from && from === to) { hover = s; paint(false); } };
+      grid.onpointerleave = () => { if (hover) { hover = null; paint(false); } };
+    }
+    el.querySelectorAll('.wc-nav').forEach(b => b.onclick = () => nav(+b.dataset.nav));
+    grid.onkeydown = e => {
+      const cur = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.day; if (!cur) return;
+      const d = parseYmd(cur), dow = (d.getDay() + 6) % 7;
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -dow, End: 6 - dow }[e.key];
+      let next = null;
+      if (step !== undefined) next = addDays(cur, step);
+      else if (e.key === 'PageUp' || e.key === 'PageDown') { const n = new Date(d.getFullYear(), d.getMonth() + (e.key === 'PageDown' ? 1 : -1), Math.min(d.getDate(), 28)); next = ymd(n); }
+      else if (e.key === 'Escape') { if (opts.onEsc) { e.preventDefault(); opts.onEsc(); } return; }
+      else return;
+      e.preventDefault(); if (next < today) next = today; if (next > maxDay) next = maxDay;
+      focusDay = next; const nm = firstOf(next);
+      if (nm.y !== month.y || nm.m !== month.m) { const dir = nm.y * 12 + nm.m > month.y * 12 + month.m ? 1 : -1; month = nm; draw(dir > 0 ? 'wc-next' : 'wc-prev'); } else paint(false);
+      const b = grid.querySelector(`[data-day="${next}"]`); if (b) b.focus();
+    };
+    draw();
+    return {
+      get: () => from ? { from, to } : null,
+      set(w){ from = w && w.from || null; to = from ? (w.to || w.from) : null; focusDay = from || today; const fm = firstOf(focusDay); if (fm.y !== month.y || fm.m !== month.m) { month = fm; draw(); } else paint(false); msg = ''; paint(false); },
+      focus(){ const b = grid.querySelector('.wc-d[tabindex="0"]'); if (b) b.focus({ preventScroll: true }); },
+      say(t, bad = false){ msg = t; msgBad = bad; paint(false); },
+      pop(){ const t = grid.querySelector('.wc-d.today'); if (t) { t.classList.remove('popped'); void t.offsetWidth; t.classList.add('popped'); } },
+      destroy(){ el.innerHTML = ''; },
+    };
+  },
+};
 function whenSheet({ from, to } = {}){ return Promise.resolve(undefined); }
 /* ===== end §when ===== */
 /* ===== §4 Auth and session ===== */
@@ -3132,45 +3274,87 @@ async function viewAdmin(sub){
 
 /* ===== §landing (puppy) ===== 落地页 #/：雪、标题「去哪滑呀？」、搜城市或邮编。删掉这段（和 CSS 的 §landing/§snow）就没有落地页 */
 let lpStop = null, lpSnowStop = null, lpKeepSnow = false;   // lpStop: leave #/ (the trip keeps the snow until it ends)
-function viewLanding(params = new URLSearchParams()){
-  setDock(null);
-  document.body.classList.add('lp');
-  const saved = getWhere(); let choice = saved;
-  const signHref = '#/signin?next=' + encodeURIComponent('#/');
-  $('#app').innerHTML = `<canvas id="snow" aria-hidden="true"></canvas>
-    <header class="lp-top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session
-      ? `<a class="me lp-go" href="#/find">${L('去找雪具', 'Find gear')}</a>` : `<a class="me lp-go" href="${signHref}">${L('登录', 'Sign in')}</a>`}</div></header>
-    <div class="lp-card rise">
+const CAL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const HOME_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>';
+// The one search card: place (+ home chip), radius, dates, Search. Used on #/ and on 找雪具 when there is no search yet.
+function searchCardHTML(saved, when){
+  return `<div class="lp-card rise">
       <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>')}</h1>
       ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('城市或邮编，比如 西雅图', 'City or ZIP, e.g. Seattle') })}
+      <div class="home-fold"><div id="homeSlot"></div></div>
       ${radiusHTML(radiusOf(saved))}
+      <button type="button" class="wr" id="whenRow" aria-expanded="false" aria-controls="whenFold">${CAL_IC}<span>${L('哪几天', 'Which days')}</span><span class="wr-v${when ? ' set' : ''}" id="whenVal">${when ? esc(whenText(when)) : L('随便哪天', 'Any day')}</span></button>
+      <div class="wfold" id="whenFold"><div><div id="whenCal"></div><button type="button" class="linkbtn wclear" id="whenClear">${L('不选了', 'Clear days')}</button></div></div>
       <button class="btn or block" id="lpGo" ${saved ? '' : 'disabled'}>${L('搜索', 'Search')}</button>
-    </div>
-    <footer class="lp-foot">${demoNote()}<div class="lp-links"><a href="#/new">${L('我有雪具想借出去', 'I have gear to lend')}</a><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></div></footer>`;
+      <p class="sr-only" id="lpLive" aria-live="polite"></p>
+    </div>`;
+}
+function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
+  setDock(inFind ? 0 : null);
+  document.body.classList.add('lp'); document.body.classList.toggle('lp-find', inFind);
+  const saved = getWhere(); let choice = saved, when = getWhen();
+  const signHref = '#/signin?next=' + encodeURIComponent(inFind ? '#/find' : '#/');
+  $('#app').innerHTML = `${inFind ? '' : '<canvas id="snow" aria-hidden="true"></canvas>'}
+    <header class="lp-top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session
+      ? (inFind ? '' : `<a class="me lp-go" href="#/find">${L('去找雪具', 'Find gear')}</a>`) : `<a class="me lp-go" href="${signHref}">${L('登录', 'Sign in')}</a>`}</div></header>
+    ${searchCardHTML(saved, when)}
+    ${inFind ? '' : `<footer class="lp-foot">${demoNote()}<div class="lp-links"><a href="#/new">${L('我有雪具想借出去', 'I have gear to lend')}</a><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></div></footer>`}`;
   bindTop();
-  const input = $('#where'), go = $('#lpGo'); let rad = radiusOf(saved);
-  bindRadius($('.lp-card'), r => { rad = r; if (choice) choice.r = r; const w = getWhere(); if (w && choice && w.q === choice.q) setWhere(Object.assign(w, { r })); });
+  const input = $('#where'), go = $('#lpGo'), row = $('#whenRow'), fold = $('#whenFold'), val = $('#whenVal'), live = $('#lpLive');
+  bindRadius($('.lp-card'), r => { if (choice) choice.r = r; const w = getWhere(); if (w && choice && w.q === choice.q) setWhere(Object.assign(w, { r })); });
   const ready = () => { const t = input.value.trim(); go.disabled = !(choice || /^\d{5}$/.test(t) || (t && Places.isReady() && Places.search(t).length)); };
-  const pk = bindPicker(input, { here: true, featured: true, onPick: h => { choice = h; ready(); goFind(h); }, onChange: () => { choice = null; ready(); } });
-  go.onclick = async () => {   // Search = the chosen place, else the top row for what is typed
+  // Dates: the calendar unfolds inside the card (rows 0fr → 1fr); the card itself never jumps
+  const showWhen = () => { val.classList.remove('set'); void val.offsetWidth; val.textContent = when ? whenText(when) : L('随便哪天', 'Any day'); val.classList.toggle('set', !!when); };
+  const cal = WhenCal.mount($('#whenCal'), { from: when && when.from, to: when && when.to, onChange: w => { when = w; showWhen(); }, onEsc: () => setFold(false) });
+  let folded = true;
+  function setFold(openIt, { focusCal = false } = {}){
+    if (openIt === !folded) return; folded = !openIt;
+    document.body.classList.toggle('lp-dates', openIt);   // keeps the card high while it grows (errata 6)
+    fold.classList.toggle('open', openIt); row.setAttribute('aria-expanded', String(openIt));
+    if (openIt) {
+      cal.pop(); live.textContent = L('选日子，也可以不选，直接搜索', 'Pick days, or just search');
+      if (focusCal) setTimeout(() => cal.focus(), durMs('--dur-calm'));
+      if (innerHeight < 700) setTimeout(() => fold.scrollIntoView({ block: 'nearest', behavior: prefersMotion() ? 'smooth' : 'auto' }), durMs('--dur-calm'));
+    } else row.focus({ preventScroll: true });
+  }
+  row.onclick = () => setFold(folded);
+  $('#whenClear').onclick = () => { when = null; cal.set(null); showWhen(); };
+  const placed = h => { choice = h; ready(); input.blur(); setFold(true, { focusCal: !matchMedia('(pointer:coarse)').matches }); };
+  const pk = bindPicker(input, { here: true, featured: true, onPick: placed, onChange: () => { choice = null; ready(); } });
+  go.onclick = async () => {   // Search = the chosen place (else the top row for what is typed) and the days, if any
     if (!choice && input.value.trim()) { await Places.ready().catch(() => {}); choice = pk.top(); if (choice) { input.value = placeText(choice); pk.close(); } }
-    if (choice) goFind(choice);
+    if (choice) goFind(choice, when);
   };
+  homeChip(input, h => { input.value = placeText(h); pk.close(); placed(h); });
   const coarse = matchMedia('(pointer:coarse)').matches;
-  input.addEventListener('focus', () => { if (coarse) document.body.classList.add('lp-focus'); });
+  input.addEventListener('focus', () => { if (coarse) document.body.classList.add('lp-focus'); if (!folded) setFold(false); });
   input.addEventListener('blur', () => document.body.classList.remove('lp-focus'));
   if (params.get('edit') === '1') { input.focus(); input.select(); }
   // Load the place data when the browser is idle, so typing is instant (never before the page has painted)
   const idle = window.requestIdleCallback || (f => setTimeout(f, 3000)); let idleId = 0; const idleT = setTimeout(() => { idleId = idle(() => Places.ready().catch(() => {})); }, 2000);
-  lpSnowStop = startSnow($('#snow'));
-  lpStop = () => { if (!lpKeepSnow) { lpSnowStop(); lpSnowStop = null; } clearTimeout(idleT); if (idleId) (window.cancelIdleCallback || clearTimeout)(idleId); document.body.classList.remove('lp', 'lp-focus'); lpStop = null; };
+  lpSnowStop = inFind ? () => {} : startSnow($('#snow'));
+  lpStop = () => { if (!lpKeepSnow) { lpSnowStop(); lpSnowStop = null; } clearTimeout(idleT); if (idleId) (window.cancelIdleCallback || clearTimeout)(idleId); document.body.classList.remove('lp', 'lp-focus', 'lp-dates', 'lp-find'); lpStop = null; };
 }
-// From a pick or Search on the landing page to the list, with the trip when it should play
-function goFind(h){
+// Home chip: the user's own 常在哪, one tap to use it. It unfolds when it is ready (the profile and places load late).
+function homeChip(input, onPick){
+  const slot = $('#homeSlot'); if (!slot || !session) return;
+  const tryShow = () => {
+    const base = profile && profile.base && String(profile.base).trim(); if (!base || !slot.isConnected) return;
+    Places.ready().then(() => {
+      const h = Places.search(base, { limit: 1 })[0]; if (!h || !slot.isConnected) return;
+      const name = h.kind === 'region' && lang === 'zh' && h.sub ? h.sub : h.label;
+      slot.innerHTML = `<button type="button" class="home-chip" aria-label="${L(`我常在的地方：${esc(name)}`, `Where I usually am: ${esc(name)}`)}">${HOME_IC}<span>${esc(name)}</span></button>`;
+      slot.parentElement.classList.add('open'); slot.querySelector('button').onclick = () => onPick(h);
+    }).catch(() => {});
+  };
+  tryShow(); if (!(profile && profile.base)) setTimeout(tryShow, 1200);
+}
+// From Search to the list: place and days are stored, then the trip (or straight there)
+function goFind(h, when){
   if (tripCancel) return;
   const rr = document.querySelector('.lp-card .pk-rad-track [aria-checked=true]'); h = Object.assign({}, h, { r: rr ? +rr.dataset.rad : radiusOf(h) });
-  const play = tripWanted(h); setWhere(h);
-  if (play) trip(h).then(() => afterTrip(h)); else { location.hash = '#/find?near=' + encodeURIComponent(h.q); afterTrip(h); }
+  const play = tripWanted(h); setWhere(h); setWhen(when || null);
+  if (play) trip(h); else location.hash = findHref(h, getWhen());
 }
 // Snow: three layers of flakes on a canvas; one still frame when motion is reduced
 function startSnow(cv){
@@ -3246,7 +3430,7 @@ function trip(h){
     const name = placeText(h); live.textContent = L(`在找 ${name} 附近`, `Looking near ${name}`);
     // The list renders underneath right away and loads while the map plays
     cache = null; lpKeepSnow = true;
-    history.pushState(null, '', '#/find?near=' + encodeURIComponent(h.q)); route();
+    history.pushState(null, '', findHref(h, getWhen())); route();
     const svg = el.querySelector('svg'), ring = el.querySelector('.trip-ring'), wedgeG = el.querySelector('.trip-wedge'), dotsG = el.querySelector('.trip-dots');
     const cap = el.querySelector('.trip-cap'), pin = el.querySelector('.trip-pin');
     const timers = [], tweens = []; const later = (ms, f) => timers.push(setTimeout(f, ms));
@@ -3303,9 +3487,6 @@ function trip(h){
     later(tSweep + spin + 150 * u, () => finish('out'));
   });
 }
-// The one hand-off after a place is chosen (trip played or skipped): the list is already on screen.
-// A later step (e.g. picking rental days) slots in here.
-function afterTrip(h){}
 // Points for the radar: listings the find page has loaded so far (null = guests without the area column)
 function tripPoints(){
   if (!Array.isArray(cache)) return [];
@@ -3340,7 +3521,12 @@ function routeTo(h, params){
   if (h.startsWith('me')) return viewMe();
   if (h.startsWith('new')) return viewNew();
   if (h.startsWith('edit/')) { const id = decodeURIComponent(h.slice(5)); try { history.replaceState(null, '', location.pathname + location.search + '#/me'); } catch {} viewMe(); return editSheet(id); }
-  if (h === 'find') return viewFind(params);
+  if (h === 'find') {   // 找雪具: a previous search opens its list; with none, the search card (ask 30)
+    if (params.get('near')) return viewFind(params);
+    const w = getWhere(); if (!w) return viewLanding(params, { inFind: true });
+    const href = findHref(w, getWhen()); try { history.replaceState(null, '', location.pathname + location.search + href); } catch {}
+    return viewFind(new URLSearchParams(href.split('?')[1] || ''));
+  }
   return viewLanding(params);   // #/ 和不认识的地址
 }
 /* 浏览器会把旧页面存 10 分钟。这里每次打开都问一下线上的版本号，不一样就换一个地址重新加载，绕开旧的存货 */
