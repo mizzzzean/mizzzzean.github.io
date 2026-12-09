@@ -229,7 +229,7 @@ details.rq-g.closing[open] summary::after{transform:rotate(45deg)}
 .rq .rq-b h3{display:flex;align-items:center;gap:8px} .rq .gi{width:28px;height:28px} .rq .gi svg{width:18px;height:18px}
 .rq.s-pending .rq-c,.rq.s-booked .rq-c{background:var(--card)}
 .empty .gi{width:56px;height:56px;margin:0 auto var(--sp-3);border-radius:50%} .empty .gi svg{width:30px;height:30px}
-dialog.bkd .dlg-head,dialog.trip-d .dlg-head{background:var(--gt);border-bottom-color:transparent} dialog.bkd .dlg-head h2,dialog.trip-d .dlg-head h2{color:var(--gt-ink)}
+dialog.bkd .dlg-head,dialog.trip-d .dlg-head,dialog.lf-dlg .dlg-head{background:var(--gt);border-bottom-color:transparent} dialog.bkd .dlg-head h2,dialog.trip-d .dlg-head h2,dialog.lf-dlg .dlg-head h2{color:var(--gt-ink)}
 /* 卡片顶上一条雪具颜色；当前 tab 和分段用实心橙色；顶栏和资料卡底部一点暖光 */
 .gc[data-g] .gc-top{margin:calc(-1 * var(--sp-4)) -18px 0;padding:var(--sp-3) 18px;background:var(--gt);border-radius:var(--r-card) var(--r-card) 0 0}
 .gc[data-g] .gi{background:var(--card)}
@@ -308,7 +308,7 @@ html .bkd-cal .cal .d.av.end{background:var(--orange);border-color:var(--orange)
 .sec h3{display:flex;align-items:center;gap:8px} .sec h3::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
 .sec[data-g]{border-color:var(--gt);box-shadow:inset 4px 0 0 var(--gt)} .sec[data-g] #gearSel{border-color:var(--gt-ink);color:var(--gt-ink);font-weight:var(--fw-ui)}
 #editCal .cal .d.av{background:var(--orange-soft);color:var(--ink);box-shadow:inset 0 0 0 var(--bw-key) var(--orange)}
-dialog.dlg:not(.bkd):not(.trip-d):not(.intro) .dlg-head{background:var(--soft)}
+dialog.dlg:not(.bkd):not(.trip-d):not(.intro):not(.lf-dlg) .dlg-head{background:var(--soft)}
 .toast{background:var(--band);color:var(--band-ink)}
 .policy h2{display:flex;align-items:center;gap:8px} .policy h2::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
 .bkd-rows{background:var(--soft);border-radius:var(--r-row);padding:4px 8px}
@@ -338,7 +338,8 @@ svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-
 .rs-sug{display:flex;flex-wrap:wrap;gap:6px} .rs-sug:not(:empty){margin-top:6px}
 .gc-rs{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-8);color:var(--muted)} .gc-rs b{color:var(--ink);font-weight:var(--fw-ui)}
 .gc-rs svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--gt-ink,var(--accent-text));stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round}
-.bkd-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-2)} .bkd-rs{margin-top:var(--sp-2)}
+.bkd-tags{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px} .bkd-tags:empty{display:none} .bkd-tags .badge.gd{margin-left:0;vertical-align:0} .bkd-meta{align-items:center} .bkd-rs{margin:calc(-1 * var(--sp-1)) 0 var(--sp-3)}
+.bkd-meta + .bkd-h,.bkd-rs + .bkd-h{margin-top:var(--sp-2)}
 .chiprow .stabs{gap:var(--sp-2)}
 .fsel{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 4px 0 12px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-pill);background:var(--card);color:var(--muted);font:var(--fw-ui) var(--fs-8)/1.2 var(--display);white-space:nowrap;transition:border-color var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease)}
 .fsel select{border:0;background:transparent;color:var(--ink);font:inherit;padding:6px 4px;min-height:32px;max-width:190px;cursor:pointer}
@@ -370,6 +371,30 @@ svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-
 .ico small{font-size:var(--fs-6);color:var(--muted)} .ico:active{transform:scale(.95)}
 .ico.on{border-color:var(--accent-text);background:var(--orange-soft)} .ico.on small{color:var(--accent-text);font-weight:var(--fw-ui)}
 .ico.on .gi{animation:bim-settle var(--dur-brisk) var(--ease)}
+/* §post layout (puppy)：发布 / 编辑和预约对话框一个样子：彩色头、平的分节、同一个日历、底部左边小结右边按钮 */
+.lf-page{background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r-sheet);box-shadow:var(--shadow-3);overflow:clip;margin:var(--sp-3) 0 var(--sp-4)}
+.lf-head{display:flex;gap:12px;align-items:center;padding:20px 20px 14px;background:var(--gt);color:var(--gt-ink);transition:background-color var(--dur-mid) var(--ease),color var(--dur-mid) var(--ease)}
+.lf-head h2{margin:0;font:var(--fw-title) var(--fs-17)/1.3 var(--display);color:var(--gt-ink)}
+.lf-dlg .lf-head{display:none}
+dialog.lf-dlg .dlg-head{transition:background-color var(--dur-mid) var(--ease)} dialog.lf-dlg .dlg-head h2{transition:color var(--dur-mid) var(--ease)}
+.lf-s{margin:0;padding:var(--sp-5) 20px 0}
+.lf-s[hidden]{display:none}
+.lf-dlg .lf-s{padding:var(--sp-5) 0 0} .lf-dlg .lf-s:first-of-type{padding-top:0}
+.lf-s + .lf-s:not(.lf-panel){border-top:var(--bw) solid var(--line);margin-top:var(--sp-5)}
+.lf-s > h3{display:block;margin:0 0 var(--sp-2);font:var(--fw-title) var(--fs-12)/1.3 var(--display);color:var(--ink)}
+.lf-s > h3::before{content:none}
+.lf-panel{margin:var(--sp-5) 20px 0;padding:var(--sp-4);border-radius:var(--r-card);background:color-mix(in srgb,var(--soft) 70%,var(--card));border:var(--bw) solid var(--line)}
+.lf-dlg .lf-panel{margin-inline:0}
+.lf-page > .lf-s:last-of-type{padding-bottom:var(--sp-5)}
+.lf-page > .err,.lf-page > .check,.lf-page > .chips{margin-inline:20px}
+.lf-s[data-g] #gearSel{border-color:var(--gt-ink);color:var(--gt-ink);font-weight:var(--fw-ui)}
+.lf-cal .wc-d.one.no-pop .wc-n{animation:none}
+.wc-d.bk .wc-n{background:var(--ink);color:var(--bg)} .wc-d.bk .wc-lab{color:var(--bg)} .wc-d.bk .wc-sf{stroke:var(--bg)}
+.lf .legend{margin-top:var(--sp-2)} .lf .lg-open{background:var(--orange);box-shadow:none}
+.lf-foot{display:flex;align-items:center;gap:var(--sp-3)} .lf-foot .btn.or{flex:none;min-width:120px}
+.lf-sep{color:var(--faint);margin:0 2px}
+#lfSum{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2px;font-size:var(--fs-10)}
+.lf-dlg .savebar{display:none}
 /* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:var(--bw) solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -2023,7 +2048,7 @@ const ruleText = c => { const r = RULES.find(x => x[0] === c); return r ? L(r[1]
 const slotText = v => (SLOTS().find(x => x[0] === v) || [])[1] || '';
 function tripCardHTML(l){
   const rules = new Set(l.rules || []), seg = (k, v) => `<div class="chips" data-slots="${k}">${SLOTS().map(([c, n]) => `<button type="button" class="pill ${v === c ? 'on' : ''}" data-v="${c}">${n}</button>`).join('')}</div>`;
-  return `<section class="sec" id="tripF" hidden><h3>${L('租借规则（选填）', 'Rental rules (optional)')}</h3>
+  return `<section class="lf-s lf-panel" id="tripF" hidden><h3>${L('租借规则（选填）', 'Rental rules (optional)')}</h3>
     <div class="chips" id="ruleChips">${RULES.map(([c]) => `<button type="button" class="pill ${rules.has(c) ? 'on' : ''}" data-rule="${c}">${ruleText(c)}</button>`).join('')}</div>
     <div class="field mt-4"><label for="deposit">${L('押金（选填）', 'Deposit (optional)')}</label><input type="number" id="deposit" min="0" max="2000" step="1" inputmode="numeric" placeholder="${L('不要押金就空着', 'Leave empty for no deposit')}" value="${l.deposit ?? ''}"></div>
     <label class="rowi sw mb-3"><span><b>${L('在别的地方还', 'Return somewhere else')}</b></span><input type="checkbox" id="retOther" ${l.return_city ? 'checked' : ''}><i></i></label>
@@ -2913,9 +2938,9 @@ function bookDialog(l, card, when){
   const t = todayStr(), openList = (l.available_days || []).filter(d => d >= t), open = new Set(openList);
   let pick = null;   // {from, to}，一天就是 from === to
   if (when && W.span(when.from, when.to).every(d => open.has(d))) pick = { from:when.from, to:when.to };
-  const meta = `<div class="gc-meta bkd-meta"><span class="who">${esc(l.nickname || '')}</span>${l.city ? `<span>${esc(l.city)}</span>` : ''}${l._mi != null ? `<span>${esc(distLabel(l._mi, l._approx))}</span>` : ''}${hasNum(l.price) ? `<span class="grow"></span><span><span class="mono bkd-p">${money(l, l.price)}</span>${L('/天', '/day')}</span>` : ''}</div>`;
-  const tags = sizeBadge(l) + (l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '');
-  const body = `${meta}${tags ? `<div class="bkd-tags">${tags}</div>` : ''}${resortsRow(l, 'gc-rs bkd-rs')}
+  const tags = sizeBadge(l) + (l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '');   // 规格和男女放在物主 / 价格这一行，不压到「选日子」
+  const meta = `<div class="gc-meta bkd-meta"><span class="who">${esc(l.nickname || '')}</span>${l.city ? `<span>${esc(l.city)}</span>` : ''}${l._mi != null ? `<span>${esc(distLabel(l._mi, l._approx))}</span>` : ''}<span class="bkd-tags">${tags}</span>${hasNum(l.price) ? `<span class="grow"></span><span><span class="mono bkd-p">${money(l, l.price)}</span>${L('/天', '/day')}</span>` : ''}</div>`;
+  const body = `${meta}${resortsRow(l, 'gc-rs bkd-rs')}
     <h3 class="bkd-h">${L('选日子', 'Pick days')}</h3><p class="hint mb-2">${L('选连着的几天，只借一天就点一下', 'Pick days in a row, or tap once for one day')}</p>
     <div class="bkd-cal" id="bkCal"></div>
     <div class="field mt-4"><label for="bkResort">${L('去哪滑', 'Where are you riding')}</label><input type="text" id="bkResort" maxlength="40" placeholder="${L('比如 Crystal Mountain', 'e.g. Crystal Mountain')}"></div>
@@ -3707,9 +3732,11 @@ function viewPrivacy(){
 function formHTML(l, mode){
   l = l || { pass_brand:'snowboard', pass_product:'', gender:'', currency:'USD', nickname: mode === 'new' ? displayName() : '', city: mode === 'new' ? (profile.base || '') : '' };
   const isNew = mode === 'new' || mode === 'admin-new';
-  return `<form id="lf" novalidate>
-    <section class="sec" id="bkSec" hidden><h3>${L('收到的预约', 'Requests')}</h3><div id="bkList"></div></section>
-    <section class="sec"><h3>${L('出租什么', 'What you are renting out')}</h3>
+  const lfName = l.pass_brand === 'other' ? (l.pass_product || gearName('other')) : gearName(l.pass_brand);   // §post layout：和预约对话框一样的彩色头
+  return `<form id="lf" class="lf${mode === 'edit' ? '' : ' lf-page'}" novalidate>
+    <div class="lf-head" id="lfHead" data-g="${gKey(l.pass_brand)}">${iconOf(l)}<h2 id="lfTitle">${esc(lfName)}</h2></div>
+    <section class="lf-s" id="bkSec" hidden><h3>${L('收到的预约', 'Requests')}</h3><div id="bkList"></div></section>
+    <section class="lf-s"><h3>${L('出租什么', 'What you are renting out')}</h3>
       <select id="gearSel" class="inp" aria-label="${L('物品类型', 'Item type')}">${GEAR_KEYS.map(k => `<option value="${k}" ${l.pass_brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select>
       ${itemIconPickHTML(l.item_icon || '')}
       <div class="field" id="gearOther" ${l.pass_brand === 'other' ? '' : 'hidden'}><label for="gearName">${L('是什么东西', 'What is it')}</label><input type="text" id="gearName" maxlength="40" placeholder="${L('比如 护具、手套、雪服', 'e.g. pads, gloves, jacket')}" value="${esc(l.pass_brand === 'other' ? l.pass_product : '')}"></div>
@@ -3717,8 +3744,8 @@ function formHTML(l, mode){
       <div class="field" id="sizeF" hidden><div id="sizeBox">${sizeInputHTML(l.pass_brand, l.size || '')}</div></div>
       <div class="mt-2 chips" id="genChips">${['m','f',''].map(g => `<button type="button" class="pill ${(l.gender || '')===g?'on':''}" data-gender="${g}">${g ? GEN(g) : L('通用', 'Unisex')}</button>`).join('')}</div>
     </section>
-    <section class="sec" id="specSec" hidden><h3>${L('规格', 'Specs')}</h3><p class="hint mt-0">${L('带 * 的要填，别人靠这些判断合不合适', 'Fields with * are needed; renters use them to check the fit')}</p><div id="specBox">${specFieldsHTML(specKind(l.pass_brand, l.item_icon), specsOf(l))}</div></section>
-    <section class="sec"><h3>${L('在哪交接', 'Where to hand it off')}</h3>
+    <section class="lf-s lf-panel" id="specSec" hidden><h3>${L('规格', 'Specs')}</h3><p class="hint mt-0">${L('带 * 的要填，别人靠这些判断合不合适', 'Fields with * are needed; renters use them to check the fit')}</p><div id="specBox">${specFieldsHTML(specKind(l.pass_brand, l.item_icon), specsOf(l))}</div></section>
+    <section class="lf-s"><h3>${L('在哪交接', 'Where to hand it off')}</h3>
       <div class="two"><input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="${L('每天价格，不填=私聊', 'Price per day, blank = ask')}" value="${l.price ?? ''}">
       <select name="currency" id="currency" class="inp"><option ${l.currency==='USD'?'selected':''}>USD</option><option ${l.currency==='RMB'?'selected':''}>RMB</option></select></div>
       ${placeField({ id:'city', value: l.city, label:L('在哪交接 / 取货', 'Handoff / pickup place') })}
@@ -3728,12 +3755,12 @@ function formHTML(l, mode){
       </details>
     </section>
     ${mode.startsWith('admin') ? '' : tripCardHTML(l)}
-    <section class="sec"><h3>${L('什么时候能借', 'When it can be borrowed')}</h3>
+    <section class="lf-s"><h3>${L('什么时候能借', 'When it can be borrowed')}</h3>
       <div class="mb-2 hint">${L('点一下日期 = <b class="c-acc">可租</b>，再点一下 = 不出租。', 'Tap a date to mark it <b class="c-acc">open</b>. Tap again to close it.')}</div>
-      <div id="editCal"></div>
+      <div class="bkd-cal lf-cal" id="editCal"></div>
       <div class="legend"><span><i class="lg-open"></i>${L('可租', 'Open')}</span><span><i class="bg-ink"></i>${L('有人预约', 'Requested')}</span></div>
     </section>
-    <section class="sec"><h3>${L('怎么联系你', 'How to reach you')}</h3>
+    <section class="lf-s"><h3>${L('怎么联系你', 'How to reach you')}</h3>
       <div class="mt-0 field"><label for="nick">${L('称呼', 'Display name')}</label><input type="text" id="nick" name="nickname" maxlength="30" placeholder="${L('别人怎么称呼你', 'What people call you')}" value="${esc(l.nickname)}"></div>
       <div class="field"><label>${L('我是 i 人还是 e 人（性格标签，选填）', 'Introvert or extrovert (a fun personality tag, optional)')}</label><div class="chips" id="vibeChips">${[['i', L('i 人（内向）', 'Introvert')], ['e', L('e 人（外向）', 'Extrovert')], ['', L('不选', 'Skip')]].map(([v, n]) => `<button type="button" class="pill ${(l.vibe || '')===v?'on':''}" data-vibe="${v}">${n}</button>`).join('')}</div></div>
       ${contacts().map(([k, name]) => `<div class="ctc"><label for="c_${k}">${name}</label><input type="text" id="c_${k}" name="${k}" maxlength="60" placeholder="${L('选填', 'Optional')}" value="${esc(l[k])}"></div>`).join('')}
@@ -3743,10 +3770,42 @@ function formHTML(l, mode){
     ${mode === 'new' ? `<label class="m-64 check"><input type="checkbox" id="agree"> <span>${L('我已阅读并同意<a href="#/privacy" target="_blank" rel="noopener">隐私政策和免责声明</a>。', 'I have read and agree to the <a href="#/privacy" target="_blank" rel="noopener">privacy policy and disclaimer</a>.')}</span></label>` : ''}
     <div class="err" id="ferr"></div>
     ${mode === 'edit' || mode === 'admin-edit' ? `<div class="mt-3 chips"><button type="button" class="btn" id="toggleStatus">${l.status === 'hidden' ? L('重新上架', 'Show again') : L('暂时下架', 'Hide for now')}</button><button type="button" class="btn danger" id="delBtn">${L('删除这件', 'Delete this item')}</button></div>` : ''}
-    <div class="savebar"><div class="in"><button type="submit" class="btn or block">${isNew ? L('发布', 'Post') : L('保存', 'Save')}</button></div></div>
+    <div class="savebar"><div class="in lf-foot"><div class="bkd-sum" id="lfSum" data-foot></div><button type="submit" form="lf" class="btn or" data-foot>${isNew ? L('发布', 'Post') : L('保存', 'Save')}</button></div></div>
   </form>`;
 }
 
+/* §post layout (puppy)：发布 / 编辑用的日历。样子用 Dev A 的 .wc（和预约对话框一样：格子、周末底色、今天的雪花、选中的颜色、月份左右滑），
+   但不是选一段：一天一天点 */
+function DaysCal(el, { start, isOn, booked, onTap }){
+  const today = todayStr(), maxDay = addDays(today, 183), fm = s => { const d = parseYmd(s); return { y:d.getFullYear(), m:d.getMonth() }; };
+  let month = start && start.y ? { y:start.y, m:start.m } : fm(today);
+  el.innerHTML = `<div class="wc"><div class="wc-head"><button type="button" class="wc-nav" data-nav="-1" aria-label="${L('上个月', 'Previous month')}">‹</button><b class="wc-month" aria-live="polite"></b><button type="button" class="wc-nav" data-nav="1" aria-label="${L('下个月', 'Next month')}">›</button></div>
+    <div class="wc-wd" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 0].map(i => `<span class="${i === 0 || i === 6 ? 'we' : ''}">${WD()[i].slice(0, 3)}</span>`).join('')}</div>
+    <div class="wc-vp"><div class="wc-grid" role="group" aria-label="${L('可租的日子', 'Open days')}"></div></div></div>`;
+  const grid = el.querySelector('.wc-grid'), head = el.querySelector('.wc-month'), k = o => o.y * 12 + o.m, t0 = fm(today), mx = fm(maxDay);
+  const label = s => { const d = parseYmd(s), b = booked(s); return L(`${d.getMonth() + 1}月${d.getDate()}日 ${wd(s)}`, `${WD()[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`) + (b ? (b.status === 'pending' ? L('，有人在等你同意', ', someone is waiting for you') : L('，已经约出去了', ', booked')) : isOn(s) ? L('，可租', ', open') : ''); };
+  function paint(){ grid.querySelectorAll('.wc-d').forEach(b => { const s = b.dataset.day, on = isOn(s) && !booked(s); if (b.classList.contains('one') !== on) b.classList.toggle('one', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label(s)); }); }
+  function draw(slide){
+    head.textContent = L(`${month.y}年${month.m + 1}月`, `${MONTHS[month.m]} ${month.y}`);
+    el.querySelector('[data-nav="-1"]').disabled = k(month) <= k(t0); el.querySelector('[data-nav="1"]').disabled = k(month) >= k(mx);
+    const first = new Date(month.y, month.m, 1), n = new Date(month.y, month.m + 1, 0).getDate();
+    let h = ''; for (let i = 0; i < (first.getDay() + 6) % 7; i++) h += '<span class="wc-e"></span>';
+    for (let d = 1; d <= n; d++) { const s = ymd(new Date(month.y, month.m, d)), dow = new Date(month.y, month.m, d).getDay(), b = booked(s), off = s < today || s > maxDay;
+      h += `<button type="button" class="wc-d${dow === 0 || dow === 6 ? ' we' : ''}${s === today ? ' today' : ''}${b ? ' bk' : ''}" data-day="${s}" ${off ? 'aria-disabled="true"' : ''}>${s === today ? SNOWF : ''}<span class="wc-n">${d}${b ? `<small class="wc-lab">${b.status === 'pending' ? L('待同意', 'Asked') : L('已约', 'Booked')}</small>` : ''}</span></button>`; }
+    if (slide && grid.children.length && durMs('--dur-calm')) {
+      const old = grid.cloneNode(true); old.className = 'wc-grid wc-old ' + (slide === 'wc-next' ? 'out-l' : 'out-r'); old.setAttribute('aria-hidden', 'true');
+      grid.parentElement.querySelectorAll('.wc-old').forEach(o => o.remove()); grid.parentElement.appendChild(old);
+      const gone = () => old.remove(); old.addEventListener('animationend', gone, { once:true }); setTimeout(gone, durMs('--dur-calm') + 100); }
+    grid.innerHTML = h; grid.classList.remove('wc-next', 'wc-prev'); if (slide) { void grid.offsetWidth; grid.classList.add(slide); }
+    grid.querySelectorAll('.wc-d.one').forEach(x => x.classList.remove('one')); grid.querySelectorAll('.wc-d').forEach(b => { if (isOn(b.dataset.day) && !booked(b.dataset.day)) b.classList.add('one', 'no-pop'); });
+    paint();
+  }
+  grid.onclick = e => { const b = e.target.closest('.wc-d'); if (!b || b.hasAttribute('aria-disabled')) return; b.classList.remove('no-pop'); onTap(b.dataset.day); paint(); };
+  el.querySelectorAll('.wc-nav').forEach(b => b.onclick = () => { const d = +b.dataset.nav, nx = new Date(month.y, month.m + d, 1), o = { y:nx.getFullYear(), m:nx.getMonth() };
+    if (k(o) < k(t0) || k(o) > k(mx)) return; month = o; draw(d > 0 ? 'wc-next' : 'wc-prev'); });
+  draw();
+  return { paint };
+}
 function calendarHTML(month){
   const first = new Date(month.y, month.m, 1);
   const n = new Date(month.y, month.m+1, 0).getDate();
@@ -3780,30 +3839,25 @@ function bindForm(root, l, mode, onSubmit){
   const showIcon = () => { const f = $('#iconF', root); if (f) f.hidden = !(specsOn && st.brand === 'other'); };
   root.querySelectorAll('#iconF [data-icon]').forEach(b => b.onclick = () => { st.icon = b.dataset.icon;
     root.querySelectorAll('#iconF [data-icon]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); spc.redraw();
-    const n = $('#gearName', root); if (n && (!n.value.trim() || n.value === n.dataset.auto)) { n.value = st.icon !== 'other' ? itemIconName(st.icon) : ''; n.dataset.auto = n.value; } });   // 名字空着就先填上，自己改过就不动
-  const tintGear = () => { const sec = $('#gearSel', root).closest('.sec'); if (sec) sec.dataset.g = gKey(st.brand); }; tintGear();   // §6：选中的雪具颜色
+    const n = $('#gearName', root); if (n && (!n.value.trim() || n.value === n.dataset.auto)) { n.value = st.icon !== 'other' ? itemIconName(st.icon) : ''; n.dataset.auto = n.value; } paintHead(); });   // 名字空着就先填上，自己改过就不动；头上的图标和名字跟着换
+  const tintGear = () => { const sec = $('#gearSel', root).closest('.lf-s'); if (sec) sec.dataset.g = gKey(st.brand); paintHead(); };   // §6：选中的雪具颜色
+  // §post layout：头上的颜色、图标和名字跟着雪具变（编辑对话框里是对话框自己的头）
+  const paintHead = () => { const g = gKey(st.brand), name = st.brand === 'other' ? ($('#gearName', root)?.value.trim() || gearName('other')) : gearName(st.brand), ic = iconOf({ pass_brand:st.brand, item_icon:st.icon });
+    const heads = [$('#lfHead', root)]; const dl = root.closest?.('dialog') || (root.tagName === 'DIALOG' ? root : null); if (dl) { dl.dataset.g = g; heads.push($('.dlg-head', dl)); }
+    heads.forEach(h => { if (!h) return; h.dataset.g = g; const t = h.querySelector('h2'); if (t && t.textContent !== name) t.textContent = name; const old = h.querySelector(':scope > .gi');
+      if (old && old.outerHTML !== ic) { old.insertAdjacentHTML('afterend', ic); old.remove(); const n = h.querySelector(':scope > .gi'); if (prefersMotion()) n.animate([{ transform:'scale(.6)', opacity:0 }, { transform:'none', opacity:1 }], { duration:durMs('--dur-brisk'), easing:'cubic-bezier(.34,1.56,.64,1)' }); }
+      else if (!old) h.insertAdjacentHTML('afterbegin', ic); }); };
+  $('#gearName', root)?.addEventListener('input', () => paintHead());
   $('#gearSel', root).onchange = e => { st.brand = e.target.value; tintGear(); szIn.redraw(); spc.redraw(); showIcon(); $('#gearOther', root).hidden = st.brand !== 'other'; if (st.brand === 'other') $('#gearName', root).focus(); };
   f.querySelectorAll('[data-vibe]').forEach(c => c.onclick = () => { st.vibe = c.dataset.vibe; f.querySelectorAll('[data-vibe]').forEach(x => x.classList.toggle('on', x === c)); });
   f.querySelectorAll('[data-gender]').forEach(c => c.onclick = () => { st.gender = c.dataset.gender; f.querySelectorAll('[data-gender]').forEach(x => x.classList.toggle('on', x === c)); });
-  const cls = s => st.booked.has(s) ? 'rt' : st.days.has(s) ? 'av' : '';
-  const note = s => st.booked.has(s) ? (st.booked.get(s).status === 'pending' ? L('待同意', 'Asked') : L('已约', 'Booked')) : st.days.has(s) ? L('可租', 'Open') : '';
-  const paint = () => { const t = todayStr();
-    $('#editCal', root).querySelectorAll('.d[data-day]').forEach(el => { const s = el.dataset.day;
-      el.className = 'd' + (s < t ? ' past' : '') + (s === t ? ' today' : '') + ' ' + cls(s); $('.n', el).textContent = note(s); }); };
-  const drawCal = () => {
-    const box = $('#editCal', root); box.innerHTML = calendarHTML(month);
-    box.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { const dir = Number(b.dataset.nav); month = monthKey(new Date(month.y, month.m + dir, 1)); drawCal();
-      const g = $('#editCal .cal', root); if (g && prefersMotion()) g.style.animation = `${dir > 0 ? 'bim-from-right' : 'bim-from-left'} var(--dur-calm) var(--ease-slide)`; });   // 换月份左右滑
-    box.querySelectorAll('.d[data-day]').forEach(el => el.onclick = () => {
-      const s = el.dataset.day;
-      if (st.booked.has(s)) return toast(L('这天有人预约了，请在下面处理', 'Someone asked for this day. See below'));
-      if (st.days.has(s)) st.days.delete(s);
-      else { if (s < todayStr()) return; st.days.set(s, { day:s, status:'available' }); }
-      paint();
-    });
-    paint();
-  };
-  drawCal();
+  // §post layout：日历和预约对话框是同一套样子（.wc）；一天一天点：点一下可租，再点一下不租；有人约了的那天点不动
+  const sumPaint = () => { const box = $('#lfSum', root); if (!box) return; const n = [...st.days.keys()].filter(d => d >= todayStr()).length, pr = f.price.value.trim();
+    box.innerHTML = `${n ? `<b>${L(`已选 ${n} 天`, `${n} ${n === 1 ? 'day' : 'days'} open`)}</b>` : `<span class="hint">${L('还没选日子', 'No days yet')}</span>`}<span class="lf-sep">｜</span><span>${pr !== '' && Number(pr) >= 0 ? `<span class="mono">${sym(f.currency.value)}${Number(pr).toFixed(0)}</span>${L('/天', '/day')}` : L('价格私聊', 'Price to discuss')}</span>`; };
+  const dcal = DaysCal($('#editCal', root), { start: month, isOn: s => st.days.has(s), booked: s => st.booked.get(s),
+    onTap: s => { if (st.booked.has(s)) return toast(L('这天有人预约了，请在「我的租赁」里处理', 'Someone asked for this day. Answer it in My rentals'));
+      if (st.days.has(s)) st.days.delete(s); else st.days.set(s, { day:s, status:'available' }); sumPaint(); } });
+  f.price.addEventListener('input', sumPaint); f.currency.addEventListener('change', sumPaint); sumPaint(); tintGear();
   const bkSec = $('#bkSec', root);
   if (bkSec && st.booked.size) { bkSec.hidden = false; $('#bkList', root).innerHTML = `<p class="hint">${L(`这件有 ${st.booked.size} 天被预约了，在「我的租赁」里同意或拒绝。`, `${st.booked.size} days of this item are requested or booked. Answer them in My rentals.`)} <a class="linkbtn" href="#/rentals">${L('去看看', 'Open')}</a></p>`; }   // §rentals：预约只在一个地方处理
 
@@ -3834,7 +3888,7 @@ function bindForm(root, l, mode, onSubmit){
     if (data.price && !(Number(data.price) >= 0)) return fail('金额请填数字');
     if (isNew && !days.length) return fail(L('请在日历上至少点一天可租的日子', 'Tap at least one open day on the calendar'));
     const ag = $('#agree', root); if (ag && !ag.checked) return fail(L('请先勾选同意隐私政策和免责声明', 'Please tick the box to agree first'));
-    const btn = $('button[type=submit]', f); btn.disabled = true; btn.textContent = L('保存中…', 'Saving…');
+    const btn = $('button[type=submit]', root); btn.disabled = true; btn.textContent = L('保存中…', 'Saving…');
     try { await onSubmit(data, days, f.website.value); }
     catch (ex) { fail(ex.message || '提交失败'); }
     finally { btn.disabled = false; btn.textContent = isNew ? L('发布', 'Post') : L('保存', 'Save'); }
@@ -3857,7 +3911,8 @@ async function editSheet(id){
   if (!l) { toast(emsg('找不到这件东西')); return; }
   document.querySelectorAll('dialog.dlg.edit-dlg').forEach(d => { try { d.close(); } catch {} d.remove(); });   // 重新打开时换掉旧的
   const back = () => closeDlg(sh).then(() => route());
-  const sh = dialogSheet(l.nickname || brandName(l), esc(brandName(l)) + ' · ' + (l.status === 'hidden' ? L('已下架，别人看不到。', 'Hidden. Nobody else can see it.') : L('正在展示中。', 'Showing now.')), `<div class="edit-in">${formHTML(l, 'edit')}</div>`, { cls:'wide edit-dlg', blocking:true });
+  const sh = dialogSheet(l.nickname || brandName(l), esc(brandName(l)) + ' · ' + (l.status === 'hidden' ? L('已下架，别人看不到。', 'Hidden. Nobody else can see it.') : L('正在展示中。', 'Showing now.')), `<div class="edit-in">${formHTML(l, 'edit')}</div>`, { cls:'wide edit-dlg lf-dlg', blocking:true });
+  sh.dataset.g = gKey(l.pass_brand); $('.dlg-head', sh)?.insertAdjacentHTML('afterbegin', iconOf(l)); const h2 = $('.dlg-head h2', sh); if (h2) h2.textContent = itemName(l);   // §post layout：和预约对话框一样的彩色头
   bindForm(sh, l, 'edit', async (data, days) => { await api.update(id, data, days); cache = null; await back(); toast(L('已保存', 'Saved')); });
   $('#toggleStatus', sh).onclick = async () => { await api.setStatus(id, l.status === 'hidden' ? 'active' : 'hidden'); cache = null; toast(l.status === 'hidden' ? L('已上架', 'Showing again') : L('已下架', 'Hidden')); editSheet(id); };
   $('#delBtn', sh).onclick = async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = T_SURE_DEL(); return; }
