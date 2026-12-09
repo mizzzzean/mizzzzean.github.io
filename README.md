@@ -18,14 +18,27 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
 
 ### 和 main 比，多了什么 / What's different from main
 
+#### 🏂 找雪具和预约现在怎么用 / How finding & booking gear works now
+
+1. ❄️ **搜地点：** 打开 `#/` 是飘雪落地页「去哪滑呀？」和城市/邮编搜索框（占位「城市或邮编，比如 西雅图」）。点进框里会看到「用我现在的位置」和 6 个「常去的地方」（Seattle、Denver、Salt Lake City、Lake Tahoe、Boston、New York），打字会从懒加载的 `geo/`（约 145 KB）里匹配美国城市、区域（如「西雅图一带 周围 40 英里」）和 5 位邮编，按回车或点「搜索」默认选第一条。
+   **Search a place:** `#/` opens with falling snow, 「去哪滑呀？」, and a city/ZIP box. Focusing shows 「用我现在的位置」 and 6 popular spots (Seattle, Denver, Salt Lake City, Lake Tahoe, Boston, New York); typing searches the lazy-loaded `geo/` data (~145 KB) for US cities, areas, and 5-digit ZIPs, and Enter or 搜索 picks the top match.
+2. 🛰️ **雪地雷达地图：** 选好美国本土 48 州的地点后，卡片向上收起，播一段约 1.8 秒的雪地美国地图飞入 + 60 英里圈雷达扫描，扫过雪具时弹出小圆点并数出「附近 N 件」，随后淡入已经在底下加载好的列表。点屏幕、按任意键或点「跳过」随时跳过；开启减少动效或 10 分钟内再搜同一个地方会自动略过。
+   **Radar map:** picking a lower-48 spot lifts the card away and plays a ~1.8 s snowy US map fly-in with a 60-mile ring and one radar sweep that pops dots for listings (`附近 N 件`), then fades into the list already loaded underneath. Tap, press any key, or hit 跳过 to skip; automatically skipped with reduced motion or if repeating the same place within 10 minutes.
+3. 📍 **按距离分组：** 列表顶部左边是当前位置标签（如「Seattle 附近」，点一下回落地页换地方），右边显示「N 件可租」。雪具按远近分成「就在附近」（15 英里内或区域半径内）、「一小时左右」（60 英里内）、「远一点的」（按由近到远排）和「没写清楚在哪的」。
+   **Grouped by distance:** the top row shows the near chip (e.g. `Near Seattle`, tap to switch places) and `N available`. Listings group into Close by (≤15 mi or region radius), About an hour away (≤60 mi), Farther (nearest first), and No location given.
+4. 🎛️ **类型与筛选：** 去掉了原来的「本周」日期条，直接按类型标签切（全部 / 单板 / 双板 / 雪裤 / 雪镜 / 其他），下面一行按性别（全部 / 男 / 女）和尺码筛选（有人填了尺码才出现）；已登录用户列表底部还有「想要的那天没有？设个提醒，有货了发邮件告诉你」。
+   **Tabs & filters:** the old week strip is gone. Filter by gear tabs (All / Snowboard / Ski / Pants / Goggles / Other), gender (All / Men / Women), and size (shown when any matching gear has a size); signed-in users also get a "Set an alert" link at the bottom.
+5. 👀 **游客 vs 已登录（含预览模式）：** 去掉了「随便看看」按钮，未登录直接当游客浏览。已登录用户在新雪具卡片上看到名称、性别/尺码标签、日租/周末价、物主描述、昵称/城市/距离、最近 5 个可租日（更多显示「还有 N 天」）和「预约」按钮（自己的显示「编辑」）；游客看到名称、标签和描述，价格和日期提示「登录后看价格 / 可租日期」配「登录预约」（邮箱验证码和 Google 登录完都会回到当前页）。没跑可选迁移 S11 时游客看到不分组列表、雷达无点和「登录后能看到哪些离你近」；跑完 S11 后游客也能按距离分组（不显示具体英里数）并看到雷达点。预览模式（`node scripts/preview.mjs`）自带 4 件示例雪具，默认不开启 S11，提交预约和提醒时会提示「预览模式不会真的发邮件」。
+   **Guests vs signed-in (and DEMO):** 「随便看看」 is gone — signed out = guest. Signed-in cards show name, gender/size badges, daily/weekend price, owner's description, owner/city/distance, next 5 open days (`N more days` if more), and 预约 (or Edit on your own). Guests see name, badges, description, 「Sign in for price / open dates」, and Sign in to book (returning to the same page after email-code or Google sign-in). Without optional S11, guests see an ungrouped list, no radar dots, and a sign-in hint; with S11, guests also get distance groups (no mile numbers) and radar dots. DEMO mode ships 4 sample listings (S11 off by default) and notes that no real emails are sent.
+6. 📅 **选日子预约 → 我的租赁：** 点「预约」滑出独立弹窗（背后页面锁定），在小日历上点选任意有空的日子（可以不连着，最多 31 天，支持方向键；周末直接标周末价），已选日期变成可点 `✕` 删掉的小标签，填好「去哪滑」和可选「留句话」（右下角还能叠开「举报」），底部汇总天数和总价（如 `3 天 $75`）点「发送预约」。发完后弹窗关上、提示已提交（跑过 S8 会注明 48 小时内有效）、底栏「我的租赁」轻弹一下，申请随后出现在「我的租赁 → 我租的」，对方同意后就能在那里看到联系方式。
+   **Book & track in My rentals:** tapping 预约 opens a blocking dialog (slides up on phones) with a calendar for picking any open days (non-consecutive OK, up to 31 days, arrow-key friendly, weekend prices shown). Picked days show as removable pills (`✕`), followed by Where are you riding, Add a note, and a Report link on top; the footer totals days + price (e.g. `3 days $75`) next to Send request. Sending closes the dialog, pops a toast (noting the 48-hour hold once S8 is run), bounces the 我的租赁 tab, and tracks the request under 我的租赁 → 我租的 until the owner approves and reveals contact info.
+7. 🚧 **找雪具（施工中）：** 找雪具这套流程还没完全想透，后面还会继续改～接下来打算加上：地图选好地方后再选日期、一个可爱的小日历、左右切换单日的一周日期条，以及连续多天一起搜。
+   **Find gear (work in progress):** the find flow isn't fully thought through yet and is still changing — coming next: picking dates right after the map search, a cute calendar, a left/right week strip for one day, and continuous multi-day search.
+
 - 🎨 **主题微调：** 颜色、字号、圆角改成 CSS 变量（`docs/DESIGN-SYSTEM.md` 附带了完整组件清单、动效表和撤回办法）。仍保留你的墨绿、米白和橙色，只把橙色按钮字改成深绿、调深橙/灰小字、最小字号 12px，两套主题的对比度都通过了 axe 检查。删掉 `index.html` 里的「§her theme refined」就能完全还原。
   Colours, sizes and corners use CSS variables (`docs/DESIGN-SYSTEM.md` now includes the component list, motion table, and how to undo). Your pine, cream and orange stay; orange buttons use dark green text, orange/grey text is slightly darker, 12px is the minimum size, and both themes pass axe contrast checks. Delete "§her theme refined" in `index.html` to undo.
-- 🧭 **底部悬浮三栏：** 底部换成了悬浮三栏（找雪具 / 我的租赁 / 我的）加旁边一颗圆形 `＋`，切换时高亮滑块和页面顺着方向滑动，新预约红点放在「我的租赁」上；头像从顶栏移走了。
-  Floating 3-tab bottom bar (找雪具 / 我的租赁 / 我的) with a separate round `＋`, sliding highlight and directional page slide; the new-request red dot sits on 我的租赁, and the avatar left the top bar.
-- 🏂 **找雪具新卡片：** 去掉顶部「本周」日期条，所有有空档的雪具直接列出来；新卡片告别票根样式，显示名称、日租/周末价、物主描述、城市距离、最近 5 个可租日（更多显示「还有 N 天」）和一颗大「预约」按钮；顶栏更纤细、按钮 40px，单行筛选配「N 件可租」，游客态清晰提示登录看价、看日期和看距离。
-  Find gear drops the top week strip and lists every item with open days on new cards (no more ticket stub): name, daily/weekend price, owner's description, owner/city/distance, next 5 open days ("还有 N 天" if more), and one big 预约 button; slimmer top bar with 40px buttons, one chip row with "N 件可租", and guest hints.
-- 📅 **预约弹窗：** 点「预约」会滑出独立弹窗（背后页面锁定），小日历可以任选不连续的日期并显示为小标签，接着填「去哪滑」和「留句话」，底部汇总天数与总价（如 `3 天 $75`）和「发送预约」；发出后会轻弹一下「我的租赁」标签，「举报」也能直接叠在上面打开。
-  Tapping 预约 opens a focused dialog (slides up on phones): pick any days on a small calendar (shown as pills), fill in 去哪滑 and 留句话, see the total (e.g. `3 天 $75`) + 发送预约, with a little bounce on the 我的租赁 tab after sending; 举报 opens right on top.
+- 🧭 **底部悬浮三栏：** 底部换成了悬浮三栏（找雪具 / 我的租赁 / 我的）加旁边一颗圆形 `＋`，切换时高亮滑块和页面顺着方向滑动，新预约红点放在「我的租赁」上；头像从顶栏移走了，顶栏也更纤细、按钮放大到 40px。
+  Floating 3-tab bottom bar (找雪具 / 我的租赁 / 我的) with a separate round `＋`, sliding highlight and directional page slide; the new-request red dot sits on 我的租赁, the avatar left the top bar, and the top bar is slimmer with 40px buttons.
 - 🤝 **我的租赁：** 用滑动开关分成「我租的」和「我借出的」（各自带数量），状态卡片带轻弹动效，所有申请统一在这里处理（编辑雪具弹窗只留跳转链接）。「我租的」含等对方回复（显示剩余小时、撤回需二次确认）、已同意（点联系方式即复制）、没约成（知道了 / 再找找）和折叠的「以前的」；「我借出的」含等你回复（同意 N 天 / 拒绝）、已借出、没约成、以前的、我的雪具和「想租的人」。小说明：「没约成」记在当时看过申请的那台设备上（数据库不保留被拒或过期的记录），换手机看不到。
   My rentals splits into 「我租的」 and 「我借出的」 via a sliding switch (with counts), animated status cards, and all request replies handled in one place (edit-gear links here). 「我租的」 has waiting (hours left, 2-tap cancel), approved (tap contact to copy), not-booked (知道了 / 再找找), and folded past items; 「我借出的」 has pending replies (同意 N 天 / 拒绝), lent out, not-booked, past, my gear, and 想租的人. Gentle note: 「没约成」 is remembered on the device that saw the request (the database doesn't keep declined/expired rows), so another phone won't show it.
 - 🚧 **我的租赁（施工中）：** 「我的租赁」这块还在继续打磨，还有不少细节和边界情况没想全，有些地方可能还不太对，后面会慢慢改好～
@@ -44,12 +57,10 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
   Optional icy theme via the snowflake toggle; yours stays default.
 - 🎵 **轻轻的铃铛声：** 顶栏多了个小音符图标按钮（和 `❄` 同风格，静音时会划上一道斜线），浏览器里现合成轻柔 Jingle Bells 铃铛（不用音频文件、音量上限 −30.9 dBFS）。默认开启，首次点击页面后约 2 秒渐入，切走标签页自动暂停，静音会记住。不需要的话删掉 `index.html` 里的 `§music`、`musicBtn`、`bindTop` 那行和 `BIMMusic.init()` 就好。
   Soft Jingle Bells chimes synthesized in the browser (no audio file, capped at −30.9 dBFS) behind a line-drawn note icon matching `❄` (draws a slash across when muted). On by default: fades in over ~2 s on first tap, pauses when the tab is hidden, remembers mute. To undo, delete `§music`, the `musicBtn` calls, the `bindTop` line, and `BIMMusic.init()` in `index.html`.
-- 🗺️ **新落地页与飞入：** `#/` 换成了飘雪落地页「去哪滑呀？❄️」和城市/邮编搜索框（下拉有热门雪点与「用我现在的位置」，`geo/` 数据约 145 KB 仅在搜索时加载）。选好地点后播一段 1.8 秒雪地美国地图飞入 + 雷达扫描，切进按距离分组的列表（就在附近 / 一小时左右 / 远一点的），点按或按键可跳过、开启减少动效时不播；列表顶部多了位置标签（如「Seattle 附近」），点一下就能换地方。
-  New `#/` landing page with falling snow, 「去哪滑呀？❄️」, and a city/ZIP search box (popular spots + 「用我现在的位置」; `geo/` data ~145 KB gzipped, loaded only when searching). Picking a place plays a 1.8 s snowy US map fly-in and radar sweep into distance groups (就在附近 / 一小时左右 / 远一点的), skippable by tap/key and off with reduced motion; a near chip (e.g. 「Seattle 附近」) lets you switch places anytime.
 - 📍 **地点下拉选择：** 发布表单的「交接地点」和个人资料的「常在哪（选填）」也接上了同一个城市/邮编下拉（点选会存成如 `Seattle, WA` 或 `98105 Seattle, WA`，自己手打也照常保存）。
   The post form's 「交接地点」 and profile's 「常在哪（选填）」 now share the same city/ZIP dropdown (picking saves e.g. `Seattle, WA` or `98105 Seattle, WA`; custom text still saves as typed).
-- 🎿 **游客与登录：** 标题、分享预览和首页写明租雪具；去掉了「随便看看」按钮，未登录直接以游客浏览；邮箱验证码和 Google 登录完都会回到刚才那页。
-  Title, link preview and headline say snow gear rental; 「随便看看」 is gone (signed out = guest), and email-code or Google sign-in returns you to the page you came from.
+- 🎿 **站点文案：** 标题、分享预览和首页都写明这里是租雪具的。
+  Title, link preview, and headline now say clearly that it's for renting snow gear.
 - 🧤 **雪具尺码：** 可选填的尺码栏。
   Optional size field on gear.
 - 🚩 **举报入口：** 预约面板里加了「举报」链接，连到原有举报功能。
