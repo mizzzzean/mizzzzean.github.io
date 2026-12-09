@@ -3667,7 +3667,7 @@ function tripWanted(h){
   if (!prefersMotion() || durMs('--dur-spin') === 0) return false;
   if (h.lng < TRIP_US[0] || h.lng > TRIP_US[0] + TRIP_US[2] || -h.lat < TRIP_US[1] || -h.lat > TRIP_US[1] + TRIP_US[3]) return false;
   const prev = getWhere(); let at = 0; try { at = +sessionStorage.getItem('bim_trip_at') || 0; } catch {}
-  return !(prev && prev.q === h.q && Date.now() - at < 600000);   // same place within 10 minutes: no replay
+  return !(prev && prev.q === h.q && Date.now() - at < FIND_KEEP);   // same place within 5 minutes: no replay (later, a search plays it again)
 }
 function trip(h){
   return new Promise(resolve => {
@@ -3776,6 +3776,21 @@ function tripPoints(){
 /* ================= 路由 ================= */
 // 路线：#/ 落地页（M0 还是原来的首页）、#/find、#/rentals（#/mine 同）、#/me、#/signin、#/new、#/edit/:id、#/admin、#/privacy
 let lastDock = null, lastRouteKey = null;
+// Last find list: bim_find_at (ms), bim_find_href (its URL), bim_find_y (scroll). Refreshed by a search, a #/find?near= link
+// and any tap, key or scroll inside the list. 找雪具 within FIND_KEEP of it returns there as it was, without the trip.
+const FIND_KEEP = 300000;
+let findQuietUntil = 0, findTouchT = 0;
+function findMark(){ try { localStorage.setItem('bim_find_at', String(Date.now())); localStorage.setItem('bim_find_href', location.hash); localStorage.setItem('bim_find_y', String(Math.round(scrollY))); } catch {} }
+function findKept(){
+  if (!getWhere()) return null;
+  try { const at = +localStorage.getItem('bim_find_at') || 0, href = localStorage.getItem('bim_find_href') || '';
+    if (!/^#\/find\?near=/.test(href) || !(Date.now() - at >= 0 && Date.now() - at < FIND_KEEP)) return null;
+    return { href, y: +localStorage.getItem('bim_find_y') || 0 }; } catch { return null; }
+}
+['pointerdown', 'touchstart', 'click', 'keydown', 'input', 'wheel', 'scroll'].forEach(ev => window.addEventListener(ev, () => {
+  clearTimeout(findTouchT);   // after the page's own handlers (a date change rewrites the URL first)
+  findTouchT = setTimeout(() => { if (routePath() === 'find' && $('#list') && Date.now() > findQuietUntil) findMark(); }, 150);
+}, { capture: true, passive: true }));
 function route(){
   const raw = location.hash.replace(/^#\/?/, ''); const h = raw.split('?')[0]; const params = new URLSearchParams(raw.split('?')[1] || '');
   document.body.classList.remove('signin'); if (lpStop) lpStop(); closeSheet();
@@ -3798,11 +3813,14 @@ function routeTo(h, params){
   if (h.startsWith('me')) return viewMe();
   if (h.startsWith('new')) return viewNew();
   if (h.startsWith('edit/')) { const id = decodeURIComponent(h.slice(5)); try { history.replaceState(null, '', location.pathname + location.search + '#/me'); } catch {} viewMe(); return editSheet(id); }
-  if (h === 'find') {   // 找雪具: a previous search opens its list; with none, the search card (ask 30)
-    if (params.get('near')) return viewFind(params);
-    const w = getWhere(); if (!w) return viewLanding(params, { inFind: true });
-    const href = findHref(w, getWhen()); try { history.replaceState(null, '', location.pathname + location.search + href); } catch {}
-    return viewFind(new URLSearchParams(href.split('?')[1] || ''));
+  if (h === 'find') {   // 找雪具: back to the same list within 5 minutes of the last search or touch there; later, the search card pre-filled
+    if (params.get('near')) { findMark(); return viewFind(params); }   // a search or an explicit link: straight to its list
+    const k = findKept(); if (!k) return viewLanding(params, { inFind: true });   // the card reads the saved place, radius and dates
+    try { history.replaceState(null, '', location.pathname + location.search + k.href); } catch {}
+    findQuietUntil = Date.now() + 600;
+    const back = () => { if (k.y && routePath() === 'find' && scrollY < 10) window.scrollTo(0, k.y); };
+    const p = viewFind(new URLSearchParams(k.href.split('?')[1] || '')); back(); p.then(back);   // drawn from the cache at once; again when fresh data lands
+    return p;
   }
   return viewLanding(params);   // #/ 和不认识的地址
 }
