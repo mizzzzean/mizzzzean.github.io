@@ -32,8 +32,10 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
   Optional icy theme via the snowflake toggle; yours stays default.
 - 🎵 **轻轻的铃铛声：** 顶栏多了个 `🎵` 按钮，浏览器里现合成的轻柔 Jingle Bells 铃铛（不用音频文件、音量上限 −30.9 dBFS）。默认开启，首次点击页面后约 2 秒渐入，切走标签页自动暂停，静音会记住。不需要的话删掉 `index.html` 里的 `§music`、`musicBtn`、`bindTop` 那行和 `BIMMusic.init()` 就好。
   Soft Jingle Bells chimes synthesized in the browser (no audio file, capped at −30.9 dBFS) behind a new `🎵` button. On by default: fades in over ~2 s on first tap, pauses when the tab is hidden, remembers mute. To undo, delete `§music`, the `musicBtn` calls, the `bindTop` line, and `BIMMusic.init()` in `index.html`.
-- 🎿 **首页与入口：** 标题、分享预览和首页文案写明租雪具；Google 登录下多了「随便看看」按钮。
-  Title, link preview and headline now say snow gear rental; added a 「随便看看」 button under Google sign-in.
+- 🗺️ **新落地页与飞入：** `#/` 换成了飘雪落地页「去哪滑呀？❄️」和城市/邮编搜索框（下拉有热门雪点与「用我现在的位置」，`geo/` 数据约 145 KB 仅在搜索时加载）。选好地点后播一段 1.8 秒雪地美国地图飞入 + 雷达扫描，切进按距离分组的列表（就在附近 / 一小时左右 / 远一点的），点按或按键可跳过、开启减少动效时不播；列表顶部多了位置标签（如「Seattle 附近」），点一下就能换地方。
+  New `#/` landing page with falling snow, 「去哪滑呀？❄️」, and a city/ZIP search box (popular spots + 「用我现在的位置」; `geo/` data ~145 KB gzipped, loaded only when searching). Picking a place plays a 1.8 s snowy US map fly-in and radar sweep into distance groups (就在附近 / 一小时左右 / 远一点的), skippable by tap/key and off with reduced motion; a near chip (e.g. 「Seattle 附近」) lets you switch places anytime.
+- 🎿 **游客与登录：** 标题、分享预览和首页写明租雪具；去掉了「随便看看」按钮，未登录直接以游客浏览；邮箱验证码和 Google 登录完都会回到刚才那页。
+  Title, link preview and headline say snow gear rental; 「随便看看」 is gone (signed out = guest), and email-code or Google sign-in returns you to the page you came from.
 - 🧤 **雪具尺码：** 可选填的尺码栏。
   Optional size field on gear.
 - 🚩 **举报入口：** 预约面板里加了「举报」链接，连到原有举报功能。
@@ -103,6 +105,8 @@ Most changes work right after merging. A few optional dashboard steps:
   **Admin by account:** after the page is on `main`, run S5 and add yourself (S6); once you're in without the password, S10 switches it off.
 - ⏳ **雪卡、预约过期、一次同意：** S7、S8、S9，各跑一个文件。不跑也能用，和现在一样。
   **Passes, request expiry, one-tap accept:** S7, S8, S9, one file each. Without them the page works as today.
+- 🗺️ **游客按距离分组：** 跑 S11（`202612091100_guest_area.sql`），游客也能看到距离分组和雷达点；不跑也能用，游客看到不分组列表、雷达无点。
+  **Guest distance groups:** run S11 (`202612091100_guest_area.sql`) so guests also see distance groups and radar dots; without it, guests get an ungrouped list and a radar with no dots.
 - 🔗 **在线预览：** 在 Cloudflare 开分支预览（S2）、Supabase 加回调（S3），仅在线看分支时用到。
   **Online preview:** Cloudflare branch preview (S2) and Supabase Google redirect (S3), only if you want a live preview URL.
 
