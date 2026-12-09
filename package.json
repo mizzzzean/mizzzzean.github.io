@@ -4,9 +4,14 @@
   "description": "Local checks for BeforeItMelts (not needed to run the site)",
   "type": "module",
   "scripts": {
-    "test:migrations": "node scripts/test-migrations.mjs"
+    "check": "node scripts/check-syntax.mjs && node scripts/check-rpcs.mjs && node scripts/test-migrations.mjs && node scripts/check-page.mjs",
+    "check:syntax": "node scripts/check-syntax.mjs",
+    "check:rpcs": "node scripts/check-rpcs.mjs",
+    "test:migrations": "node scripts/test-migrations.mjs",
+    "check:page": "node scripts/check-page.mjs"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3"
+    "@electric-sql/pglite": "^0.6.3",
+    "playwright": "^1.65.2"
   }
 }
