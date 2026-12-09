@@ -125,3 +125,32 @@ The site is for riders lending gear to riders nearby. Write like a friend who ri
 - **Frost:** delete `§frost theme`, `§frost theme toggle`, the two `${themeBtn()}`, the `data-theme-btn` line in `bindTop`, and the `bim_theme` one-liner in `<head>`.
 - **The refinement of her theme:** delete the `§her theme refined` block.
 - **The tokens:** reverting them is not needed. With both blocks above deleted, the page renders exactly as before (checked pixel by pixel).
+
+## Redesign tokens (v2, added in M0)
+
+These are defined but mostly not used yet; the redesign screens (dock, dialogs, cards, rentals) start using them step by step. Each has a value in her theme, in the refinement and in Frost.
+
+| Token | Use | Her original (`:root`) | `§her theme refined` | Frost |
+|---|---|---|---|---|
+| `--sp-1` … `--sp-6` | spacing | 4, 8, 12, 16, 24, 32px | — | — |
+| `--r-ctl` | buttons, inputs, segmented track | `--r-4` 8px | `--r-5` 10px | — |
+| `--r-card` | cards, dropdowns | `--r-6` 12px | `--r-8` 16px | — |
+| `--r-sheet` | dialogs | `--r-11` 24px | `--r-8` 16px | — |
+| `--r-row` | list rows, calendar days | `--r-3` 6px | — | — |
+| `--fw-title` / `--fw-ui` | titles / buttons, tabs, chips | 900 / 800 | 700 / 600 | — |
+| `--fs-hero` | landing title | `clamp(32px,9vw,44px)` | — | — |
+| `--line-strong` | input borders, secondary buttons | `#8A7F64` | — | `#6F88A0` |
+| `--orange-strong` | primary hover | `#FF7440` | — | `#174E8A` |
+| `--orange-tint` | selected chip border, dock indicator ring | `#FFC9AD` | — | `#A9C6E2` |
+| `--focus` / `--focus-on-band` | focus ring on light / on the band | `--accent-text` / `--accent-on-band` | (resolves to `#B23A08`) | `#1D5FA6` / `#8FD0F5` |
+| `--focus-halo` | 3px input halo | `rgba(255,90,31,.08)` | `rgba(178,58,8,.08)` | `rgba(29,95,166,.08)` |
+| `--shadow-1` / `-2` / `-3` | chips / raised cards / floating (dock, toast) | pine at 6% / 6%+6% / 18% | — | navy, same alphas |
+| `--shadow-sheet` | dialogs | `0 18px 50px rgba(10,20,16,.35)` | `0 24px 80px …15%, 0 4px 16px …8%` | navy, same |
+| `--snow` | landing snow | cream at 85% | — | `--flake` |
+| `--map-sea` / `--map-land` / `--map-line` | trip map | `--band` / `#EDE6D6` / `#CDBF9F` | — | `--band` / `#E6F0F8` / `#B5CADC` |
+| `--map-ring` | range ring | `--accent-text` | (`#B23A08`) | `#1D5FA6` |
+| `--radar` | radar wedge (decorative) | `rgba(255,90,31,.30)` | `rgba(178,58,8,.30)` | `rgba(29,95,166,.30)` |
+| `--dur-brisk` / `-mid` / `-calm` / `-slow` / `-spin` / `-breathe` | motion | .25 / .3 / .4 / .6 / .8 / 1.6s | — | — |
+| `--ease` / `--ease-back` / `--ease-io` | standard / pop / camera | `cubic-bezier(.2,.8,.2,1)` / `(.2,1.4,.4,1)` / `(.65,0,.35,1)` | — | — |
+
+Under `prefers-reduced-motion: reduce` every `--dur-*` is `0s` and every animation and transition delay is removed. JS reads durations with `durMs('--dur-mid')` and treats 0 as "jump to the end".

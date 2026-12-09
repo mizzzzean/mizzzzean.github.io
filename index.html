@@ -64,6 +64,17 @@
   --shadow-accent:0 6px 16px rgba(255,90,31,.35); --shadow-hairline:0 1px 0 var(--line); --shadow-knob:0 1px 3px rgba(0,0,0,.25); --shadow-sheet:0 18px 50px rgba(10,20,16,.35);
   /* 动效时长 durations（系统设了「减少动态效果」就全是 0） */
   --dur-fast:.15s; --dur-quick:.2s; --dur-sheet:.22s; --dur-snow:28s;
+  /* redesign v2 (M0)：间距、控件/卡片/弹窗圆角、字重、描边、焦点、阴影、地图、动效。她原来的样子见这里的值 */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+  --r-ctl:var(--r-4); --r-card:var(--r-6); --r-sheet:var(--r-11); --r-row:var(--r-3);
+  --fw-title:900; --fw-ui:800; --fs-hero:clamp(32px,9vw,44px);
+  --line-strong:#8A7F64; --orange-strong:#FF7440; --orange-tint:#FFC9AD;
+  --focus:var(--accent-text); --focus-on-band:var(--accent-on-band); --focus-halo:rgba(255,90,31,.08);
+  --shadow-1:0 1px 3px rgba(15,42,32,.06); --shadow-2:0 1px 2px rgba(15,42,32,.06), 0 8px 24px rgba(15,42,32,.06); --shadow-3:0 12px 40px rgba(15,42,32,.18);
+  --snow:rgba(250,240,218,.85);
+  --map-sea:var(--band); --map-land:#EDE6D6; --map-line:#CDBF9F; --map-ring:var(--accent-text); --radar:rgba(255,90,31,.30);
+  --dur-brisk:.25s; --dur-mid:.3s; --dur-calm:.4s; --dur-slow:.6s; --dur-spin:.8s; --dur-breathe:1.6s;
+  --ease:cubic-bezier(.2,.8,.2,1); --ease-back:cubic-bezier(.2,1.4,.4,1); --ease-io:cubic-bezier(.65,0,.35,1);
 }
 /* ===== §her theme refined (puppy) =====
    她的主题微调：只改 token 的值，样子还是松林墨绿 + 雪地白 + 巡逻橙。上面 :root 里是她原来的值，
@@ -73,9 +84,13 @@
 :root{
   --orange-ink:#0F2A20; --accent-text:#B23A08; --muted:#5C6055; --faint:#6E6A5E; --ok:#18703F; --vibe:#9E4510;
   --fs-1:11px; --fs-2:11px; --fs-3:12px; --fs-4:12px; --fs-5:12px; --fs-7:13px; --fs-9:14px; --fs-11:15px;
+  /* redesign v2 (M0) */
+  --r-ctl:var(--r-5); --r-card:var(--r-8); --r-sheet:var(--r-8); --fw-title:700; --fw-ui:600;
+  --focus-halo:rgba(178,58,8,.08); --radar:rgba(178,58,8,.30);
+  --shadow-sheet:0 24px 80px rgba(15,42,32,.15), 0 4px 16px rgba(15,42,32,.08);
 }
 /* ===== end §her theme refined ===== */
-@media (prefers-reduced-motion:reduce){:root,:root[data-theme]{--dur-fast:0s;--dur-quick:0s;--dur-sheet:0s;--dur-snow:0s}}
+@media (prefers-reduced-motion:reduce){:root,:root[data-theme]{--dur-fast:0s;--dur-quick:0s;--dur-sheet:0s;--dur-snow:0s;--dur-brisk:0s;--dur-mid:0s;--dur-calm:0s;--dur-slow:0s;--dur-spin:0s;--dur-breathe:0s} *,*::before,*::after,::backdrop{animation-delay:0s!important;transition-delay:0s!important}}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs-12)/1.5 var(--display)}
@@ -472,6 +487,11 @@ footer.legal a{font-weight:700}
   --vibe:#1D5FA6; --vibe-soft:#D6E7F7;
   --backdrop:rgba(11,35,64,.45);
   --shadow-accent:0 6px 16px rgba(29,95,166,.35); --shadow-sheet:0 18px 50px rgba(11,35,64,.35);
+  /* redesign v2 (M0) */
+  --line-strong:#6F88A0; --orange-strong:#174E8A; --orange-tint:#A9C6E2; --focus:#1D5FA6; --focus-halo:rgba(29,95,166,.08);
+  --shadow-1:0 1px 3px rgba(11,35,64,.06); --shadow-2:0 1px 2px rgba(11,35,64,.06), 0 8px 24px rgba(11,35,64,.06); --shadow-3:0 12px 40px rgba(11,35,64,.18);
+  --shadow-sheet:0 24px 80px rgba(11,35,64,.15), 0 4px 16px rgba(11,35,64,.08);
+  --snow:var(--flake); --map-sea:var(--band); --map-land:#E6F0F8; --map-line:#B5CADC; --map-ring:#1D5FA6; --radar:rgba(29,95,166,.30);
 }
 :root[data-theme="frost"] .me.th{border-color:var(--accent-on-band);color:var(--accent-on-band)}
 /* 登录页的小雪：一层贴图往下平移（只动 transform，手机上很省）；「减少动态效果」时 --dur-snow 是 0，雪停住 */
@@ -481,6 +501,23 @@ footer.legal a{font-weight:700}
   background-size:200px 200px,400px 400px,400px 400px,200px 200px;animation:bim-snow var(--dur-snow) linear infinite;will-change:transform}
 @keyframes bim-snow{to{transform:translateY(400px)}}
 /* ===== end §frost theme ===== */
+/* ===== §v2 motion (puppy) ===== 共用的动画（时长都是 token，「减少动态效果」时为 0） */
+@keyframes bim-rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes bim-fade{from{opacity:0}}
+@keyframes bim-from-right{from{opacity:0;transform:translateX(32px)}}
+@keyframes bim-from-left{from{opacity:0;transform:translateX(-32px)}}
+@keyframes bim-settle{40%{transform:scale(1.12)}}
+@keyframes bim-pop{from{transform:scale(.2);opacity:0}}
+@keyframes bim-breathe{50%{box-shadow:0 0 0 5px transparent;opacity:.55}}
+@keyframes bim-bar{from{transform:scaleX(0)}}
+@keyframes bim-ring{from{transform:scale(1);opacity:.55}to{transform:scale(2.5);opacity:0}}
+/* ===== end §v2 motion ===== */
+/* ===== §utilities (puppy) ===== */
+.mt-1{margin-top:var(--sp-1)}.mt-2{margin-top:var(--sp-2)}.mt-3{margin-top:var(--sp-3)}.mt-4{margin-top:var(--sp-4)}
+.mb-1{margin-bottom:var(--sp-1)}.mb-2{margin-bottom:var(--sp-2)}.mb-3{margin-bottom:var(--sp-3)}.mb-4{margin-bottom:var(--sp-4)}
+.ta-c{text-align:center}.row{display:flex;gap:var(--sp-2);align-items:center}.grow{flex:1;min-width:0}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* ===== end §utilities ===== */
 </style>
 </head>
 <body>
@@ -558,12 +595,42 @@ const store = {
   sset(k,v){ try { v==null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k,v); } catch {} },
 };
 
+/* ===== §motion (puppy) ===== 动画小工具（抄自 Elsewhere public/motion.js，去掉 export）；Dev A 在 M0 之后维护 */
+const prefersMotion = () => !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const easeInOut = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const lerp = (a, b, t) => a + (b - a) * t;
+const mix = (from, to, t) => Array.isArray(from) ? from.map((v, i) => lerp(v, to[i], t)) : lerp(from, to, t);
+function tween(duration, onFrame, { ease = easeInOut, onDone } = {}){
+  if (!prefersMotion() || duration <= 0) { onFrame(1); onDone?.(); return () => {}; }
+  let raf = 0, cancelled = false; const start = performance.now();
+  const step = now => { if (cancelled) return; const t = Math.min(1, (now - start) / duration); onFrame(ease(t)); if (t < 1) raf = requestAnimationFrame(step); else onDone?.(); };
+  raf = requestAnimationFrame(step);
+  return () => { cancelled = true; cancelAnimationFrame(raf); };
+}
+function replay(el, className){ if (!el || !prefersMotion()) return; el.classList.remove(className); void el.getBoundingClientRect(); el.classList.add(className); el.addEventListener('animationend', () => el.classList.remove(className), { once:true }); }
+// 读一个时长 token，返回毫秒（「减少动态效果」时是 0）
+function durMs(name){ const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); const n = parseFloat(v) || 0; return /ms$/.test(v) ? n : n * 1000; }
+/* ===== end §motion ===== */
+/* ===== §places (puppy) ===== M0 占位：Dev A 换成真的地点搜索。接口不要改 */
+const Places = { ready: () => Promise.resolve(), search: (q, { limit = 6 } = {}) => [], locate: cityText => null };
+function getWhere(){ try { const w = JSON.parse(localStorage.getItem('bim_where') || 'null'); return w && typeof w === 'object' ? w : null; } catch { return null; } }
+function setWhere(w){ try { w ? localStorage.setItem('bim_where', JSON.stringify(w)) : localStorage.removeItem('bim_where'); } catch {} }
+const groupNear = (list, where) => [{ key:'all', title:'', items:list }];
+const distLabel = (mi, approx) => '';
+function drawNearChip(el){}
+function placeField({ id, value = '', label = '', hint = '' } = {}){
+  if (id === 'city') return `<div class="field"><label for="city">${L('交接城市和 zip code', 'Handoff city and zip code')}</label><input type="text" id="city" name="city" maxlength="60" placeholder="" value="${esc(value)}"></div>`;
+  return `<div class="field"><label for="pfBase">${L('常驻地区/邮编（选填）', 'Home area / zip code (optional)')}</label><input type="text" id="pfBase" maxlength="60" value="${esc(value)}">`;
+}
+/* ===== end §places ===== */
 /* ===== §4 Auth and session ===== */
 /* ================= 登录 ================= */
 const DEMO = !SUPABASE_URL;
 let session = store.get('snowpass_session');
 let guest = !session && store.sget('snowpass_guest') === '1';
 function setGuest(v){ guest = v; store.sset('snowpass_guest', v ? '1' : null); }
+const isGuest = () => guest;   // M0：Dev A 在 A3 改成 () => !session
 function toSignIn(){ setGuest(false); cache = null; location.hash = '#/'; route(); }
 const auth = {
   async send(email){
@@ -841,21 +908,31 @@ const langBtn = () => `<button class="me lg" data-lang aria-label="${L('Switch t
 // Frost 主题开关：EN 旁边一颗雪花按钮，选择记在 localStorage（bim_theme）。删掉这三行 + 下面 topHTML/si-lang 里的 ${themeBtn()} + bindTop 里那一行即可撤销
 const SNOWFLAKE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>`;
 const themeBtn = () => `<button class="me th" data-theme-btn aria-pressed="${document.documentElement.dataset.theme === 'frost'}" aria-label="${L('Frost 主题', 'Frost theme')}" title="${L('Frost 主题', 'Frost theme')}">${SNOWFLAKE}</button>`;
-function setTheme(on){ const r = document.documentElement; if (on) r.dataset.theme = 'frost'; else delete r.dataset.theme; try { on ? localStorage.setItem('bim_theme', 'frost') : localStorage.removeItem('bim_theme'); } catch {} const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#0B2340' : '#0F2A20'; document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', String(on))); }
+function setTheme(on){ const r = document.documentElement; if (on) r.dataset.theme = 'frost'; else delete r.dataset.theme; try { on ? localStorage.setItem('bim_theme', 'frost') : localStorage.removeItem('bim_theme'); } catch {} const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#0B2340' : '#0F2A20'; document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', String(on)));  document.dispatchEvent(new Event('bim-theme')); }
 /* ===== end §frost theme toggle ===== */
+/* ===== §music (puppy) ===== M0 占位：Dev C 换成真的背景音乐 */
+const BIMMusic = { init(){}, toggle(){}, isOn: () => { try { return localStorage.getItem('bim_music') !== 'off'; } catch { return true; } } };
+/* ===== end §music ===== */
+const musicBtn = () => `<button class="me th" data-music-btn aria-pressed="${BIMMusic.isOn()}" aria-label="${L('背景音乐', 'Background music')}" title="${L('背景音乐', 'Background music')}">🎵</button>`;
 const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
-const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${session ? `<span class="me-w"><a class="me av" id="meBtn" href="#/me" aria-label="${L('我的资料', 'My profile')}">${avatarHTML()}</a><i class="me-dot" id="meDot" ${pendN ? '' : 'hidden'}></i></span>` : guest ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
+const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session ? `<span class="me-w"><a class="me av" id="meBtn" href="#/me" aria-label="${L('我的资料', 'My profile')}">${avatarHTML()}</a><i class="me-dot" id="meDot" ${pendN ? '' : 'hidden'}></i></span>` : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
 const band = inner => `<header class="band">${topHTML()}${inner || ''}</header>`;
 const RIDGE = `<svg class="ridge" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 L46 30 L70 38 L118 8 L150 26 L176 18 L214 44 L250 22 L282 32 L318 4 L352 28 L376 20 L400 34" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M118 8 L106 14 L118 13 L128 17 Z M318 4 L306 11 L318 10 L329 13 Z" fill="currentColor"/></svg>`;
 function bindTop(){
   const lb = $('#loginBtn'); if (lb) lb.onclick = toSignIn;
   document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(lang === 'en' ? 'zh' : 'en'));
   document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => setTheme(document.documentElement.dataset.theme !== 'frost'));   // §frost theme
+  document.querySelectorAll('[data-music-btn]').forEach(b => b.onclick = () => BIMMusic.toggle());   // §music
 }
 function setBar(which){
   $('#app').classList.toggle('nobar', !which);
   $('#barSlot').innerHTML = which ? `<a class="fab" href="#/new" aria-label="${L('发布雪具', 'Post gear')}">＋</a>` : '';
 }
+/* ===== §dock (puppy) ===== M0 占位：setDock(0|1|2|null) 现在还是原来的 ＋ 按钮；B3 换成浮动的三格 dock */
+const routePath = () => location.hash.replace(/^#\/?/, '').split('?')[0];
+function currentDockIndex(){ const h = routePath(); return h === '' || h === 'find' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'me' ? 2 : null; }
+function setDock(i){ setBar(i == null ? null : ['find', 'rentals', 'me'][i]); }
+/* ===== end §dock ===== */
 const gearName = k => GEAR[k] ? L(...GEAR[k]) : '';
 const isGear = l => !!GEAR[l.pass_brand];
 const itemName = l => !GEAR[l.pass_brand] ? (l.pass_product || '') : l.pass_brand === 'other' ? (l.pass_product || gearName('other')) : gearName(l.pass_brand);
@@ -901,6 +978,13 @@ function adminLinkHTML(){
 }
 /* ===== end §security ===== */
 
+/* ===== §dialog (puppy) ===== M0 占位：openDialog 先套原来的底部小窗；B2 换成原生 <dialog> */
+function openDialog({ title = '', body = '', foot = '', cls = '', blocking = false, onClose } = {}){
+  const el = openSheet(title, '', body + (foot ? `<div class="dlg-foot">${foot}</div>` : ''));
+  if (cls) el.classList.add(...cls.split(' ').filter(Boolean));
+  return { el, close: () => { closeSheet(); onClose?.(); } };
+}
+/* ===== end §dialog ===== */
 /* ===== §8 Sign-in page ===== */
 /* ================= 登录页 ================= */
 const SLOGAN = () => L('嘘，山上下雪了', "Shh. It's snowing up there.");
@@ -919,7 +1003,7 @@ function viewSignIn(){
   let email = store.sget('snowpass_email') || '';
   const app = $('#app');
   const draw = step => {
-    app.innerHTML = `<div class="si"><div class="si-lang">${langBtn()}${themeBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${RIDGE}
+    app.innerHTML = `<div class="si"><div class="si-lang">${langBtn()}${themeBtn()}${musicBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${RIDGE}
         <p class="si-tag">${SLOGAN()}</p><p class="si-def"><b>${SITE_COPY.head()}</b>${SITE_COPY.sub()}</p>${demoNote()}
         ${step === 'email' ? `
           <div class="title">${L('登录', 'Sign in')}</div>
@@ -960,17 +1044,18 @@ const filters = { brand:'all', gender:'all', date:'', size:'all' };   // size: �
 let wk = 0, curWeek = []; const MAXWK = 25;   // 主页正在看第几周（0 = 本周）
 let cache = null;
 
-async function viewFind(){
+async function viewFind(params = new URLSearchParams()){
+  const near = params.get('near'); if (near) { const w = Places.search(near, { limit:1 })[0]; if (w) setWhere(w); }
   setBar('find');
   const app = $('#app');
-  app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1>` + (guest ? `<button type="button" class="back" id="guestBack" style="cursor:pointer;font-family:inherit;margin-bottom:14px">‹ ${L('返回', 'Back')}</button>` : `<div class="wk"><button id="wkPrev" aria-label="${L('上一周', 'Previous week')}">‹</button><b id="wkl"></b><button id="wkNext" aria-label="${L('下一周', 'Next week')}">›</button></div><div class="dates week" id="strip" aria-label="${L('按日期查看', 'Browse by date')}"></div>`))
-    + `${demoNote()}${guest ? `<div class="demo" style="border-style:solid">${L('游客模式：', 'Guest mode: ')}<button class="linkbtn" id="guestLogin">${L('登录', 'Sign in')}</button>${L('后可以看日期和价格，还能直接预约。', ' to see dates and prices, and to book.')}</div>` : ''}<div class="tabs" id="tabs"></div><div class="gtabs" id="gtabs"></div><div class="gtabs stabs" id="stabs" hidden></div>
-    <div id="myBk"></div>
+  app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1>` + (isGuest() ? `<button type="button" class="back" id="guestBack" style="cursor:pointer;font-family:inherit;margin-bottom:14px">‹ ${L('返回', 'Back')}</button>` : `<div class="wk"><button id="wkPrev" aria-label="${L('上一周', 'Previous week')}">‹</button><b id="wkl"></b><button id="wkNext" aria-label="${L('下一周', 'Next week')}">›</button></div><div class="dates week" id="strip" aria-label="${L('按日期查看', 'Browse by date')}"></div>`))
+    + `${demoNote()}${isGuest() ? `<div class="demo" style="border-style:solid">${L('游客模式：', 'Guest mode: ')}<button class="linkbtn" id="guestLogin">${L('登录', 'Sign in')}</button>${L('后可以看日期和价格，还能直接预约。', ' to see dates and prices, and to book.')}</div>` : ''}<div class="tabs" id="tabs"></div><div class="gtabs" id="gtabs"></div><div class="gtabs stabs" id="stabs" hidden></div>
+    <div id="nearSlot"></div><div id="myBk"></div>
     <div class="listhead"><b id="lh"></b></div>
     <div id="list"><div class="empty">${L('加载中…', 'Loading…')}</div></div>${footerHTML()}`;
   bindTop();
-  if (guest) { $('#guestLogin').onclick = toSignIn; $('#guestBack').onclick = toSignIn; }
-  try { cache = guest ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty">${esc(emsg(e.message))}</div>`; return; }
+  if (isGuest()) { $('#guestLogin').onclick = toSignIn; $('#guestBack').onclick = toSignIn; }
+  try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty">${esc(emsg(e.message))}</div>`; return; }
   renderFind();
   drawMyBookings();
 }
@@ -980,7 +1065,7 @@ const priceOn = (l, day) => day && isWeekend(day) && hasNum(l.price_weekend) ? l
 const money = (l, v) => sym(l.currency) + Number(v).toFixed(0);
 const priceText0 = b => b.price != null && b.price !== '' ? ' · ' + sym(b.currency) + Number(b.price).toFixed(0) + L(' / 天', ' / day') : '';
 async function drawMyBookings(){
-  const box = $('#myBk'); if (!box || guest) return;
+  const box = $('#myBk'); if (!box || isGuest()) return;
   let bs = []; try { bs = await api.myBookings(); } catch { return; }
   const t = todayStr(); bs = bs.filter(b => b.day >= t);
   if (!bs.length) { box.innerHTML = ''; return; }
@@ -1009,7 +1094,7 @@ function renderFind(){
     st.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { filters.size = b.dataset.z; renderFind(); });
   };
   const n张 = n => L(`${n} 件`, `${n}`);
-  if (guest) {   // 游客看不到真实日期
+  if (isGuest()) {   // 游客看不到真实日期
     tabs();
     $('#lh').textContent = L(`${base.length} 件`, `${base.length} ${base.length === 1 ? 'item' : 'items'}`);
     $('#list').innerHTML = base.length ? base.map(cardHTML).join('') : `<div class="empty">${L('暂时还没有东西', 'Nothing here yet')}</div>`;
@@ -1038,7 +1123,7 @@ function renderFind(){
   $('#list').innerHTML = shown.length ? shown.map(cardHTML).join('') : `<div class="empty">${filters.date ? L('这天暂时没有，换一天看看', 'Nothing on this day. Try another one') : L('这一周暂时没有，看看下一周', 'Nothing this week. Try the next one')}</div>`;
   $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => toggleBook(b));
   $('#list').insertAdjacentHTML('beforeend', `<p class="hint" style="text-align:center;margin:16px 0 0">${L('想要的那天没有？', 'Nothing on the day you want?')} <button type="button" class="linkbtn" id="homeAl">${L('设个提醒', 'Set an alert')}</button>${L('，有货了发邮件告诉你。', ' and we will email you when one shows up.')}</p>`);
-  $('#homeAl').onclick = () => guest ? toSignIn() : alertSheet(null, filters.brand, filters.date, filters.gender);
+  $('#homeAl').onclick = () => isGuest() ? toSignIn() : alertSheet(null, filters.brand, filters.date, filters.gender);
 }
 function cardHTML(l){
   const t = todayStr();
@@ -1050,10 +1135,10 @@ function cardHTML(l){
     <div class="tk-main">
       <div><span class="prod">${esc(itemName(l))}</span>${genBadge(l)}</div>
       ${note ? `<div class="note">${esc(note)}</div>` : ''}
-      ${guest ? `<div class="days">${L('登录后看可租日期', 'Sign in to see open dates')}</div>` : `<div class="days">${wk === 0 ? L('本周可租', 'Open this week') : wk === 1 ? L('下周可租', 'Open next week') : L('当周可租', 'Open that week')} ${av.map(d => d === filters.date ? `<b>${wd(d)}</b>` : wd(d)).join(' ')}</div>`}
-      ${guest ? '' : `<div class="who"><b>${esc(l.nickname)}</b>${l.city ? ` · ${esc(l.city)}` : ''}</div>`}
+      ${isGuest() ? `<div class="days">${L('登录后看可租日期', 'Sign in to see open dates')}</div>` : `<div class="days">${wk === 0 ? L('本周可租', 'Open this week') : wk === 1 ? L('下周可租', 'Open next week') : L('当周可租', 'Open that week')} ${av.map(d => d === filters.date ? `<b>${wd(d)}</b>` : wd(d)).join(' ')}</div>`}
+      ${isGuest() ? '' : `<div class="who"><b>${esc(l.nickname)}</b>${l.city ? ` · ${esc(l.city)}` : ''}</div>`}
     </div>
-    <div class="tk-stub">${guest ? `<div><div class="pu" style="font-size:var(--fs-6)">${L('登录后<br>看价格', 'Sign in<br>for price')}</div></div><button class="go" data-login="1">${L('登录', 'Sign in')}</button></div><div class="cslot"></div></article>` : `<div>${hasPrice ? `${wkend && !(filters.date && isWeekend(filters.date)) ? `<div class="pu wk1">${L('周中特惠', 'Midweek deal')}</div>` : ''}<div class="p">${money(l, shown)}</div><div class="pu">${l.currency}${L(' / 天', ' / day')}</div>${wkend && !(filters.date && isWeekend(filters.date)) ? `<div class="pu wk2">${L('周末 ', 'Weekends ') + money(l, l.price_weekend)}</div>` : ''}` : `<div class="pu" style="font-size:var(--fs-6)">${L('价格<br>再聊', 'Price<br>to discuss')}</div>`}</div>
+    <div class="tk-stub">${isGuest() ? `<div><div class="pu" style="font-size:var(--fs-6)">${L('登录后<br>看价格', 'Sign in<br>for price')}</div></div><button class="go" data-login="1">${L('登录', 'Sign in')}</button></div><div class="cslot"></div></article>` : `<div>${hasPrice ? `${wkend && !(filters.date && isWeekend(filters.date)) ? `<div class="pu wk1">${L('周中特惠', 'Midweek deal')}</div>` : ''}<div class="p">${money(l, shown)}</div><div class="pu">${l.currency}${L(' / 天', ' / day')}</div>${wkend && !(filters.date && isWeekend(filters.date)) ? `<div class="pu wk2">${L('周末 ', 'Weekends ') + money(l, l.price_weekend)}</div>` : ''}` : `<div class="pu" style="font-size:var(--fs-6)">${L('价格<br>再聊', 'Price<br>to discuss')}</div>`}</div>
       <div class="stub-btns">${l.is_mine ? '' : `<button class="go" data-book="${esc(l.id)}">${T_BOOK()}</button>`}${l.is_mine ? `<a class="go alt" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : ''}</div></div>
     <div class="cslot"></div></article>`}`;
 }
@@ -1119,6 +1204,10 @@ function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? 
       if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
       try { await api.addAlert(brand, day, gender, $('#alIntro', sh).value.trim()); closeSheet(); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
       catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; }
+/* ===== §rentals (puppy) ===== M0 占位：renderGroups / viewRentals；B4、B6 换成真的 */
+const renderGroups = groups => groups.map(g => g.items.map(cardHTML).join('')).join('');
+function viewRentals(){ return viewMe(); }   // 现在「我的」页面里就有我的雪具和预约
+/* ===== end §rentals ===== */
 /* ===== §10 My listings (我的雪具) ===== */
 /* ================= 我的雪具 ================= */
 function mineListHTML(mine){
@@ -1223,7 +1312,7 @@ async function viewMe(){
         <button type="button" class="linkbtn" id="pfClear">${L('用回字母', 'Back to my initial')}</button></div>
       <div class="field"><label>${L('你滑什么？', 'What do you ride?')}</label><div class="opts">${optHTML('data-r', 'snowboard', L('单板', 'Snowboard'), sb)}${optHTML('data-r', 'ski', L('双板', 'Ski'), ski)}</div><span class="hint">${L('两个都滑就都选。', 'Pick both if both are true.')}</span></div>
       <div class="field"><label>${L('段位（选填）', 'Rank (optional)')}</label><div class="chips">${LEVELS.map(x => `<button type="button" class="pill ${level===x[0]?'on':''}" data-lv="${x[0]}">${L(x[1], x[2])}</button>`).join('')}</div></div>
-      <div class="field"><label for="pfBase">${L('常驻地区/邮编（选填）', 'Home area / zip code (optional)')}</label><input type="text" id="pfBase" maxlength="60" value="${esc(profile.base || '')}">
+      ${placeField({ id:'pfBase', value: profile.base || '' })}
         <span class="hint">${L('只有你自己能看到。发布雪具时会帮你填好交接地点。', 'Only you can see it. It fills in the handoff place when you post gear.')}</span></div>
       <button class="btn dark block" id="pfSave" hidden>${L('保存', 'Save')}</button><div class="err" id="pfErr"></div>`);
     const nameEl = $('#pfName', sh), baseEl = $('#pfBase', sh), saveBtn = $('#pfSave', sh), err = $('#pfErr', sh);
@@ -1298,6 +1387,11 @@ async function viewMe(){
   paintCard();
 }
 
+/* ===== §intro (puppy) ===== M0 占位：Dev C 最后做第一次使用的介绍 */
+function maybeIntro(){}
+function openIntro({ again = false } = {}){}
+function savedVibe(){ return ''; }
+/* ===== end §intro ===== */
 /* ===== §12 Privacy page ===== */
 /* ================= 隐私政策和免责声明 ================= */
 const CONTACT_EMAIL = 'hello@beforeitmelts.fyi';   // 上线前要先把这个邮箱设好（Cloudflare 免费转发）
@@ -1395,7 +1489,7 @@ function formHTML(l, mode){
     <section class="sec"><h3>${L('03 · 价格和交接', '03 · Price and handoff')}</h3>
       <div class="two"><input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="${L('每天价格，不填=私聊', 'Price per day, blank = ask')}" value="${l.price ?? ''}">
       <select name="currency" id="currency" class="inp"><option ${l.currency==='USD'?'selected':''}>USD</option><option ${l.currency==='RMB'?'selected':''}>RMB</option></select></div>
-      <div class="field"><label for="city">${L('交接城市和 zip code', 'Handoff city and zip code')}</label><input type="text" id="city" name="city" maxlength="60" placeholder="" value="${esc(l.city)}"></div>
+      ${placeField({ id:'city', value: l.city })}
       <details class="more" style="margin-top:14px" open><summary>${L('描述（选填）', 'Description (optional)')}</summary>
         <div class="field" style="margin-bottom:0"><textarea id="notes" name="notes" maxlength="500" placeholder="${L('尺码、长度、品牌、新旧，怎么交接、押金…', 'Size, length, brand, condition, handoff, deposit…')}">${esc(l.notes)}</textarea></div>
       </details>
@@ -1593,21 +1687,37 @@ async function viewAdmin(sub){
     app.querySelectorAll('[data-rep]').forEach(b => b.onclick = async () => { try { await api.adminCloseReport(pw, b.dataset.rep); viewAdmin(''); } catch (ex) { toast(emsg(ex.message)); } }); }
 }
 
+/* ===== §landing (puppy) ===== M0 占位：Dev A 做真的落地页；现在 #/ 还是原来的首页 */
+function viewLanding(){ return viewFind(); }
+/* ===== end §landing ===== */
 /* ===== §15 Router and boot ===== */
 /* ================= 路由 ================= */
+// 路线：#/ 落地页（M0 还是原来的首页）、#/find、#/rentals（#/mine 同）、#/me、#/signin、#/new、#/edit/:id、#/admin、#/privacy
+let lastDock = null;
 function route(){
-  const h = location.hash.replace(/^#\/?/, '');
+  const raw = location.hash.replace(/^#\/?/, ''); const h = raw.split('?')[0]; const params = new URLSearchParams(raw.split('?')[1] || '');
   document.body.classList.remove('signin'); closeSheet();
+  document.querySelectorAll('dialog.dlg').forEach(d => { try { d.close(); } catch {} d.remove(); });
+  const di = currentDockIndex();
+  document.documentElement.dataset.nav = di != null && lastDock != null && di !== lastDock ? (di > lastDock ? 'fwd' : 'back') : 'rise';
+  lastDock = di;
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
   window.scrollTo(0, 0);
+  routeTo(h, params);
+  maybeIntro();
+}
+function routeTo(h, params){
   if (h.startsWith('privacy')) return viewPrivacy();
   if (h.startsWith('admin')) return viewAdmin(h.slice(6) || '');
+  if (h === 'signin') return session ? viewFind() : viewSignIn();
   if (!session && !guest) return viewSignIn();
-  if (!session) { if (/^(mine|new|me|edit\/)/.test(h)) return toSignIn(); return viewFind(); }
-  if (h.startsWith('mine') || h.startsWith('me')) return viewMe();
+  if (!session) { if (/^(mine|rentals|new|me|edit\/)/.test(h)) return toSignIn(); return h === 'find' ? viewFind(params) : viewLanding(); }
+  if (h === 'rentals' || h.startsWith('mine')) return viewRentals();
+  if (h.startsWith('me')) return viewMe();
   if (h.startsWith('new')) return viewNew();
   if (h.startsWith('edit/')) { const id = decodeURIComponent(h.slice(5)); try { history.replaceState(null, '', location.pathname + location.search + '#/me'); } catch {} viewMe(); return editSheet(id); }
-  return viewFind();
+  if (h === 'find') return viewFind(params);
+  return viewLanding();
 }
 /* 浏览器会把旧页面存 10 分钟。这里每次打开都问一下线上的版本号，不一样就换一个地址重新加载，绕开旧的存货 */
 async function checkBuild(){
@@ -1635,10 +1745,11 @@ async function boot(){
   window.addEventListener('hashchange', () => refreshDot());
   // 游客按浏览器/手机的返回：从主页直接回到登录页
   window.addEventListener('popstate', e => { if (guest && !(e.state && e.state.g) && /^#?\/?$/.test(location.hash)) { setGuest(false); cache = null; route(); } });
+  BIMMusic.init();
   route();
   checkBuild(); document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkBuild(); refreshDot(); } });
   refreshDot(true);
-  if (session) loadProfile().then(() => { const b = $('#meBtn'); if (b) b.innerHTML = avatarHTML(); });
+  if (session) loadProfile().then(() => { const b = $('#meBtn'); if (b) b.innerHTML = avatarHTML(); setDock(currentDockIndex()); maybeIntro(); });
 }
 boot();
 </script>
