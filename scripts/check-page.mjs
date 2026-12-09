@@ -35,7 +35,13 @@ const base = `http://127.0.0.1:${server.address().port}`;
 // Pages to open, as a guest. Add routes here when new screens appear.
 const ROUTES = [
   ['home', '/'],
-  ['guest', '/', async page => { await page.locator('#guestGo').click(); }],   // the browse-as-guest button (id stays when its wording changes)
+  // landing search: type, pick with the keyboard, land on the list (signed out, so the guest fallback)
+  ['search', '/', async page => { await page.locator('#where').click(); await page.locator('#where').pressSequentially('sea', { delay: 30 });
+    await page.waitForSelector('#whereList .pk-opt'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await page.waitForTimeout(3000); }],
+  ['find', '/#/find?near=seattle-wa'],
+  ['signin', '/#/signin'],
+  ['rentals', '/#/rentals'],   // signed out: goes to sign-in
+  ['me', '/#/me'],             // signed out: goes to sign-in
   ['privacy', '/#/privacy'],
 ];
 const SIZES = [['phone', 390, 844], ['desktop', 1440, 900]];

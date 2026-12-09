@@ -22,16 +22,20 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
   Colours, sizes and corners use CSS variables (see `docs/DESIGN-SYSTEM.md`). Your pine, cream and orange stay; orange buttons use dark green text, orange/grey text is slightly darker, and 12px is the minimum size. Delete "§her theme refined" in `index.html` to undo.
 - 🧭 **底部悬浮三栏：** 底部换成了悬浮三栏（找雪具 / 我的租赁 / 我的）加旁边一颗圆形 `＋`，切换时高亮滑块和页面顺着方向滑动，新预约红点放在「我的租赁」上；头像从顶栏移走了。
   Floating 3-tab bottom bar (找雪具 / 我的租赁 / 我的) with a separate round `＋`, sliding highlight and directional page slide; the new-request red dot sits on 我的租赁, and the avatar left the top bar.
+- 🏂 **找雪具新卡片：** 去掉顶部「本周」日期条，所有有空档的雪具直接列出来；新卡片告别票根样式，显示名称、日租/周末价、物主描述、城市距离、最近 5 个可租日（更多显示「还有 N 天」）和一颗大「预约」按钮；顶栏更纤细、按钮 40px，单行筛选配「N 件可租」，游客态清晰提示登录看价、看日期和看距离。
+  Find gear drops the top week strip and lists every item with open days on new cards (no more ticket stub): name, daily/weekend price, owner's description, owner/city/distance, next 5 open days ("还有 N 天" if more), and one big 预约 button; slimmer top bar with 40px buttons, one chip row with "N 件可租", and guest hints.
 - 🪟 **顺滑弹窗：** 举报、「有货提醒」、编辑资料和编辑雪具都换成了真正的弹窗，会挡住背后页面、开关有动效，手机上从底部滑出。
   Report, "tell me when", edit profile, and edit gear now use real dialogs that block the background, animate smoothly, and slide up from the bottom on phones.
 - ✨ **统一组件：** 按钮、卡片、标签、输入框统一到同一套样式：一个橙色主按钮、淡橙选中标签、更圆润的卡片、输入框聚焦光晕。
   Buttons, cards, chips, tabs, badges, and fields now share one look: one orange main button, soft-orange selected chips, rounder cards, and a focus halo on inputs.
 - ❄️ **Frost 主题：** 可选的冰雪配色，点小雪花切换，默认还是你的主题。
   Optional icy theme via the snowflake toggle; yours stays default.
-- 🎵 **轻轻的铃铛声：** 顶栏多了个 `🎵` 按钮，浏览器里现合成的轻柔 Jingle Bells 铃铛（不用音频文件、音量上限 −30.9 dBFS）。默认开启，首次点击页面后约 2 秒渐入，切走标签页自动暂停，静音会记住。不需要的话删掉 `index.html` 里的 `§music`、`musicBtn`、`bindTop` 那行和 `BIMMusic.init()` 就好。
-  Soft Jingle Bells chimes synthesized in the browser (no audio file, capped at −30.9 dBFS) behind a new `🎵` button. On by default: fades in over ~2 s on first tap, pauses when the tab is hidden, remembers mute. To undo, delete `§music`, the `musicBtn` calls, the `bindTop` line, and `BIMMusic.init()` in `index.html`.
-- 🎿 **首页与入口：** 标题、分享预览和首页文案写明租雪具；Google 登录下多了「随便看看」按钮。
-  Title, link preview and headline now say snow gear rental; added a 「随便看看」 button under Google sign-in.
+- 🎵 **轻轻的铃铛声：** 顶栏多了个小音符图标按钮（和 `❄` 同风格，静音时会划上一道斜线），浏览器里现合成轻柔 Jingle Bells 铃铛（不用音频文件、音量上限 −30.9 dBFS）。默认开启，首次点击页面后约 2 秒渐入，切走标签页自动暂停，静音会记住。不需要的话删掉 `index.html` 里的 `§music`、`musicBtn`、`bindTop` 那行和 `BIMMusic.init()` 就好。
+  Soft Jingle Bells chimes synthesized in the browser (no audio file, capped at −30.9 dBFS) behind a line-drawn note icon matching `❄` (draws a slash across when muted). On by default: fades in over ~2 s on first tap, pauses when the tab is hidden, remembers mute. To undo, delete `§music`, the `musicBtn` calls, the `bindTop` line, and `BIMMusic.init()` in `index.html`.
+- 🗺️ **新落地页与飞入：** `#/` 换成了飘雪落地页「去哪滑呀？❄️」和城市/邮编搜索框（下拉有热门雪点与「用我现在的位置」，`geo/` 数据约 145 KB 仅在搜索时加载）。选好地点后播一段 1.8 秒雪地美国地图飞入 + 雷达扫描，切进按距离分组的列表（就在附近 / 一小时左右 / 远一点的），点按或按键可跳过、开启减少动效时不播；列表顶部多了位置标签（如「Seattle 附近」），点一下就能换地方。
+  New `#/` landing page with falling snow, 「去哪滑呀？❄️」, and a city/ZIP search box (popular spots + 「用我现在的位置」; `geo/` data ~145 KB gzipped, loaded only when searching). Picking a place plays a 1.8 s snowy US map fly-in and radar sweep into distance groups (就在附近 / 一小时左右 / 远一点的), skippable by tap/key and off with reduced motion; a near chip (e.g. 「Seattle 附近」) lets you switch places anytime.
+- 🎿 **游客与登录：** 标题、分享预览和首页写明租雪具；去掉了「随便看看」按钮，未登录直接以游客浏览；邮箱验证码和 Google 登录完都会回到刚才那页。
+  Title, link preview and headline say snow gear rental; 「随便看看」 is gone (signed out = guest), and email-code or Google sign-in returns you to the page you came from.
 - 🧤 **雪具尺码：** 可选填的尺码栏。
   Optional size field on gear.
 - 🚩 **举报入口：** 预约面板里加了「举报」链接，连到原有举报功能。
@@ -101,6 +105,8 @@ Most changes work right after merging. A few optional dashboard steps:
   **Admin by account:** after the page is on `main`, run S5 and add yourself (S6); once you're in without the password, S10 switches it off.
 - ⏳ **雪卡、预约过期、一次同意：** S7、S8、S9，各跑一个文件。不跑也能用，和现在一样。
   **Passes, request expiry, one-tap accept:** S7, S8, S9, one file each. Without them the page works as today.
+- 🗺️ **游客按距离分组：** 跑 S11（`202612091100_guest_area.sql`），游客也能看到距离分组和雷达点；不跑也能用，游客看到不分组列表、雷达无点。
+  **Guest distance groups:** run S11 (`202612091100_guest_area.sql`) so guests also see distance groups and radar dots; without it, guests get an ungrouped list and a radar with no dots.
 - 🔗 **在线预览：** 在 Cloudflare 开分支预览（S2）、Supabase 加回调（S3），仅在线看分支时用到。
   **Online preview:** Cloudflare branch preview (S2) and Supabase Google redirect (S3), only if you want a live preview URL.
 
@@ -217,6 +223,17 @@ Each step says who does it, where, what, how to check it, what happens without i
 - **If skipped:** 账号和旧密码都能进后台。/ Both your account and the old password keep working.
 - **Undo:** 把 `202612091000_admin_gate_account.sql` 里 `_check_admin` 那一段再跑一次，密码就又能用了。/ Run the `_check_admin` part of `202612091000_admin_gate_account.sql` again and the password works again.
 
+### S11 · 没登录也能按远近看（可选）/ Rough area for visitors who aren't signed in (optional)
+- **Who:** Claude can prepare, TA runs
+- **Depends on:** S8
+- **Where:** Supabase → SQL Editor
+- **Do:** 打开 `supabase/migrations/202612091100_guest_area.sql`，整个文件复制进去，点 Run。只给游客看的列表视图 `guest_listings` 加一列 `area`：城市里写的邮编的前三位（`Denver 80202` → `802`），没有邮编就是空的。城市、完整邮编、名字、价格、日期和联系方式游客还是看不到。
+  Paste the whole of `supabase/migrations/202612091100_guest_area.sql` and click Run. It adds one column, `area`, to the guest view `guest_listings`: the first 3 digits of a ZIP written in the listing's city (`Denver 80202` → `802`), empty when there is none. Guests still can't see the city, the full ZIP, names, prices, dates or contacts.
+- **Check:** `select count(*) from information_schema.columns where table_name='guest_listings' and column_name='area';` → `1`。然后退出登录，在首页搜一个城市：列表按「就在附近 / 一小时左右 / 远一点的」分好组，不显示具体英里数。/ Then sign out and search a city on the landing page: the list is grouped (close by / about an hour / farther), with no mile numbers.
+- **If skipped:** 游客照样能搜、能看到雷达动画，但雷达上没有点，列表不分远近；登录的人照常按远近排。/ Guests can still search and see the radar, but with no dots and an ungrouped list; signed-in people get distance groups as usual.
+- **Undo:** 用一个新的迁移往前修：把 `202612091020_booking_holds.sql` 里 `guest_listings` 那一段再跑一次（会去掉 `area`）。/ Fix forward: run the `guest_listings` part of `202612091020_booking_holds.sql` again (it drops `area`).
+- 隐私政策那句话（游客能看到大概区域）等你确认了措辞再改，现在页面上的隐私政策不变。/ The privacy page sentence about the rough area changes only once you've approved its wording; until then the privacy page stays as it is.
+
 **把下面这段贴给 Claude / Paste this to Claude:**
 
 ```text
@@ -278,7 +295,7 @@ This uses the **real** database. Only look around; don't book, list or sign up.
 **DEMO mode** (no database, data kept in your browser): when `SUPABASE_URL` is empty the page runs on a built-in demo backend with sample listings. The admin password in DEMO mode is `demo1234`.
 
 ```sh
-mkdir -p /tmp/bim-demo && cp -r og.png version.txt next /tmp/bim-demo/
+mkdir -p /tmp/bim-demo && cp -r og.png version.txt next geo /tmp/bim-demo/
 sed "s|^const SUPABASE_URL = '.*';|const SUPABASE_URL = '';|" index.html > /tmp/bim-demo/index.html
 cd /tmp/bim-demo && python3 -m http.server 8001   # http://localhost:8001
 ```
