@@ -1356,7 +1356,7 @@ function placeField({ id, value = '', label = '', hint = '' } = {}){
   return `<div class="field"><label for="${id}">${lab}</label>${pickerHTML({ id, value, name: city ? 'city' : '', placeholder: L('比如 西雅图 / 98105', 'e.g. Seattle or 98105') })}${h ? `<span class="hint">${h}</span>` : ''}${city ? '</div>' : ''}`;
 }
 /* ===== end §places ===== */
-/* ===== §when (puppy) ===== 哪几天：搜索卡、找雪具的日子面板、预约弹窗共用的日历。W0：接口先定下来，WhenCal / whenSheet 还是占位 */
+/* ===== §when (puppy) ===== 哪几天：搜索卡、找雪具的日子面板（whenSheet）、预约弹窗共用的日历 WhenCal */
 const WHEN_MAX = 31;   // book_days 一次最多 31 天
 const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
 const isYmd = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && ymd(parseYmd(s)) === s;
@@ -1476,7 +1476,21 @@ const WhenCal = {
     };
   },
 };
-function whenSheet({ from, to } = {}){ return Promise.resolve(undefined); }
+// The dates sheet on find: a bottom sheet on phones, centred on desktop. Resolves {from,to}, null (any day) or undefined (closed, no change)
+function whenSheet({ from, to, counts } = {}){
+  return new Promise(resolve => {
+    let picked = from ? { from, to: to || from } : null, settled = false;
+    const finish = v => { if (settled) return; settled = true; resolve(v); };
+    const label = () => picked ? L('确定', 'Done') : L('不限日子', 'Any day');
+    const dlg = openDialog({ title: L('哪几天', 'Which days'), cls: 'when-dlg', body: '<div class="ws-cal"></div>',
+      foot: `<button type="button" class="btn or block ws-ok">${label()}</button>`, onClose: () => finish(undefined) });
+    const ok = dlg.el.querySelector('.ws-ok');
+    const cal = WhenCal.mount(dlg.el.querySelector('.ws-cal'), { from, to, counts: counts || null, dot: 'count',
+      onChange: w => { picked = w; ok.textContent = label(); }, onEsc: () => dlg.close() });
+    ok.onclick = () => { finish(picked); dlg.close(); };
+    setTimeout(() => cal.focus(), durMs('--dur-mid'));
+  });
+}
 /* ===== end §when ===== */
 /* ===== §4 Auth and session ===== */
 /* ================= 登录 ================= */
