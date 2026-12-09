@@ -1,0 +1,47 @@
+# Checks on every push to a puppy/* branch and on pull requests. Never deploys anything;
+# the page check runs in DEMO mode with every outside request blocked, so it never
+# touches the Supabase database.
+name: check
+
+on:
+  push:
+    branches: ['puppy/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Inline script syntax (node --check)
+        run: node scripts/check-syntax.mjs
+
+      - name: Every rpc('name') has a create function in supabase/migrations
+        run: node scripts/check-rpcs.mjs
+
+      - name: Migrations replay on local Postgres (PGlite) + supabase/tests
+        run: node scripts/test-migrations.mjs
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Page loads in DEMO mode at 390x844 and 1440x900 without errors
+        run: node scripts/check-page.mjs
+
+      - name: Keep screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: page-screenshots
+          path: test-results/page/
+          retention-days: 14

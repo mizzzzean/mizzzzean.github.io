@@ -113,6 +113,22 @@ node scripts/test-migrations.mjs   # replays supabase/migrations on in-memory Po
 
 No Docker or Supabase account needed. It uses stand-ins for Supabase's roles and `auth` schema, so a pass means "tested on local Postgres with Supabase stubs", not on her database.
 
+## Checks (CI)
+
+`.github/workflows/check.yml` runs on every push to a `puppy/*` branch and on pull requests (it never deploys). Run the same checks locally:
+
+```sh
+npm install && npx playwright install chromium
+npm run check
+```
+
+| Check | Script | Catches |
+|---|---|---|
+| Inline script syntax | `scripts/check-syntax.mjs` | a typo that would leave the site blank |
+| RPC names | `scripts/check-rpcs.mjs` | `rpc('name')` in the page with no `create function name` in `supabase/migrations` (known gaps are allow-listed in the script) |
+| Migrations | `scripts/test-migrations.mjs` | SQL that does not run, or a failing `supabase/tests/*.sql` |
+| Page load | `scripts/check-page.mjs` | page or console errors in DEMO mode at 390×844 and 1440×900 (home, guest view, privacy); all outside requests blocked; screenshots in `test-results/page/` |
+
 ## Rules for agents
 
 - Work on a `puppy/*` branch and merge into `puppy/dev`. Never push to `main` or rewrite history (no rebase of pushed branches, no force-push).
@@ -120,5 +136,5 @@ No Docker or Supabase account needed. It uses stand-ins for Supabase's roles and
 - Never use live data or the live admin from tests: no `admin_*` calls, bookings, listings, alerts, sign-ups or code requests on beforeitmelts.fyi or a preview. Previews use the production database.
 - SQL is delivered as an unapplied migration file plus a step in the ⚠️ section (fields: ID · Who · Depends on · Where · Do · Check · If skipped · Undo). Say “migration written, not applied”, never “fixed”.
 - Page code that needs new SQL must fall back to today's behaviour when the function is missing (PostgREST `PGRST202`).
-- Test in DEMO mode at phone (390×844) and desktop (1440×900) sizes before merging.
+- Run `npm run check` before merging; look at the screenshots in `test-results/page/`.
 - Commit messages: short, in the existing style.
