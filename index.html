@@ -394,7 +394,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261209034738';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261209040404';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -517,7 +517,8 @@ const realApi = {
   setEmailOn: v => supa.rpc('set_email_on', { v }),
   setLevel: v => supa.rpc('set_level', { v }),
   myAlerts: () => supa.rpc('my_alerts', {}),
-  addAlert: (pass_product, day, gender) => supa.rpc('add_alert', { pass_product, day, gender }),
+  addAlert: (pass_product, day, gender, intro) => supa.rpc('add_alert', { pass_product, day, gender, intro: intro || '' }),
+  myWishes: () => supa.rpc('my_wishes', {}),
   deleteAlert: alert_id => supa.rpc('delete_alert', { alert_id }),
   report: (listing_id, reason) => supa.rpc('report_listing', { listing_id, reason }),
   adminReports: pw => supa.rpc('admin_reports', { pw }, true),
@@ -593,11 +594,13 @@ const demoApi = (() => {
     async setLevel(v){ const all = store.get(PKEY) || {}; all[me()] = { ...all[me()], level:v || '' }; store.set(PKEY, all); return wait(null); },
     async setEmailOn(v){ const all = store.get(PKEY) || {}; all[me()] = { ...all[me()], email_on:!!v }; store.set(PKEY, all); return wait(null); },
     async myAlerts(){ const u = me(), t = todayStr(); return wait((store.get(AKEY) || []).filter(a => a.user === u && a.day >= t).sort((a,b) => a.day.localeCompare(b.day))); },
-    async addAlert(pass_product, day, gender){ const u = me(); const all = store.get(AKEY) || [];
+    async myWishes(){ const u = me(); const mine = load().filter(l => l.owner === u && l.status === 'active'); const t = todayStr();
+      return wait((store.get(AKEY) || []).filter(a => a.day >= t && mine.some(l => l.pass_brand === a.pass_product && (!a.gender || !l.gender || a.gender === l.gender)))); },
+    async addAlert(pass_product, day, gender, intro){ const u = me(); const all = store.get(AKEY) || [];
       if (day <= todayStr()) throw new Error('请选明天或以后的日期');
       if (all.some(a => a.user === u && a.day === day && a.pass_product === pass_product && a.gender === gender)) throw new Error('这个提醒已经有了');
       if (all.filter(a => a.user === u).length >= 20) throw new Error('提醒太多了，先删掉几个');
-      all.push({ id:rid(), user:u, pass_product:pass_product || '', gender:gender || '', day }); store.set(AKEY, all); return wait(null); },
+      all.push({ id:rid(), user:u, pass_product:pass_product || '', gender:gender || '', day, intro:String(intro || '').slice(0, 150) }); store.set(AKEY, all); return wait(null); },
     async deleteAlert(id){ const u = me(); store.set(AKEY, (store.get(AKEY) || []).filter(a => !(a.id === id && a.user === u))); return wait(null); },
     async report(id, reason){ me(); const l = load().find(x => x.id === id); if (!l) throw new Error('找不到这件东西');
       const all = store.get(RKEY) || []; all.push({ id:rid(), listing_id:id, pass_product:l.pass_product, nickname:l.nickname, reason:String(reason).slice(0, 300), reporter_email:session.email, created_at:now() }); store.set(RKEY, all); return wait(null); },
@@ -859,12 +862,13 @@ function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? 
       <div class="field"><label for="alGear">${L('想租什么', 'What do you need')}</label><select id="alGear" class="inp">${GEAR_KEYS.filter(k => k !== 'other').map(k => `<option value="${k}" ${brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select></div>
       <div class="field"><label>${L('男 / 女', 'Men / Women')}</label><div class="opts" style="grid-template-columns:repeat(3,1fr)">${optHTML('data-g', 'm', GEN('m'), gender === 'm')}${optHTML('data-g', 'f', GEN('f'), gender === 'f')}${optHTML('data-g', '', L('都行', 'Either'), gender === '')}</div></div>
       <div class="field"><label for="alDay">${L('哪一天', 'Which day')}</label><input type="date" id="alDay" min="${tomorrowStr()}" value="${day0}"></div>
+      <div class="field"><label for="alIntro">${L('自我介绍（选填）', 'About you (optional)')}</label><input type="text" id="alIntro" maxlength="150" placeholder="${L('滑了几年、单板还是双板、大概哪天去', 'How long you have been riding, board or skis, when you plan to go')}"><span class="hint">${L('出租人能看到这句话，看不到你的名字和邮箱。', 'Owners can read this line. They cannot see your name or email.')}</span></div>
       <button class="btn dark block" id="alGo">${L('保存提醒', 'Save alert')}</button><div class="err" id="alErr"></div>`);
     $('#alGear', sh).onchange = e => { brand = e.target.value; };
     sh.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gender = b.dataset.g; sh.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); });
     $('#alGo', sh).onclick = async () => { const day = $('#alDay', sh).value;
       if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
-      try { await api.addAlert(brand, day, gender); closeSheet(); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
+      try { await api.addAlert(brand, day, gender, $('#alIntro', sh).value.trim()); closeSheet(); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
       catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; }
 /* ================= 我有卡 ================= */
 function mineListHTML(mine){
@@ -921,6 +925,8 @@ async function viewMe(){
 
     <section class="ms" id="mySec" hidden><div class="ms-h"><h2>${L('我的雪具', 'My gear')}</h2><span id="myCnt"></span></div>
       <div id="list" class="pf-list"></div></section>
+    <section class="ms sm2" id="wishSec" hidden><div class="ms-h"><h2>${L('想租的人', 'People looking')}</h2><span id="wishCnt"></span></div>
+      <p class="hint">${L('这些人设了提醒，想租你这类雪具。把那天挂成可租，他们就会收到邮件。', 'These people set an alert for gear like yours. Open that day and they get an email.')}</p><div id="wishList"></div></section>
 
     <section class="ms"><div class="ms-h"><h2>${L('已收', 'Borrowed')}</h2><span id="inCnt"></span></div><div id="inList"></div></section>
     <section class="ms" id="outSec" hidden><div class="ms-h"><h2>${L('已出', 'Lent out')}</h2><span id="outCnt"></span></div><div id="outList"></div></section>
@@ -998,7 +1004,7 @@ async function viewMe(){
   // ---- 提醒 ----
   const drawAlerts = async () => { let as = []; try { as = await api.myAlerts(); } catch {}
     $('#alCnt').textContent = L(`${as.length} 个提醒`, `${as.length} ${as.length === 1 ? 'alert' : 'alerts'}`);
-    $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => `<div class="bkrow"><div class="mid"><span class="dt2">${mdy(a.day)}</span><b>${esc(gearName(a.pass_product) || a.pass_product || '')}${a.gender ? ' · ' + GEN(a.gender) : ''}</b>${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}</div><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`).join('')}</div>` : '';
+    $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => `<div class="bkrow"><div class="mid"><span class="dt2">${mdy(a.day)}</span><b>${esc(gearName(a.pass_product) || a.pass_product || '')}${a.gender ? ' · ' + GEN(a.gender) : ''}</b>${a.intro ? `<small>${esc(a.intro)}</small>` : ''}${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}</div><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`).join('')}</div>` : '';
     $('#alList').querySelectorAll('[data-al]').forEach(b => b.onclick = async () => { try { await api.deleteAlert(b.dataset.al); drawAlerts(); } catch (ex) { toast(emsg(ex.message)); } }); };
   $('#alNew').onclick = () => alertSheet(drawAlerts);
   drawAlerts();
@@ -1025,6 +1031,8 @@ async function viewMe(){
     $('#mySec').hidden = !mine.length; rec.has = !!mine.length; $('#outSec').hidden = !mine.length;
     $('#myCnt').textContent = L(`${mine.length} 件`, `${mine.length} ${mine.length === 1 ? 'item' : 'items'}`);
     $('#list').innerHTML = mine.length ? mineListHTML(mine) : '';
+    if (mine.length) api.myWishes().then(ws => { ws = ws || []; if (!$('#wishSec')) return; $('#wishSec').hidden = !ws.length; $('#wishCnt').textContent = L(`${ws.length} 人`, `${ws.length}`);
+      $('#wishList').innerHTML = ws.length ? `<div class="wcard">${ws.map(w => row(w.day, L('想租', 'Wants ') + gearName(w.pass_product) + (w.gender ? ' · ' + GEN(w.gender) : ''), w.intro ? esc(w.intro) : '')).join('')}</div>` : ''; }).catch(() => {});
     $('#list').querySelectorAll('[data-editpass]').forEach(c => { c.onclick = () => editSheet(c.dataset.editpass); c.onkeydown = e => { if (e.key === 'Enter') editSheet(c.dataset.editpass); }; });
     const out = mine.flatMap(l => (l.days || []).filter(d => d.status === 'booked').map(d => ({ ...d, l }))).sort((a, b) => b.day.localeCompare(a.day));
     rec.out = out.length; $('#outCnt').textContent = nDays(out.length);
