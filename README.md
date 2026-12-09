@@ -1,49 +1,40 @@
-# BeforeItMelts
+# BeforeItMelts ❄️
 
-**嘘，山上下雪了。** BeforeItMelts（https://beforeitmelts.fyi）是附近雪友之间按天出租滑雪 / 单板装备的小网站：单板、双板、雪裤、雪镜和其他物品。物主挂出可租的日子，租的人选日子申请，物主同意后两人在线下当面交接；租金和押金在网站外面付，网站不经手钱。
+[![Live Site](https://img.shields.io/badge/beforeitmelts.fyi-正式站-1e4d3b?style=flat-square)](https://beforeitmelts.fyi)
+![Branch](https://img.shields.io/badge/puppy%2Fdev-副本-e86a2c?style=flat-square)
+![Safe](https://img.shields.io/badge/正式站-未改动-2e8b57?style=flat-square)
+![Theme](https://img.shields.io/badge/Frost-可选主题-4a90c2?style=flat-square)
 
-BeforeItMelts is a small Chinese-language site where nearby riders rent ski and snowboard gear to each other **by the day**. An owner lists an item and the days it is free; a renter picks days and sends a request; once the owner approves, they meet in person to hand it over. Payment and deposit happen off-site; the site never handles money.
+**嘘，山上下雪了。❄️** BeforeItMelts（https://beforeitmelts.fyi）是附近雪友按天互租雪具的小站：单板 🏂、双板 ⛷️、雪裤、雪镜 🥽 和其他物品。物主挂出空闲日期，雪友申请后当面交接；租金和押金在线下付，网站不经手钱。
+
+BeforeItMelts is a small Chinese-language site where nearby riders rent ski and snowboard gear to each other **by the day**. An owner lists an item and open days; a renter requests days; after approval they meet in person. Payment and deposit happen off-site; the site never handles money.
 
 ## 这个分支是什么 / What this branch is
 
-几个帮手在网站的一份副本上试了些想法，都放在 `puppy/dev` 这个分支里，正式网站一点没动。喜欢哪个就拿哪个，其余的不用管。
-
-A few of us tried some ideas on a copy of the site, all on this `puppy/dev` branch. The live site hasn't changed. Take whatever you like and leave the rest.
+> [!TIP]
+> 🐶 我们在副本分支 `puppy/dev` 上试了些小改动 🎁，正式站一点没动。你可以随便看看，喜欢就拿走，不用也没关系。
+>
+> We tried a few ideas on this `puppy/dev` copy 🎁. The live site is untouched. Take what you like, skip the rest.
 
 ### 和 main 比，多了什么 / What's different from main
 
-- 这份说明，还有一个给你的 Claude 看的 `CLAUDE.md`。
-  This README, and a short `CLAUDE.md` for your Claude.
-- `supabase/migrations/`：`claude/schema-transfer` 里每一版 SQL 各存一个文件，按时间排好，以后想查数据库是怎么改过来的，翻这里就行。
-  `supabase/migrations/`: every past version of your SQL from `claude/schema-transfer`, one file each, in order, so the database's history is easy to look up.
-- 在电脑上测数据库的小脚本，不用 Supabase 账号就能把这些 SQL 跑一遍。
-  A small script that replays that SQL on your computer, no Supabase account needed.
-- 每次推送到 `puppy/*` 会自动检查：脚本有没有写错、页面用到的数据库函数都在不在、手机和电脑宽度打开有没有报错。
-  Each push to `puppy/*` runs a check: script syntax, that every database function the page calls exists, and that the page opens without errors at phone and desktop widths.
-- `index.html` 里加了目录和分节注释，好找东西，代码本身没动。
-  A table of contents and section comments in `index.html` so things are easier to find. The code itself is unchanged.
-- 标题、链接预览和首页那句话直接说清楚这是租雪具的；Google 登录下面多了一个「随便看看」按钮。
-  The title, link preview and headline now say it's for renting snow gear, and there's a 随便看看 button under Google sign-in.
-- 颜色、字号、圆角都改成了变量（说明在 `docs/DESIGN-SYSTEM.md`）。你的主题还是墨绿、米白和橙色，但有几处看得出来：橙色按钮上的字从白色换成了深绿（白字在橙色上太难认），橙色和灰色的小字深了一点，最小字号 12px。不喜欢的话，删掉 `index.html` 里「§her theme refined」那一段就完全回到原样。
-  Colours, sizes and corners are now CSS variables (see `docs/DESIGN-SYSTEM.md`). Your theme keeps its pine, cream and orange, with a few visible changes: text on the orange buttons is dark green instead of white (white on that orange was hard to read), orange and grey text is a little darker, and 12px is the smallest size. To undo it, delete the "§her theme refined" block in `index.html`.
-- Frost：一套可选的冰雪配色，点雪花切换，默认还是你的主题。
-  Frost: an optional icy theme behind a snowflake toggle. Yours stays the default.
-- 读屏软件能读到的标签（邮箱、验证码、筛选按钮）。
-  Labels that screen readers can read (email, code, filter buttons).
-- 雪具可以填尺码，选填。
-  An optional size on gear.
-- 预约面板里有了「举报」链接，用的是你已有的举报功能。
-  A Report link in the booking panel, using your existing report feature.
-- 后台改成认你登录的账号：你在后台名单里就直接进，不用密码；先和旧密码一起用，确认能进以后再关掉密码。不是管理员的人看不到「管理员入口」。
-  The admin page now goes by your signed-in account: if you're on the admin list you go straight in, no password. It runs alongside the old password first; once you've checked you can get in, the password can be switched off. People who aren't admins don't see the Admin link.
-- 预约 48 小时内没被同意会自动取消，那几天重新可租；每人每小时最多约 10 次；同一个人约同一件东西，一天只给物主发一封邮件。
-  Requests nobody accepts within 48 hours lapse and the days open again; each person can send at most 10 requests an hour; an owner gets one email per renter and item a day.
-- 对方一次约了好几天，物主点一次「同意」或「拒绝」就全部处理好。
-  When someone asks for several days at once, the owner accepts or declines them all with one tap.
-- 旧的雪卡数据都留着，但网站和数据库都不再显示雪卡，也不能重新上架。「其他物品」和描述照旧，都是用户自己写的。
-  Old ski-pass rows are kept, but neither the site nor the database shows them any more, and they can't be put back up. 「其他物品」 and descriptions are unchanged and are whatever people type.
-- `main` 和 `claude/schema-transfer` 只加了 README，别的都没动。
-  `main` and `claude/schema-transfer` only got a README.
+| 分类 | 中文 | English |
+|---|---|---|
+| 🎨 **外观** | 改用 CSS 变量（`docs/DESIGN-SYSTEM.md`）；保留墨绿/米白/橙色，橙色按钮字改深绿、小字调深、最小 12px（删 `index.html` 的 `§her theme refined` 可还原） | CSS variables (`docs/DESIGN-SYSTEM.md`); pine/cream/orange stay, dark green text on orange buttons, darker small text, 12px min (delete `§her theme refined` in `index.html` to undo) |
+| ❄️ **Frost** | 可选冰雪主题，点小雪花切换，默认仍是你的主题 | Optional icy theme via snowflake toggle; yours stays default |
+| 🎿 **首页** | 标题、预览图和首页写明租雪具；Google 登录下加「随便看看」 | Title, preview & headline say snow gear rental; added 「随便看看」 under Google sign-in |
+| 🧤 **尺码** | 雪具新增尺码栏（选填） | Optional size field on gear |
+| 🚩 **举报** | 预约面板加「举报」链接，连到原有举报功能 | Report link in booking panel (uses existing feature) |
+| 👂 **无障碍** | 补上读屏标签（邮箱、验证码、筛选按钮） | Screen-reader labels (email, code, filter buttons) |
+| 🔑 **后台** | 后台认你登录的账号，在名单里就直接进，不用密码；先和旧密码一起用，确认能进后再关掉密码。不是管理员的人看不到「管理员入口」 | Admin goes by your signed-in account: on the list, you're in, no password. Runs alongside the old password first; switch the password off once you've checked. Non-admins don't see the Admin link |
+| ⏳ **预约** | 48 小时没被同意的预约自动取消，日子重新可租；每人每小时最多约 10 次；同一人约同一件东西，物主一天只收一封邮件 | Requests nobody accepts in 48 hours lapse and the days open again; 10 requests an hour per person; one owner email per renter and item a day |
+| 👍 **一次同意** | 对方一次约好几天，物主点一次「同意」或「拒绝」全部处理 | Several days asked at once: one tap accepts or declines them all |
+| 🎟️ **雪卡** | 旧雪卡数据都留着，但不再显示、也不能重新上架；「其他物品」和描述照旧，都是用户自己写的 | Old ski-pass rows are kept but no longer shown and can't go back up; 「其他物品」 and descriptions are unchanged, whatever people type |
+| 🗂️ **SQL 历史** | `supabase/migrations/` 按时间存档 `claude/schema-transfer` 每版 SQL | `supabase/migrations/` archives each SQL version from `claude/schema-transfer` in order |
+| 🧪 **本地测 SQL** | 不用 Supabase 账号，本地脚本即可试跑 SQL | Replay SQL locally without a Supabase account |
+| ✅ **自动检查** | 推送 `puppy/*` 自动查语法、数据库函数、手机/电脑页面加载 | Pushes to `puppy/*` check syntax, DB functions & phone/desktop loads |
+| 🔖 **代码目录** | `index.html` 加目录和分节注释，代码未动 | TOC & section comments in `index.html`; code unchanged |
+| 📝 **说明** | 这份 README + `CLAUDE.md`；`main` 与 `claude/schema-transfer` 只加了 README | This README + `CLAUDE.md`; `main` & `claude/schema-transfer` only got a README |
 
 ### 先看一眼 / Take a look
 
@@ -51,33 +42,38 @@ A few of us tried some ideas on a copy of the site, all on this `puppy/dev` bran
 node scripts/preview.mjs
 ```
 
-在电脑上打开这个分支的网站，用的是示例数据，碰不到你的数据库。Mac 上也可以双击 `preview.command`，Windows 上双击 `preview.bat`。截图过几天放上来。
+👀 本地打开预览，只用示例数据，碰不到正式数据库。Mac 可双击 `preview.command`，Windows 双击 `preview.bat`。截图过几天补上 ✨
 
-This opens the branch on your computer with sample data, away from your database. On a Mac you can double-click `preview.command`; on Windows, `preview.bat`. Screenshots will follow.
+Opens locally with sample data, away from your database. Double-click `preview.command` (Mac) or `preview.bat` (Windows). Screenshots coming soon ✨
 
 ### 想用的话 / If you want to use it
 
-- 全都要：把 `puppy/dev` 合进 `main`，Cloudflare 一分钟左右就上线。
-  All of it: merge `puppy/dev` into `main`, and Cloudflare puts it live in about a minute.
-- 只要几样：跟你的 Claude 说要哪几样，让它把对应的提交挑过去（`git cherry-pick`）。
-  Only some: tell your Claude which ones, and it can cherry-pick those commits.
+如果你愿意用，挑顺手的方式就行（不用也没关系 🫶）：
 
-大部分改动只在网页里，合过去就能用。要在后台点一下的只有这几样，都是可选的：
+Pick whichever works for you (skipping is fine too 🫶):
 
-Most of it lives in the page and works as soon as it's merged. A few pieces need a small step in a dashboard, all optional:
+- 🎁 **全都要：** 把 `puppy/dev` 合进 `main`，Cloudflare 约一分钟上线。
+  **All of it:** merge `puppy/dev` into `main`; Cloudflare deploys in ~1 minute.
+- 🍒 **只要几样：** 告诉你的 Claude 要哪几个，用 `git cherry-pick` 挑过去。
+  **Only some:** tell your Claude which ones to `git cherry-pick`.
 
-- 雪具尺码：在 Supabase 的 SQL Editor 里跑一个文件（下面的 S4）。不跑的话网页照常，只是没有尺码。
-  Gear size: run one file in the Supabase SQL Editor (S4 below). Without it the page works as today, just without sizes.
-- 后台用账号登录：在 SQL Editor 里跑一个文件，再把自己加进后台名单（S5、S6）；确认不用密码能进以后，想关掉旧密码再跑一个（S10，可选）。网页要先合进 `main` 再做 S5。
-  Admin by account: run one file in the SQL Editor and add yourself to the admin list (S5, S6); once you can get in without the password, one more file switches the password off (S10, optional). Merge the page into `main` before S5.
-- 不再显示雪卡、预约 48 小时过期和每小时限制、一次同意整个预约：各跑一个文件（S7、S8、S9，都是可选的）。不跑的话网页照常，和现在一样。
-  No more ski passes, 48-hour expiry with the hourly limit, and one tap per request: one file each (S7, S8, S9, all optional). Without them the page works as it does today.
-- 这个分支的在线预览网址（S2，Cloudflare），以及在预览网址上用 Google 登录（S3，Supabase）。只有想在线上看这个分支时才用得到。
-  An online preview link for this branch (S2, Cloudflare) and Google sign-in on that preview (S3, Supabase). Only useful if you want to see the branch online.
+大部分改动合过去就能用，只有几处需要后台点一下（都可选）：
 
-在线预览连的是正式数据库，在上面随便看看没关系，发布和预约还是留给正式网站吧。
+Most changes work right after merging. A few optional dashboard steps:
 
-The online preview talks to your real database, so looking around there is fine; posting and booking are best left to the live site.
+- 🧤 **雪具尺码：** 在 Supabase SQL Editor 跑 S4。不跑也能用，只是没尺码。
+  **Gear size:** run S4 in Supabase SQL Editor. Without it, the page works without sizes.
+- 🔑 **后台用账号：** 网页合进 `main` 以后，跑 S5、把自己加进名单（S6）；不用密码能进了，想关掉旧密码再跑 S10。
+  **Admin by account:** after the page is on `main`, run S5 and add yourself (S6); once you're in without the password, S10 switches it off.
+- ⏳ **雪卡、预约过期、一次同意：** S7、S8、S9，各跑一个文件。不跑也能用，和现在一样。
+  **Passes, request expiry, one-tap accept:** S7, S8, S9, one file each. Without them the page works as today.
+- 🔗 **在线预览：** 在 Cloudflare 开分支预览（S2）、Supabase 加回调（S3），仅在线看分支时用到。
+  **Online preview:** Cloudflare branch preview (S2) and Supabase Google redirect (S3), only if you want a live preview URL.
+
+> [!NOTE]
+> 🐾 在线预览连的是正式数据库，随便看看没关系，发布和预约留给正式站。
+>
+> Online previews use the real database — browsing is fine; keep posting and booking on the live site.
 
 <details>
 <summary>给 Claude 的详细步骤 / Step-by-step for Claude</summary>
