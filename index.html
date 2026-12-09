@@ -453,6 +453,50 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background
 .policy h2{font-size:var(--fs-6);font-family:var(--mono);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:26px 0 8px}
 .policy p{margin:0 0 10px}
 footer.legal a{font-weight:700}
+/* ===== §landing (puppy) ===== 落地页 #/：雪、标题、搜地点。删掉这段和 JS 的 §landing 就回到原来的首页 */
+body.lp{background:var(--band);min-height:100svh}
+body.lp .app{max-width:none;padding:0;min-height:100svh;position:relative}
+.lp-top{position:relative;z-index:2;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--sp-4) 0;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);color:var(--band-ink);max-width:1120px;margin:0 auto}
+.lp-top .word{color:var(--band-ink)}
+.lp-top .me{min-width:40px;height:40px}
+.lp-top .lp-go{font-weight:var(--fw-ui);padding:0 12px;white-space:nowrap}
+.lp-top .top-r{gap:6px}
+.si-home{position:absolute;top:0;left:0;color:var(--band-ink)}
+.lp-card{position:relative;z-index:2;width:min(100% - 32px,440px);margin:0 auto;margin-top:max(96px,30svh);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-3);transition:margin-top var(--dur-calm) var(--ease)}
+body.lp-focus .lp-card{margin-top:max(72px,18svh)}
+.lp-title{font-family:var(--display);font-weight:var(--fw-title);font-size:var(--fs-hero);line-height:1.1;letter-spacing:-.015em;color:var(--ink);margin:0 0 var(--sp-4)}
+.lp-card .btn.block{margin-top:var(--sp-3);display:flex;align-items:center;justify-content:center;gap:var(--sp-2)}
+.lp-card .btn.block svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.lp-foot{position:absolute;z-index:2;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:0 var(--sp-4);text-align:center}
+.lp-foot .demo{margin:0;color:var(--accent-on-band);border-color:var(--accent-on-band);background:transparent}
+.lp-links{display:flex;gap:var(--sp-4);flex-wrap:wrap;justify-content:center}
+.lp-links a{color:var(--band-muted);font-size:var(--fs-6);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+body.lp :focus-visible{outline-color:var(--focus-on-band)}
+body.lp .lp-card :focus-visible{outline-color:var(--focus)}
+@media (min-width:760px){ .lp-top{padding:0 40px} .lp-card{padding:28px} }
+/* ===== end §landing ===== */
+/* ===== §place picker (puppy) ===== 城市/邮编搜索框和下拉列表（落地页、发布表单、我的资料共用） */
+.pk{position:relative}
+.pk input{width:100%;min-height:52px;padding:0 44px;border:1px solid var(--line-strong);border-radius:var(--r-ctl);font-size:var(--fs-13);background:var(--card);color:var(--ink);transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.pk input:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-halo);outline:none}
+.pk-ic{position:absolute;left:12px;top:16px;width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2;pointer-events:none}
+.pk-x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:var(--r-ctl);display:flex;align-items:center;justify-content:center}
+.pk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.pk-list{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:5;margin:0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-2);max-height:276px;overflow:auto;scroll-padding:6px;animation:bim-rise var(--dur-quick) var(--ease) both}
+.pk-opt{display:flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:10px 12px;border-radius:var(--r-row);border-left:3px solid transparent;font-size:var(--fs-12);color:var(--ink);cursor:pointer;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.pk-opt b{font-weight:600}
+.pk-opt .pk-zip{font-family:var(--mono);font-weight:700}
+.pk-opt .pk-sub{color:var(--muted);font-size:var(--fs-8)}
+.pk-opt svg{width:18px;height:18px;fill:none;stroke:var(--accent-text);stroke-width:2;flex:none}
+.pk-opt[aria-selected=true]{background:var(--orange-soft);border-left-color:var(--orange);font-weight:600}
+.pk-head{padding:10px 12px 4px;font-size:var(--fs-6);color:var(--muted);font-weight:600}
+.pk-note{padding:10px 12px;font-size:var(--fs-8);color:var(--muted)}
+.pk-err{margin:var(--sp-2) 0 0;font-size:var(--fs-8);color:var(--danger);animation:bim-rise var(--dur-quick) var(--ease) both}
+@media (hover:hover) and (pointer:fine){ .pk-opt:hover{background:var(--bg)} .pk-opt[aria-selected=true]:hover{background:var(--orange-soft)} }
+/* ===== end §place picker ===== */
+/* ===== §snow (puppy) ===== 落地页的雪（canvas） */
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
+/* ===== end §snow ===== */
 /* ===== §site copy, a11y, report (puppy) ===== */
 /* 一句话介绍 + 先逛逛（登录页） */
 .si-def{text-align:center;margin:2px 0 0;color:var(--band-muted);font-size:var(--fs-8);line-height:1.55}
@@ -774,6 +818,101 @@ function groupNear(list, w){
   return ['close', 'hour', 'far', 'none'].filter(k => G[k].length).map(k => ({ key: k, title: T[k], items: G[k] }));
 }
 const HOUR_MI = 60;
+// Place picker (.pk): a combobox with an Elsewhere-style dropdown. opts: {onPick(hit), onChange(), featured}
+const PK_FEATURED = ['seattle-wa', 'denver-co', 'salt-lake-city-ut', 'lake-tahoe', 'boston-ma', 'new-york-ny'];
+const PK_ICON = '<svg class="pk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+const PK_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const PK_HERE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
+// The text a chosen place shows in the field (and is saved as, in the post form and profile)
+function placeText(h){
+  if (!h) return '';
+  if (h.kind === 'zip') return h.sub ? `${h.label} ${h.sub}` : h.label;
+  if (h.kind === 'here') return L(`${h.label || '我'}附近`, `Near ${h.label || 'me'}`);
+  if (h.kind === 'region') return lang === 'zh' && h.sub ? h.sub : h.label;
+  return h.sub ? `${h.label}, ${h.sub}` : h.label;
+}
+function pickerHTML({ id, value = '', placeholder = '', labelledby = '', label = '' }){
+  return `<div class="pk">${PK_ICON}<input id="${id}" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}List" aria-activedescendant=""
+    ${labelledby ? `aria-labelledby="${labelledby}"` : label ? `aria-label="${esc(label)}"` : ''} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="60"
+    placeholder="${esc(placeholder)}" value="${esc(value)}"><button type="button" class="pk-x" ${value ? '' : 'hidden'} aria-label="${L('清除', 'Clear')}">${PK_X}</button>
+    <ul id="${id}List" class="pk-list" role="listbox" hidden></ul></div><p id="${id}Status" class="sr-only" aria-live="polite"></p><p class="pk-err" id="${id}Err" hidden></p>`;
+}
+function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = false, featured = false } = {}){
+  const box = input.closest('.pk'), list = box.querySelector('.pk-list'), clear = box.querySelector('.pk-x');
+  const status = document.getElementById(input.id + 'Status'), err = document.getElementById(input.id + 'Err');
+  let rows = [], active = -1, lastLabel = input.value, composing = false;
+  const say = t => { if (status) status.textContent = t; };
+  const showErr = t => { if (!err) return; err.textContent = t; err.hidden = !t; };
+  const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-activedescendant', ''); active = -1; };
+  const highlight = i => {
+    active = i; const opts = list.querySelectorAll('.pk-opt');
+    opts.forEach((o, k) => o.setAttribute('aria-selected', String(k === i)));
+    const el = opts[i]; input.setAttribute('aria-activedescendant', el ? el.id : '');
+    if (el) el.scrollIntoView({ block: 'nearest' });
+  };
+  const optHTML = (h, i) => {
+    const inner = h.kind === 'here' ? `${PK_HERE}<span>${L('用我现在的位置', 'Use where I am')}</span>`
+      : h.kind === 'zip' ? `<span><span class="pk-zip">${esc(h.label)}</span> <span class="pk-sub">${esc(h.sub)}</span></span>`
+      : h.kind === 'region' ? `<span><b>${esc(lang === 'zh' && h.sub ? h.sub : h.label)}</b></span>`
+      : `<span><b>${esc(h.label)}</b> <span class="pk-sub">${esc(h.sub)}</span></span>`;
+    return `<li class="pk-opt" role="option" id="${input.id}-o${i}" aria-selected="false" data-i="${i}">${inner}</li>`;
+  };
+  const render = () => {
+    const q = input.value.trim(); let html = '';
+    if (!Places.isReady()) { rows = []; html = `<li class="pk-note" role="presentation">${L('正在加载地点…', 'Loading places…')}</li>`; }
+    else if (!q) {
+      rows = []; if (here && navigator.geolocation) rows.push({ kind: 'here' });
+      const feat = featured ? PK_FEATURED.map(Places.fromQ).filter(Boolean) : [];
+      html = rows.map(optHTML).join('');
+      if (feat.length) { html += `<li class="pk-head" role="presentation">${L('常去的地方', 'Popular spots')}</li>`; feat.forEach(h => { html += optHTML(h, rows.length); rows.push(h); }); }
+    } else {
+      rows = Places.search(q, { limit: 6 });
+      html = rows.length ? rows.map(optHTML).join('') : `<li class="pk-note" role="presentation">${L('没找到这个地方，换个城市名或邮编试试。', 'No place by that name. Try a city or a ZIP.')}</li>`;
+      say(rows.length ? L(`${rows.length} 个结果，上下键选择`, `${rows.length} results. Use the arrow keys.`) : '');
+    }
+    if (!html) { close(); return; }
+    list.innerHTML = html; list.hidden = false; input.setAttribute('aria-expanded', 'true'); active = -1;
+  };
+  const load = () => { if (Places.isReady()) return; Places.ready().then(() => { if (document.activeElement === input) render(); }).catch(() => {}); };
+  const pick = h => {
+    if (!h) return;
+    if (h.kind === 'here') return locateMe();
+    input.value = placeText(h); lastLabel = input.value; clear.hidden = false; showErr(''); close(); onPick(h);
+  };
+  const locateMe = () => {
+    close(); say(L('正在找你的位置…', 'Finding where you are…'));
+    navigator.geolocation.getCurrentPosition(p => {
+      const lat = Math.round(p.coords.latitude * 100) / 100, lng = Math.round(p.coords.longitude * 100) / 100;
+      const h = { kind: 'here', q: `@${lat},${lng}`, label: Places.nearestName(lat, lng), sub: '', lat, lng, r: 15, approx: false };
+      pick(h);
+    }, () => { const t = L('没拿到位置，输城市或邮编也行。', "Couldn't get your location. A city or ZIP works too."); say(t); showErr(t); },
+    { timeout: 8000, maximumAge: 600000, enableHighAccuracy: false });
+  };
+  input.addEventListener('focus', () => { load(); render(); });
+  input.addEventListener('pointerdown', load);
+  input.addEventListener('compositionstart', () => { composing = true; });
+  input.addEventListener('compositionend', () => { composing = false; clear.hidden = !input.value; onChange(); render(); });
+  input.addEventListener('input', e => { if (composing || e.isComposing) return; clear.hidden = !input.value; showErr(''); onChange(); render(); });
+  input.addEventListener('keydown', e => {
+    const n = rows.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (list.hidden) render(); if (!rows.length) return; highlight(active < 0 ? (e.key === 'ArrowDown' ? 0 : n - 1) : (active + (e.key === 'ArrowDown' ? 1 : n - 1)) % n); }
+    else if (e.key === 'Enter') {
+      if (e.isComposing) return; e.preventDefault();
+      if (active >= 0 && rows[active]) return pick(rows[active]);
+      const q = input.value.trim();
+      if (/^\d{5}$/.test(q) && Places.isReady()) return pick(Places.search(q)[0]);
+      if (rows.length === 1) return pick(rows[0]);
+      if (q) say(L('用上下键选一个，或者直接点。', 'Use the arrow keys to pick one, or tap it.'));
+    }
+    else if (e.key === 'Escape') { if (!list.hidden) { e.preventDefault(); input.value = lastLabel; clear.hidden = !input.value; close(); onChange(); } }
+    else if (e.key === 'Tab') close();
+  });
+  input.addEventListener('blur', () => setTimeout(close, 0));
+  list.onmousedown = e => e.preventDefault();
+  list.onclick = e => { const o = e.target.closest('.pk-opt'); if (o) pick(rows[+o.dataset.i]); };
+  clear.onclick = () => { input.value = ''; lastLabel = ''; clear.hidden = true; showErr(''); onChange(); input.focus(); render(); };
+  return { load, close };
+}
 // M0 stubs, replaced in later steps (near chip, place picker fields)
 function drawNearChip(el){}
 function placeField({ id, value = '', label = '', hint = '' } = {}){
@@ -785,10 +924,11 @@ function placeField({ id, value = '', label = '', hint = '' } = {}){
 /* ================= 登录 ================= */
 const DEMO = !SUPABASE_URL;
 let session = store.get('snowpass_session');
-let guest = !session && store.sget('snowpass_guest') === '1';
-function setGuest(v){ guest = v; store.sset('snowpass_guest', v ? '1' : null); }
-const isGuest = () => guest;   // M0：Dev A 在 A3 改成 () => !session
-function toSignIn(){ setGuest(false); cache = null; location.hash = '#/'; route(); }
+const isGuest = () => !session;   // 没登录 = 游客（落地页和找雪具都能看）
+// 去登录，登录完回到现在这一页
+function toSignIn(){ cache = null; const h = location.hash || '#/'; if (/^#\/?signin/.test(h)) return route(); location.hash = '#/signin?next=' + encodeURIComponent(h); }
+// 登录后去哪：只接受站内的 #/ 地址
+const safeNext = n => typeof n === 'string' && /^#\/(?!signin)/.test(n) ? n : '#/find';
 const auth = {
   async send(email){
     // 同一个邮箱 60 秒内只发一次验证码（服务器那边也有同样的限制）
@@ -831,7 +971,7 @@ const auth = {
     return session.access_token;
   },
 };
-function saveSession(s){ session = s; setGuest(false); cache = null; store.set('snowpass_session', s); setTimeout(() => refreshDot(), 0); return s; }
+function saveSession(s){ session = s; cache = null; store.set('snowpass_session', s); setTimeout(() => refreshDot(), 0); return s; }
 function signOut(){ session = null; pendN = 0; pendAt = 0; store.set('snowpass_session', null); store.sset('snowpass_email', null); setProfile(null); cache = null; location.hash = '#/'; route(); }
 
 /* 个人资料：名字和头像。没设名字时用 Google 名字或邮箱前半段；没头像时显示名字首字母大写 */
@@ -1150,17 +1290,18 @@ const SLOGAN = () => L('嘘，山上下雪了', "Shh. It's snowing up there.");
 const SITE_COPY = {
   head: () => L('雪季很短，装备别闲着', "The season is short — don't let gear sit idle."),
   sub: () => '',   // 第二句先空着，等她挑（候选在 helper3/BOARD.md）；空着就不显示
-  look: () => L('随便看看', 'Just looking'),   // 不登录看列表的按钮
+  where: () => L('去哪滑呀？❄️', 'Where are we riding? ❄️'),   // 落地页标题
 };
 /* ===== end §site copy ===== */
 const GICON = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
-function viewSignIn(){
+function viewSignIn(next){
+  next = safeNext(next);
   setBar(null);
   document.body.classList.add('signin');
   let email = store.sget('snowpass_email') || '';
   const app = $('#app');
   const draw = step => {
-    app.innerHTML = `<div class="si"><div class="si-lang">${langBtn()}${themeBtn()}${musicBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${RIDGE}
+    app.innerHTML = `<div class="si"><a class="me si-home" href="#/" aria-label="${L('回首页', 'Back to home')}">‹</a><div class="si-lang">${langBtn()}${themeBtn()}${musicBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${RIDGE}
         <p class="si-tag">${SLOGAN()}</p><p class="si-def"><b>${SITE_COPY.head()}</b>${SITE_COPY.sub()}</p>${demoNote()}
         ${step === 'email' ? `
           <div class="title">${L('登录', 'Sign in')}</div>
@@ -1173,14 +1314,12 @@ function viewSignIn(){
           <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" aria-label="${L('6 位验证码', '6-digit code')}" maxlength="6" placeholder="······"></div>
           <button class="btn or block" id="go">${L('登录', 'Sign in')}</button><div class="err" id="err"></div></form>
           <p class="hint" style="margin:10px 0 0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`}
-        <button type="button" class="btn block ghost si-look" id="guestGo" data-guest-go>${SITE_COPY.look()}</button>
         <p class="si-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
       </div>`;
     oauthErr = '';
     bindTop();
-    app.querySelectorAll('[data-guest-go]').forEach(b => b.onclick = () => { setGuest(true); cache = null; try { if (!(history.state && history.state.g)) history.pushState({ g:1 }, '', location.pathname + location.search + '#/'); } catch { location.hash = '#/'; } route(); });
     if (step === 'email') {
-      if ($('#googleGo')) $('#googleGo').onclick = async () => { try { await auth.google(); if (DEMO) route(); } catch (ex) { $('#err').textContent = emsg(ex.message); } };
+      if ($('#googleGo')) $('#googleGo').onclick = async () => { store.sset('bim_next', next); try { await auth.google(); if (DEMO) { store.sset('bim_next', null); location.hash = next; } } catch (ex) { $('#err').textContent = emsg(ex.message); } };
       $('#f1').onsubmit = async e => { e.preventDefault(); email = $('#email').value.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return $('#err').textContent = L('邮箱格式不对', 'That email does not look right');
         const b = $('#go'); b.disabled = true; b.textContent = L('发送中…', 'Sending…');
@@ -1189,7 +1328,7 @@ function viewSignIn(){
       $('#backEmail').onclick = () => { store.sset('snowpass_email', null); draw('email'); };
       $('#f2').onsubmit = async e => { e.preventDefault(); const code = $('#code').value.trim();
         const b = $('#go'); b.disabled = true; b.textContent = L('登录中…', 'Signing in…');
-        try { await auth.verify(email, code); store.sset('snowpass_email', null); await loadProfile(); route(); } catch (ex) { $('#err').textContent = emsg(ex.message); b.disabled = false; b.textContent = L('登录', 'Sign in'); } };
+        try { await auth.verify(email, code); store.sset('snowpass_email', null); await loadProfile(); location.hash = next; } catch (ex) { $('#err').textContent = emsg(ex.message); b.disabled = false; b.textContent = L('登录', 'Sign in'); } };
     }
   };
   draw(store.sget('snowpass_email') ? 'code' : 'email');
@@ -1844,8 +1983,77 @@ async function viewAdmin(sub){
     app.querySelectorAll('[data-rep]').forEach(b => b.onclick = async () => { try { await api.adminCloseReport(pw, b.dataset.rep); viewAdmin(''); } catch (ex) { toast(emsg(ex.message)); } }); }
 }
 
-/* ===== §landing (puppy) ===== M0 占位：Dev A 做真的落地页；现在 #/ 还是原来的首页 */
-function viewLanding(){ return viewFind(); }
+/* ===== §landing (puppy) ===== 落地页 #/：雪、标题「去哪滑呀？」、搜城市或邮编。删掉这段（和 CSS 的 §landing/§snow）就没有落地页 */
+const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+let lpStop = null;   // stops the snow and the landing's listeners when the route leaves #/
+function viewLanding(params = new URLSearchParams()){
+  setDock(null);
+  document.body.classList.add('lp');
+  const saved = getWhere(); let choice = saved;
+  const signHref = '#/signin?next=' + encodeURIComponent('#/');
+  $('#app').innerHTML = `<canvas id="snow" aria-hidden="true"></canvas>
+    <header class="lp-top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session
+      ? `<a class="me lp-go" href="#/find">${L('去找雪具', 'Find gear')}</a>` : `<a class="me lp-go" href="${signHref}">${L('登录', 'Sign in')}</a>`}</div></header>
+    <div class="lp-card rise">
+      <h1 class="lp-title" id="lpTitle">${SITE_COPY.where()}</h1>
+      ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('搜城市或邮编，比如 西雅图 / 98105', 'City, area, or ZIP, e.g. Seattle or 98105') })}
+      <button class="btn or block" id="lpGo" ${saved ? '' : 'disabled'}><span>${L('搜索', 'Search')}</span>${ARROW}</button>
+    </div>
+    <footer class="lp-foot">${demoNote()}<div class="lp-links"><a href="#/new">${L('我有雪具想借出去', 'I have gear to lend')}</a><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></div></footer>`;
+  bindTop();
+  const input = $('#where'), go = $('#lpGo');
+  const ready = () => { const t = input.value.trim(); go.disabled = !(choice || /^\d{5}$/.test(t)); };
+  bindPicker(input, { here: true, featured: true, onPick: h => { choice = h; ready(); goFind(h); }, onChange: () => { choice = null; ready(); } });
+  go.onclick = async () => {
+    if (!choice && /^\d{5}$/.test(input.value.trim())) { await Places.ready().catch(() => {}); choice = Places.search(input.value.trim())[0] || null; }
+    if (choice) goFind(choice);
+  };
+  const coarse = matchMedia('(pointer:coarse)').matches;
+  input.addEventListener('focus', () => { if (coarse) document.body.classList.add('lp-focus'); });
+  input.addEventListener('blur', () => document.body.classList.remove('lp-focus'));
+  if (params.get('edit') === '1') { input.focus(); input.select(); }
+  // Load the place data when the browser is idle, so typing is instant (never before the page has painted)
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 3000)); let idleId = 0; const idleT = setTimeout(() => { idleId = idle(() => Places.ready().catch(() => {})); }, 2000);
+  const snowStop = startSnow($('#snow'));
+  lpStop = () => { snowStop(); clearTimeout(idleT); if (idleId) (window.cancelIdleCallback || clearTimeout)(idleId); document.body.classList.remove('lp', 'lp-focus'); lpStop = null; };
+}
+// From a pick or Search on the landing page to the list (§trip plays here once A4 lands)
+function goFind(h){
+  setWhere(h);
+  location.hash = '#/find?near=' + encodeURIComponent(h.q);
+}
+// Snow: three layers of flakes on a canvas; one still frame when motion is reduced
+function startSnow(cv){
+  if (!cv) return () => {};
+  const ctx = cv.getContext('2d'); let W = 0, H = 0, flakes = [], raf = 0, last = 0, colour = '', resizeT = 0, t = 0;
+  const LAYERS = [[0.8, 1.2, 18, 28, .45], [1.4, 1.9, 30, 42, .65], [2, 2.6, 45, 60, .85]];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const readColour = () => { colour = getComputedStyle(document.documentElement).getPropertyValue('--snow').trim() || 'rgba(250,240,218,.85)'; };
+  const size = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.max(40, Math.min(110, Math.round(W * H / 9000)));
+    flakes = Array.from({ length: n }, (_, i) => { const L_ = LAYERS[i % 3]; return { x: Math.random() * W, y: Math.random() * H, r: rnd(L_[0], L_[1]), v: rnd(L_[2], L_[3]), a: L_[4], p: Math.random() * 6.28 }; });
+  };
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = colour;
+    for (const f of flakes) { ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x + Math.sin(t * 0.6 + f.p) * 12, f.y, f.r, 0, 6.2832); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  };
+  const frame = now => {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; t += dt;
+    for (const f of flakes) { f.y += f.v * dt; if (f.y - f.r > H) { f.y = -f.r; f.x = Math.random() * W; } }
+    draw(); raf = requestAnimationFrame(frame);
+  };
+  const run = () => { if (!raf && prefersMotion() && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
+  const pause = () => { cancelAnimationFrame(raf); raf = 0; };
+  const onVis = () => document.hidden ? pause() : run();
+  const onResize = () => { clearTimeout(resizeT); resizeT = setTimeout(() => { size(); draw(); }, 150); };
+  const onTheme = () => { readColour(); draw(); };
+  readColour(); size(); draw(); run();
+  document.addEventListener('visibilitychange', onVis); addEventListener('resize', onResize); document.addEventListener('bim-theme', onTheme);
+  return () => { pause(); clearTimeout(resizeT); document.removeEventListener('visibilitychange', onVis); removeEventListener('resize', onResize); document.removeEventListener('bim-theme', onTheme); };
+}
 /* ===== end §landing ===== */
 /* ===== §15 Router and boot ===== */
 /* ================= 路由 ================= */
@@ -1853,7 +2061,7 @@ function viewLanding(){ return viewFind(); }
 let lastDock = null;
 function route(){
   const raw = location.hash.replace(/^#\/?/, ''); const h = raw.split('?')[0]; const params = new URLSearchParams(raw.split('?')[1] || '');
-  document.body.classList.remove('signin'); closeSheet();
+  document.body.classList.remove('signin'); if (lpStop) lpStop(); closeSheet();
   document.querySelectorAll('dialog.dlg').forEach(d => { try { d.close(); } catch {} d.remove(); });
   const di = currentDockIndex();
   document.documentElement.dataset.nav = di != null && lastDock != null && di !== lastDock ? (di > lastDock ? 'fwd' : 'back') : 'rise';
@@ -1866,15 +2074,14 @@ function route(){
 function routeTo(h, params){
   if (h.startsWith('privacy')) return viewPrivacy();
   if (h.startsWith('admin')) return viewAdmin(h.slice(6) || '');
-  if (h === 'signin') return session ? viewFind() : viewSignIn();
-  if (!session && !guest) return viewSignIn();
-  if (!session) { if (/^(mine|rentals|new|me|edit\/)/.test(h)) return toSignIn(); return h === 'find' ? viewFind(params) : viewLanding(); }
+  if (h === 'signin') { if (session) { location.replace('#' + safeNext(params.get('next')).slice(1)); return; } return viewSignIn(params.get('next')); }
+  if (!session && /^(mine|rentals|new|me|edit\/)/.test(h)) return toSignIn();   // 没登录：先登录，登录完回来
   if (h === 'rentals' || h.startsWith('mine')) return viewRentals();
   if (h.startsWith('me')) return viewMe();
   if (h.startsWith('new')) return viewNew();
   if (h.startsWith('edit/')) { const id = decodeURIComponent(h.slice(5)); try { history.replaceState(null, '', location.pathname + location.search + '#/me'); } catch {} viewMe(); return editSheet(id); }
   if (h === 'find') return viewFind(params);
-  return viewLanding();
+  return viewLanding(params);   // #/ 和不认识的地址
 }
 /* 浏览器会把旧页面存 10 分钟。这里每次打开都问一下线上的版本号，不一样就换一个地址重新加载，绕开旧的存货 */
 async function checkBuild(){
@@ -1891,8 +2098,8 @@ let oauthErr = '';
 async function boot(){
   const h = location.hash.slice(1);
   if (!DEMO && /(^|&)access_token=/.test(h)) {   // 从 Google 登录跳回来
-    const q = new URLSearchParams(h);
-    try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch {}
+    const q = new URLSearchParams(h); const next = safeNext(store.sget('bim_next')); store.sset('bim_next', null);
+    try { history.replaceState(null, '', location.pathname + location.search + next); } catch {}
     try { await auth.fromOAuth(q); } catch (ex) { oauthErr = emsg(ex.message); }
   } else if (/(^|&)error_description=/.test(h)) {
     oauthErr = L('Google 登录没有成功，请再试一次', 'Google sign-in did not go through. Please try again');
@@ -1900,8 +2107,6 @@ async function boot(){
   }
   window.addEventListener('hashchange', route);
   window.addEventListener('hashchange', () => refreshDot());
-  // 游客按浏览器/手机的返回：从主页直接回到登录页
-  window.addEventListener('popstate', e => { if (guest && !(e.state && e.state.g) && /^#?\/?$/.test(location.hash)) { setGuest(false); cache = null; route(); } });
   BIMMusic.init();
   route();
   checkBuild(); document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkBuild(); refreshDot(); } });
