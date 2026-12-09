@@ -395,6 +395,18 @@ dialog.lf-dlg .dlg-head{transition:background-color var(--dur-mid) var(--ease)} 
 .lf-sep{color:var(--faint);margin:0 2px}
 #lfSum{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2px;font-size:var(--fs-10)}
 .lf-dlg .savebar{display:none}
+/* §wide (puppy, OWNER-ASKS 50)：大屏上顶栏（连山）铺满整个宽度，内容还是居中 820px；两边不是一片平的底色，是天空颜色淡淡地往下褪 */
+@media (min-width:760px){
+  html{overflow-x:clip}
+  html .band{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%);border-radius:0}
+  /* 两边：天空颜色从边上往中间淡出去，从上往下也慢慢淡（画在 body 自己的背景里，不压到内容上） */
+  body:has(.app > .band){background:
+    linear-gradient(180deg,transparent 0,var(--bg) 85vh) left top/calc(50% - 410px) 100% no-repeat fixed,
+    linear-gradient(180deg,transparent 0,var(--bg) 85vh) right top/calc(50% - 410px) 100% no-repeat fixed,
+    linear-gradient(90deg,color-mix(in srgb,var(--sc-sky1,var(--band)) 22%,var(--bg)),color-mix(in srgb,var(--sc-sky1,var(--band)) 6%,var(--bg)) 75%,var(--bg)) left top/calc(50% - 410px) 100% no-repeat fixed,
+    linear-gradient(270deg,color-mix(in srgb,var(--sc-sky1,var(--band)) 22%,var(--bg)),color-mix(in srgb,var(--sc-sky1,var(--band)) 6%,var(--bg)) 75%,var(--bg)) right top/calc(50% - 410px) 100% no-repeat fixed,
+    var(--bg)}
+}
 /* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:var(--bw) solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -2008,7 +2020,7 @@ const realApi = {
 /* ================= 后端：预览模式（存在浏览器里）================= */
 const DEMO_PW = 'demo1234';
 const demoApi = (() => {
-  const KEY = 'snowpass_demo_v12', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
+  const KEY = 'snowpass_demo_v13', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
   const rid = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
   const now = () => new Date().toISOString();
   function seed(){
@@ -2020,7 +2032,7 @@ const demoApi = (() => {
     return [
       L({ gender:'f', pass_brand:'snowboard', size:'146', resorts:['Winter Park', 'Copper Mountain'], city:'Denver 80202', specs:{ len:146, bind:'S', stance:52, angF:15, angB:-6, foot:'regular' }, nickname:'Lily', wechat:'lily_ski_demo', price:25, rules:['wax_ok','late_tell','damage_pay'], deposit:30, pickup_slot:'am', return_slot:'eve', notes:'Burton 146，固定器 S 码。丹佛市区当面交接。' },
         [A(0),A(1),A(2),A(5),A(6),A(7),A(12),A(13),A(14)]),
-      L({ gender:'m', vibe:'e', pass_brand:'ski', size:'170', resorts:['Crystal Mountain', 'Stevens Pass', 'Summit at Snoqualmie'], city:'西雅图98105', specs:{ len:170, din:'7', bsl:305 }, nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', rules:['wax_needed','dry','no_lend'], deposit:50, return_city:'Bellevue 98004', pickup_slot:'pm', return_slot:'pm', price:30, price_weekend:40, notes:'170 全能板，带雪杖。UW 附近自取。押金 $5。', notes_weekend:'170 全能板，带雪杖。UW 附近自取。押金 $10。' },
+      L({ gender:'m', vibe:'e', pass_brand:'ski', size:'170', resorts:['Crystal Mountain', 'Stevens Pass', 'The Summit at Snoqualmie'], city:'西雅图98105', specs:{ len:170, din:'7', bsl:305 }, nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', rules:['wax_needed','dry','no_lend'], deposit:50, return_city:'Bellevue 98004', pickup_slot:'pm', return_slot:'pm', price:30, price_weekend:40, notes:'170 全能板，带雪杖。UW 附近自取。押金 $5。', notes_weekend:'170 全能板，带雪杖。UW 附近自取。押金 $10。' },
         [A(0),A(2),A(3),A(4),A(8),A(9),A(15),A(16)]),
       L({ gender:'', vibe:'i', pass_brand:'goggles', size:'均码', city:'Bellevue 98004', specs:{ size:'均码' }, nickname:'Momo', wechat:'momo_demo', price:8, notes:'Smith 柱面镜，很新。' },
         [A(0),A(1),A(3),A(4),A(10),A(11),A(20),A(21),A(22)]),
