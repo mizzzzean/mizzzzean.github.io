@@ -59,8 +59,8 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
   Buttons, cards, chips, tabs, badges, and fields now share one look: one orange main button, soft-orange selected chips, rounder cards, and a focus halo on inputs.
 - ❄️ **Frost 主题：** 可选的冰雪配色，点小雪花切换，默认还是你的主题。
   Optional icy theme via the snowflake toggle; yours stays default.
-- 🎵 **轻轻的铃铛声：** 顶栏多了个小音符图标按钮（和 `❄` 同风格，静音时会划上一道斜线），浏览器里现合成轻柔 Jingle Bells 铃铛（不用音频文件、音量上限 −30.9 dBFS）。默认开启，首次点击页面后约 2 秒渐入，切走标签页自动暂停，静音会记住。不需要的话删掉 `index.html` 里的 `§music`、`musicBtn`、`bindTop` 那行和 `BIMMusic.init()` 就好。
-  Soft Jingle Bells chimes synthesized in the browser (no audio file, capped at −30.9 dBFS) behind a line-drawn note icon matching `❄` (draws a slash across when muted). On by default: fades in over ~2 s on first tap, pauses when the tab is hidden, remembers mute. To undo, delete `§music`, the `musicBtn` calls, the `bindTop` line, and `BIMMusic.init()` in `index.html`.
+- 🎵 **轻轻的铃铛声：** 顶栏多了个小音符图标按钮（和 `❄` 同风格，静音时会划上一道斜线），浏览器里现合成轻柔 Jingle Bells 铃铛（不用音频文件、带音量上限）。默认开启，首次在页面任意处点击或按键就渐入响起（响起前小音符会轻轻脉动，首次访问还带一个小气泡「点一下就有音乐」），切走标签页自动暂停，静音会记住。不需要的话删掉 `index.html` 里的 `§music`、`musicBtn`、`bindTop` 那行和 `BIMMusic.init()` 就好。
+  Soft Jingle Bells chimes synthesized in the browser (no audio file, behind a hard volume cap) via a line-drawn note icon matching `❄` (draws a slash when muted). On by default: starts on the very first touch, click, or key anywhere (the note pulses gently with a one-time 「Tap for music」 bubble until then), pauses when hidden, and remembers mute. To undo, delete `§music`, the `musicBtn` calls, the `bindTop` line, and `BIMMusic.init()` in `index.html`.
 - 📍 **地点下拉选择：** 发布表单的「交接地点」和个人资料的「常在哪（选填）」也接上了同一个城市/邮编下拉（点选会存成如 `Seattle, WA` 或 `98105 Seattle, WA`，自己手打也照常保存）。
   The post form's 「交接地点」 and profile's 「常在哪（选填）」 now share the same city/ZIP dropdown (picking saves e.g. `Seattle, WA` or `98105 Seattle, WA`; custom text still saves as typed).
 - 🎿 **站点文案：** 标题、分享预览和首页都写明这里是租雪具的。
