@@ -633,6 +633,7 @@ body.lp{background:var(--band);min-height:100svh}
 body.lp .app{max-width:none;padding:0;min-height:100svh;position:relative;display:flex;flex-direction:column}
 .lp-top{position:relative;z-index:2;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--sp-4) 0;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);color:var(--band-ink);max-width:1120px;margin:0 auto}
 .lp-top .word{color:var(--band-ink)}
+html.vt-route .lp-top{view-transition-name:band}   /* the landing's top bar morphs into the other pages' band, so the word group stays above it */
 .lp-top .me{min-width:40px;height:40px}
 .lp-top .lp-go{font-weight:var(--fw-ui);padding:0 12px;white-space:nowrap}
 .lp-top .top-r{gap:6px;flex:none}
@@ -649,7 +650,7 @@ body.lp .app{max-width:none;padding:0;min-height:100svh;position:relative;displa
 .lp-card{position:relative;z-index:2;width:min(100% - 32px,440px);margin:0 auto;margin-top:max(96px,30svh);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-3);transition:margin-top var(--dur-calm) var(--ease)}
 body.lp-focus .lp-card{margin-top:max(72px,18svh)}
 body.lp-dates .lp-card{margin-top:max(40px,9svh)}
-body.lp-find .lp-card{margin-top:max(64px,10svh);margin-bottom:120px}
+body.lp-find .lp-card{margin-top:max(64px,10svh)}
 .lp-card{margin-bottom:var(--sp-4)}
 .home-fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dur-brisk) var(--ease)}
 .home-fold>div{min-height:0;overflow:hidden}
@@ -662,6 +663,12 @@ body.lp-find .lp-card{margin-top:max(64px,10svh);margin-bottom:120px}
 .lp-title{font-family:var(--display);font-weight:var(--fw-title);font-size:var(--fs-hero);line-height:1.1;letter-spacing:-.015em;color:var(--ink);margin:0 0 var(--sp-4)}
 .lp-card .btn.block{margin-top:var(--sp-3)}
 .lp-card #lpGo{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3}
+/* The dock floats over the landing too: keep the card, its sticky Search button and the footer above it (dock 64 + its 12/24 gap + 12) */
+body.lp .app:not(.nobar){padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+body.lp .app:not(.nobar) .lp-card #lpGo{bottom:calc(88px + env(safe-area-inset-bottom,0px));transition:bottom var(--dur-mid) var(--ease)}
+html.kb body.lp .app:not(.nobar) .lp-card #lpGo{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+@media (min-width:760px){ body.lp .app:not(.nobar){padding-bottom:100px} body.lp .app:not(.nobar) .lp-card #lpGo{bottom:100px} }
+body.lp .app:not(.nobar) .lp-foot{padding-bottom:var(--sp-3) !important}
 .lp-foot{position:relative;z-index:2;margin-top:auto;padding-top:var(--sp-6) !important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px)) !important;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:0 var(--sp-4);text-align:center}
 .lp-foot .demo{margin:0;color:var(--accent-on-band);border-color:var(--accent-on-band);background:transparent}
 .lp-links{display:flex;gap:var(--sp-4);flex-wrap:wrap;justify-content:center}
@@ -711,6 +718,8 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 /* ===== end §snow ===== */
 /* ===== §trip (puppy) ===== 选好地点后的小动画：雪地美国地图、飞过去、雷达扫一圈、淡出到列表。删掉这段和 JS 的 §trip 就直接跳到列表 */
 #trip{position:fixed;inset:0;z-index:40;background:var(--map-sea);overflow:hidden}
+html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ease) both;pointer-events:none}   /* no pop: the dock fades over the map, then bim-dock-in brings it back over the list */
+@keyframes bim-dock-fade{to{opacity:0}}
 #trip.beat1 :is(.trip-cap,.trip-pin,.trip-skip,.trip-ring,.trip-wedge,.trip-dots){opacity:0!important;transition:opacity var(--dur-quick) var(--ease)}
 #trip.out{opacity:0;transition:opacity var(--dur-mid) var(--ease)}
 #trip.out svg.trip-map{transform:scale(1.04)}
@@ -926,6 +935,9 @@ html.vt #app > *,html.vt dialog.dlg[open],html.vt dialog.dlg[open]::backdrop{ani
 /* 有对话框开着时 dock 让开 */
 .dock{transition:opacity var(--dur-mid) var(--ease),transform var(--dur-mid) var(--ease)}
 html:has(dialog.dlg[open]) .dock{opacity:0;transform:translate(-50%,24px);pointer-events:none}
+/* phone keyboard open (html.kb from §landing's visualViewport watcher): an animation, since bim-dock-in's fill would skip a transition; closing it replays bim-dock-in */
+html.kb .dock{animation:bim-dock-away var(--dur-mid) var(--ease) both;pointer-events:none}
+@keyframes bim-dock-away{to{opacity:0;transform:translate(-50%,24px)}}
 ::view-transition-group(*){animation-duration:var(--dur-calm);animation-timing-function:var(--ease-slide)}
 html[data-vt=fwd]::view-transition-old(root){animation:vt-out-l var(--dur-calm) var(--ease-slide) both}
 html[data-vt=fwd]::view-transition-new(root){animation:vt-in-r var(--dur-calm) var(--ease-slide) both}
@@ -2148,7 +2160,7 @@ function bindTop(){
 }
 /* ===== §dock (puppy) ===== 浮动三格导航：找雪具 / 我的租赁 / 我的，加一个单独的 ＋。只画一次，换页只改 --i 和 aria-current，指示块才能滑 */
 const routePath = () => location.hash.replace(/^#\/?/, '').split('?')[0];
-function currentDockIndex(){ const h = routePath(); return h === 'find' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'me' ? 2 : null; }
+function currentDockIndex(){ const h = routePath(); return h === 'find' || h === '' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'me' ? 2 : null; }
 const DOCK_ICON = {
   find: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
   rent: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
@@ -2208,10 +2220,12 @@ let navFrom = null, navPrev = null;
 const routeInner = route;
 route = function(){
   const to = routePath(), from = navFrom; navFrom = to; navPrev = from;
-  const a = from == null ? null : navRank(from), b = navRank(to);
+  // the landing is the 找雪具 tab (ask 42): ranked like find against the other tabs; just left of find for the place morph
+  const rk = (h, o) => h === '' && o !== 'find' && o !== '' ? 0 : navRank(h);
+  const a = from == null ? null : rk(from, to), b = rk(to, from);
   const dir = b === 'up' ? 'up' : a === 'up' ? 'back' : a == null || a === b ? 'rise' : b > a ? 'fwd' : 'back';
   const run = () => { routeInner(); document.documentElement.dataset.nav = dir; };
-  if (!vtOK() || dir === 'rise' || dir === 'up' || from === '' || document.getElementById('trip')) return run();   // 从落地页出发时交给 Dev A 的地图动画
+  if (!vtOK() || dir === 'rise' || dir === 'up' || document.getElementById('trip')) return run();   // 地图动画（#trip）自己管换页
   const av = to === 'me' ? $('.tb a:nth-of-type(3) :is(img,svg)') : null;   // 头像从 dock 飞到「我的」的资料卡
   if (av) av.style.viewTransitionName = 'meav';
   document.documentElement.dataset.vt = dir;   // 只给 ::view-transition 选方向
@@ -3605,7 +3619,7 @@ function searchCardHTML(saved, when){
     </div>`;
 }
 function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
-  setDock(inFind ? 0 : null);
+  setDock(0);   // the dock shows on the search card too, with 找雪具 active (ask 42)
   document.body.classList.add('lp'); document.body.classList.toggle('lp-find', inFind);
   const saved = getWhere(); let choice = saved, when = getWhen();
   const signHref = '#/signin?next=' + encodeURIComponent(inFind ? '#/find' : '#/');
@@ -3823,6 +3837,10 @@ function tripPoints(){
 /* ================= 路由 ================= */
 // 路线：#/ 落地页（M0 还是原来的首页）、#/find、#/rentals（#/mine 同）、#/me、#/signin、#/new、#/edit/:id、#/admin、#/privacy
 let lastDock = null, lastRouteKey = null;
+// Phone keyboard open → html.kb (the dock slides away, see §dock). Pinch-zoom is not a keyboard.
+if (window.visualViewport) { const kb = () => { const a = document.activeElement, vv = visualViewport;
+    document.documentElement.classList.toggle('kb', !!(a && a.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,[contenteditable=true]') && vv.scale < 1.05 && innerHeight - vv.height > 120)); };
+  visualViewport.addEventListener('resize', kb); addEventListener('focusin', () => setTimeout(kb, 60)); addEventListener('focusout', () => setTimeout(kb, 60)); }
 // Last find list: bim_find_at (ms), bim_find_href (its URL), bim_find_y (scroll). Refreshed by a search, a #/find?near= link
 // and any tap, key or scroll inside the list. 找雪具 within FIND_KEEP of it returns there as it was, without the trip.
 const FIND_KEEP = 300000;
