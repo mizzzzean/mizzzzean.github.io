@@ -40,6 +40,7 @@
 /* ===== §1 Theme colours and base ===== */
 /* 雪场的感觉：松林墨绿 + 雪地白 + 巡逻橙。卡片右边有撕票口，◆ 是她的小标记 */
 :root{
+  --bw:1.5px; --bw-key:2px; --bw-bold:2.5px; --focus-w:2.5px; --icon-sw:2.25; --icon-sw-bold:2.5;   /* §lines (puppy)：线条粗细，两个主题共用 */
   --bg:#F6EBD3; --card:#FFF9EA; --ink:#0F2A20; --muted:#666A5E; --faint:#A39F92;
   --line:#E5D9BE; --soft:#EFE2C8;
   --band:#0F2A20; --band-ink:#FAF0DA; --band-muted:#A9B3A2; --band-tile:rgba(248,241,228,.08);
@@ -61,7 +62,7 @@
   --band-line-xs:rgba(255,255,255,.14); --band-line-sm:rgba(255,255,255,.16); --band-line:rgba(255,255,255,.18); --band-line-md:rgba(255,255,255,.22); --band-line-lg:rgba(255,255,255,.3);
   --band-err:#FFB199; --dot:#E5322D; --google-ink:#1F1F1F; --knob:#FFFCF5; --backdrop:rgba(10,20,16,.45); --vibe:#c2571a; --vibe-soft:#fdebd9;
   /* 阴影 shadows */
-  --shadow-accent:0 6px 16px rgba(255,90,31,.35); --shadow-hairline:0 1px 0 var(--line); --shadow-knob:0 1px 3px rgba(0,0,0,.25); --shadow-sheet:0 18px 50px rgba(10,20,16,.35);
+  --shadow-accent:0 6px 16px rgba(255,90,31,.35); --shadow-hairline:0 var(--bw) 0 var(--line); --shadow-knob:0 1px 3px rgba(0,0,0,.25); --shadow-sheet:0 18px 50px rgba(10,20,16,.35);
   /* 动效时长 durations（系统设了「减少动态效果」就全是 0） */
   --dur-fast:.15s; --dur-quick:.2s; --dur-sheet:.22s; --dur-snow:28s;
   /* redesign v2 (M0)：间距、控件/卡片/弹窗圆角、字重、描边、焦点、阴影、地图、动效。她原来的样子见这里的值 */
@@ -101,7 +102,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs-12)/1.5 var(--display)}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:2px}
 body{transition:background-color var(--dur-mid) var(--ease),color var(--dur-mid) var(--ease)}
 .app{max-width:460px;margin:0 auto;min-height:100vh;padding:0 max(16px, env(safe-area-inset-right, 0px)) 110px max(16px, env(safe-area-inset-left, 0px))}
 .app.nobar{padding-bottom:40px}
@@ -119,7 +120,7 @@ body{transition:background-color var(--dur-mid) var(--ease),color var(--dur-mid)
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .word{font-weight:900;font-stretch:125%;font-size:var(--fs-15);letter-spacing:.02em;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 .word::before{content:"";width:10px;height:10px;background:var(--mark);transform:rotate(45deg)}
-.me{border:1px solid var(--band-line-md);background:transparent;color:var(--band-ink);border-radius:var(--r-ctl);height:40px;min-width:40px;padding:0 10px;font-weight:var(--fw-ui);font-size:var(--fs-8);cursor:pointer;transition:background-color var(--dur-fast),border-color var(--dur-fast)}
+.me{border:var(--bw) solid var(--band-line-md);background:transparent;color:var(--band-ink);border-radius:var(--r-ctl);height:40px;min-width:40px;padding:0 10px;font-weight:var(--fw-ui);font-size:var(--fs-8);cursor:pointer;transition:background-color var(--dur-fast),border-color var(--dur-fast)}
 .band h1{color:var(--band-ink)}
 .me-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
 .me-head h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;text-align:center}
@@ -131,12 +132,12 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 /* ===== §3 Find page: date stubs, filters, trail signs, ticket cards ===== */
 /* 筛选 */
 /* ===== §v2 tabs (puppy) ===== 抄 CodeSlack .cs-tabs */
-.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:0 0 auto;white-space:nowrap;border:0;background:none;padding:8px 12px;font:var(--fw-ui) var(--fs-10)/1.2 var(--display);color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
+.tabs{display:flex;gap:2px;border-bottom:var(--bw) solid var(--line);margin-top:14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;white-space:nowrap;border:0;background:none;padding:8px 12px;font:var(--fw-ui) var(--fs-10)/1.2 var(--display);color:var(--muted);cursor:pointer;border-bottom:var(--bw-bold) solid transparent;margin-bottom:-1px;transition:border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
 .tabs button.on{color:var(--ink);border-color:var(--orange)}
 /* ===== end §v2 tabs ===== */
 .frow{display:flex;gap:8px;margin-top:10px}
-.frow select{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:var(--r-4);padding:9px 10px;font-size:var(--fs-10);font-weight:600}
+.frow select{flex:1;min-width:0;border:var(--bw) solid var(--line);background:var(--card);border-radius:var(--r-4);padding:9px 10px;font-size:var(--fs-10);font-weight:600}
 .frow select.country{flex:0 0 auto}
 .key{font-size:var(--fs-6);color:var(--muted);display:flex;gap:10px;white-space:nowrap}
 /* 雪道标志 */
@@ -145,10 +146,10 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 .mk.l{background:var(--ink);transform:rotate(45deg) scale(.9)}
 .mk.x{background:var(--faint);border-radius:var(--r-1)}
 /* 雪具卡片（右边撕票口） */
-.brand{display:inline-block;font-weight:900;font-stretch:125%;font-size:var(--fs-3);letter-spacing:.12em;border:1.5px solid var(--ink);border-radius:var(--r-2);padding:1px 5px;margin-right:6px;vertical-align:2px}
+.brand{display:inline-block;font-weight:900;font-stretch:125%;font-size:var(--fs-3);letter-spacing:.12em;border:var(--bw-key) solid var(--ink);border-radius:var(--r-2);padding:1px 5px;margin-right:6px;vertical-align:2px}
 .prod{font-weight:900;font-size:var(--fs-15);letter-spacing:-.01em}
 .note{font-size:var(--fs-8);margin-top:6px}
-.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--orange);border-radius:var(--r-ctl);background:var(--orange);color:var(--orange-ink);font:var(--fw-ui) var(--fs-10)/1.2 var(--display);cursor:pointer;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
+.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:8px 12px;border:var(--bw) solid var(--orange);border-radius:var(--r-ctl);background:var(--orange);color:var(--orange-ink);font:var(--fw-ui) var(--fs-10)/1.2 var(--display);cursor:pointer;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
 .go:active{transform:translateY(1px)}
 .go.alt{background:var(--card);color:var(--ink);border-color:var(--line-strong)}
 /* ===== §v2 find (puppy) ===== 找雪具：地点那一行、筛选、分组标题、.gc 雪具卡片 */
@@ -161,7 +162,7 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 #list > .gc:first-child{margin-top:var(--sp-3)} #list > .grp-h:first-child{margin-top:var(--sp-4)}
 #app > .demo{margin-top:var(--sp-2)}
 .near-row + .tabs{margin-top:var(--sp-1)}
-.gc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-2);padding:var(--sp-4) 18px;margin:0 0 var(--sp-3);display:grid;gap:var(--sp-2);transition:box-shadow var(--dur-brisk) var(--ease)}
+.gc{position:relative;background:var(--card);border:var(--bw-key) solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-2);padding:var(--sp-4) 18px;margin:0 0 var(--sp-3);display:grid;gap:var(--sp-2);transition:box-shadow var(--dur-brisk) var(--ease)}
 @media (hover:hover) and (pointer:fine){.gc:hover{box-shadow:var(--shadow-3)}}
 .gc-top{display:flex;align-items:flex-start;gap:var(--sp-3)}
 .gc-name{display:inline;margin:0 4px 0 0;font:var(--fw-title) var(--fs-14)/1.3 var(--display)}
@@ -180,7 +181,7 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 .bkd-meta{margin-bottom:var(--sp-3)} .bkd-p{color:var(--ink);font-size:var(--fs-12)}
 .bkd-h{margin:0;font:var(--fw-title) var(--fs-12)/1.3 var(--display)}
 .bkd-cal .cal-head button:disabled{opacity:.35;cursor:default}
-.bkd-cal .cal .d{border:1px solid transparent;transition:background-color var(--dur-fast),border-color var(--dur-fast),color var(--dur-fast)}
+.bkd-cal .cal .d{border:var(--bw) solid transparent;transition:background-color var(--dur-fast),border-color var(--dur-fast),color var(--dur-fast)}
 .bkd-cal .cal .d:disabled{background:none;opacity:.35;cursor:default}
 .bkd-cal .cal .d.av{background:var(--card);border-color:var(--line-strong);color:var(--ink)}
 .bkd-cal .cal .d.av[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:var(--orange-ink);animation:bim-settle var(--dur-brisk) var(--ease)}
@@ -191,7 +192,7 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 /* ===== §v2 rentals (puppy) ===== 我的租赁的卡片：左边 4px 状态边，日期块，收起/跳一下 */
 .rq-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--dur-mid) var(--ease),opacity var(--dur-quick)} .rq-in{min-height:0;overflow:hidden}
 .rq-wrap.leaving{grid-template-rows:0fr;opacity:0}
-.rq{position:relative;overflow:hidden;display:grid;grid-template-columns:64px 1fr;gap:12px;padding:14px 16px;margin-bottom:var(--sp-3);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
+.rq{position:relative;overflow:hidden;display:grid;grid-template-columns:64px 1fr;gap:12px;padding:14px 16px;margin-bottom:var(--sp-3);background:var(--card);border:var(--bw-key) solid var(--line);border-radius:var(--r-card)}
 .rq::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--line-strong);transition:background-color var(--dur-fast) ease}
 .rq.s-pending::before{background:var(--orange)} .rq.s-booked::before{background:var(--ok)} .rq.s-gone::before{background:var(--danger)}
 .rq.settle{animation:bim-settle var(--dur-calm) ease-out}
@@ -201,7 +202,7 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 .rq-note{margin:0;font-size:var(--fs-8);color:var(--muted)}
 .rq-act{flex-wrap:wrap}
 .rq-ct{display:grid;gap:var(--sp-1)}
-.rq-c{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-row);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;transition:background-color var(--dur-brisk)}
+.rq-c{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);min-height:44px;padding:8px 12px;border:var(--bw-key) solid var(--line);border-radius:var(--r-row);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;transition:background-color var(--dur-brisk)}
 .rq-c.flash{animation:bim-flash var(--dur-brisk) var(--ease)}
 @keyframes bim-flash{50%{background:var(--ok-soft)}}
 details.rq-g summary{cursor:pointer;list-style:none} details.rq-g summary::-webkit-details-marker{display:none}
@@ -217,7 +218,7 @@ details.rq-g.closing[open] summary::after{transform:rotate(45deg)}
 [data-g=snowboard]{--gt:var(--g-snowboard);--gt-ink:var(--g-snowboard-ink)} [data-g=ski]{--gt:var(--g-ski);--gt-ink:var(--g-ski-ink)}
 [data-g=pants]{--gt:var(--g-pants);--gt-ink:var(--g-pants-ink)} [data-g=goggles]{--gt:var(--g-goggles);--gt-ink:var(--g-goggles-ink)} [data-g=other]{--gt:var(--g-other);--gt-ink:var(--g-other-ink)}
 .gi{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:var(--r-ctl);background:var(--gt);color:var(--gt-ink)}
-.gi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round}
 .gc .gc-top{align-items:center}
 .gc[data-g] .chip.day{background:var(--gt);color:var(--gt-ink)}
 .gc[data-g] .gc-name{color:var(--gt-ink)}
@@ -239,7 +240,7 @@ html .seg .seg-ind{background:var(--orange);border-color:var(--orange)} html .se
 .ms-h h2::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
 .rq.s-pending .st,.rq.s-booked .st,.rq.s-gone .st{background:var(--card)}
 /* 骨架卡片：浅色块，轻轻呼吸（减少动态效果时不动） */
-.skel{display:grid;gap:10px;padding:var(--sp-4) 18px;margin:0 0 var(--sp-3);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
+.skel{display:grid;gap:10px;padding:var(--sp-4) 18px;margin:0 0 var(--sp-3);background:var(--card);border:var(--bw-key) solid var(--line);border-radius:var(--r-card)}
 .skel i{display:block;height:12px;border-radius:var(--r-pill);background:var(--soft);animation:bim-skel var(--dur-breathe) ease-in-out infinite}
 .skel i:first-child{width:45%;height:16px} .skel i:nth-child(2){width:80%} .skel i:nth-child(3){width:60%}
 #list > .skel:first-child,#rPanel > .skel:first-child{margin-top:var(--sp-4)}
@@ -247,7 +248,7 @@ html .seg .seg-ind{background:var(--orange);border-color:var(--orange)} html .se
 /* 找雪具的日子条（顶栏里）：一周 7 天，选中的那天下面一块橙色跟着滑；换周整排滑 */
 .wstrip{margin:2px 0 12px} .wk{display:flex;align-items:center;gap:var(--sp-2);min-height:40px;color:var(--band-ink)}
 .wk-l{flex:1;font-size:var(--fs-8);font-weight:var(--fw-ui);color:var(--band-muted)}
-.wk-b{flex:none;width:36px;height:36px;border:1px solid var(--band-line-md);border-radius:var(--r-ctl);background:transparent;color:var(--band-ink);font-weight:var(--fw-ui);cursor:pointer;transition:opacity var(--dur-fast)} .wk-b:disabled{opacity:.35;cursor:default}
+.wk-b{flex:none;width:36px;height:36px;border:var(--bw) solid var(--band-line-md);border-radius:var(--r-ctl);background:transparent;color:var(--band-ink);font-weight:var(--fw-ui);cursor:pointer;transition:opacity var(--dur-fast)} .wk-b:disabled{opacity:.35;cursor:default}
 .band .wk-pick{color:var(--band-ink);text-decoration-color:var(--band-line-lg)}
 .dts{position:relative;overflow:hidden;touch-action:pan-y;margin-top:6px}
 .dts-in{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
@@ -268,7 +269,7 @@ html.vt-place #whenSlot:has(.wstrip),html.vt-place .wchip-b{view-transition-name
 .wchip-b{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:var(--r-pill);background:var(--orange);color:var(--orange-ink);font:var(--fw-ui) var(--fs-10)/1 var(--display);cursor:pointer}
 .wchip-x{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--band-ink);cursor:pointer}
 .gc-total{margin:0;font-weight:var(--fw-ui);color:var(--gt-ink,var(--ink))} .gc-total .mono{font-size:var(--fs-12)}
-.gc[data-g] .chip.day.ol{background:var(--card);box-shadow:inset 0 0 0 1px var(--gt)} .gc[data-g] .chip.day.on{background:var(--gt);color:var(--gt-ink);box-shadow:inset 0 0 0 1.5px var(--gt-ink)}
+.gc[data-g] .chip.day.ol{background:var(--card);box-shadow:inset 0 0 0 var(--bw) var(--gt)} .gc[data-g] .chip.day.on{background:var(--gt);color:var(--gt-ink);box-shadow:inset 0 0 0 var(--bw-key) var(--gt-ink)}
 .empty .row{justify-content:center;flex-wrap:wrap}
 /* 预约日历：两头实心，中间一段浅色连成一条；能借的日子底下一个雪具颜色的点 */
 .bkd-cal .cal .d.av{position:relative}
@@ -280,23 +281,23 @@ html .bkd-cal .cal .d.av.end{background:var(--orange);border-color:var(--orange)
 .wc-hint{margin:2px 0 0;font-size:var(--fs-8);color:var(--muted);min-height:1.2em} .wc-hint.bad{color:var(--danger)}
 .bkd-sum{flex:1;min-width:0;display:grid;gap:2px;font-size:var(--fs-8)} .bkd-rows{display:grid;color:var(--muted)} .bkd-sum b{font-size:var(--fs-10)}
 /* 详情 */
-.rq{cursor:pointer} .rq:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rq{cursor:pointer} .rq:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:2px}
 .rq-more{justify-self:end;font-size:var(--fs-6);font-weight:var(--fw-ui);color:var(--accent-text)}
 .td-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}
 .td-prog{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:0 0 var(--sp-4);padding:0;position:relative}
 .td-prog::before{content:"";position:absolute;top:7px;left:12.5%;right:12.5%;height:2px;background:color-mix(in srgb,var(--gt-ink) 25%,transparent)}
 .td-prog li{position:relative;display:grid;justify-items:center;gap:4px;font-size:var(--fs-6);color:var(--muted);text-align:center}
-.td-prog i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gt-ink);background:var(--card);z-index:1}
+.td-prog i{width:16px;height:16px;border-radius:50%;border:var(--bw-bold) solid var(--gt-ink);background:var(--card);z-index:1}
 .td-prog li.done i,.td-prog li.now i,.td-prog.all li i{background:var(--gt-ink)} .td-prog li.now span,.td-prog li.done span{color:var(--gt-ink);font-weight:var(--fw-ui)}
 .td-prog li.now i{animation:bim-ring-dot var(--dur-slow) var(--ease) 1} @keyframes bim-ring-dot{40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--gt-ink) 25%,transparent)}}
 .td-s{margin:0 0 var(--sp-4)} .td-h{display:flex;align-items:center;gap:8px;margin:0 0 var(--sp-2);font:var(--fw-title) var(--fs-10)/1.3 var(--display);color:var(--ink)}
 .td-h::before{content:"";width:8px;height:8px;background:var(--mark);transform:rotate(45deg)}
 .td-big{font-weight:var(--fw-ui)}
-.td-row{display:flex;justify-content:space-between;gap:var(--sp-3);padding:8px 12px;background:var(--soft);font-size:var(--fs-8)} .td-row + .td-row{border-top:1px solid var(--card)}
+.td-row{display:flex;justify-content:space-between;gap:var(--sp-3);padding:8px 12px;background:var(--soft);font-size:var(--fs-8)} .td-row + .td-row{border-top:var(--bw) solid var(--card)}
 .td-s .td-row:first-of-type{border-radius:var(--r-row) var(--r-row) 0 0} .td-s .td-row:last-of-type{border-radius:0 0 var(--r-row) var(--r-row)} .td-tot{font-size:var(--fs-10)}
 .td-map{height:120px;margin-bottom:var(--sp-2);border-radius:var(--r-row);overflow:hidden;background:var(--map-sea)} .td-map[hidden]{display:none}
-.tm{display:block;width:100%;height:100%} .tm-sea{fill:var(--map-sea)} .tm-land path{fill:var(--map-land);stroke:var(--map-line);stroke-width:1px;vector-effect:non-scaling-stroke}
-.tm-ring{fill:none;stroke:var(--map-ring);stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-dashoffset:0;animation:tm-draw var(--dur-calm) var(--ease)} @keyframes tm-draw{from{stroke-dashoffset:1}}
+.tm{display:block;width:100%;height:100%} .tm-sea{fill:var(--map-sea)} .tm-land path{fill:var(--map-land);stroke:var(--map-line);stroke-width:var(--bw);vector-effect:non-scaling-stroke}
+.tm-ring{fill:none;stroke:var(--map-ring);stroke-width:var(--bw-key);vector-effect:non-scaling-stroke;stroke-dashoffset:0;animation:tm-draw var(--dur-calm) var(--ease)} @keyframes tm-draw{from{stroke-dashoffset:1}}
 .tm-pin{fill:var(--mark);stroke:var(--map-sea);stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:bim-fade var(--dur-mid) var(--ease)}
 .td-rules{margin:0;padding:0 0 0 1.2em;display:grid;gap:4px;font-size:var(--fs-8)}
 .td-q{margin:var(--sp-2) 0 0;padding:var(--sp-2) var(--sp-3);border-left:4px solid var(--gt);background:var(--soft);border-radius:0 var(--r-row) var(--r-row) 0;display:grid;gap:2px;font-size:var(--fs-8)}
@@ -306,23 +307,26 @@ html .bkd-cal .cal .d.av.end{background:var(--orange);border-color:var(--orange)
 /* §6 颜色检查（这一轮）：表单 ◆ 标题 + 选中的雪具颜色；表单日历可租的日子用浅橙；其他对话框顶上一条浅色；提示条用顶栏色；隐私页标题 ◆；预约底下价钱一行浅底 */
 .sec h3{display:flex;align-items:center;gap:8px} .sec h3::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
 .sec[data-g]{border-color:var(--gt);box-shadow:inset 4px 0 0 var(--gt)} .sec[data-g] #gearSel{border-color:var(--gt-ink);color:var(--gt-ink);font-weight:var(--fw-ui)}
-#editCal .cal .d.av{background:var(--orange-soft);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--orange)}
+#editCal .cal .d.av{background:var(--orange-soft);color:var(--ink);box-shadow:inset 0 0 0 var(--bw-key) var(--orange)}
 dialog.dlg:not(.bkd):not(.trip-d):not(.intro) .dlg-head{background:var(--soft)}
 .toast{background:var(--band);color:var(--band-ink)}
 .policy h2{display:flex;align-items:center;gap:8px} .policy h2::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
 .bkd-rows{background:var(--soft);border-radius:var(--r-row);padding:4px 8px}
 .ri-ic{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:var(--r-ctl);background:var(--soft);color:var(--accent-text)}
-.ri-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ri-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round}
 .rowi{gap:var(--sp-3)} #alList .bkrow .gi{width:32px;height:32px} #alList .bkrow .gi svg{width:18px;height:18px}
 .tb a svg.hop{animation:bim-hop var(--dur-calm) var(--ease)} @keyframes bim-hop{35%{transform:translateY(-6px) scale(1.15)}70%{transform:translateY(1px)}}
 .toast[popover]{inset:auto 0 calc(96px + env(safe-area-inset-bottom, 0px)) 0;border:0;margin:0 auto;overflow:visible}
 .fold{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows var(--dur-calm) var(--ease),opacity var(--dur-mid) var(--ease)} .fold.open{grid-template-rows:1fr;opacity:1} .fold-in{min-height:0;overflow:hidden}
 .skel-wait{animation:skel-in 1ms 300ms both} @keyframes skel-in{from{visibility:hidden}to{visibility:visible}}
 @media (prefers-reduced-motion:reduce){.skel-wait{animation:skel-in 1ms 300ms both!important;animation-delay:300ms!important}}
-.lg-open{background:var(--orange-soft);box-shadow:inset 0 0 0 1.5px var(--orange)}
+.lg-open{background:var(--orange-soft);box-shadow:inset 0 0 0 var(--bw-key) var(--orange)}
 .seg-wait{min-height:50px}
+/* §lines (puppy)：直接写在 svg 上的线宽也跟着 token 走 */
+svg[stroke="currentColor"][stroke-width="1.8"],svg [stroke="currentColor"][stroke-width="1.8"]{stroke-width:var(--icon-sw)}
+svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-width="2"]{stroke-width:var(--icon-sw-bold)}
 /* ===== end §v2 colour ===== */
-.bk{margin:var(--sp-2) 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-10)}
+.bk{margin:var(--sp-2) 0 0;border-top:var(--bw) solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
 .bk input[type=text]{width:100%;margin-top:10px}
 .bk .nt{font-size:var(--fs-7);color:var(--muted);margin-top:8px}
@@ -330,25 +334,25 @@ dialog.dlg:not(.bkd):not(.trip-d):not(.intro) .dlg-head{background:var(--soft)}
 .bkrow .dt2{font-family:var(--mono);margin-right:8px}
 .bkrow .mid{min-width:0;flex:1}
 .bkrow small{display:block;color:var(--muted);word-break:break-all}
-.contact{margin:0 12px 12px;border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:8px;font-size:var(--fs-10)}
+.contact{margin:0 12px 12px;border-top:var(--bw) dashed var(--line);padding-top:10px;display:grid;gap:8px;font-size:var(--fs-10)}
 .contact .c{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .contact .c b{font-family:var(--mono);font-weight:500;word-break:break-all}
 .contact .nt{font-size:var(--fs-7);color:var(--muted)}
 /* ===== §4 Shared pieces and bottom bar ===== */
 /* 通用 */
 /* ===== §v2 cards (puppy) ===== 抄 CodeSlack .cs-card：卡片底色、1px 线、--r-card，没有阴影 */
-.card,.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:var(--sp-4) 18px;margin:12px 0}
-.wcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:6px 18px;margin:0 0 10px}
+.card,.sec{background:var(--card);border:var(--bw-key) solid var(--line);border-radius:var(--r-card);padding:var(--sp-4) 18px;margin:12px 0}
+.wcard{background:var(--card);border:var(--bw-key) solid var(--line);border-radius:var(--r-card);padding:6px 18px;margin:0 0 10px}
 /* ===== end §v2 cards ===== */
 .row1{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .kicker{font-size:var(--fs-6);color:var(--muted);font-weight:600}
 .title{font-size:var(--fs-16);font-weight:900;line-height:1.25;margin-top:2px}
 .meta{font-size:var(--fs-8);color:var(--muted);margin-top:6px}
-.empty{text-align:center;color:var(--muted);background:color-mix(in srgb,var(--orange-soft) 55%,var(--card));border:1px dashed var(--orange-tint);border-radius:var(--r-card);padding:44px 24px;font-size:var(--fs-10)}
+.empty{text-align:center;color:var(--muted);background:color-mix(in srgb,var(--orange-soft) 55%,var(--card));border:var(--bw) dashed var(--orange-tint);border-radius:var(--r-card);padding:44px 24px;font-size:var(--fs-10)}
 .empty h3{margin:0 0 6px;color:var(--ink);font:var(--fw-title) var(--fs-17)/1.3 var(--display)}
 .empty p{margin:0 auto;max-width:32em}
 /* ===== §v2 buttons (puppy) ===== 主按钮（橙色）只有一种；次按钮白底 + 线；抄 Elsewhere v2 */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:44px;padding:12px 20px;border:1px solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:var(--fw-ui) var(--fs-10)/1.2 var(--display);text-decoration:none;cursor:pointer;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:44px;padding:12px 20px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:var(--fw-ui) var(--fs-10)/1.2 var(--display);text-decoration:none;cursor:pointer;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
 .btn:active:not(:disabled){transform:translateY(1px)}
 .btn:disabled{opacity:.55;cursor:default}
 .btn[aria-busy=true]{cursor:wait}
@@ -366,7 +370,7 @@ dialog.dlg:not(.bkd):not(.trip-d):not(.intro) .dlg-head{background:var(--soft)}
 }
 /* ===== end §v2 buttons ===== */
 /* ===== §v2 chips (puppy) ===== 选中的是浅橙色（Q7 默认） */
-.pill,.gtabs button{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font:var(--fw-ui) var(--fs-8)/1.2 var(--display);cursor:pointer;white-space:nowrap;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
+.pill,.gtabs button{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font:var(--fw-ui) var(--fs-8)/1.2 var(--display);cursor:pointer;white-space:nowrap;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
 .pill.on,.gtabs button.on{background:var(--orange-soft);border-color:var(--orange-tint);color:var(--accent-text)}
 @media (pointer:coarse){.pill,.gtabs button{min-height:44px;padding:8px 14px}}
 @media (hover:hover) and (pointer:fine){.pill:not(.on):hover,.gtabs button:not(.on):hover{border-color:var(--focus)}}
@@ -386,7 +390,7 @@ dialog.dlg:not(.bkd):not(.trip-d):not(.intro) .dlg-head{background:var(--soft)}
 /* ===== §v2 fields (puppy) ===== */
 .field{display:grid;gap:var(--sp-2);margin:0 0 18px}
 .field label{font-size:var(--fs-8);font-weight:var(--fw-ui);color:var(--ink)}
-input[type=text],input[type=email],input[type=number],input[type=password],input[type=date],textarea,select.inp{width:100%;min-width:0;min-height:48px;background:var(--card);border:1px solid var(--line-strong);border-radius:var(--r-ctl);padding:12px;font-size:var(--fs-13);color:var(--ink);transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+input[type=text],input[type=email],input[type=number],input[type=password],input[type=date],textarea,select.inp{width:100%;min-width:0;min-height:48px;background:var(--card);border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);padding:12px;font-size:var(--fs-13);color:var(--ink);transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
 input:focus,textarea:focus,select.inp:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-halo)}
 .err:not(:empty){animation:bim-rise var(--dur-quick) var(--ease)}
 /* ===== end §v2 fields ===== */
@@ -398,7 +402,7 @@ textarea{min-height:76px;resize:vertical}
 .linkbtn.mute{color:var(--muted)}
 @media (pointer:coarse){.linkbtn{min-height:44px}}
 /* 表单 */
-.back{display:inline-flex;align-items:center;gap:6px;font-weight:800;text-decoration:none;font-size:var(--fs-14);line-height:1;min-height:44px;padding:0 18px 0 14px;margin:10px 0 6px -4px;border-radius:var(--r-pill);background:var(--band-tile);border:1px solid var(--band-line-sm);color:var(--band-ink)}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:800;text-decoration:none;font-size:var(--fs-14);line-height:1;min-height:44px;padding:0 18px 0 14px;margin:10px 0 6px -4px;border-radius:var(--r-pill);background:var(--band-tile);border:var(--bw) solid var(--band-line-sm);color:var(--band-ink)}
 .sec h3{margin:0 0 12px;font:var(--fw-title) var(--fs-14)/1.3 var(--display);color:var(--ink)}
 .ctc{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center;margin-top:8px}
 .ctc label{font-size:var(--fs-10);font-weight:700}
@@ -422,7 +426,7 @@ details.more[open] summary::after{content:"  －"}
 /* 日历 */
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .cal-head b{font-size:var(--fs-12);font-weight:900}
-.cal-head button{border:1px solid var(--line-strong);background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:var(--r-ctl);font-weight:var(--fw-ui);cursor:pointer;transition:border-color var(--dur-fast)}
+.cal-head button{border:var(--bw-key) solid var(--line-strong);background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:var(--r-ctl);font-weight:var(--fw-ui);cursor:pointer;transition:border-color var(--dur-fast)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal .wd{font-size:var(--fs-4);color:var(--muted);text-align:center;font-family:var(--mono)}
 .cal .d{border:0;background:var(--soft);border-radius:var(--r-row);min-height:46px;padding:4px 1px;font-family:var(--mono);font-size:var(--fs-10);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -436,18 +440,18 @@ details.more[open] summary::after{content:"  －"}
 .cal .d.today{text-decoration:underline}
 .legend{display:flex;gap:12px;font-size:var(--fs-6);color:var(--muted);margin-top:10px;flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:var(--r-1);margin-right:4px}
-.dayedit{margin-top:12px;border:1.5px solid var(--ink);border-radius:var(--r-5);padding:12px}
+.dayedit{margin-top:12px;border:var(--bw-key) solid var(--ink);border-radius:var(--r-5);padding:12px}
 .dayedit .hd{display:flex;justify-content:space-between;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .grid2 label{font-size:var(--fs-6);color:var(--muted);font-weight:700;display:grid;gap:4px}
 .grid2 input{padding:9px 11px;font-size:var(--fs-12);border-radius:var(--r-4)}
 /* 出租记录 */
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-5);overflow:hidden;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:var(--bw) solid var(--line);border-radius:var(--r-5);overflow:hidden;margin:0 0 12px}
 .stat{background:var(--card);padding:10px 12px}
 .stat b{display:block;font-family:var(--mono);font-size:var(--fs-17);font-weight:500}
 .stat span{font-size:var(--fs-6);color:var(--muted)}
 .rec{display:grid}
-.rec button{all:unset;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding:10px 2px;font-size:var(--fs-9)}
+.rec button{all:unset;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;border-bottom:var(--bw) dashed var(--line);padding:10px 2px;font-size:var(--fs-9)}
 .rec .dt2{font-family:var(--mono)}
 .rec .mid{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec .amt{text-align:right;font-family:var(--mono)}
@@ -465,11 +469,11 @@ details.more[open] summary::after{content:"  －"}
 .badge.w{background:var(--orange-soft);color:var(--accent-text)}.badge.g{background:var(--ok-soft);color:var(--ok)}.badge.h{background:var(--soft);color:var(--muted)}
 .mine-stats{display:flex;gap:14px;font-size:var(--fs-8);color:var(--muted);margin-top:8px;flex-wrap:wrap}
 .mine-stats b{color:var(--ink);font-family:var(--mono);font-weight:500}
-.savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));background:var(--card);border-top:1px solid var(--line);box-shadow:var(--shadow-3)}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));background:var(--card);border-top:var(--bw) solid var(--line);box-shadow:var(--shadow-3)}
 .savebar .in{max-width:460px;margin:0 auto}
 /* ===== §7 Page footer ===== */
 /* 页底 */
-footer.legal{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:var(--fs-6);color:var(--muted);line-height:1.65}
+footer.legal{margin-top:36px;padding-top:18px;border-top:var(--bw) solid var(--line);font-size:var(--fs-6);color:var(--muted);line-height:1.65}
 .copy{font-size:var(--fs-6);color:var(--muted);margin:10px 0 0}
 .fun{border:0;border-left:4px solid var(--orange);background:var(--orange-soft);color:var(--accent-text);border-radius:0 var(--r-ctl) var(--r-ctl) 0;padding:var(--sp-2) var(--sp-3);font-size:var(--fs-8);margin-bottom:16px;line-height:1.6}
 footer.legal p{margin:0 0 8px}
@@ -517,7 +521,7 @@ body.signin .app{max-width:440px;min-height:100vh;min-height:100svh;display:flex
 .me{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .me.lg{font-size:var(--fs-6);letter-spacing:.04em}
 .me-w{position:relative;display:inline-flex}
-.me-dot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:var(--r-round);background:var(--dot);border:2px solid var(--band);box-sizing:border-box;pointer-events:none}
+.me-dot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:var(--r-round);background:var(--dot);border:var(--bw-bold) solid var(--band);box-sizing:border-box;pointer-events:none}
 .me.av{width:40px;height:40px;min-width:40px;font-size:var(--fs-14);padding:0;border-radius:var(--r-round);overflow:hidden;font-size:var(--fs-12)}
 .me.av img,.pf-av img{width:100%;height:100%;object-fit:cover;display:block}
 .si{position:relative}
@@ -542,10 +546,10 @@ a.go{display:block;text-align:center;text-decoration:none}
 .pc-row{display:flex;gap:16px;align-items:center;position:relative}
 .pc-av{position:relative;flex:none}
 .pc-av .pf-av{width:92px;height:92px;font-size:var(--fs-25);background:var(--orange);color:var(--orange-ink)}
-.pc-edit{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:var(--r-round);border:2px solid var(--band);background:var(--band-ink);color:var(--band);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.pc-edit{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:var(--r-round);border:var(--bw-bold) solid var(--band);background:var(--band-ink);color:var(--band);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .pc-name{font-size:var(--fs-19);font-weight:900;line-height:1.2;word-break:break-word}
 .pc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.pcard .chip{font-size:var(--fs-6);font-weight:800;background:var(--band-tile);border:1px solid var(--band-line-xs);border-radius:var(--r-pill);padding:3px 10px;word-break:break-all}
+.pcard .chip{font-size:var(--fs-6);font-weight:800;background:var(--band-tile);border:var(--bw) solid var(--band-line-xs);border-radius:var(--r-pill);padding:3px 10px;word-break:break-all}
 .pc-rec{display:flex;gap:26px;margin-top:18px;position:relative;font-size:var(--fs-10);font-weight:800;color:var(--band-ink)}
 .pc-rec span{display:flex;align-items:baseline;gap:6px}
 .pc-rec b{font-family:var(--mono);font-weight:500;font-size:var(--fs-21);line-height:1;color:var(--band-ink)}
@@ -561,8 +565,8 @@ a.go{display:block;text-align:center;text-decoration:none}
 .klinks{display:flex;gap:18px;padding:6px 0 10px}
 .linkbtn.red{color:var(--danger)}
 .pf-list .card{background:var(--card);border:0;border-radius:var(--r-8);margin:0 0 10px;box-shadow:var(--shadow-hairline)}
-.rows{margin-top:34px;border-top:1px solid var(--line)}
-.rowi{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.rows{margin-top:34px;border-top:var(--bw) solid var(--line)}
+.rowi{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:var(--bw) solid var(--line)}
 .rowi b{font-size:var(--fs-12)}
 .sw{cursor:pointer}
 .sw b{display:block}
@@ -572,7 +576,7 @@ a.go{display:block;text-align:center;text-decoration:none}
 .sw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:var(--r-round);background:var(--knob);transition:transform var(--dur-fast);box-shadow:var(--shadow-knob)}
 .sw input:checked + i{background:var(--orange)}
 .sw input:checked + i::after{transform:translateX(18px)}
-.sw input:focus-visible + i{outline:2px solid var(--orange);outline-offset:2px}
+.sw input:focus-visible + i{outline:var(--focus-w) solid var(--orange);outline-offset:2px}
 .keybox{font-family:var(--mono);font-size:var(--fs-9);background:var(--soft);border-radius:var(--r-7);padding:14px;word-break:break-all;margin:14px 0 10px}
 .me-foot{font-size:var(--fs-8);color:var(--muted);margin:18px 0 0}
 .me-foot .linkbtn{font-weight:600;color:var(--muted)}
@@ -601,8 +605,8 @@ a.go{display:block;text-align:center;text-decoration:none}
 .ed-top{display:flex;gap:16px;align-items:center;margin-top:16px}
 .ed-top .pf-av{width:72px;height:72px;font-size:var(--fs-22)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line-strong);background:var(--card);border-radius:var(--r-card);padding:14px;font-weight:var(--fw-ui);font-size:var(--fs-12);cursor:pointer;text-align:left;color:var(--ink);transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
-.opt i{position:relative;flex:none;width:20px;height:20px;border-radius:var(--r-round);border:1.5px solid var(--line-strong);transition:background-color var(--dur-fast),border-color var(--dur-fast)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;border:var(--bw-key) solid var(--line-strong);background:var(--card);border-radius:var(--r-card);padding:14px;font-weight:var(--fw-ui);font-size:var(--fs-12);cursor:pointer;text-align:left;color:var(--ink);transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.opt i{position:relative;flex:none;width:20px;height:20px;border-radius:var(--r-round);border:var(--bw-key) solid var(--line-strong);transition:background-color var(--dur-fast),border-color var(--dur-fast)}
 .opt.on{background:var(--orange-soft);border-color:var(--orange)}
 .opt.on i{border-color:var(--accent-text);background:var(--accent-text)}
 .opt.on i::after{content:"";position:absolute;left:5.5px;top:2px;width:5px;height:10px;border:solid var(--orange-soft);border-width:0 2px 2px 0;transform:rotate(45deg)}
@@ -647,7 +651,7 @@ html.vt-route .lp-top{view-transition-name:band}   /* the landing's top bar morp
 .si-ghost.leaving{visibility:visible;animation:si-out-l var(--dur-calm) var(--ease) forwards}
 .si-ghost.leaving.to-r{animation-name:si-out-r}
 @keyframes si-out-l{to{opacity:0;transform:translateX(-32px)}}@keyframes si-out-r{to{opacity:0;transform:translateX(32px)}}
-.lp-card{position:relative;z-index:2;width:min(100% - 32px,440px);margin:0 auto;margin-top:max(96px,30svh);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-3);transition:margin-top var(--dur-calm) var(--ease)}
+.lp-card{position:relative;z-index:2;width:min(100% - 32px,440px);margin:0 auto;margin-top:max(96px,30svh);background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-3);transition:margin-top var(--dur-calm) var(--ease)}
 body.lp-focus .lp-card{margin-top:max(72px,18svh)}
 body.lp-dates .lp-card{margin-top:max(40px,9svh)}
 body.lp-find .lp-card{margin-top:max(64px,10svh)}
@@ -656,8 +660,8 @@ body.lp-find .lp-card{margin-top:max(64px,10svh)}
 .home-fold>div{min-height:0;overflow:hidden}
 .home-fold.open{grid-template-rows:1fr}
 .home-fold.now{transition:none}
-.home-chip{display:inline-flex;align-items:center;gap:6px;margin-top:var(--sp-2);min-height:36px;padding:6px 12px;border:1px solid var(--orange-tint);border-radius:var(--r-pill);background:var(--orange-soft);color:var(--accent-text);font-size:var(--fs-8);font-weight:var(--fw-ui);cursor:pointer;transition:border-color var(--dur-fast) var(--ease)}
-.home-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.home-chip{display:inline-flex;align-items:center;gap:6px;margin-top:var(--sp-2);min-height:36px;padding:6px 12px;border:var(--bw) solid var(--orange-tint);border-radius:var(--r-pill);background:var(--orange-soft);color:var(--accent-text);font-size:var(--fs-8);font-weight:var(--fw-ui);cursor:pointer;transition:border-color var(--dur-fast) var(--ease)}
+.home-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold)}
 @media (pointer:coarse){ .home-chip{min-height:44px} }
 .lp-q{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;font-weight:700}
 .lp-title{font-family:var(--display);font-weight:var(--fw-title);font-size:var(--fs-hero);line-height:1.1;letter-spacing:-.015em;color:var(--ink);margin:0 0 var(--sp-4)}
@@ -679,36 +683,36 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 /* ===== end §landing ===== */
 /* ===== §place picker (puppy) ===== 城市/邮编搜索框和下拉列表（落地页、发布表单、我的资料共用） */
 .pk{position:relative}
-.pk input{width:100%;min-height:52px;padding:0 44px;border:1px solid var(--line-strong);border-radius:var(--r-ctl);font-size:var(--fs-13);background:var(--card);color:var(--ink);transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.pk input{width:100%;min-height:52px;padding:0 44px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);font-size:var(--fs-13);background:var(--card);color:var(--ink);transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
 .pk input:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-halo);outline:none}
-.pk-ic{position:absolute;left:12px;top:16px;width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2;pointer-events:none}
+.pk-ic{position:absolute;left:12px;top:16px;width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:var(--icon-sw-bold);pointer-events:none}
 .pk-x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:var(--r-ctl);display:flex;align-items:center;justify-content:center}
-.pk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
-.pk-list{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:5;margin:0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-2);max-height:276px;overflow:auto;scroll-padding:6px;animation:bim-rise var(--dur-quick) var(--ease) both}
+.pk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold)}
+.pk-list{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:5;margin:0;padding:6px;list-style:none;background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-2);max-height:276px;overflow:auto;scroll-padding:6px;animation:bim-rise var(--dur-quick) var(--ease) both}
 .pk-list.pk-closing{opacity:0;transform:translateY(-4px);transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
 .pk-opt{display:flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:10px 12px;border-radius:var(--r-row);border-left:3px solid transparent;font-size:var(--fs-12);color:var(--ink);cursor:pointer;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
 .pk-opt b{font-weight:600}
 .pk-opt .pk-zip{font-family:var(--mono);font-weight:700}
 .pk-opt .pk-sub{color:var(--muted);font-size:var(--fs-8)}
-.pk-opt svg{width:18px;height:18px;fill:none;stroke:var(--accent-text);stroke-width:2;flex:none}
+.pk-opt svg{width:18px;height:18px;fill:none;stroke:var(--accent-text);stroke-width:var(--icon-sw-bold);flex:none}
 .pk-opt[aria-selected=true]{background:var(--orange-soft);border-left-color:var(--orange);font-weight:600}
 .pk-head{padding:10px 12px 4px;font-size:var(--fs-6);color:var(--muted);font-weight:600}
 .pk-note{padding:10px 12px;font-size:var(--fs-8);color:var(--muted)}
 .pk-rad{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-8);color:var(--muted);font-weight:600}
-.pk-rad-track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:3px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--soft)}
-.pk-rad-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border:1px solid var(--line);border-radius:calc(var(--r-ctl) - 2px);background:var(--card);box-shadow:var(--shadow-1);transform:translateX(calc(var(--i,1)*100%));transition:transform var(--dur-mid) var(--ease)}
+.pk-rad-track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:3px;border:var(--bw) solid var(--line);border-radius:var(--r-ctl);background:var(--soft)}
+.pk-rad-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border:var(--bw) solid var(--line);border-radius:calc(var(--r-ctl) - 2px);background:var(--card);box-shadow:var(--shadow-1);transform:translateX(calc(var(--i,1)*100%));transition:transform var(--dur-mid) var(--ease)}
 .pk-rad-track button{position:relative;z-index:1;min-width:40px;min-height:32px;padding:0 8px;border:0;background:transparent;color:var(--muted);font:600 var(--fs-8)/1 var(--mono);cursor:pointer;transition:color var(--dur-fast) var(--ease)}
 .pk-rad-track button[aria-checked=true]{color:var(--ink)}
-.pk-rad-track button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:calc(var(--r-ctl) - 2px)}
+.pk-rad-track button:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:-2px;border-radius:calc(var(--r-ctl) - 2px)}
 @media (pointer:coarse){ .pk-rad-track button{min-height:40px} }
 .lp-card .pk-rad{margin-top:var(--sp-3)}
 .near-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
-.pk-spin{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--orange-tint);border-top-color:var(--accent-text);animation:pk-spin var(--dur-spin) linear infinite}
+.pk-spin{flex:none;width:18px;height:18px;border-radius:50%;border:var(--bw-bold) solid var(--orange-tint);border-top-color:var(--accent-text);animation:pk-spin var(--dur-spin) linear infinite}
 @keyframes pk-spin{to{transform:rotate(360deg)}}
 .pk-err{margin:var(--sp-2) 0 0;font-size:var(--fs-8);color:var(--danger);animation:bim-rise var(--dur-quick) var(--ease) both}
 @media (hover:hover) and (pointer:fine){ .pk-opt:hover{background:var(--bg)} .pk-opt[aria-selected=true]:hover{background:var(--orange-soft)} }
-.near-chip{animation:bim-rise var(--dur-brisk) var(--ease) both;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font-size:var(--fs-8);font-weight:var(--fw-ui);text-decoration:none;transition:border-color var(--dur-fast) var(--ease)}
-.near-chip svg{width:16px;height:16px;fill:none;stroke:var(--accent-text);stroke-width:2}
+.near-chip{animation:bim-rise var(--dur-brisk) var(--ease) both;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font-size:var(--fs-8);font-weight:var(--fw-ui);text-decoration:none;transition:border-color var(--dur-fast) var(--ease)}
+.near-chip svg{width:16px;height:16px;fill:none;stroke:var(--accent-text);stroke-width:var(--icon-sw-bold)}
 @media (pointer:coarse){ .near-chip{min-height:44px;padding:8px 14px} }
 @media (hover:hover) and (pointer:fine){ .near-chip:hover{border-color:var(--focus)} }
 .pk:has(.pk-list:not([hidden])){position:relative;z-index:6}
@@ -725,9 +729,9 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 #trip.out svg.trip-map{transform:scale(1.04)}
 #trip.skip{opacity:0;transition:opacity var(--dur-calm) cubic-bezier(.2,.8,.2,1)}
 #trip svg.trip-map{position:absolute;inset:0;width:100%;height:100%;animation:bim-fade var(--dur-slow) var(--ease) both;animation-delay:calc(var(--dur-calm) * .5);transition:opacity var(--dur-mid) var(--ease),transform var(--dur-mid) var(--ease)}
-.trip-land path{fill:var(--map-land);stroke:var(--map-line);stroke-width:1px;vector-effect:non-scaling-stroke}
+.trip-land path{fill:var(--map-land);stroke:var(--map-line);stroke-width:var(--bw);vector-effect:non-scaling-stroke}
 .trip-stip{fill:var(--card);opacity:.55}
-.trip-ring{fill:none;stroke:var(--map-ring);stroke-width:1.5px;vector-effect:non-scaling-stroke;transition:stroke-dashoffset var(--dur-slow) var(--ease)}
+.trip-ring{fill:none;stroke:var(--map-ring);stroke-width:var(--bw-key);vector-effect:non-scaling-stroke;transition:stroke-dashoffset var(--dur-slow) var(--ease)}
 .trip-wedge path{fill:var(--radar)}
 .trip-dot{fill:var(--orange);stroke:var(--map-sea);stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0}
 .trip-dot.far{fill:var(--map-line)}
@@ -736,7 +740,7 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .trip-dot.far.on{opacity:.6}
 .trip-halo{fill:none;stroke:var(--orange);stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0}
 .trip-halo.on{animation:bim-ring var(--dur-slow) var(--ease) both}
-.trip-pin{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--mark);outline:2px solid var(--map-sea);transform:rotate(45deg);opacity:0}
+.trip-pin{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--mark);outline:var(--focus-w) solid var(--map-sea);transform:rotate(45deg);opacity:0}
 .trip-pin.on{opacity:1;animation:trip-pin var(--dur-slow) var(--ease-back) both}
 @keyframes trip-pin{from{transform:rotate(45deg) scale(.2);opacity:0}}
 .trip-cap{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);padding:4px 10px;border-radius:var(--r-pill);background:var(--band);color:var(--band-ink);font-size:var(--fs-10);font-weight:600;white-space:nowrap;opacity:0;transition:opacity var(--dur-calm) var(--ease)}
@@ -751,7 +755,7 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .wc{user-select:none}
 .wc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2)}
 .wc-head b{font-family:var(--display);font-weight:var(--fw-title);font-size:var(--fs-12);color:var(--ink)}
-.wc-nav{width:44px;height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-size:var(--fs-14);cursor:pointer;transition:border-color var(--dur-fast) var(--ease),opacity var(--dur-fast) var(--ease)}
+.wc-nav{width:44px;height:44px;border:var(--bw) solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-size:var(--fs-14);cursor:pointer;transition:border-color var(--dur-fast) var(--ease),opacity var(--dur-fast) var(--ease)}
 .wc-nav:disabled{opacity:.35;cursor:default}
 @media (hover:hover) and (pointer:fine){ .wc-nav:not(:disabled):hover{border-color:var(--focus)} }
 .wc-wd{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:var(--fs-6);font-weight:600;color:var(--muted);margin-bottom:4px}
@@ -772,7 +776,7 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .wc-d.s::before{left:50%;border-radius:0}.wc-d.e::before{right:50%}
 .wc-n{position:relative;z-index:1;display:grid;place-items:center;width:38px;height:38px;border-radius:var(--r-ctl);transition:background-color var(--dur-brisk) var(--ease),color var(--dur-brisk) var(--ease)}
 .wc-d.s .wc-n,.wc-d.e .wc-n,.wc-d.one .wc-n{background:var(--orange);color:var(--orange-ink);animation:bim-settle var(--dur-brisk) var(--ease) both}
-.wc-d.pv::before{opacity:1;transform:none;background:transparent;border-top:1.5px dashed var(--orange-tint);border-bottom:1.5px dashed var(--orange-tint)}
+.wc-d.pv::before{opacity:1;transform:none;background:transparent;border-top:var(--bw-key) dashed var(--orange-tint);border-bottom:var(--bw-key) dashed var(--orange-tint)}
 .wc-d.today .wc-n{color:var(--accent-text)}
 .wc-d.today.s .wc-n,.wc-d.today.e .wc-n,.wc-d.today.one .wc-n{color:var(--orange-ink)}
 .wc-sf{position:absolute;z-index:2;top:2px;left:50%;width:9px;height:9px;margin-left:-4.5px;fill:none;stroke:var(--accent-text);stroke-width:2.4}
@@ -783,13 +787,13 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .wc-n:has(.wc-lab){align-content:center;gap:0}
 .wc-d:has(.wc-lab) .wc-dot{bottom:auto;top:4px;left:auto;right:6px;margin:0}
 .wc-dot{position:absolute;z-index:2;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--gt-ink,var(--accent-text))}
-.wc-d.ring .wc-n::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--danger);animation:bim-ring var(--dur-slow) var(--ease) forwards;pointer-events:none}
-.wc-d:focus-visible{outline:none}.wc-d:focus-visible .wc-n{outline:2px solid var(--focus);outline-offset:1px}
+.wc-d.ring .wc-n::after{content:"";position:absolute;inset:0;border-radius:inherit;border:var(--bw-bold) solid var(--danger);animation:bim-ring var(--dur-slow) var(--ease) forwards;pointer-events:none}
+.wc-d:focus-visible{outline:none}.wc-d:focus-visible .wc-n{outline:var(--focus-w) solid var(--focus);outline-offset:1px}
 .wc-hint{min-height:1.4em;margin:var(--sp-2) 0 0;font-size:var(--fs-8);color:var(--muted)}
 .wc-hint.bad{color:var(--danger)}
 /* the search card: a dates row that opens a folded calendar */
-.wr{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:48px;margin-top:var(--sp-3);padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-size:var(--fs-12);font-weight:600;cursor:pointer;transition:border-color var(--dur-fast) var(--ease)}
-.wr svg{width:20px;height:20px;fill:none;stroke:var(--accent-text);stroke-width:2;flex:none}
+.wr{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:48px;margin-top:var(--sp-3);padding:0 12px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-size:var(--fs-12);font-weight:600;cursor:pointer;transition:border-color var(--dur-fast) var(--ease)}
+.wr svg{width:20px;height:20px;fill:none;stroke:var(--accent-text);stroke-width:var(--icon-sw-bold);flex:none}
 .wr .wr-v{margin-left:auto;font-family:var(--mono);font-size:var(--fs-8);color:var(--muted);transition:opacity var(--dur-quick) var(--ease)}
 .wr .wr-v.set{color:var(--accent-text);font-weight:600}
 .wr[aria-expanded=true]{border-color:var(--focus)}
@@ -869,8 +873,8 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .cp{cursor:pointer}.bg-or{background:var(--orange)}.c-acc{color:var(--accent-text)}.c-ok{color:var(--ok)}.bg-ok-soft{background:var(--ok-soft)}.bg-ink{background:var(--ink)}.wb{word-break:break-all}.min0{min-width:0}.cols-3{grid-template-columns:repeat(3,1fr)}.db-nd{display:block;text-decoration:none}
 /* ===== end §utilities ===== */
 /* ===== §v2 seg + rise (puppy) ===== 分段切换（我的租赁）和进场动画 */
-.seg{position:relative;display:grid;grid-auto-columns:1fr;grid-auto-flow:column;padding:4px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r-ctl)}
-.seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n,2));background:var(--card);border:1px solid var(--line);border-radius:calc(var(--r-ctl) - 3px);box-shadow:var(--shadow-1);transform:translateX(calc(var(--i,0) * 100%));transition:transform var(--dur-mid) var(--ease)}
+.seg{position:relative;display:grid;grid-auto-columns:1fr;grid-auto-flow:column;padding:4px;background:var(--soft);border:var(--bw) solid var(--line);border-radius:var(--r-ctl)}
+.seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n,2));background:var(--card);border:var(--bw) solid var(--line);border-radius:calc(var(--r-ctl) - 3px);box-shadow:var(--shadow-1);transform:translateX(calc(var(--i,0) * 100%));transition:transform var(--dur-mid) var(--ease)}
 .seg button{position:relative;z-index:1;min-height:40px;border:0;background:none;font:var(--fw-ui) var(--fs-10)/1.2 var(--display);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:color var(--dur-fast)}
 .seg button[aria-selected=true]{color:var(--ink)}
 .seg .n{font-family:var(--mono);font-size:var(--fs-6)}
@@ -878,19 +882,19 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .rise:nth-child(2){animation-delay:40ms}.rise:nth-child(3){animation-delay:80ms}.rise:nth-child(4){animation-delay:120ms}
 /* ===== end §v2 seg + rise ===== */
 /* ===== §dialog (puppy) ===== 抄 Elsewhere 对话框；手机上是从下面滑上来的底板 */
-dialog.dlg{padding:0;border:1px solid var(--line);border-radius:var(--r-sheet);background:var(--bg);color:var(--ink);width:min(100% - 32px,540px);max-width:none;max-height:min(88dvh,760px);box-shadow:var(--shadow-sheet);overflow:hidden}
+dialog.dlg{padding:0;border:var(--bw) solid var(--line);border-radius:var(--r-sheet);background:var(--bg);color:var(--ink);width:min(100% - 32px,540px);max-width:none;max-height:min(88dvh,760px);box-shadow:var(--shadow-sheet);overflow:hidden}
 dialog.dlg.wide{width:min(100% - 32px,620px)}
 dialog.dlg[open]{display:flex;flex-direction:column;animation:bim-dlg-in var(--dur-mid) var(--ease) both}
 dialog.dlg::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 dialog.dlg[open]::backdrop{animation:bim-fade var(--dur-mid) var(--ease) both}
 dialog.dlg.closing{animation:bim-dlg-out var(--dur-quick) ease-in both} dialog.dlg.closing::backdrop{animation:bim-fade var(--dur-quick) ease-in reverse both}
-.dlg-head{display:flex;gap:12px;align-items:flex-start;padding:20px 20px 12px;border-bottom:1px solid var(--line)}
+.dlg-head{display:flex;gap:12px;align-items:flex-start;padding:20px 20px 12px;border-bottom:var(--bw) solid var(--line)}
 .dlg-head h2{margin:0;font:var(--fw-title) var(--fs-17)/1.3 var(--display);outline:none}
 .dlg-x{flex:none;width:44px;height:44px;margin:-10px -12px -6px 0;border:0;border-radius:var(--r-ctl);background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background-color var(--dur-fast),color var(--dur-fast)}
 @media (hover:hover) and (pointer:fine){.dlg-x:hover{background:var(--soft);color:var(--ink)}}
 .dlg-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:16px 20px}
 .dlg-body .field label{color:var(--muted)}
-.dlg-foot{display:flex;gap:10px;align-items:center;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+.dlg-foot{display:flex;gap:10px;align-items:center;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:var(--bw) solid var(--line);background:var(--card)}
 .dlg-foot .btn.or{flex:1}
 @media (max-width:599px){dialog.dlg.closing::backdrop{animation:bim-fade var(--dur-mid) ease-in reverse both} dialog.dlg,dialog.dlg.wide{width:100%;margin:auto 0 0;border-bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;max-height:92dvh} dialog.dlg[open]{animation:bim-sheet-in var(--dur-calm) var(--ease) both} dialog.dlg.closing{animation:bim-sheet-out var(--dur-mid) ease-in both} .dlg-foot .btn{flex:1}}
 html:has(dialog[open]){overflow:hidden}
@@ -899,20 +903,20 @@ html:has(dialog[open]){overflow:hidden}
 /* ===== end §dialog ===== */
 /* ===== §dock (puppy) ===== 浮动的三格导航 + 单独的 ＋；指示块靠 --i 滑动，不用量尺寸 */
 .dock{position:fixed;z-index:30;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),480px);display:flex;align-items:center;gap:8px;animation:bim-dock-in var(--dur-calm) var(--ease) both}
-.tb{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);height:64px;padding:6px;border-radius:var(--r-10);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-3)}
+.tb{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);height:64px;padding:6px;border-radius:var(--r-10);background:var(--card);border:var(--bw) solid var(--line);box-shadow:var(--shadow-3)}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tb{background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}}
-.tb-ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:var(--r-7);background:var(--orange-soft);box-shadow:inset 0 0 0 1px var(--orange-tint);transform:translateX(calc(var(--i,0)*100%));transition:transform var(--dur-mid) var(--ease)}
+.tb-ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:var(--r-7);background:var(--orange-soft);box-shadow:inset 0 0 0 var(--bw) var(--orange-tint);transform:translateX(calc(var(--i,0)*100%));transition:transform var(--dur-mid) var(--ease)}
 .tb a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:var(--r-7);text-decoration:none;color:var(--muted);font:var(--fw-ui) var(--fs-6)/1.2 var(--display);transition:color var(--dur-fast) var(--ease)}
-.tb a svg,.tb a img{width:22px;height:22px} .tb a svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round} .tb a img{border-radius:50%;object-fit:cover}
+.tb a svg,.tb a img{width:22px;height:22px} .tb a svg{fill:none;stroke:currentColor;stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round} .tb a img{border-radius:50%;object-fit:cover}
 .tb a[aria-current=page]{color:var(--accent-text)}
 .tb a[aria-current=page] :is(svg,img){animation:bim-settle var(--dur-calm) ease-out}
-.tb a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.tb a:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:-2px}
 @media (hover:hover) and (pointer:fine){.tb a:not([aria-current]):hover{color:var(--ink);background:var(--soft)}}
 .tb .dot{position:absolute;top:8px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 2px var(--card)}
 .tb .dot.settle{animation:bim-settle var(--dur-calm) ease-out}
 .tb .dot:not([hidden]){animation:bim-fade var(--dur-mid) var(--ease)}
 .dock .fab{flex:none;width:56px;height:56px;border-radius:50%;background:var(--orange);color:var(--orange-ink);box-shadow:var(--shadow-accent);display:grid;place-items:center;transition:transform var(--dur-fast) var(--ease)} .dock .fab:active{transform:scale(.94)}
-.dock .fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.dock .fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round}
 @media (min-width:760px){.dock{bottom:24px}}
 @keyframes bim-dock-in{from{opacity:0;transform:translate(-50%,16px)}}
 /* 换页的动画：往右的 tab 从右边滑进来，往左从左边，其他页面轻轻浮上来 */
@@ -1031,8 +1035,8 @@ dialog.intro .pill.on{background:var(--orange-soft);border-color:var(--orange);c
 .avc-t img{display:block;width:100%;height:100%;border-radius:50%}
 .avc-t[aria-pressed="true"],.avc-up.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--orange)}
 .avc-t:active,dialog.intro .opt:active,dialog.intro .pill:active{transform:scale(.92)}
-.avc-up{grid-column:span 2;aspect-ratio:auto;min-height:52px;border-radius:var(--r-card);display:flex;justify-content:center;align-items:center;gap:8px;padding:0 12px;background:var(--card);border:1.5px dashed var(--line-strong);box-shadow:none;font:var(--fw-ui) var(--fs-8)/1.2 var(--display)}
-.avc-up:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.avc-up{grid-column:span 2;aspect-ratio:auto;min-height:52px;border-radius:var(--r-card);display:flex;justify-content:center;align-items:center;gap:8px;padding:0 12px;background:var(--card);border:var(--bw-key) dashed var(--line-strong);box-shadow:none;font:var(--fw-ui) var(--fs-8)/1.2 var(--display)}
+.avc-up:focus-within{outline:var(--focus-w) solid var(--focus);outline-offset:2px}
 .avc-up svg{width:22px;height:22px}
 .avc-ini b{font:var(--fw-title) var(--fs-17) var(--display)}
 dialog.intro .opt,dialog.intro .pill{transition:background-color var(--dur-brisk) var(--ease),border-color var(--dur-brisk) var(--ease),color var(--dur-brisk) var(--ease),transform var(--dur-brisk) var(--ease-back)}
@@ -1041,7 +1045,7 @@ dialog.intro .opt,dialog.intro .pill{transition:background-color var(--dur-brisk
 .intro-act .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0}
 .intro-gem{font-size:40px;line-height:1;color:var(--accent-text);animation:bim-pop var(--dur-slow) var(--ease-back) both}
 .intro-recap{margin:0;display:grid;gap:var(--sp-2)}
-.intro-recap div{display:flex;justify-content:space-between;gap:var(--sp-4);padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--card)}
+.intro-recap div{display:flex;justify-content:space-between;gap:var(--sp-4);padding:12px 14px;border:var(--bw) solid var(--line);border-radius:var(--r-card);background:var(--card)}
 .intro-recap dt,.intro-recap .no{color:var(--muted);font-weight:400}.intro-recap dd{margin:0;font-weight:var(--fw-ui);text-align:right}
 .dock.intro-dock-in{animation:bim-dock-in var(--dur-calm) var(--ease) both}
 .tb a img.intro-pop,.tb a svg.intro-pop{animation:bim-settle var(--dur-calm) var(--ease)}
@@ -3036,76 +3040,83 @@ async function viewMe(){
 /* ===== §avatars (puppy) ===== 头像三种来源：上传照片、名字首字、一个画好的小图标（存成 data:image/svg+xml，save_profile 本来就收）。介绍和「编辑资料」共用 */
 const AVATARS = (() => {
   const K = '#1B1D24', W = '#FFF', C = '#FAF0DA';
-  // N = 归一化（build.cjs 量出来的）：[dx, dy, 缩放]，让画面落在圆心、留白一致
-  const N = {pow:[0.3,-0.8,1.07],goggle:[0.2,0.5,0.84],fox:[0.1,-6.9,0.99],peak:[0.3,-11.2,1.07],beanie:[0.2,0,0.89],board:[0.3,-0.5,0.97],penguin:[0.2,-4.1,0.99],cocoa:[-2.3,-7,1.06],flake:[0.3,0.3,1.07],snowman:[0,-2.7,1.01],sled:[-0.8,0,1],bolt:[0.7,0.3,0.82],bear:[0.2,-3.3,1.07],kitty:[0.3,-1.3,1.05],bunny:[0.2,0.6,0.82],hamster:[0.3,-0.8,1.04],turtle:[0.2,0,1],tabby:[-2.2,-4.5,1.02],tux:[0.3,1.8,1.07],honey:[0,-0.8,1.06],capy:[0.2,-4.4,0.94],duck:[0.3,-2.7,1.07],octo:[-0.5,-7.1,1.06],shiba:[0.3,-1.6,1.05],croissant:[0.2,-5.1,0.84],onigiri:[0.3,-3.1,1],egg:[-2,2.1,1.07],boba:[-0.4,-1.3,0.88],mochi:[0.3,-6.9,1.07],avo:[0.3,-2,0.9],flan:[0.3,-13.3,1.07],torpedo:[4.7,1.9,0.94],watch:[0.2,0.2,0.76],camera:[0.3,-2.9,0.99],plane:[-5.4,0.1,1],cans:[-0.7,2.3,0.95],rocket:[0.2,2.8,0.98],wisp:[0.3,-2.9,1.05],bot:[0.3,-0.8,1.07],bean:[0.2,0.2,0.96],cloud:[3.9,-1.3,0.98],shroom:[1,1.3,1.03],jelly:[0.2,-1.2,0.9],gondola:[0.5,-1.1,0.89]};
+  // 底色：浅色粉彩（夜里的两张用深蓝）
+  const MINT = '#CDEFE0', PEACH = '#FFE0CC', BUTTER = '#FFF0B8', SKY = '#D3EAF8', LILAC = '#E4DCF7', ROSE = '#FBD7DF', NIGHT = '#232C5E';
+  // N = 归一化（build.cjs 量出来的）：[dx, dy, 缩放]，主体约占圆的七成、离边至少 8%、按视觉重心居中
+  const N = {snowman:[0.1,-4.1,1.31],penguin:[0.3,-5.2,1.26],goggle:[0.3,0.8,1.09],fox:[0.2,-5.8,1.02],bunnyboard:[0.9,-1.1,0.93],pow:[-0.7,-0.7,0.99],beanie:[0.3,-1.4,1.19],cocoa:[-2.1,-6.8,0.89],flake:[0.3,0.3,1.3],peak:[0.3,-10.2,1.1],sled:[-2.4,-5.6,0.98],gondola:[0.2,0.3,0.87],globe:[0.3,0.4,1.12],warmer:[0.3,-2.9,1.14],moonski:[5.8,-3.8,0.93],bunny:[0.2,0.2,1.03],bear:[0.3,-3.6,1.18],honey:[0.3,-0.8,1.16],duck:[0.3,-2.8,1.12],shiba:[0.3,-1.6,1.08],capy:[0.2,-5,1.05],octo:[-0.5,-6.3,0.96],kitty:[0.3,-1.4,1.12],loafcat:[0.3,-5.4,1.1],tabby:[-1.2,-8.5,0.96],hamster:[0.3,-1.1,1.17],sparkham:[-1.3,-3.3,1.12],turtle:[3.9,-10.3,1.02],bubbleturtle:[-0.3,-0.4,0.82],croissantcat:[0.2,-2,0.93],polarcub:[-0.4,-6.7,1.01],croissant:[0.2,2.3,0.93],onigiri:[0.3,-2.4,1.12],egg:[-2.4,2.6,1.33],boba:[-0.4,-1.4,0.92],dumpling:[0,-4.6,0.86],tanghulu:[-0.6,2.9,1.07],ramen:[0.1,-0.6,1.03],hotpot:[0.3,-4.2,1.03],mochi:[0.3,-6.7,1.14],avo:[0.3,-2.4,1.09],flan:[0.3,-14.9,1.2],ghost:[-0.1,-1.7,1.09],chat:[0.5,5.6,1.03],bot:[0.3,0,1.04],robopup:[0.7,-1.8,0.98],luckycat:[-0.6,-2.5,1.04],rocket:[0.3,3.5,1.2],torpedo:[2.6,-1.8,1.03],watch:[0.2,0.3,0.98],camera:[0.6,-4.6,1.21],plane:[-4.6,0.1,0.84],bean:[0.3,0.3,1.14],cloud:[4.3,-1.5,1.11]};
   const svg = (k, bg, body) => { const n = N[k] || [0, 0, 1];
     return 'data:image/svg+xml;base64,' + btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="${bg}"/><g transform="translate(${48 + n[0]} ${48 + n[1]}) scale(${n[2]}) translate(-48 -48)">${body}</g></svg>`); };
   const rot = (n, f) => Array.from({ length: n }, (_, i) => f(i * 360 / n)).join('');
   const st = (ink, w = 3) => `stroke="${ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
-  // 脸：x,y 两眼中点；眼 d点 h笑眯 c闭眼 s星星 w眨眼 o大眼 z半睁；嘴 s笑 g咧嘴 t吐舌 k歪嘴 o小圆 w f平；c 腮红；g 眼距
-  const face = (x, y, e = 'd', m = 's', c = '#FF8A7A', g = 8, ink = K) => {
-    const S = st(ink);
-    const eye = (ex, t) => t === 'h' ? `<path d="M${ex - 3.5} ${y + 1}q3.5-5 7 0" ${S}/>` : t === 'c' ? `<path d="M${ex - 3.5} ${y - 1}q3.5 4 7 0" ${S}/>`
-      : t === 'z' ? `<path d="M${ex - 4} ${y}h8" ${S}/><circle cx="${ex}" cy="${y + 2}" r="1.8" fill="${ink}"/>`
-      : t === 's' ? `<path d="M${ex} ${y - 5}l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z" fill="${ink === K ? K : '#FFF8EC'}"/>`
-      : t === 'o' ? `<circle cx="${ex}" cy="${y}" r="4.5" fill="${W}"/><circle cx="${ex + 1}" cy="${y + .5}" r="2.4" fill="${K}"/>`
-      : `<circle cx="${ex}" cy="${y}" r="2.6" fill="${ink}"/>`;
-    const mouth = { s: `<path d="M${x - 5} ${y + 8}q5 5 10 0" ${S}/>`, g: `<path d="M${x - 6} ${y + 7}h12q-6 9-12 0z" fill="${ink}"/>`,
-      t: `<path d="M${x - 6} ${y + 8}q6 5 12 0" ${S}/><path d="M${x - 2} ${y + 10}q2 6 5 0" fill="#FF7A90"/>`, k: `<path d="M${x - 4} ${y + 9}q6 2 9-3" ${S}/>`,
-      o: `<circle cx="${x}" cy="${y + 9}" r="2.6" fill="#FF7A90"/>`, w: `<path d="M${x - 6} ${y + 8}q3 4 6 0q3 4 6 0" ${S}/>`, f: `<path d="M${x - 4} ${y + 9}h8" ${S}/>` }[m] || '';
-    return (e === 'w' ? `<path d="M${x - g - 3.5} ${y}h7" ${S}/>` + eye(x + g, 'd') : eye(x - g, e) + eye(x + g, e)) + mouth
-      + (c ? `<circle cx="${x - g - 5}" cy="${y + 7}" r="3.5" fill="${c}" opacity=".75"/><circle cx="${x + g + 5}" cy="${y + 7}" r="3.5" fill="${c}" opacity=".75"/>` : '');
+  // 统一的脸：两只椭圆眼（深色 + 小白高光）、小嘴、可选粉腮。x,y = 两眼中点；e: d 睁眼 / c 闭眼（睡）；m: s 笑 / o 小圆 / w 猫嘴 :3 / '' 无；g = 半眼距
+  const face = (x, y, e = 'd', m = 's', c = true, g = 8, ink = K) => {
+    const eye = ex => e === 'c' ? `<path d="M${ex - 3.4} ${y - .5}q3.4 3.8 6.8 0" ${st(ink, 2.6)}/>`
+      : `<ellipse cx="${ex}" cy="${y}" rx="2.7" ry="3.5" fill="${ink}"/><circle cx="${ex - .9}" cy="${y - 1.4}" r="1.05" fill="${W}"/>`;
+    const mouth = { s: `<path d="M${x - 3.6} ${y + 6}q3.6 3.6 7.2 0" ${st(ink, 2.4)}/>`, o: `<ellipse cx="${x}" cy="${y + 7}" rx="2.2" ry="2.6" fill="${ink}"/>`,
+      w: `<path d="M${x - 4.4} ${y + 5.6}q2.2 3.2 4.4 0q2.2 3.2 4.4 0" ${st(ink, 2.2)}/>` }[m] || '';
+    return eye(x - g) + eye(x + g) + mouth + (c ? `<ellipse cx="${x - g - 4.6}" cy="${y + 5}" rx="3.6" ry="2.3" fill="#FF8FA3" opacity=".7"/><ellipse cx="${x + g + 4.6}" cy="${y + 5}" rx="3.6" ry="2.3" fill="#FF8FA3" opacity=".7"/>` : '');
   };
   const A = (k, grp, zh, en, bg, body) => [k, grp, zh, en, svg(k, bg, body)];
+  const steam = (x, y, ink = '#FFFFFF') => `<path d="M${x} ${y}q-4-4 0-8t0-8" ${st(ink, 2.6)}/>`;
   return [
     // ---- snow ----
-    A('pow', 'snow', '粉雪团子', 'Pow Puff', '#0F2A20', `<path d="M48 24c17 0 28 10 28 25 0 14-12 25-29 25-16 0-27-11-27-25 0-15 12-25 28-25z" fill="${C}"/>${face(48, 47, 'h', 's', '#FF7A4A')}`),
-    A('goggle', 'snow', '雪镜星星眼', 'Goggle Spark', '#8FD0F5', `<rect x="8" y="43" width="80" height="9" fill="#23305E"/><rect x="16" y="30" width="64" height="34" rx="17" fill="#FF7A1A"/><rect x="21" y="35" width="54" height="24" rx="12" fill="#FFB347"/><path d="M30 55l14-18" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity=".55"/>${face(48, 46, 's', '', '', 11).replace(/#1B1D24"\/>/g, '#FFF8EC"/>')}<path d="M42 72q6 5 12 0" ${st(K)}/>`),
-    A('fox', 'snow', '小狐狸围巾', 'Slope Fox', '#CFE8F5', `<path d="M22 20l18 14h16l18-14-2 32-24 18-24-18z" fill="#E2622A"/><path d="M36 54l12 14 12-14q-12-6-24 0z" fill="${C}"/><circle cx="48" cy="58" r="3" fill="${K}"/>${face(48, 45, 'w', '', '', 9)}<rect x="20" y="70" width="56" height="13" rx="6.5" fill="#1F5B3F"/><rect x="58" y="74" width="8" height="16" rx="3" fill="#1F5B3F"/>`),
-    A('peak', 'snow', '融化雪糕山', 'Melting Peak', '#23305E', `<path d="M14 80L48 24l34 56z" fill="#8FE0C2"/><path d="M37 42l11-18 11 18q-2 6-5 1-3 8-7 1-3 6-6 0-3 5-4-2z" fill="${W}"/>${face(48, 60, 'd', 's', '#FF8A7A', 7)}`),
-    A('beanie', 'snow', '绒球毛线帽', 'Pom-Pom Beanie', '#DDEFFA', `<circle cx="48" cy="22" r="10" fill="${C}"/><path d="M22 58a26 26 0 0 1 52 0z" fill="#FF6B5B"/><rect x="18" y="54" width="60" height="13" rx="6.5" fill="#E04E40"/><path d="M28 56v9M38 56v9M48 56v9M58 56v9M68 56v9" stroke="#FF8B7E" stroke-width="2"/>${face(48, 78, 'o', '', '', 9)}`),
-    A('board', 'snow', '冲刺小雪板', 'Carving Board', '#34506B', `<path d="M10 74q26 10 56-12q-22 26-56 12z" fill="${W}" opacity=".9"/><circle cx="20" cy="60" r="3" fill="${W}"/><circle cx="14" cy="66" r="2" fill="${W}"/><rect x="40" y="10" width="20" height="74" rx="10" fill="#FF8A1F" transform="rotate(38 50 47)"/>${face(56, 38, 'd', 'g', '', 5)}`),
-    A('penguin', 'snow', '滚雪球企鹅', 'Pebble Waddle', '#D6F2EA', `<ellipse cx="48" cy="52" rx="24" ry="28" fill="#23305E"/><path d="M24 50q-8 8-4 16M72 50q8 8 4 16" ${st('#23305E', 6)}/><ellipse cx="48" cy="60" rx="15" ry="18" fill="${C}"/>${face(48, 38, 'h', '', '#FF8A7A', 8, C)}<path d="M43 44h10l-5 7z" fill="#FFB020"/>`),
-    A('cocoa', 'snow', '热可可棉花糖', 'Cocoa Cloud', '#FFE7A8', `<path d="M62 22q-6-6 0-12" ${st('#C9A27E')}/><rect x="24" y="46" width="44" height="36" rx="8" fill="#7A4A2E"/><path d="M68 54h4a8 8 0 0 1 0 16h-4" stroke="#7A4A2E" stroke-width="5" fill="none"/><circle cx="34" cy="44" r="9" fill="${W}"/><circle cx="62" cy="44" r="9" fill="${W}"/><circle cx="48" cy="38" r="12" fill="${W}"/>${face(48, 37, 'd', 's', '#FF8A7A', 5)}`),
-    A('flake', 'snow', '小雪花精灵', 'Flake Zip', '#1E2257', `<g fill="#A9B8FF">${rot(6, a => `<rect x="43" y="16" width="10" height="28" rx="5" transform="rotate(${a} 48 48)"/>`)}<circle cx="48" cy="48" r="17"/></g>${face(48, 46, 'd', 's', '#FF9DB0', 6)}`),
-    A('snowman', 'snow', '雪人小圆子', 'Snow Mochi', '#3A4A7A', `<circle cx="48" cy="44" r="24" fill="${W}"/><path d="M48 48l14 4-14 3z" fill="#FF8A1F"/><rect x="24" y="64" width="48" height="12" rx="6" fill="#E04E40"/><path d="M34 64v12M46 64v12M58 64v12" stroke="${C}" stroke-width="4"/><rect x="56" y="70" width="10" height="16" rx="3" fill="#E04E40"/>${face(48, 40, 'd', '', '#FF9DB0', 8)}`),
-    A('sled', 'snow', '小雪橇', 'Zoom Sled', '#7CC6C0', `<path d="M0 78q40-20 96-8v26H0z" fill="${W}"/><path d="M10 30h14M6 40h12M14 50h10" ${st(W)}/><g transform="rotate(-18 50 52)"><rect x="24" y="48" width="50" height="10" rx="5" fill="#D98B3A"/><path d="M74 58q10-2 8-14" ${st('#D98B3A', 7)}/><path d="M30 62h40" ${st('#8A5A2B', 3)}/></g>${face(52, 36, 'd', 's', '', 6)}`),
-    A('bolt', 'snow', '冰晶闪电', 'Frost Bolt', '#5B2453', `<path d="M54 10L26 52h18l-8 34 34-44H52z" fill="#7FE3F0" stroke="#7FE3F0" stroke-width="6" stroke-linejoin="round"/><path d="M52 16L34 44" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity=".7"/>${face(48, 50, 'o', 's', '#FF9DB0', 7)}`),
+    A('snowman', 'snow', '雪人小圆子', 'Snow Mochi', SKY, `<circle cx="48" cy="48" r="24" fill="${W}"/><path d="M58 32a24 24 0 0 1-6 39 26 26 0 0 0 6-39z" fill="#C3DCF0"/><path d="M48 50l12 3-12 3z" fill="#FF8A1F"/><rect x="26" y="64" width="44" height="11" rx="5.5" fill="#E04E40"/><rect x="56" y="68" width="9" height="13" rx="3" fill="#B83A2E"/>${face(48, 44, 'd', '', true, 8)}`),
+    A('penguin', 'snow', '滚雪球企鹅', 'Pebble Waddle', MINT, `<ellipse cx="48" cy="52" rx="24" ry="28" fill="#23305E"/><path d="M25 50q-8 8-4 16M71 50q8 8 4 16" ${st('#23305E', 6)}/><path d="M48 32c-12-4-19 6-15 14 2 6 6 8 4 14q-2 12 11 16 13-4 11-16c-2-6 2-8 4-14 4-8-3-18-15-14z" fill="${C}"/>${face(48, 44, 'd', '', true, 7)}<path d="M44 49h8l-4 5z" fill="#FFB020"/>`),
+    A('goggle', 'snow', '雪镜星星眼', 'Goggle Spark', SKY, `<rect x="10" y="43" width="76" height="9" rx="4" fill="#23305E"/><rect x="16" y="30" width="64" height="34" rx="17" fill="#FF7A1A"/><rect x="21" y="35" width="54" height="24" rx="12" fill="#FFC27A"/><path d="M28 54l12-15" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity=".7"/>${face(48, 46, 'd', '', false, 11)}<path d="M43 71q5 4 10 0" ${st(K, 2.4)}/>`),
+    A('fox', 'snow', '小狐狸围巾', 'Slope Fox', MINT, `<path d="M22 20l18 14h16l18-14-2 32-24 18-24-18z" fill="#E2622A"/><path d="M22 20l18 14-8 8z" fill="#C24E1C"/><path d="M74 20l-18 14 8 8z" fill="#C24E1C"/><path d="M36 54l12 14 12-14q-12-6-24 0z" fill="${C}"/><ellipse cx="48" cy="58" rx="3.2" ry="2.6" fill="${K}"/>${face(48, 46, 'd', '', true, 9)}<rect x="22" y="70" width="52" height="12" rx="6" fill="#1F5B3F"/><rect x="58" y="74" width="8" height="12" rx="3" fill="#174731"/>`),
+    A('bunnyboard', 'snow', '滑板雪兔', 'Snow Bunny Board', SKY, `<g transform="rotate(-8 48 50)"><g fill="${W}"><rect x="34" y="10" width="11" height="28" rx="5.5" transform="rotate(-12 39 34)"/><rect x="51" y="10" width="11" height="28" rx="5.5" transform="rotate(12 57 34)"/><circle cx="48" cy="46" r="17"/><ellipse cx="48" cy="64" rx="13" ry="10"/></g><rect x="37" y="15" width="5" height="18" rx="2.5" fill="#FFB3C1" transform="rotate(-12 39 34)"/><rect x="54" y="15" width="5" height="18" rx="2.5" fill="#FFB3C1" transform="rotate(12 57 34)"/>${face(48, 46, 'd', 's', true, 6)}<rect x="22" y="73" width="52" height="8" rx="4" fill="#FF7A1A"/></g><circle cx="20" cy="82" r="4" fill="${W}"/><circle cx="76" cy="80" r="3" fill="${W}"/><circle cx="14" cy="74" r="2.4" fill="${W}"/>`),
+    A('pow', 'snow', '粉雪团子', 'Pow Puff', SKY, `<circle cx="48" cy="50" r="26" fill="${W}"/><path d="M66 32a26 26 0 0 1-30 42 26 26 0 0 0 30-42z" fill="#B9D5EE"/><g fill="${W}"><circle cx="18" cy="28" r="2.6"/><circle cx="80" cy="24" r="3"/><circle cx="82" cy="66" r="2.2"/><circle cx="14" cy="64" r="2"/></g><path d="M20 18v8M16 22h8M78 38v6M75 41h6" ${st(W, 2)}/>${face(48, 50, 'd', 's', true, 8)}`),
+    A('beanie', 'snow', '绒球毛线帽', 'Pom-Pom Beanie', SKY, `<circle cx="48" cy="58" r="22" fill="#FFE2C6"/><path d="M24 52a24 24 0 0 1 48 0z" fill="#FF6B5B"/><rect x="22" y="46" width="52" height="11" rx="5.5" fill="#D9483A"/><path d="M30 48v7M38 48v7M46 48v7M54 48v7M62 48v7M70 48v7" stroke="#FF8B7E" stroke-width="2"/><circle cx="48" cy="22" r="8" fill="${C}"/>${face(48, 65, 'd', 's', true, 7)}`),
+    A('cocoa', 'snow', '热可可棉花糖', 'Cocoa Cloud', BUTTER, `${steam(62, 26, '#C9A27E')}<rect x="24" y="46" width="44" height="34" rx="8" fill="#7A4A2E"/><path d="M68 54h4a8 8 0 0 1 0 16h-4" stroke="#7A4A2E" stroke-width="5" fill="none"/><rect x="24" y="68" width="44" height="12" rx="6" fill="#5E3820"/><circle cx="34" cy="46" r="9" fill="${W}"/><circle cx="62" cy="46" r="9" fill="${W}"/><circle cx="48" cy="42" r="11" fill="${W}"/>${face(46, 56, 'd', 's', false, 7, C)}`),
+    A('flake', 'snow', '小雪花精灵', 'Flake Zip', LILAC, `<g fill="#7E8BEA">${rot(6, a => `<rect x="43" y="16" width="10" height="28" rx="5" transform="rotate(${a} 48 48)"/>`)}<circle cx="48" cy="48" r="17"/></g><circle cx="48" cy="48" r="12" fill="#A9B4FF"/>${face(48, 47, 'd', 's', true, 5)}`),
+    A('peak', 'snow', '融化雪糕山', 'Melting Peak', SKY, `<path d="M14 78L48 24l34 54z" fill="#5CC9A7"/><path d="M48 24l34 54H56z" fill="#3FA889"/><path d="M37 42l11-18 11 18q-2 6-5 1-3 8-7 1-3 6-6 0-3 5-4-2z" fill="${W}"/>${face(48, 60, 'd', 's', true, 7)}`),
+    A('sled', 'snow', '小雪橇', 'Zoom Sled', MINT, `<ellipse cx="50" cy="74" rx="34" ry="8" fill="${W}"/><path d="M12 40h12M8 50h12M14 60h8" ${st('#6FB9A8', 3)}/><g transform="rotate(-14 52 54)"><rect x="26" y="50" width="50" height="10" rx="5" fill="#D98B3A"/><path d="M76 60q10-2 8-14" ${st('#D98B3A', 7)}/><path d="M30 64h42" ${st('#8A5A2B', 3)}/></g><circle cx="52" cy="36" r="14" fill="#FFE2C6"/><path d="M38 34a14 14 0 0 1 28 0z" fill="#3A7BD5"/>${face(52, 39, 'd', 's', true, 5)}`),
+    A('gondola', 'snow', '缆车里的我们', 'Gondola', SKY, `<path d="M16 22L80 12" ${st('#23305E', 3)}/><path d="M48 17v12" ${st('#23305E', 3)}/><rect x="24" y="28" width="48" height="50" rx="12" fill="#E8483A"/><rect x="24" y="64" width="48" height="14" rx="7" fill="#C23A2E"/><rect x="30" y="36" width="36" height="24" rx="6" fill="#FFF3D6"/><g fill="${K}"><ellipse cx="37" cy="45" rx="1.8" ry="2.4"/><ellipse cx="43" cy="45" rx="1.8" ry="2.4"/><ellipse cx="53" cy="45" rx="1.8" ry="2.4"/><ellipse cx="59" cy="45" rx="1.8" ry="2.4"/></g><path d="M37 51q3 3 6 0M53 51q3 3 6 0" ${st(K, 2)}/><g fill="${W}"><circle cx="16" cy="44" r="2.4"/><circle cx="82" cy="40" r="2.4"/><circle cx="80" cy="66" r="2"/><circle cx="14" cy="70" r="2"/></g>`),
+    A('globe', 'snow', '雪花水晶球', 'Snow Globe', LILAC, `<circle cx="48" cy="40" r="26" fill="#EAF4FB"/><path d="M30 52l12-16 8 10 6-6 12 12a26 26 0 0 1-38 0z" fill="#8FB8DA"/><path d="M42 36l4 5h-8z" fill="${W}"/><path d="M60 38l-6 12h12z" fill="#2F7D5B"/><g fill="#9FB6D3"><circle cx="38" cy="24" r="1.8"/><circle cx="56" cy="22" r="1.8"/><circle cx="64" cy="30" r="1.6"/><circle cx="32" cy="34" r="1.6"/></g><path d="M34 22a18 18 0 0 1 10-6" ${st(W, 3)}/><path d="M26 64h44l-4 16H30z" fill="#C98B4F"/><rect x="26" y="74" width="44" height="6" rx="3" fill="#A86E38"/>${face(48, 67, 'd', '', true, 6)}`),
+    A('warmer', 'snow', '暖宝宝', 'Hand Warmer', BUTTER, `<path d="M38 26q-4-5 0-10M48 26q-4-5 0-10M58 26q-4-5 0-10" ${st('#FF8A3C', 3)}/><rect x="22" y="32" width="52" height="46" rx="16" fill="#F0564A"/><path d="M22 60h52v2a16 16 0 0 1-16 16H38a16 16 0 0 1-16-16z" fill="#CF3E33"/><path d="M28 40q4-4 10-4" ${st('#FF8F85', 3)}/>${face(48, 54, 'd', 's', false, 8, K)}<ellipse cx="34" cy="60" rx="3.6" ry="2.3" fill="#FFC1B8"/><ellipse cx="62" cy="60" rx="3.6" ry="2.3" fill="#FFC1B8"/>`),
+    A('moonski', 'snow', '戴雪镜的月亮', 'Moon Ski', NIGHT, `<mask id="cm"><rect width="96" height="96" fill="#FFF"/><circle cx="64" cy="34" r="24" fill="#000"/></mask><circle cx="44" cy="50" r="30" fill="#FFE08A" mask="url(#cm)"/><path d="M14 50a30 30 0 0 0 52 20 30 30 0 0 1-52-20z" fill="#F2C65A"/><rect x="14" y="42" width="44" height="7" rx="3.5" fill="#FF8A3C"/><rect x="20" y="35" width="30" height="20" rx="10" fill="#FF8A3C"/><rect x="23" y="38" width="24" height="14" rx="7" fill="#8FD0F5"/><path d="M27 49l7-8" stroke="${W}" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M31 62q4 3 8 0" ${st(K, 2.4)}/><ellipse cx="25" cy="59" rx="3.4" ry="2.2" fill="#FF8FA3" opacity=".7"/><g fill="#FFE08A"><path d="M76 22l1.8 3.8 3.8 1.8-3.8 1.8-1.8 3.8-1.8-3.8-3.8-1.8 3.8-1.8z"/><circle cx="82" cy="46" r="2"/><circle cx="70" cy="60" r="1.6"/></g>`),
     // ---- animals ----
-    A('bear', 'animals', '松果小熊', 'Pine Cub', '#FFDF94', `<circle cx="28" cy="34" r="10" fill="#B8643A"/><circle cx="68" cy="34" r="10" fill="#B8643A"/><circle cx="48" cy="54" r="27" fill="#B8643A"/><path d="M26 40q22-24 46-4l-4 6q-18-12-38 2z" fill="#1F5B3F" transform="rotate(-8 48 34)"/><ellipse cx="48" cy="64" rx="12" ry="9" fill="#E8B98F"/>${face(48, 54, 'd', 't', '', 10)}`),
-    A('kitty', 'animals', '双板小猫', 'Twin-Tip Kitty', '#1F6B63', `<path d="M24 34l4-18 14 12h12l14-12 4 18v24a24 22 0 0 1-48 0z" fill="${C}"/><rect x="18" y="32" width="60" height="9" rx="4.5" fill="#FF6B5B"/><path d="M20 62h10M20 68l10-2M76 62h-10M76 68l-10-2" ${st(K, 2)}/>${face(48, 52, 'd', 'k', '#FF9DB0', 9)}`),
-    A('bunny', 'animals', '雪兔耳朵', 'Bunny Hop', '#A9B3A2', `<g fill="${C}"><rect x="30" y="8" width="14" height="42" rx="7" transform="rotate(-10 37 40)"/><rect x="52" y="8" width="14" height="42" rx="7" transform="rotate(12 59 40)"/><circle cx="48" cy="60" r="24"/></g><rect x="34" y="14" width="6" height="28" rx="3" fill="#FFB3C1" transform="rotate(-10 37 40)"/><rect x="56" y="14" width="6" height="28" rx="3" fill="#FFB3C1" transform="rotate(12 59 40)"/>${face(48, 58, 's', '', '#FF9DB0', 9)}<path d="M45 64h6l-3 4z" fill="#FF7A90"/><path d="M44 70q4 3 8 0" ${st(K, 2.5)}/>`),
-    A('hamster', 'animals', '葵花籽仓鼠', 'Seed Hamster', '#BFE6E0', `<circle cx="30" cy="28" r="9" fill="#E9B872"/><circle cx="66" cy="28" r="9" fill="#E9B872"/><circle cx="30" cy="28" r="4" fill="#FFB3C1"/><circle cx="66" cy="28" r="4" fill="#FFB3C1"/><circle cx="48" cy="52" r="28" fill="#F2C987"/><ellipse cx="48" cy="62" rx="19" ry="15" fill="#FFF1D6"/>${face(48, 48, 'd', 'o', '#FF9D7A', 9)}<path d="M44 70q4-10 8 0q-4 8-8 0z" fill="#3B3B3B"/><path d="M48 64v12" stroke="${C}" stroke-width="1.5"/>`),
-    A('turtle', 'animals', '薄荷小龟', 'Mint Shell', '#F2C98B', `<path d="M14 92a34 30 0 0 1 68 0z" fill="#8FBF8A"/><path d="M30 76l8-8h20l8 8M38 68v-6M58 68v-6M22 88l8-12M74 88l-8-12" ${st('#6E9E69', 2.5)}/><circle cx="48" cy="44" r="22" fill="#A6E3C8"/>${face(48, 42, 'o', 's', '#FF9DB0', 8)}`),
-    A('tabby', 'animals', '打盹橘猫', 'Nap Tabby', '#B9B3D9', `<path d="M24 34l6-16 12 10h12l12-10 6 16" fill="#F4A261"/><circle cx="48" cy="54" r="28" fill="#F4A261"/><path d="M42 30v7M48 29v8M54 30v7" ${st('#D07A35', 3)}/><path d="M66 80q16-2 12-18" ${st('#F4A261', 7)}/>${face(48, 54, 'c', 'w', '#FF9DB0', 9)}<path d="M46 58h4l-2 3z" fill="#FF7A90"/>`),
-    A('tux', 'animals', '奶牛小猫', 'Tuxedo Mew', '#FFD8C2', `<path d="M22 32l6-18 14 12h12l14-12 6 18v20a26 24 0 0 1-52 0z" fill="${K}"/><path d="M34 60q4-10 14-8 12-2 16 10-8 12-16 10-12 2-14-12z" fill="${W}"/><circle cx="38" cy="44" r="5" fill="#C8F25A"/><circle cx="58" cy="44" r="5" fill="#C8F25A"/><circle cx="39" cy="44" r="2.2" fill="${K}"/><circle cx="59" cy="44" r="2.2" fill="${K}"/><path d="M43 64q6 3 11-3" ${st(K)}/>`),
-    A('honey', 'animals', '蜂蜜小熊', 'Honey Bear', '#CFE0C3', `<circle cx="28" cy="32" r="11" fill="#C98B4F"/><circle cx="68" cy="32" r="11" fill="#C98B4F"/><circle cx="28" cy="32" r="5" fill="#FFD873"/><circle cx="68" cy="32" r="5" fill="#FFD873"/><circle cx="48" cy="52" r="27" fill="#C98B4F"/><ellipse cx="48" cy="62" rx="13" ry="10" fill="#F0C995"/><ellipse cx="48" cy="57" rx="4" ry="3" fill="${K}"/>${face(48, 50, 'd', 's', '', 11)}<path d="M74 60q-4 6 0 9 4-3 0-9z" fill="#FFB703"/>`),
-    A('capy', 'animals', '发呆水豚', 'Chill Capy', '#FFEFC2', `<circle cx="28" cy="36" r="6" fill="#6E4630"/><circle cx="68" cy="36" r="6" fill="#6E4630"/><rect x="18" y="34" width="60" height="50" rx="24" fill="#8A5A3C"/><rect x="30" y="58" width="36" height="22" rx="11" fill="#A97452"/><circle cx="48" cy="26" r="9" fill="#FF8A1F"/><path d="M48 17q4-6 9-4-4 4-9 4z" fill="#2F7D3B"/>${face(48, 48, 'z', 'f', '', 12)}`),
-    A('duck', 'animals', '摇摆鸭鸭', 'Waddle Duck', '#8ED3F5', `<path d="M46 24q-2-10 6-12-2 6 2 10" fill="#FFD93D"/><circle cx="48" cy="52" r="27" fill="#FFD93D"/><ellipse cx="48" cy="62" rx="13" ry="6.5" fill="#FF7A59"/><path d="M38 62h20" ${st('#E05A3A', 2)}/>${face(48, 46, 'd', '', '#FFA07A', 9)}`),
-    A('octo', 'animals', '泡泡章鱼', 'Bloop Octo', '#23305E', `<path d="M22 58a26 28 0 0 1 52 0z" fill="#FF8FA3"/><path d="M24 58q-4 14 6 18M40 58q-2 18 8 20M56 58q2 18-8 20M72 58q4 14-6 18" ${st('#FF8FA3', 8)}/><circle cx="74" cy="22" r="3" fill="#8FD0F5"/><circle cx="80" cy="32" r="2" fill="#8FD0F5"/>${face(48, 44, 'd', 'w', '#FF5C7A', 9)}`),
-    A('shiba', 'animals', '红颊柴犬', 'Toasty Shiba', '#BFE9E2', `<path d="M22 40l4-24 16 14M74 40l-4-24-16 14" fill="#D98B4B"/><circle cx="48" cy="52" r="28" fill="#D98B4B"/><path d="M22 58q4 22 26 22 22 0 26-22-10 6-26 2-16 4-26-2z" fill="#FFF1DC"/><circle cx="38" cy="38" r="2" fill="${W}"/><circle cx="58" cy="38" r="2" fill="${W}"/><ellipse cx="48" cy="56" rx="4" ry="3" fill="${K}"/>${face(48, 46, 'h', 't', '', 10)}`),
+    A('bunny', 'animals', '雪兔耳朵', 'Bunny Hop', ROSE, `<g fill="${W}"><rect x="31" y="10" width="13" height="38" rx="6.5" transform="rotate(-10 37 40)"/><rect x="52" y="10" width="13" height="38" rx="6.5" transform="rotate(12 59 40)"/><circle cx="48" cy="60" r="23"/></g><rect x="35" y="15" width="5" height="26" rx="2.5" fill="#FFB3C1" transform="rotate(-10 37 40)"/><rect x="56" y="15" width="5" height="26" rx="2.5" fill="#FFB3C1" transform="rotate(12 59 40)"/>${face(48, 60, 'd', '', true, 9)}<path d="M45 64h6l-3 3.5z" fill="#FF7A90"/><path d="M44 69q4 3 8 0" ${st(K, 2.4)}/>`),
+    A('bear', 'animals', '松果小熊', 'Pine Cub', BUTTER, `<circle cx="28" cy="34" r="10" fill="#B8643A"/><circle cx="68" cy="34" r="10" fill="#B8643A"/><circle cx="48" cy="54" r="27" fill="#B8643A"/><path d="M26 40q22-24 46-4l-4 6q-18-12-38 2z" fill="#1F5B3F" transform="rotate(-8 48 34)"/><ellipse cx="48" cy="66" rx="12" ry="9" fill="#E8B98F"/><ellipse cx="48" cy="62" rx="4" ry="3" fill="${K}"/>${face(48, 54, 'd', '', true, 11)}<path d="M44 68q4 3 8 0" ${st(K, 2.4)}/>`),
+    A('honey', 'animals', '蜂蜜小熊', 'Honey Bear', MINT, `<circle cx="28" cy="32" r="11" fill="#C98B4F"/><circle cx="68" cy="32" r="11" fill="#C98B4F"/><circle cx="28" cy="32" r="5" fill="#FFD873"/><circle cx="68" cy="32" r="5" fill="#FFD873"/><circle cx="48" cy="52" r="27" fill="#C98B4F"/><ellipse cx="48" cy="64" rx="13" ry="10" fill="#F0C995"/><ellipse cx="48" cy="60" rx="4" ry="3" fill="${K}"/>${face(48, 52, 'd', '', true, 11)}<path d="M44 66q4 3 8 0" ${st(K, 2.4)}/>`),
+    A('duck', 'animals', '摇摆鸭鸭', 'Waddle Duck', SKY, `<path d="M46 24q-2-10 6-12-2 6 2 10" fill="#FFD93D"/><circle cx="48" cy="52" r="27" fill="#FFD93D"/><path d="M72 62a27 27 0 0 1-48 0z" fill="#F2C12E"/><ellipse cx="48" cy="60" rx="12" ry="6" fill="#FF7A59"/><path d="M39 60h18" ${st('#E05A3A', 2)}/>${face(48, 47, 'd', '', true, 10)}`),
+    A('shiba', 'animals', '红颊柴犬', 'Toasty Shiba', MINT, `<path d="M22 40l4-24 16 14M74 40l-4-24-16 14" fill="#D98B4B"/><circle cx="48" cy="52" r="28" fill="#D98B4B"/><path d="M22 58q4 22 26 22 22 0 26-22-10 6-26 2-16 4-26-2z" fill="#FFF1DC"/><circle cx="38" cy="39" r="2" fill="${W}"/><circle cx="58" cy="39" r="2" fill="${W}"/><ellipse cx="48" cy="58" rx="4" ry="3" fill="${K}"/>${face(48, 48, 'd', '', true, 10)}<path d="M44 63q4 3 8 0" ${st(K, 2.4)}/>`),
+    A('capy', 'animals', '发呆水豚', 'Chill Capy', BUTTER, `<circle cx="28" cy="36" r="6" fill="#6E4630"/><circle cx="68" cy="36" r="6" fill="#6E4630"/><rect x="18" y="34" width="60" height="50" rx="24" fill="#8A5A3C"/><rect x="30" y="60" width="36" height="20" rx="10" fill="#A97452"/><ellipse cx="42" cy="66" rx="2" ry="1.4" fill="${K}"/><ellipse cx="54" cy="66" rx="2" ry="1.4" fill="${K}"/><circle cx="48" cy="26" r="9" fill="#FF8A1F"/><path d="M48 17q4-6 9-4-4 4-9 4z" fill="#2F7D3B"/>${face(48, 50, 'd', '', false, 12)}`),
+    A('octo', 'animals', '泡泡章鱼', 'Bloop Octo', SKY, `<path d="M22 58a26 28 0 0 1 52 0z" fill="#FF8FA3"/><path d="M24 58q-4 14 6 18M40 58q-2 18 8 20M56 58q2 18-8 20M72 58q4 14-6 18" ${st('#F06C86', 8)}/><circle cx="74" cy="22" r="3.4" fill="${W}"/><circle cx="81" cy="32" r="2.2" fill="${W}"/>${face(48, 46, 'd', 's', true, 9)}`),
+    A('kitty', 'animals', '双板小猫', 'Twin-Tip Kitty', MINT, `<path d="M24 34l4-18 14 12h12l14-12 4 18v24a24 22 0 0 1-48 0z" fill="${C}"/><path d="M28 16l14 12h-10z" fill="#FFB3C1"/><path d="M68 16l-14 12h10z" fill="#FFB3C1"/><rect x="18" y="32" width="60" height="9" rx="4.5" fill="#FF6B5B"/><path d="M18 62h10M18 68l10-2M78 62h-10M78 68l-10-2" ${st(K, 2)}/>${face(48, 54, 'd', 'w', true, 9)}`),
+    A('loafcat', 'animals', '吐司猫', 'Loaf Cat', PEACH, `<path d="M26 32l4-14 10 10M70 32l-4-14-10 10" fill="#F08A3C"/><path d="M16 56q0-30 32-30t32 30v14q0 10-10 10H26q-10 0-10-10z" fill="#F08A3C"/><path d="M16 66h64v4q0 10-10 10H26q-10 0-10-10z" fill="#D06A22"/><ellipse cx="38" cy="78" rx="7" ry="4" fill="#FFE6CF"/><ellipse cx="58" cy="78" rx="7" ry="4" fill="#FFE6CF"/><path d="M42 30v6M48 29v7M54 30v6" ${st('#D06A22', 3)}/>${face(48, 52, 'd', 'w', true, 10)}`),
+    A('tabby', 'animals', '打盹橘猫', 'Nap Tabby', LILAC, `<ellipse cx="56" cy="60" rx="28" ry="18" fill="#F4A261"/><path d="M56 42q4 6 0 12M66 43q4 6 0 12M76 47q3 5 0 10" ${st('#D9823F', 3.5)}/><path d="M82 66q4 14-16 14H40" ${st('#D9823F', 7)}/><path d="M16 50l4-22 14 12zM44 50l-4-22-14 12z" fill="#F7B27A"/><path d="M20 34l2 10 7-4zM40 34l-2 10-7-4z" fill="#FFB3C1"/><circle cx="30" cy="58" r="17" fill="#F7B27A"/>${face(30, 58, 'c', 'w', true, 6.5)}<path d="M58 28h7l-7 7h7M68 20h5l-5 5h5" ${st('#7E6BC4', 2.4)}/>`),
+    A('hamster', 'animals', '葵花籽仓鼠', 'Seed Hamster', MINT, `<circle cx="30" cy="28" r="9" fill="#E9B872"/><circle cx="66" cy="28" r="9" fill="#E9B872"/><circle cx="30" cy="28" r="4" fill="#FFB3C1"/><circle cx="66" cy="28" r="4" fill="#FFB3C1"/><circle cx="48" cy="52" r="27" fill="#F2C987"/><circle cx="25" cy="58" r="11" fill="#F2C987"/><circle cx="71" cy="58" r="11" fill="#F2C987"/><ellipse cx="48" cy="64" rx="18" ry="15" fill="#FFF1D6"/>${face(48, 46, 'd', '', true, 9)}<path d="M45 52h6l-3 3z" fill="#FF7A90"/><path d="M42 74q6-16 12 0q-6 8-12 0z" fill="#3B3B3B"/><path d="M48 64v14" stroke="${C}" stroke-width="2"/><circle cx="40" cy="70" r="4.5" fill="#F2C987"/><circle cx="56" cy="70" r="4.5" fill="#F2C987"/>`),
+    A('sparkham', 'animals', '闪电小仓鼠', 'Spark Hamster', LILAC, `<circle cx="31" cy="30" r="7" fill="#F4C23C"/><circle cx="65" cy="30" r="7" fill="#F4C23C"/><circle cx="31" cy="30" r="3.4" fill="#FFB3C1"/><circle cx="65" cy="30" r="3.4" fill="#FFB3C1"/><path d="M47 14l-6 10h6l-4 8 10-11h-6l4-7z" fill="#FF8A1C"/><circle cx="48" cy="54" r="26" fill="#FFD95A"/><circle cx="25" cy="62" r="12" fill="#FFD95A"/><circle cx="71" cy="62" r="12" fill="#FFD95A"/><ellipse cx="48" cy="66" rx="17" ry="13" fill="#FFF6D6"/>${face(48, 49, 'd', '', false, 9)}<ellipse cx="29" cy="58" rx="4.4" ry="2.8" fill="#FFB59A"/><ellipse cx="67" cy="58" rx="4.4" ry="2.8" fill="#FFB59A"/><path d="M45 55h6l-3 3z" fill="#FF7A90"/><path d="M44 61q4 3 8 0" ${st(K, 2.2)}/><path d="M76 74V52" ${st('#9A8BC9', 3)}/><circle cx="76" cy="46" r="8" fill="#FF8A1C"/><path d="M78 40l-5 7h4l-3 5 6-7h-4l2-5z" fill="#FFF3C4"/><circle cx="70" cy="72" r="5" fill="#FFD95A"/>`),
+    A('turtle', 'animals', '薄荷小龟', 'Mint Shell', BUTTER, `<ellipse cx="34" cy="72" rx="6" ry="5" fill="#8BCF8E"/><ellipse cx="62" cy="72" rx="6" ry="5" fill="#8BCF8E"/><path d="M78 62l7 2-6 3z" fill="#8BCF8E"/><path d="M24 66a28 26 0 0 1 56 0z" fill="#4F9E5E"/><path d="M38 46l8-5 8 5v8l-8 5-8-5zM26 60l6-6 6 3v9h-12zM66 57l6-3 6 6v6H66zM54 54l8 2v10H50z" fill="#8BCF8E"/><rect x="22" y="64" width="60" height="6" rx="3" fill="#3E8450"/><circle cx="18" cy="56" r="11" fill="#8BCF8E"/>${face(17, 55, 'd', 's', true, 4.5)}`),
+    A('bubbleturtle', 'animals', '泡泡海龟', 'Bubble Turtle', BUTTER, `<g transform="rotate(-18 46 54)"><ellipse cx="24" cy="44" rx="13" ry="6" fill="#7FD8C9" transform="rotate(-35 24 44)"/><ellipse cx="68" cy="44" rx="13" ry="6" fill="#7FD8C9" transform="rotate(35 68 44)"/><ellipse cx="32" cy="76" rx="8" ry="5" fill="#7FD8C9" transform="rotate(35 32 76)"/><ellipse cx="60" cy="76" rx="8" ry="5" fill="#7FD8C9" transform="rotate(-35 60 76)"/><circle cx="46" cy="25" r="10" fill="#7FD8C9"/><ellipse cx="46" cy="56" rx="21" ry="24" fill="#5CC6B5"/><ellipse cx="46" cy="56" rx="17" ry="20" fill="#1F9E8F"/><path d="M46 46l7 4v8l-7 4-7-4v-8z" fill="#5CC6B5"/><path d="M33 46l4 4v8l-6 2M59 46l-4 4v8l6 2M38 70l8-4 8 4" ${st('#5CC6B5', 2.6)}/>${face(46, 25, 'd', 's', false, 4.5)}</g><g fill="none" stroke="#6FAEE0" stroke-width="2.6"><circle cx="72" cy="22" r="6"/><circle cx="83" cy="36" r="4"/><circle cx="78" cy="10" r="3"/></g>`),
+    A('croissantcat', 'animals', '可颂猫', 'Croissant Cat', BUTTER, `<path d="M10 78Q10 62 22 58Q24 48 36 48Q48 38 60 48Q72 48 74 58Q86 62 86 78Q80 72 72 74Q60 78 48 78Q36 78 24 74Q16 72 10 78z" fill="#F2AE40"/><path d="M22 58Q28 66 24 74M36 48Q42 62 36 78M60 48Q54 62 60 78M74 58Q68 66 72 74" ${st('#B86E1E', 3.2)}/><path d="M28 34l2-20 14 10zM68 34l-2-20-14 10z" fill="#FBE3C0"/><path d="M31 18l1 10 7-4zM65 18l-1 10-7-4z" fill="#FFB3C1"/><circle cx="48" cy="40" r="18" fill="#FBE3C0"/>${face(48, 40, 'd', 'w', true, 7)}`),
+    A('polarcub', 'animals', '雪堆里的北极熊', 'Polar Cub', SKY, `<circle cx="32" cy="30" r="8" fill="#FFFBF2"/><circle cx="64" cy="30" r="8" fill="#FFFBF2"/><circle cx="32" cy="30" r="3.6" fill="#E7D9C6"/><circle cx="64" cy="30" r="3.6" fill="#E7D9C6"/><circle cx="48" cy="50" r="22" fill="#FFFBF2"/><ellipse cx="48" cy="58" rx="9" ry="7" fill="#EFE4D3"/><ellipse cx="48" cy="55" rx="3.4" ry="2.6" fill="${K}"/>${face(48, 47, 'd', '', true, 9)}<path d="M12 76q8-16 22-12 6-8 14-6 10-6 18 4 16-2 18 14z" fill="${W}"/><path d="M12 76h72q-2 6-8 6H20q-6 0-8-6z" fill="#B9D5EE"/><ellipse cx="34" cy="66" rx="6" ry="4.5" fill="#FFFBF2"/><ellipse cx="62" cy="66" rx="6" ry="4.5" fill="#FFFBF2"/>`),
     // ---- food ----
-    A('croissant', 'food', '酥脆可颂', 'Flaky Croissant', '#D5E6F7', `<g fill="#E3A54A" stroke="#B9782A" stroke-width="2.5"><ellipse cx="20" cy="46" rx="9" ry="7" transform="rotate(-50 20 46)"/><ellipse cx="76" cy="46" rx="9" ry="7" transform="rotate(50 76 46)"/><ellipse cx="31" cy="56" rx="12" ry="10" transform="rotate(-30 31 56)"/><ellipse cx="65" cy="56" rx="12" ry="10" transform="rotate(30 65 56)"/><ellipse cx="48" cy="58" rx="16" ry="14"/></g>${face(48, 55, 'h', 's', '#FF8A7A', 6)}`),
-    A('onigiri', 'food', '三角饭团', 'Onigiri Pop', '#E5533D', `<path d="M48 16q6 0 10 6l22 40q4 10-6 14H22q-10-4-6-14l22-40q4-6 10-6z" fill="${W}"/><rect x="34" y="62" width="28" height="18" rx="3" fill="#1F3B2D"/>${face(48, 46, 'd', 'o', '#FF9DB0', 8)}`),
-    A('egg', 'food', '溏心荷包蛋', 'Sunny Egg', '#A9B8FF', `<path d="M22 46q-4-20 16-22 8-10 20-2 18-2 18 16 10 14-6 26-6 14-24 8-24-4-24-22z" fill="${W}"/><circle cx="48" cy="50" r="15" fill="#FFA62B"/>${face(48, 47, 'c', 'o', '', 5)}`),
-    A('boba', 'food', '珍珠奶茶', 'Boba Cup', '#FFCFA0', `<path d="M56 30l12-20" ${st('#2A9D8F', 6)}/><path d="M26 32h44l-6 50H32z" fill="#C9925E"/><rect x="24" y="28" width="48" height="8" rx="4" fill="#A8744A"/><g fill="#3B2418"><circle cx="38" cy="74" r="4"/><circle cx="48" cy="76" r="4"/><circle cx="58" cy="74" r="4"/><circle cx="43" cy="68" r="4"/></g>${face(48, 48, 'w', 's', '#FF8A7A', 8)}`),
-    A('mochi', 'food', '草莓大福', 'Berry Mochi', '#FFD1DC', `<circle cx="48" cy="56" r="26" fill="${W}"/><path d="M38 34q10-14 20 0-10 8-20 0z" fill="#E63946"/><path d="M44 26q4-8 10-4-4 4-10 4z" fill="#3FA34D"/>${face(48, 56, 'c', 's', '#FF7A90', 8)}`),
-    A('avo', 'food', '小牛油果', 'Avo Buddy', '#FFF4B0', `<path d="M20 50l-8-8M76 50l8-8" ${st('#5E8C2A', 4)}/><path d="M48 14q16 0 20 24 8 14 6 26-4 20-26 20T22 64q-2-12 6-26 4-24 20-24z" fill="#5E8C2A"/><path d="M48 20q12 0 15 20 7 12 5 22-3 16-20 16T28 62q-2-10 5-22 3-20 15-20z" fill="#DDEFA0"/><circle cx="48" cy="62" r="11" fill="#8B5A2B"/>${face(48, 38, 'd', 'g', '#FF8A7A', 7)}`),
-    A('flan', 'food', '焦糖布丁', 'Jiggly Flan', '#BFEBDD', `<ellipse cx="48" cy="80" rx="30" ry="6" fill="${W}"/><path d="M30 34h36l8 44H22z" fill="#F6C453"/><path d="M30 34h36l2 10q-4 6-7 0-3 8-7 0-4 6-8 0-4 9-8 0-3 6-7 0z" fill="#8B4A1F"/>${face(48, 56, 'd', 's', '#FF8A7A', 8)}`),
+    A('croissant', 'food', '酥脆可颂', 'Flaky Croissant', PEACH, `${steam(40, 20, '#E8A27A')}${steam(56, 18, '#E8A27A')}<path d="M8 70Q8 52 22 48Q24 34 36 34Q48 16 60 34Q72 34 74 48Q88 52 88 70Q80 64 72 66Q60 72 48 72Q36 72 24 66Q16 64 8 70z" fill="#F2AE40"/><path d="M8 70Q16 64 24 66Q36 72 48 72Q60 72 72 66Q80 64 88 70Q84 60 72 60Q60 66 48 66Q36 66 24 60Q12 60 8 70z" fill="#D98A26"/><path d="M22 48Q28 58 24 66M36 34Q42 52 36 70M60 34Q54 52 60 70M74 48Q68 58 72 66" ${st('#B86E1E', 3.4)}/><path d="M42 30q6-4 12 0" ${st('#FFE2A6', 3)}/>${face(48, 46, 'd', 's', true, 5.5)}`),
+    A('onigiri', 'food', '三角饭团', 'Onigiri Pop', MINT, `<path d="M48 16q6 0 10 6l22 40q4 10-6 14H22q-10-4-6-14l22-40q4-6 10-6z" fill="${W}"/><path d="M80 62q4 10-6 14H52q20-6 28-14z" fill="#E3ECEA"/><rect x="34" y="62" width="28" height="14" rx="3" fill="#1F3B2D"/>${face(48, 46, 'd', 's', true, 8)}`),
+    A('egg', 'food', '溏心荷包蛋', 'Sunny Egg', SKY, `<path d="M22 46q-4-20 16-22 8-10 20-2 18-2 18 16 10 14-6 26-6 14-24 8-24-4-24-22z" fill="${W}"/><circle cx="48" cy="50" r="15" fill="#FFA62B"/><path d="M40 42q4-4 9-3" ${st('#FFD08A', 3)}/>${face(48, 50, 'd', 's', false, 5)}`),
+    A('boba', 'food', '珍珠奶茶', 'Boba Cup', PEACH, `<path d="M56 30l12-20" ${st('#2A9D8F', 6)}/><path d="M26 32h44l-6 50H32z" fill="#C9925E"/><rect x="24" y="28" width="48" height="8" rx="4" fill="#A8744A"/><g fill="#3B2418"><circle cx="38" cy="74" r="4"/><circle cx="48" cy="76" r="4"/><circle cx="58" cy="74" r="4"/><circle cx="43" cy="68" r="4"/><circle cx="53" cy="68" r="4"/></g>${face(48, 48, 'd', 's', true, 8)}`),
+    A('dumpling', 'food', '胖饺子', 'Dumpling', ROSE, `${steam(66, 24, '#E99AAE')}<path d="M14 60q0-28 34-28t34 28q0 16-34 16T14 60z" fill="#FFF6E5"/><path d="M14 60q0 16 34 16t34-16q-6 8-34 8t-34-8z" fill="#EAD8B8"/><path d="M28 38q2 6-2 10M38 34q2 6-1 10M48 32v10M58 34q-2 6 1 10M68 38q-2 6 2 10" ${st('#E2CBA4', 3)}/>${face(48, 56, 'd', 's', true, 8)}`),
+    A('tanghulu', 'food', '糖葫芦', 'Tanghulu', BUTTER, `<g transform="rotate(10 48 50)"><path d="M48 84V10" ${st('#B07A42', 4)}/><circle cx="48" cy="22" r="11" fill="#E63946"/><circle cx="48" cy="44" r="13" fill="#F25C54"/><circle cx="48" cy="68" r="11" fill="#E63946"/><path d="M42 18q3-3 6-3M41 38q3-4 8-4M42 64q3-3 6-3" ${st('#FFFFFF', 2.6)}/>${face(48, 45, 'd', 's', false, 5)}</g>`),
+    A('ramen', 'food', '拉面', 'Ramen', PEACH, `<path d="M58 12L46 46M68 14L52 46" ${st('#8B5A2B', 3.5)}/><path d="M44 46q-2-8 2-14t0-12M50 46q-2-8 2-14t0-12M56 46q-2-8 2-14" ${st('#FFC94D', 3)}/><path d="M14 46h68a34 30 0 0 1-68 0z" fill="${W}"/><path d="M16 56h64q-2 6-6 10H22q-4-4-6-10z" fill="#E8543F"/><rect x="14" y="42" width="68" height="6" rx="3" fill="#F4D58D"/><ellipse cx="28" cy="42" rx="8" ry="6" fill="${W}"/><circle cx="28" cy="42" r="3.4" fill="#FFA62B"/>${face(48, 66, 'd', 's', false, 7)}`),
+    A('hotpot', 'food', '鸳鸯火锅', 'Hotpot', MINT, `<circle cx="36" cy="18" r="3" fill="#F6B2A8"/><circle cx="58" cy="14" r="2.4" fill="#F6B2A8"/><circle cx="48" cy="22" r="2" fill="#F6B2A8"/><circle cx="14" cy="50" r="6" ${st('#8A6A2A', 3.4)}/><circle cx="82" cy="50" r="6" ${st('#8A6A2A', 3.4)}/><rect x="16" y="36" width="64" height="42" rx="12" fill="#E8B53F"/><rect x="16" y="62" width="64" height="16" rx="8" fill="#C9932A"/><ellipse cx="48" cy="36" rx="32" ry="9" fill="#C9932A"/><ellipse cx="48" cy="36" rx="28" ry="7" fill="#FFF3E0"/><path d="M20 36a28 7 0 0 1 28-7q-6 3.5 0 7t0 7a28 7 0 0 1-28-7z" fill="#E8483A"/><circle cx="30" cy="35" r="1.8" fill="#8E1F14"/><circle cx="38" cy="38" r="1.6" fill="#8E1F14"/><rect x="58" y="33" width="6" height="5" rx="1" fill="#F2DDB8"/>${face(48, 52, 'd', 'o', true, 9)}`),
+    A('mochi', 'food', '草莓大福', 'Berry Mochi', ROSE, `<circle cx="48" cy="60" r="24" fill="${W}"/><path d="M72 60a24 24 0 0 1-48 0q24 12 48 0z" fill="#F5E6EA"/><path d="M48 52c-14 0-18-12-14-20 3-6 9-8 14-5 5-3 11-1 14 5 4 8 0 20-14 20z" fill="#E63946"/><g fill="#FFE08A"><circle cx="42" cy="36" r="1.4"/><circle cx="50" cy="34" r="1.4"/><circle cx="56" cy="40" r="1.4"/><circle cx="44" cy="44" r="1.4"/><circle cx="52" cy="46" r="1.4"/></g><path d="M48 28l-8-6 6 1-1-7 3 6 3-6-1 7 6-1z" fill="#3FA34D"/>${face(48, 64, 'd', 's', true, 8)}`),
+    A('avo', 'food', '小牛油果', 'Avo Buddy', BUTTER, `<path d="M48 14q16 0 20 24 8 14 6 26-4 20-26 20T22 64q-2-12 6-26 4-24 20-24z" fill="#5E8C2A"/><path d="M48 20q12 0 15 20 7 12 5 22-3 16-20 16T28 62q-2-10 5-22 3-20 15-20z" fill="#DDEFA0"/><circle cx="48" cy="62" r="11" fill="#8B5A2B"/>${face(48, 40, 'd', 's', true, 7)}`),
+    A('flan', 'food', '焦糖布丁', 'Jiggly Flan', MINT, `<ellipse cx="48" cy="80" rx="30" ry="6" fill="${W}"/><path d="M30 34h36l8 44H22z" fill="#F6C453"/><path d="M60 34h6l8 44H58z" fill="#E8AE36"/><path d="M30 34h36l2 10q-4 6-7 0-3 8-7 0-4 6-8 0-4 9-8 0-3 6-7 0z" fill="#8B4A1F"/>${face(48, 58, 'd', 's', true, 8)}`),
     // ---- fun ----
-    A('torpedo', 'fun', '冲锋小鱼雷', 'Zippy Torpedo', '#23305E', `<rect x="18" y="38" width="54" height="24" rx="12" fill="#2A9D8F"/><path d="M68 38q14 12 0 24z" fill="#FF8A1F"/><path d="M18 50l-8-8v16z" fill="#D4A72C"/><circle cx="30" cy="26" r="3" fill="${W}"/><circle cx="22" cy="18" r="2" fill="${W}"/><circle cx="36" cy="16" r="1.6" fill="${W}"/><circle cx="54" cy="47" r="4.5" fill="${W}"/><circle cx="56" cy="47" r="2.4" fill="${K}"/><circle cx="42" cy="47" r="4.5" fill="${W}"/><circle cx="44" cy="47" r="2.4" fill="${K}"/><path d="M44 55q6 3 10-2" ${st(K)}/>`),
-    A('watch', 'fun', '滴答手表', 'Tick-Tock Watch', '#1F5B3F', `<rect x="36" y="8" width="24" height="20" rx="4" fill="#D4A72C"/><rect x="36" y="68" width="24" height="20" rx="4" fill="#D4A72C"/><circle cx="48" cy="48" r="24" fill="${W}" stroke="#D4A72C" stroke-width="4"/><path d="M48 40V30M48 40l8-4" ${st('#D4A72C')}/><circle cx="48" cy="40" r="2.5" fill="#D4A72C"/>${face(48, 50, 'd', 's', '#FF9DB0', 8)}`),
-    A('camera', 'fun', '胶片小相机', 'Snap Cam', '#34506B', `<rect x="18" y="32" width="60" height="42" rx="10" fill="#FF7B6B"/><rect x="18" y="32" width="60" height="12" rx="6" fill="${C}"/><rect x="26" y="26" width="14" height="8" rx="3" fill="${C}"/><circle cx="48" cy="54" r="15" fill="${C}"/><circle cx="48" cy="54" r="10" fill="#23305E"/><circle cx="52" cy="50" r="3" fill="${W}"/><path d="M66 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD93D"/><path d="M42 68q6 4 12 0" ${st(K)}/>`),
-    A('plane', 'fun', '纸飞机', 'Paper Dart', '#2F5FD0', `<path d="M10 76q20 6 30-8" stroke="#FF8A7A" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round" fill="none"/><path d="M84 18L20 44l22 8 6 22 10-16 14 8z" fill="${W}"/><path d="M42 52l42-34-26 40" fill="#DCE6FF"/>${face(46, 40, 'd', 's', '#FF9DB0', 5)}`),
-    A('cans', 'fun', '复古耳机', 'Lo-Fi Cans', '#3A3F47', `<circle cx="48" cy="52" r="20" fill="${C}"/><path d="M22 54q0-30 26-30t26 30" ${st('#7ED9B8', 6)}/><rect x="16" y="46" width="12" height="20" rx="6" fill="#FF8A1F"/><rect x="68" y="46" width="12" height="20" rx="6" fill="#FF8A1F"/>${face(48, 50, 'h', 's', '#FF9DB0', 7)}<path d="M74 22v-8l6-2v8M74 22a2 2 0 1 1-1-1M80 20a2 2 0 1 1-1-1" ${st('#7ED9B8', 2)}/>`),
-    A('rocket', 'fun', '小火箭', 'Pocket Rocket', '#1E2257', `<path d="M42 72q6 16 12 0z" fill="#FF8A1F"/><path d="M48 12q16 14 14 48H34q-2-34 14-48z" fill="${C}"/><path d="M34 46l-10 18h10M62 46l10 18H62" fill="#E04E40"/><circle cx="48" cy="38" r="9" fill="#7FE3F0"/>${face(48, 38, 's', '', '', 4)}`),
-    A('wisp', 'fun', '薰衣草小幽灵', 'Lilac Wisp', '#2B2140', `<path d="M22 46a26 26 0 0 1 52 0v30q-5 6-9 0-4 6-8 0-4 6-9 0-4 6-8 0-4 6-9 0-4 6-9 0z" fill="#C9B6FF"/>${face(48, 46, 'd', 's', '#FF9DB0', 9, '#3D2A6E')}`),
-    A('bot', 'fun', '星光小助手', 'Sparkle Bot', '#5B6B7D', `<path d="M48 22v-8" ${st('#D4A72C', 3)}/><path d="M48 6l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#FFD93D"/><rect x="20" y="24" width="56" height="52" rx="14" fill="#FFF8EC"/><rect x="28" y="36" width="40" height="20" rx="8" fill="#7ED9B8"/>${face(48, 46, 'h', '', '', 8, '#1F5B3F')}<circle cx="30" cy="64" r="4" fill="#FF9DB0"/><circle cx="66" cy="64" r="4" fill="#FF9DB0"/><path d="M42 64q6 4 12 0" ${st(K)}/>`),
-    A('bean', 'fun', '小太阳豆', 'Sunny Bean', '#8FD0F5', `<g fill="#FFC43D">${rot(8, a => `<rect x="43" y="10" width="10" height="18" rx="5" transform="rotate(${a} 48 48)"/>`)}</g><circle cx="48" cy="48" r="22" fill="#FFB020"/>${face(48, 44, 'h', 'g', '#FF7A4A', 8)}`),
-    A('cloud', 'fun', '瞌睡云朵', 'Dozy Cloud', '#2A2F6B', `<path d="M70 20a10 10 0 1 0 8 14 8 8 0 0 1-8-14z" fill="#FFD93D"/><path d="M24 70a14 14 0 0 1 2-28 16 16 0 0 1 30-6 14 14 0 0 1 16 20 10 10 0 0 1-4 14z" fill="${W}"/>${face(46, 54, 'c', 's', '#FF9DB0', 8)}`),
-    A('shroom', 'fun', '芥末蘑菇', 'Mustard Cap', '#4F7A4A', `<rect x="36" y="48" width="24" height="32" rx="10" fill="${C}"/><g transform="rotate(-10 48 44)"><path d="M16 50q0-30 32-30t32 30z" fill="#F2B134"/><circle cx="34" cy="36" r="5" fill="${C}"/><circle cx="56" cy="30" r="4" fill="${C}"/><circle cx="66" cy="42" r="3.5" fill="${C}"/></g>${face(48, 62, 'd', 'o', '', 6)}`),
-    A('jelly', 'fun', '果冻外星人', 'Jelly Sprout', '#3D1F5C', `<path d="M38 28q-6-12-12-12M58 28q6-12 12-12" ${st('#A8E063', 3)}/><circle cx="26" cy="16" r="5" fill="#FFD93D"/><circle cx="70" cy="16" r="5" fill="#FFD93D"/><path d="M20 76q-2-46 28-46t28 46q-6 6-14 0-7 6-14 0-7 6-14 0-7 6-14 0z" fill="#A8E063"/><circle cx="36" cy="48" r="3" fill="${K}"/><circle cx="48" cy="44" r="3" fill="${K}"/><circle cx="60" cy="48" r="3" fill="${K}"/><path d="M42 58q6 5 12 0" ${st(K)}/>`),
-    A('gondola', 'fun', '缆车小方块', 'Gondola Pop', '#9EA7E0', `<path d="M0 26L96 10M48 18v14" ${st('#23305E')}/><g transform="rotate(6 48 58)"><rect x="24" y="32" width="48" height="48" rx="12" fill="#FF8A1F"/><rect x="30" y="40" width="14" height="14" rx="4" fill="#FFF3B0"/><rect x="52" y="40" width="14" height="14" rx="4" fill="#FFF3B0"/><circle cx="37" cy="48" r="2.6" fill="${K}"/><circle cx="59" cy="48" r="2.6" fill="${K}"/><path d="M42 64q6 5 12 0" ${st(K)}/></g>`),
+    A('ghost', 'fun', '葡萄小幽灵', 'Grape Ghost', MINT, `<g transform="rotate(-8 48 52)"><path d="M20 58q-7 1-7-5 2-6 9-5M76 58q7 1 7-5-2-6-9-5" fill="#B9A2F0"/><path d="M22 50a26 26 0 0 1 52 0v26q-6 8-13 0-6 8-13 0-6 8-13 0-6 8-13 0z" fill="#B9A2F0"/><path d="M66 32a26 26 0 0 1 8 18v26q-6 8-13 0q8-18 5-44z" fill="#A58BE6"/><path d="M33 30a15 13 0 0 1 30 0z" fill="#5CC9A7"/><rect x="31" y="27" width="34" height="6" rx="3" fill="#3FA889"/><circle cx="48" cy="15" r="4.5" fill="#FF8A3C"/>${face(48, 52, 'd', 's', true, 9)}</g>`),
+    A('chat', 'fun', '聊天小泡泡', 'Chat Buddy', LILAC, `<path d="M18 30q0-12 12-12h36q12 0 12 12v24q0 12-12 12H38l-14 12 2-12q-8-2-8-12z" fill="${W}"/><path d="M18 50q0 10 8 12l-1 6q14-6 41-4 12 0 12-12v-2z" fill="#E3DDF7"/><ellipse cx="38" cy="38" rx="2.7" ry="3.5" fill="${K}"/><circle cx="37.1" cy="36.6" r="1.05" fill="${W}"/><ellipse cx="58" cy="38" rx="2.7" ry="3.5" fill="${K}"/><circle cx="57.1" cy="36.6" r="1.05" fill="${W}"/><g fill="#7E6BC4"><circle cx="40" cy="50" r="2.6"/><circle cx="48" cy="50" r="2.6"/><circle cx="56" cy="50" r="2.6"/></g><ellipse cx="31" cy="44" rx="3.6" ry="2.3" fill="#FF8FA3" opacity=".7"/><ellipse cx="65" cy="44" rx="3.6" ry="2.3" fill="#FF8FA3" opacity=".7"/>`),
+    A('bot', 'fun', '星光小助手', 'Sparkle Bot', LILAC, `<path d="M48 22v-8" ${st('#D4A72C', 3)}/><circle cx="48" cy="11" r="4.5" fill="#FFC43D"/><rect x="20" y="24" width="56" height="52" rx="14" fill="#FFF8EC"/><path d="M20 62h56v0a14 14 0 0 1-14 14H34a14 14 0 0 1-14-14z" fill="#EADFC8"/><rect x="28" y="34" width="40" height="22" rx="8" fill="#7ED9B8"/>${face(48, 43, 'd', 's', false, 8, '#1F3B2D')}<ellipse cx="30" cy="66" rx="3.6" ry="2.3" fill="#FF8FA3"/><ellipse cx="66" cy="66" rx="3.6" ry="2.3" fill="#FF8FA3"/>`),
+    A('robopup', 'fun', '机器小狗', 'Robo Pup', MINT, `<path d="M78 50q8-6 6-16" ${st('#7E95AA', 3)}/><circle cx="84" cy="32" r="3.6" fill="#FF8A3C"/><rect x="40" y="46" width="40" height="24" rx="12" fill="#9FB4C7"/><rect x="46" y="66" width="7" height="12" rx="3.5" fill="#7E95AA"/><rect x="66" y="66" width="7" height="12" rx="3.5" fill="#7E95AA"/><rect x="14" y="26" width="38" height="34" rx="12" fill="#B9CCDC"/><path d="M14 34q-6 6-2 16l6-4zM52 34q6 6 2 16l-6-4z" fill="#7E95AA"/><rect x="20" y="32" width="26" height="20" rx="7" fill="#2E3A4A"/><ellipse cx="28" cy="41" rx="2.4" ry="3.2" fill="#7FF0C8"/><ellipse cx="38" cy="41" rx="2.4" ry="3.2" fill="#7FF0C8"/><path d="M30 47q3 2.4 6 0" ${st('#7FF0C8', 2)}/>`),
+    A('luckycat', 'fun', '招财猫', 'Lucky Cat', ROSE, `<path d="M64 40V22a6 6 0 0 1 12 0v18z" fill="${W}"/><path d="M64 26h12" ${st('#F3C6CF', 2)}/><path d="M24 30l4-14 12 10M72 30l-4-14-12 10" fill="${W}"/><path d="M27 20l3 6-5 2zM69 20l-3 6 5 2z" fill="#FFB3C1"/><rect x="20" y="24" width="56" height="58" rx="24" fill="${W}"/><path d="M20 62h56v0q0 20-24 20h-8q-24 0-24-20z" fill="#F1E6E9"/><rect x="24" y="52" width="48" height="6" rx="3" fill="#E63946"/><circle cx="48" cy="60" r="4" fill="#FFC43D"/><ellipse cx="38" cy="70" rx="9" ry="7" fill="#FFC43D"/><path d="M38 66v8" ${st('#D99A1E', 2.4)}/>${face(48, 38, 'd', 'w', true, 9)}`),
+    A('rocket', 'fun', '小火箭', 'Pocket Rocket', LILAC, `<path d="M42 72q6 16 12 0z" fill="#FF8A1F"/><path d="M48 12q16 14 14 48H34q-2-34 14-48z" fill="${W}"/><path d="M56 22q8 14 6 38h-8q2-24 2-38z" fill="#E6E0F2"/><path d="M34 46l-10 18h10M62 46l10 18H62" fill="#E04E40"/><circle cx="48" cy="34" r="7" fill="#7FB9E8"/>${face(48, 48, 'd', 's', false, 5)}`),
+    A('torpedo', 'fun', '冲锋小鱼雷', 'Zippy Torpedo', SKY, `<path d="M8 40h8M6 50h10M8 60h8" ${st('#7FA9D1', 2.6)}/><ellipse cx="20" cy="50" rx="2" ry="6" fill="#4B5D73"/><path d="M26 50l-6-14h8zM26 50l-6 14h8z" fill="#E8483A"/><rect x="24" y="36" width="56" height="28" rx="14" fill="#6C8EAD"/><path d="M24 52h56a14 12 0 0 1-14 12H38a14 12 0 0 1-14-12z" fill="#557693"/><rect x="38" y="36" width="7" height="28" fill="#E8483A"/><path d="M50 41q8-2 14 0" ${st('#A7C3DD', 2.6)}/>${face(66, 48, 'd', 's', false, 5)}`),
+    A('watch', 'fun', '滴答手表', 'Tick-Tock Watch', MINT, `<rect x="36" y="10" width="24" height="18" rx="4" fill="#D4A72C"/><rect x="36" y="68" width="24" height="18" rx="4" fill="#D4A72C"/><circle cx="48" cy="48" r="24" fill="${W}" stroke="#D4A72C" stroke-width="4"/><path d="M48 38V30M48 38l7-4" ${st('#D4A72C')}/><circle cx="48" cy="38" r="2.5" fill="#D4A72C"/>${face(48, 50, 'd', 's', true, 8)}`),
+    A('camera', 'fun', '胶片小相机', 'Snap Cam', SKY, `<rect x="18" y="32" width="60" height="42" rx="10" fill="#FF7B6B"/><rect x="18" y="32" width="60" height="12" rx="6" fill="${C}"/><rect x="26" y="26" width="14" height="8" rx="3" fill="${C}"/><circle cx="48" cy="56" r="15" fill="${C}"/><circle cx="48" cy="56" r="10" fill="#23305E"/><circle cx="52" cy="52" r="3" fill="${W}"/><path d="M42 70q6 4 12 0" ${st(K, 2.4)}/>`),
+    A('plane', 'fun', '纸飞机', 'Paper Dart', BUTTER, `<path d="M12 76q20 6 30-8" stroke="#FF8A7A" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round" fill="none"/><path d="M84 18L20 44l22 8 6 22 10-16 14 8z" fill="${W}"/><path d="M42 52l42-34-26 40" fill="#C9D6F5"/>${face(44, 42, 'd', 's', false, 5)}`),
+    A('bean', 'fun', '小太阳豆', 'Sunny Bean', SKY, `<g fill="#FFC43D">${rot(8, a => `<rect x="43" y="10" width="10" height="18" rx="5" transform="rotate(${a} 48 48)"/>`)}</g><circle cx="48" cy="48" r="22" fill="#FFB020"/>${face(48, 48, 'd', 's', true, 8)}`),
+    A('cloud', 'fun', '瞌睡云朵', 'Dozy Cloud', NIGHT, `<path d="M70 20a10 10 0 1 0 8 14 8 8 0 0 1-8-14z" fill="#FFD93D"/><path d="M24 70a14 14 0 0 1 2-28 16 16 0 0 1 30-6 14 14 0 0 1 16 20 10 10 0 0 1-4 14z" fill="${W}"/><path d="M24 70a14 14 0 0 1-12-10q10 6 56 4a10 10 0 0 1 0 6z" fill="#D3DDF3"/>${face(46, 54, 'c', 's', true, 8)}`),
   ];
 })();
 const AV_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
