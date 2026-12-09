@@ -18,30 +18,19 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
 
 ### 和 main 比，多了什么 / What's different from main
 
-- 📝 **说明：** 这份 README，加上给你的 Claude 看的 `CLAUDE.md`。
-  This README and a short `CLAUDE.md` for your Claude.
-- 🗂️ **SQL 历史：** `supabase/migrations/` 把 `claude/schema-transfer` 里每版 SQL 按时间单独存档，方便回查。
-  `supabase/migrations/`: every past SQL version from `claude/schema-transfer`, one file each in order.
-- 🧪 **本地测 SQL：** 不用 Supabase 账号，在电脑上就能跑一遍这些 SQL。
-  A small script to replay the SQL locally, no Supabase account needed.
-- ✅ **自动检查：** 推送到 `puppy/*` 时自动检查脚本语法、数据库函数、手机与电脑端打开是否报错。
-  Pushes to `puppy/*` auto-check script syntax, database functions, and phone/desktop page loads.
-- 🔖 **代码目录：** `index.html` 加了目录和分节注释，代码本身没动。
-  Table of contents and section comments in `index.html`; code unchanged.
-- 🎿 **首页与入口：** 标题、分享预览和首页文案写明租雪具；Google 登录下多了「随便看看」按钮。
-  Title, link preview and headline now say snow gear rental; added a 「随便看看」 button under Google sign-in.
-- 🎨 **主题微调：** 颜色、字号、圆角改成 CSS 变量（见 `docs/DESIGN-SYSTEM.md`）。仍保留你的墨绿、米白和橙色，只把橙色按钮字改成深绿、调深橙/灰小字、最小字号 12px。删掉 `index.html` 里的「§her theme refined」就能完全还原。
-  Colours, sizes and corners use CSS variables (see `docs/DESIGN-SYSTEM.md`). Your pine, cream and orange stay; orange buttons use dark green text, orange/grey text is slightly darker, and 12px is the minimum size. Delete "§her theme refined" in `index.html` to undo.
-- ❄️ **Frost 主题：** 可选的冰雪配色，点小雪花切换，默认还是你的主题。
-  Optional icy theme via the snowflake toggle; yours stays default.
-- 👂 **无障碍标签：** 补上读屏标签（邮箱、验证码、筛选按钮）。
-  Screen-reader labels for email, code and filter buttons.
-- 🧤 **雪具尺码：** 可选填的尺码栏。
-  Optional size field on gear.
-- 🚩 **举报入口：** 预约面板里加了「举报」链接，连到原有举报功能。
-  Report link in the booking panel, using your existing report feature.
-- 🌿 **其他分支：** `main` 和 `claude/schema-transfer` 只加了 README，其余未动。
-  `main` and `claude/schema-transfer` only got a README.
+| 分类 | 中文 | English |
+|---|---|---|
+| 🎨 **外观** | 改用 CSS 变量（`docs/DESIGN-SYSTEM.md`）；保留墨绿/米白/橙色，橙色按钮字改深绿、小字调深、最小 12px（删 `index.html` 的 `§her theme refined` 可还原） | CSS variables (`docs/DESIGN-SYSTEM.md`); pine/cream/orange stay, dark green text on orange buttons, darker small text, 12px min (delete `§her theme refined` in `index.html` to undo) |
+| ❄️ **Frost** | 可选冰雪主题，点小雪花切换，默认仍是你的主题 | Optional icy theme via snowflake toggle; yours stays default |
+| 🎿 **首页** | 标题、预览图和首页写明租雪具；Google 登录下加「随便看看」 | Title, preview & headline say snow gear rental; added 「随便看看」 under Google sign-in |
+| 🧤 **尺码** | 雪具新增尺码栏（选填） | Optional size field on gear |
+| 🚩 **举报** | 预约面板加「举报」链接，连到原有举报功能 | Report link in booking panel (uses existing feature) |
+| 👂 **无障碍** | 补上读屏标签（邮箱、验证码、筛选按钮） | Screen-reader labels (email, code, filter buttons) |
+| 🗂️ **SQL 历史** | `supabase/migrations/` 按时间存档 `claude/schema-transfer` 每版 SQL | `supabase/migrations/` archives each SQL version from `claude/schema-transfer` in order |
+| 🧪 **本地测 SQL** | 不用 Supabase 账号，本地脚本即可试跑 SQL | Replay SQL locally without a Supabase account |
+| ✅ **自动检查** | 推送 `puppy/*` 自动查语法、数据库函数、手机/电脑页面加载 | Pushes to `puppy/*` check syntax, DB functions & phone/desktop loads |
+| 🔖 **代码目录** | `index.html` 加目录和分节注释，代码未动 | TOC & section comments in `index.html`; code unchanged |
+| 📝 **说明** | 这份 README + `CLAUDE.md`；`main` 与 `claude/schema-transfer` 只加了 README | This README + `CLAUDE.md`; `main` & `claude/schema-transfer` only got a README |
 
 ### 先看一眼 / Take a look
 
