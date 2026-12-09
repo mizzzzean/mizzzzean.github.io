@@ -359,6 +359,17 @@ svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-
 .fsum.hint .fsum-go{animation:fsum-hint var(--dur-slow) var(--ease) 2;animation-delay:var(--dur-mid)}
 @keyframes fsum-hint{0%,100%{box-shadow:0 0 0 0 rgba(255,90,31,0)}40%{box-shadow:0 0 0 6px rgba(255,90,31,.22)}}
 #radSlot:empty{display:none}
+/* §specs (puppy)：规格卡片、物品头像、栏位提示 */
+.req{color:var(--accent-text)} .sp-opt{font-weight:400;color:var(--muted)}
+#specBox{display:grid} #specBox .field:last-child{margin-bottom:0}
+.sp-ang{display:flex;align-items:center;gap:6px;flex-wrap:wrap} .sp-ang input[type=number]{width:84px;flex:none} .sp-ang span{color:var(--muted);font-weight:var(--fw-ui)}
+.sz-cm .pill{flex:none}
+.ferr-in{margin:6px 0 0;color:var(--danger);font-size:var(--fs-8);font-weight:var(--fw-ui);animation:bim-rise var(--dur-brisk) var(--ease)}
+.ico-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:var(--sp-2)}
+.ico{display:grid;justify-items:center;gap:4px;min-height:72px;padding:8px 4px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);cursor:pointer;transition:border-color var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
+.ico small{font-size:var(--fs-6);color:var(--muted)} .ico:active{transform:scale(.95)}
+.ico.on{border-color:var(--accent-text);background:var(--orange-soft)} .ico.on small{color:var(--accent-text);font-weight:var(--fw-ui)}
+.ico.on .gi{animation:bim-settle var(--dur-brisk) var(--ease)}
 /* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:var(--bw) solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -1812,7 +1823,7 @@ const realApi = {
 /* ================= 后端：预览模式（存在浏览器里）================= */
 const DEMO_PW = 'demo1234';
 const demoApi = (() => {
-  const KEY = 'snowpass_demo_v11', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
+  const KEY = 'snowpass_demo_v12', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
   const rid = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
   const now = () => new Date().toISOString();
   function seed(){
@@ -1822,32 +1833,32 @@ const demoApi = (() => {
     const L = (o, days) => ({ id:rid(), owner:'demo:someone', status:'active', created_by:'holder', created_at:now(), updated_at:now(),
       pass_product:'', city:'', price:null, currency:'USD', notes:'', wechat:'', instagram:'', xhs:'', ...o, days });
     return [
-      L({ gender:'f', pass_brand:'snowboard', size:'146', resorts:['Winter Park', 'Copper Mountain'], city:'Denver 80202', nickname:'Lily', wechat:'lily_ski_demo', price:25, rules:['wax_ok','late_tell','damage_pay'], deposit:30, pickup_slot:'am', return_slot:'eve', notes:'Burton 146，固定器 S 码。丹佛市区当面交接。' },
+      L({ gender:'f', pass_brand:'snowboard', size:'146', resorts:['Winter Park', 'Copper Mountain'], city:'Denver 80202', specs:{ len:146, bind:'S', stance:52, angF:15, angB:-6, foot:'regular' }, nickname:'Lily', wechat:'lily_ski_demo', price:25, rules:['wax_ok','late_tell','damage_pay'], deposit:30, pickup_slot:'am', return_slot:'eve', notes:'Burton 146，固定器 S 码。丹佛市区当面交接。' },
         [A(0),A(1),A(2),A(5),A(6),A(7),A(12),A(13),A(14)]),
-      L({ gender:'m', vibe:'e', pass_brand:'ski', size:'170', resorts:['Crystal Mountain', 'Stevens Pass', 'Summit at Snoqualmie'], city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', rules:['wax_needed','dry','no_lend'], deposit:50, return_city:'Bellevue 98004', pickup_slot:'pm', return_slot:'pm', price:30, price_weekend:40, notes:'170 全能板，带雪杖。UW 附近自取。押金 $5。', notes_weekend:'170 全能板，带雪杖。UW 附近自取。押金 $10。' },
+      L({ gender:'m', vibe:'e', pass_brand:'ski', size:'170', resorts:['Crystal Mountain', 'Stevens Pass', 'Summit at Snoqualmie'], city:'西雅图98105', specs:{ len:170, din:'7', bsl:305 }, nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', rules:['wax_needed','dry','no_lend'], deposit:50, return_city:'Bellevue 98004', pickup_slot:'pm', return_slot:'pm', price:30, price_weekend:40, notes:'170 全能板，带雪杖。UW 附近自取。押金 $5。', notes_weekend:'170 全能板，带雪杖。UW 附近自取。押金 $10。' },
         [A(0),A(2),A(3),A(4),A(8),A(9),A(15),A(16)]),
-      L({ gender:'', vibe:'i', pass_brand:'goggles', size:'均码', city:'Bellevue 98004', nickname:'Momo', wechat:'momo_demo', price:8, notes:'Smith 柱面镜，很新。' },
+      L({ gender:'', vibe:'i', pass_brand:'goggles', size:'均码', city:'Bellevue 98004', specs:{ size:'均码' }, nickname:'Momo', wechat:'momo_demo', price:8, notes:'Smith 柱面镜，很新。' },
         [A(0),A(1),A(3),A(4),A(10),A(11),A(20),A(21),A(22)]),
-      L({ gender:'m', pass_brand:'pants', size:'M', city:'Salt Lake City 84101', nickname:'Kevin', instagram:'kevin.shreds', price:10, notes:'Burton 背带裤，M 码。' },
+      L({ gender:'m', pass_brand:'pants', size:'M', city:'Salt Lake City 84101', specs:{ size:'M', fit:'m' }, nickname:'Kevin', instagram:'kevin.shreds', price:10, notes:'Burton 背带裤，M 码。' },
         [A(1),A(3),A(4),A(9),A(23),A(24)]),
       // v11：其他物品 + 多几块板，按日子、尺码、雪场筛选时都有东西（示例数据，人名和账号都是编的）
-      L({ gender:'f', pass_brand:'snowboard', size:'152', resorts:['Crystal Mountain'], city:'Seattle 98115', nickname:'Coco', wechat:'coco_board_demo', price:28, price_weekend:32, notes:'Jones 全山板，软硬适中，适合刚会换刃。固定器 M 码。' },
+      L({ gender:'f', pass_brand:'snowboard', size:'152', resorts:['Crystal Mountain'], city:'Seattle 98115', specs:{ len:152, bind:'M', stance:54, foot:'goofy' }, nickname:'Coco', wechat:'coco_board_demo', price:28, price_weekend:32, notes:'Jones 全山板，软硬适中，适合刚会换刃。固定器 M 码。' },
         [A(0),A(1),A(4),A(5),A(6),A(11),A(12)]),
-      L({ gender:'m', pass_brand:'ski', size:'177', resorts:['Brighton', 'Solitude', 'Snowbird'], city:'Salt Lake City 84106', nickname:'Dan', instagram:'dan.turns.demo', price:35, price_weekend:45, notes:'Salomon 双板，雪鞋 27.5 能直接上。周末价高一点。' },
+      L({ gender:'m', pass_brand:'ski', size:'177', resorts:['Brighton', 'Solitude', 'Snowbird'], city:'Salt Lake City 84106', specs:{ len:177, din:'8.5', bsl:315 }, nickname:'Dan', instagram:'dan.turns.demo', price:35, price_weekend:45, notes:'Salomon 双板，雪鞋 27.5 能直接上。周末价高一点。' },
         [A(2),A(3),A(5),A(6),A(9),A(16)]),
-      L({ gender:'', pass_brand:'snowboard', size:'158', city:'Bellevue 98004', nickname:'Yuki', xhs:'Yuki滑雪日记', price:30, notes:'Capita 公园板，板底刚打过蜡。' },
+      L({ gender:'', pass_brand:'snowboard', size:'158', city:'Bellevue 98004', specs:{ len:158, bind:'L', angF:12, angB:-12 }, nickname:'Yuki', xhs:'Yuki滑雪日记', price:30, notes:'Capita 公园板，板底刚打过蜡。' },
         [A(1),A(2),A(6),A(7),A(13),A(14)]),
-      L({ gender:'', pass_brand:'other', pass_product:'头盔', size:'M 55–59cm', resorts:['Stevens Pass'], city:'Seattle 98103', nickname:'Mina', wechat:'mina_helmet_demo', price:8, notes:'Smith 头盔，带 MIPS，可调大小。' },
+      L({ gender:'', pass_brand:'other', pass_product:'头盔', size:'M 55–59cm', resorts:['Stevens Pass'], city:'Seattle 98103', item_icon:'helmet', specs:{ size:'M' }, nickname:'Mina', wechat:'mina_helmet_demo', price:8, notes:'Smith 头盔，带 MIPS，可调大小。' },
         [A(0),A(1),A(2),A(5),A(6),A(9)]),
-      L({ gender:'m', pass_brand:'other', pass_product:'雪鞋', size:'26.5', city:'Bellevue 98004', nickname:'Leo', instagram:'leo.boots.demo', price:12, notes:'Burton 单板鞋，BOA 快穿，穿过一季。' },
+      L({ gender:'m', pass_brand:'other', pass_product:'雪鞋', size:'26.5', city:'Bellevue 98004', item_icon:'boots', specs:{ size:'26.5' }, nickname:'Leo', instagram:'leo.boots.demo', price:12, notes:'Burton 单板鞋，BOA 快穿，穿过一季。' },
         [A(1),A(2),A(3),A(7),A(8),A(13)]),
-      L({ gender:'', pass_brand:'other', pass_product:'雪杖', size:'120 cm', resorts:['Winter Park', 'Eldora'], city:'Denver 80205', nickname:'Nora', wechat:'nora_poles_demo', price:5, notes:'铝合金雪杖一对，长度不能调。' },
+      L({ gender:'', pass_brand:'other', pass_product:'雪杖', size:'120 cm', resorts:['Winter Park', 'Eldora'], city:'Denver 80205', item_icon:'poles', specs:{ size:'120 cm' }, nickname:'Nora', wechat:'nora_poles_demo', price:5, notes:'铝合金雪杖一对，长度不能调。' },
         [A(0),A(2),A(4),A(5),A(12)]),
-      L({ gender:'f', pass_brand:'other', pass_product:'护具 护臀裤', size:'S', city:'Salt Lake City 84102', nickname:'Jun', xhs:'阿君不摔跤', price:6, notes:'Demon 护臀裤，洗干净了，第一次滑板很有用。' },
+      L({ gender:'f', pass_brand:'other', pass_product:'护具 护臀裤', size:'S', city:'Salt Lake City 84102', item_icon:'pads', specs:{ size:'S' }, nickname:'Jun', xhs:'阿君不摔跤', price:6, notes:'Demon 护臀裤，洗干净了，第一次滑板很有用。' },
         [A(3),A(4),A(5),A(10),A(11)]),
-      L({ gender:'', pass_brand:'other', pass_product:'手套', size:'M', city:'Seattle 98122', nickname:'Ruby', wechat:'ruby_gloves_demo', price:4, notes:'防水分指手套，里面有内胆。' },
+      L({ gender:'', pass_brand:'other', pass_product:'手套', size:'M', city:'Seattle 98122', item_icon:'gloves', specs:{ size:'M' }, nickname:'Ruby', wechat:'ruby_gloves_demo', price:4, notes:'防水分指手套，里面有内胆。' },
         [A(0),A(1),A(2),A(3),A(4),A(6),A(7)]),
-      L({ gender:'', pass_brand:'other', pass_product:'滑雪背包', size:'25L', resorts:['Copper Mountain', 'Breckenridge'], city:'Denver 80202', nickname:'Owen', instagram:'owen.packs.demo', price:7, notes:'Dakine 背包，背后能挂板，有水袋仓。' },
+      L({ gender:'', pass_brand:'other', pass_product:'滑雪背包', size:'25L', resorts:['Copper Mountain', 'Breckenridge'], city:'Denver 80202', item_icon:'backpack', specs:{ size:'25L' }, nickname:'Owen', instagram:'owen.packs.demo', price:7, notes:'Dakine 背包，背后能挂板，有水袋仓。' },
         [A(5),A(6),A(7),A(8)]),
     ];
   }
@@ -1934,7 +1945,7 @@ const demoApi = (() => {
       if (others[0]) { const rq = rid(); [5, 6].forEach(n => take(others[0], n, { status:'pending', request_id:rq, expires_at:new Date(Date.now() + 31 * 3600e3).toISOString() })); }
       if (others[1]) take(others[1], 9, { status:'booked' });
       if (others[2]) take(others[2], -8, { status:'booked' });
-      all.push({ id:rid(), owner:u, status:'active', created_by:'holder', created_at:now(), updated_at:now(), pass_brand:'goggles', pass_product:'', gender:'', size:'S', city:'Seattle 98105', nickname:displayName() || 'Me', wechat:'me_demo', instagram:'', xhs:'', price:6, currency:'USD', notes:L('Oakley 雪镜，粉色镜片。', 'Oakley goggles, pink lens.'),
+      all.push({ id:rid(), owner:u, status:'active', created_by:'holder', created_at:now(), updated_at:now(), pass_brand:'goggles', pass_product:'', gender:'', size:'S', specs:{ size:'S' }, city:'Seattle 98105', nickname:displayName() || 'Me', wechat:'me_demo', instagram:'', xhs:'', price:6, currency:'USD', notes:L('Oakley 雪镜，粉色镜片。', 'Oakley goggles, pink lens.'),
         days:[{ day:d(3), status:'pending', booked_by:'demo:pat', booker_email:'pat@example.com', note:L('去 Stevens Pass；第一次滑双板', 'Going to Stevens Pass; first time on skis'), booked_at:now(), expires_at:new Date(Date.now() + 20 * 3600e3).toISOString(), request_id:rid() }, { day:d(4), status:'available' }, { day:d(10), status:'available' }] });
       save(all); store.set(k, 1);
       try { localStorage.setItem('bim_req:' + u, JSON.stringify({ seedgone: { key:'seedgone', listing_id:'gone', days:[d(2)], status:'pending', expires_at:null, item:L('双板', 'Skis'), who:'Sam', seenAt:Date.now() } })); } catch {}
@@ -2055,7 +2066,7 @@ function bindSizeInput(box, getBrand){ let b = getBrand(); const keep = {};
     keep[kk(b)] = sizeValue(box, b) || ''; b = nb; box.innerHTML = sizeInputHTML(b, keep[kk(b)] || ''); wire();
     box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } };
 }
-const sizeBadge = l => l.size ? `<span class="badge gd sz">${esc(sizeText(l.size, l.pass_brand))}</span>` : '';
+const sizeBadge = l => { const t = (typeof specBadgeText === 'function' && specBadgeText(l)) || sizeText(l.size, l.pass_brand); return t ? `<span class="badge gd sz">${esc(t)}</span>` : ''; };   // §specs：有规格先显示规格
 // 提醒里的尺码：add_alert 没有尺码这一栏，所以写在介绍前面「[尺码 155] …」，出租人看介绍时能看到
 const alertSizeOf = intro => { const m = /^\[尺码 ([^\]]{1,20})\]\s*/.exec(intro || ''); return m ? { size:m[1], rest:(intro || '').slice(m[0].length) } : { size:'', rest:intro || '' }; };
 /* §resorts (puppy)：只能在哪些雪场用（listings.resorts，选填）。不填 = 哪都行 */
@@ -2088,6 +2099,140 @@ function bindResorts(root){
   box.onclick = e => { if (e.target === box) inp.focus(); };
   return () => { if (inp.value.trim()) add(inp.value); return list(); };
 }
+/* ===== §specs (puppy) ===== 规格：每种雪具自己的几项（必填带 *），「其他物品」选个物品头像。
+   数据库：202612091500_listing_specs.sql（选用）。没跑时：表单照旧（尺码那一栏跟 S4 走），哪里都不显示规格 */
+let specsOn = DEMO ? true : null;
+async function checkSpecs(){ if (specsOn !== null) return specsOn;
+  try { await supa.rpc('listing_specs', { ids:[] }, !session); specsOn = true; } catch { specsOn = false; } return specsOn; }
+const n2 = (a, b) => [a, b];
+// t: num（数字，unit 单位）| pick（选一个）| din（数字或「不清楚」）| angles（前 / 后两个角度）| text | pickText（选一个或自己写）
+const SPEC_FIELDS = {
+  snowboard: [
+    { k:'len', t:'num', unit:'cm', min:80, max:200, req:true, label:n2('长度', 'Length'), ph:'155', miss:n2('这块板多长？别人要看能不能滑', 'How long is the board? Riders need to know') },
+    { k:'bind', t:'pick', opts:['S', 'M', 'L'], req:true, label:n2('固定器尺码', 'Binding size'), miss:n2('固定器是什么码？要和雪鞋配得上', 'What size are the bindings? They have to fit the boots') },
+    { k:'stance', t:'num', unit:'cm', min:30, max:80, label:n2('站姿宽度', 'Stance width'), ph:'54', hint:n2('两个固定器中心的距离，一般 50–60', 'Distance between the binding centres, usually 50–60') },
+    { k:'ang', t:'angles', label:n2('固定器角度', 'Binding angles'), hint:n2('前脚 / 后脚，比如 +15 / −6', 'Front / back, e.g. +15 / −6') },
+    { k:'foot', t:'pick', opts:[['regular', n2('Regular 左脚在前', 'Regular (left foot front)')], ['goofy', n2('Goofy 右脚在前', 'Goofy (right foot front)')]], label:n2('脚向', 'Stance') } ],
+  ski: [
+    { k:'len', t:'num', unit:'cm', min:80, max:220, req:true, label:n2('长度', 'Length'), ph:'170', miss:n2('这副板多长？别人要看能不能滑', 'How long are the skis? Riders need to know') },
+    { k:'din', t:'din', min:1, max:14, req:true, label:n2('固定器松紧 DIN', 'Binding DIN'), miss:n2('DIN 是多少？不知道就点「不清楚」', 'What is the DIN? Tap “Not sure” if you don’t know') },
+    { k:'bsl', t:'num', unit:'mm', min:200, max:380, label:n2('雪鞋底长 BSL', 'Boot sole length (BSL)'), ph:'305', hint:n2('雪鞋侧面印着，比如 305 mm', 'Printed on the boot, e.g. 305 mm') } ],
+  pants: [
+    { k:'size', t:'pick', opts:['S', 'M', 'L', 'XL'], req:true, label:n2('尺码', 'Size'), miss:n2('雪裤是什么码？', 'What size are the pants?') },
+    { k:'fit', t:'pick', opts:[['m', n2('男款', "Men's")], ['f', n2('女款', "Women's")], ['u', n2('中性', 'Unisex')]], req:true, label:n2('版型', 'Fit'), miss:n2('是男款、女款还是中性？', "Men's, women's or unisex?") } ],
+  goggles: [ { k:'size', t:'pick', opts:['均码', 'S', 'M', 'L'], req:true, label:n2('尺码', 'Size'), miss:n2('雪镜是什么码？不确定就选「均码」', 'What size? Pick “One size” if unsure') } ],
+  boots: [ { k:'size', t:'text', req:true, label:n2('尺码', 'Size'), ph:n2('比如 26.5 或 US 9', 'e.g. 26.5 or US 9'), hint:n2('写 mondo（厘米）或者美码都行', 'Mondo (cm) or US size'), miss:n2('雪鞋多大码？写 26.5 或 US 9 都行', 'What size are the boots? 26.5 or US 9 both work') } ],
+  helmet: [ { k:'size', t:'pickText', opts:['S', 'M', 'L'], req:true, label:n2('尺码', 'Size'), ph:n2('或头围，比如 57 cm', 'or head size, e.g. 57 cm'), miss:n2('头盔多大？选个码或者写头围', 'What size? Pick one or write the head size') } ],
+  gloves: [ { k:'size', t:'pick', opts:['XS', 'S', 'M', 'L', 'XL'], req:true, label:n2('尺码', 'Size'), miss:n2('手套是什么码？', 'What size are the gloves?') } ],
+  other: [ { k:'size', t:'text', label:n2('尺码', 'Size'), ph:n2('比如 均码、25L', 'e.g. one size, 25L') } ],
+};
+const ICON_KINDS = { boots:'boots', helmet:'helmet', gloves:'gloves' };   // 这几种物品头像有自己的尺码栏
+const specKind = (brand, icon) => brand === 'other' ? ICON_KINDS[icon] || 'other' : SPEC_FIELDS[brand] ? brand : 'other';
+const ITEM_ICON_FALLBACK = {   // 占位：helper 2 的 ITEM_ICONS 到了就用那一套
+  helmet:'<path d="M4 16a8 8 0 0 1 16 0v1.5H4z"/><path d="M12 8v4M4 16h16"/>', boots:'<path d="M7 3h6v9l6 3v5H6z"/><path d="M6 17h13"/>',
+  gloves:'<path d="M7 21v-8l-2-3 1.5-1.5L8 11V5a1.5 1.5 0 0 1 3 0v4-5a1.5 1.5 0 0 1 3 0v5-3a1.5 1.5 0 0 1 3 0v8l-2 6z"/>', poles:'<path d="M8 3l2 18M16 3l-2 18M6 17h5M13 17h5"/>',
+  pads:'<path d="M6 4h12v6l-2 9H8l-2-9z"/><path d="M6 10h12"/>', backpack:'<rect x="6" y="6" width="12" height="15" rx="3"/><path d="M9 6V4h6v2M9 13h6"/>',
+  jacket:'<path d="M9 3l3 2 3-2 5 3-2 5-2-1v11H8V10l-2 1-2-5z"/><path d="M12 5v16"/>', other:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>' };
+const ITEM_NAME_FALLBACK = { helmet:n2('头盔', 'Helmet'), boots:n2('雪鞋', 'Boots'), gloves:n2('手套', 'Gloves'), poles:n2('雪杖', 'Poles'), pads:n2('护具', 'Pads'), backpack:n2('背包', 'Backpack'), jacket:n2('雪服', 'Jacket'), other:n2('别的', 'Something else') };
+const itemIcons = () => { let g = globalThis.ITEM_ICONS; try { if (!g && typeof ITEM_ICONS !== 'undefined') g = ITEM_ICONS; } catch {} return g && typeof g === 'object' && Object.keys(g).length ? g : ITEM_ICON_FALLBACK; };
+const itemIconName = k => { let g = globalThis.ITEM_ICON_NAMES; try { if (!g && typeof ITEM_ICON_NAMES !== 'undefined') g = ITEM_ICON_NAMES; } catch {} const n = (g && g[k]) || ITEM_NAME_FALLBACK[k]; return n ? L(n[0], n[1]) : k; };
+const itemIconSVG = k => { const v = itemIcons()[k] || ''; return /^\s*<svg/.test(v) ? v : `<svg viewBox="0 0 24 24">${v}</svg>`; };
+const iconOf = l => l && l.pass_brand === 'other' && l.item_icon && itemIcons()[l.item_icon] ? `<span class="gi" data-g="other" aria-hidden="true">${itemIconSVG(l.item_icon)}</span>` : gIcon(l && l.pass_brand);
+const specsOf = l => l && l.specs && typeof l.specs === 'object' && !Array.isArray(l.specs) ? l.specs : {};
+const optOf = (f, v) => { const o = (f.opts || []).find(x => (Array.isArray(x) ? x[0] : x) === v); return !o ? v : Array.isArray(o) ? L(o[1][0], o[1][1]) : o === '均码' ? L('均码', 'One size') : o; };
+const signed = v => (Number(v) > 0 ? '+' : '') + v;
+// 一项规格的显示文字
+function specText(f, sp){
+  if (f.t === 'angles') return sp.angF != null || sp.angB != null ? `${sp.angF != null ? signed(sp.angF) : '?'}° / ${sp.angB != null ? signed(sp.angB) : '?'}°` : '';
+  const v = sp[f.k]; if (v == null || v === '') return '';
+  if (f.t === 'num') return `${v} ${f.unit || ''}`.trim();
+  if (f.t === 'din') return v === 'unknown' ? L('不清楚', 'not sure') : String(v);
+  return optOf(f, v);
+}
+// 卡片上最要紧的一两项，比如「155 cm｜固定器 M」
+function specBadgeText(l){
+  const sp = specsOf(l); if (!Object.keys(sp).length) return '';
+  const k = specKind(l.pass_brand, l.item_icon), F = SPEC_FIELDS[k] || [], f = key => F.find(x => x.k === key), t = key => f(key) ? specText(f(key), sp) : '';
+  const parts = k === 'snowboard' ? [t('len'), t('bind') && L('固定器 ', 'Binding ') + t('bind')] : k === 'ski' ? [t('len'), t('din') && 'DIN ' + t('din')] : k === 'pants' ? [t('size'), t('fit')] : [t('size')];
+  return parts.filter(Boolean).join('｜');
+}
+// 尺码筛选用的「主规格」：长度或者尺码；没有规格时用以前的尺码
+const mainSpec = l => { const sp = specsOf(l); if (sp.len != null && sp.len !== '') return `${sp.len} cm`; if (sp.size) return optOf({ opts:(SPEC_FIELDS[specKind(l.pass_brand, l.item_icon)] || [])[0]?.opts }, sp.size); return l.size ? sizeText(l.size, l.pass_brand) : ''; };
+// 详情里：填了的每一项
+const specRowsHTML = l => { const sp = specsOf(l), F = SPEC_FIELDS[specKind(l.pass_brand, l.item_icon)] || [];
+  return F.map(f => { const v = specText(f, sp); return v ? `<div class="td-row"><span>${L(f.label[0], f.label[1])}</span><span>${esc(v)}</span></div>` : ''; }).join(''); };
+function specFieldsHTML(kind, sp = {}){
+  return (SPEC_FIELDS[kind] || []).map(f => {
+    const id = 'sp_' + f.k, lab = L(f.label[0], f.label[1]); f = { ...f, ph: Array.isArray(f.ph) ? L(f.ph[0], f.ph[1]) : f.ph };
+    const head = `<label ${['num', 'text', 'din'].includes(f.t) ? `for="${id}"` : `id="${id}_l"`}>${lab}${f.req ? '<b class="req" aria-hidden="true"> *</b>' : `<span class="sp-opt">${L('（选填）', ' (optional)')}</span>`}</label>`;
+    const chips = (opts, v) => `<div class="chips" data-pk="${f.k}" role="group" aria-labelledby="${id}_l">${opts.map(o => { const val = Array.isArray(o) ? o[0] : o; return `<button type="button" class="pill ${v === val ? 'on' : ''}" data-v="${esc(val)}" aria-pressed="${v === val}">${esc(optOf(f, val))}</button>`; }).join('')}</div>`;
+    let ctl = '';
+    if (f.t === 'num') ctl = `<div class="sz-cm"><input type="number" id="${id}" data-sp="${f.k}" min="${f.min}" max="${f.max}" step="1" inputmode="numeric" placeholder="${f.ph || ''}" value="${sp[f.k] ?? ''}" ${f.req ? 'aria-required="true"' : ''}><span>${f.unit}</span></div>`;
+    else if (f.t === 'pick') ctl = chips(f.opts, sp[f.k]);
+    else if (f.t === 'din') ctl = `<div class="sz-cm"><input type="number" id="${id}" data-sp="din" min="1" max="14" step="0.5" inputmode="decimal" placeholder="7" value="${sp.din != null && sp.din !== 'unknown' ? esc(sp.din) : ''}" aria-required="true"><button type="button" class="pill ${sp.din === 'unknown' ? 'on' : ''}" data-din-unknown aria-pressed="${sp.din === 'unknown'}">${L('不清楚', 'Not sure')}</button></div>`;
+    else if (f.t === 'angles') ctl = `<div class="sp-ang"><span>${L('前', 'Front')}</span><input type="number" data-sp="angF" min="-60" max="60" step="1" inputmode="numeric" placeholder="+15" value="${sp.angF ?? ''}" aria-label="${L('前脚角度', 'Front angle')}"><span>°</span><span>${L('后', 'Back')}</span><input type="number" data-sp="angB" min="-60" max="60" step="1" inputmode="numeric" placeholder="-6" value="${sp.angB ?? ''}" aria-label="${L('后脚角度', 'Back angle')}"><span>°</span></div>`;
+    else if (f.t === 'text') ctl = `<input type="text" id="${id}" data-sp="${f.k}" maxlength="20" placeholder="${esc(f.ph || '')}" value="${esc(sp[f.k] || '')}" ${f.req ? 'aria-required="true"' : ''}>`;
+    else if (f.t === 'pickText') { const v = sp[f.k] || '', inOpts = f.opts.includes(v); ctl = chips(f.opts, inOpts ? v : '') + `<input type="text" class="mt-2" data-sp="${f.k}" maxlength="20" placeholder="${esc(f.ph || '')}" value="${inOpts ? '' : esc(v)}" aria-label="${esc(f.ph || lab)}">`; }
+    return `<div class="field" data-f="${f.k}">${head}${ctl}${f.hint ? `<span class="hint">${L(f.hint[0], f.hint[1])}</span>` : ''}</div>`;
+  }).join('');
+}
+// 读出填了什么（不检查）；check=true 时检查必填和范围，返回 { specs } 或 { msg, el }
+function readSpecs(box, kind, check){
+  const out = {}, q = sel => box.querySelector(sel);
+  for (const f of SPEC_FIELDS[kind] || []) {
+    const bad = (msg, el) => ({ msg, el:el || q(`[data-f="${f.k}"] input, [data-f="${f.k}"] button`) });
+    const num = (el, lo, hi) => { const x = (el?.value || '').trim(); if (!x) return ''; const n = Number(x); return n >= lo && n <= hi ? n : null; };
+    let v = '';
+    if (f.t === 'num') { v = num(q(`[data-sp="${f.k}"]`), f.min, f.max); if (v === null) { if (check) return bad(L(`${f.label[0]}写 ${f.min} 到 ${f.max} 之间的数字`, `${f.label[1]}: a number from ${f.min} to ${f.max}`)); v = ''; } }
+    else if (f.t === 'pick') v = q(`[data-pk="${f.k}"] .on`)?.dataset.v || '';
+    else if (f.t === 'din') { v = q('[data-din-unknown].on') ? 'unknown' : num(q('[data-sp="din"]'), 1, 14); if (v === null) { if (check) return bad(L('DIN 写 1 到 14 之间的数字，不知道就点「不清楚」', 'DIN: a number from 1 to 14, or tap “Not sure”')); v = ''; } else if (typeof v === 'number') v = String(v); }
+    else if (f.t === 'angles') { for (const k of ['angF', 'angB']) { const a = num(q(`[data-sp="${k}"]`), -60, 60); if (a === null) { if (check) return bad(L('角度写 -60 到 60 之间的数字', 'Angles: a number from -60 to 60'), q(`[data-sp="${k}"]`)); } else if (a !== '') out[k] = a; } continue; }
+    else if (f.t === 'text') v = (q(`[data-sp="${f.k}"]`)?.value || '').trim().slice(0, 20);
+    else if (f.t === 'pickText') v = q(`[data-pk="${f.k}"] .on`)?.dataset.v || (q(`[data-sp="${f.k}"]`)?.value || '').trim().slice(0, 20);
+    if (v === '' || v == null) { if (check && f.req) return bad(L(f.miss[0], f.miss[1])); continue; }
+    out[f.k] = v;
+  }
+  return check ? { specs:out } : out;
+}
+// 规格卡片：换雪具 / 换物品头像时换一组栏，高度跟着平滑变；同一类填过的值留着
+function bindSpecs(box, getKind){
+  let kind = getKind(); const keep = {};
+  const wire = () => {
+    box.querySelectorAll('[data-pk]').forEach(g => g.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const on = !b.classList.contains('on');
+      g.querySelectorAll('[data-v]').forEach(x => { x.classList.toggle('on', on && x === b); x.setAttribute('aria-pressed', String(on && x === b)); });
+      const t = g.parentElement.querySelector('input[type=text][data-sp]'); if (t && on) t.value = ''; }));
+    box.querySelectorAll('.field input[type=text][data-sp]').forEach(t => t.addEventListener('input', () => { if (t.value) t.parentElement.querySelectorAll('[data-pk] .on').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); }));
+    const u = box.querySelector('[data-din-unknown]'), d = box.querySelector('[data-sp="din"]');
+    if (u && d) { u.onclick = () => { const on = !u.classList.contains('on'); u.classList.toggle('on', on); u.setAttribute('aria-pressed', String(on)); if (on) d.value = ''; }; d.addEventListener('input', () => { if (d.value) { u.classList.remove('on'); u.setAttribute('aria-pressed', 'false'); } }); }
+  };
+  wire();
+  return { redraw(){ const nk = getKind(); if (nk === kind) return; keep[kind] = readSpecs(box, kind); kind = nk;
+    const h0 = box.offsetHeight; box.innerHTML = specFieldsHTML(kind, keep[kind] || {}); wire();
+    if (!prefersMotion()) return; const h1 = box.offsetHeight;
+    box.animate([{ height:h0 + 'px', overflow:'hidden' }, { height:h1 + 'px', overflow:'hidden' }], { duration:durMs('--dur-mid'), easing:getComputedStyle(document.documentElement).getPropertyValue('--ease').trim() || 'ease' });
+    box.querySelectorAll('.field').forEach((f, i) => f.animate([{ opacity:0, transform:'translateY(6px)' }, { opacity:1, transform:'none' }], { duration:durMs('--dur-mid'), delay:i * 30, easing:'ease-out', fill:'backwards' })); },
+    kind:() => kind };
+}
+function itemIconPickHTML(cur){
+  return `<div class="field" id="iconF" hidden><label id="iconL">${L('物品头像', 'Item icon')}<b class="req" aria-hidden="true"> *</b></label><div class="ico-pick" role="radiogroup" aria-labelledby="iconL">${Object.keys(itemIcons()).map(k =>
+    `<button type="button" role="radio" class="ico${cur === k ? ' on' : ''}" data-icon="${esc(k)}" aria-checked="${cur === k}" title="${esc(itemIconName(k))}"><span class="gi" data-g="other" aria-hidden="true">${itemIconSVG(k)}</span><small>${esc(itemIconName(k))}</small></button>`).join('')}</div></div>`;
+}
+// 读：找雪具、我的预约拿到的列表没有规格这两列，另外要一次（一次最多 500 件）
+if (!DEMO) ['listPublic', 'listGuest', 'myBookings'].forEach(k => { const raw = api[k].bind(api);
+  api[k] = async (...a) => { const r = await raw(...a); if (specsOn === false || !Array.isArray(r) || !r.length) return r;
+    try { const ids = [...new Set(r.map(x => x.listing_id || x.id).filter(Boolean))].slice(0, 500);
+      const m = new Map(((await supa.rpc('listing_specs', { ids }, !session)) || []).map(x => [x.id, x])); specsOn = true;
+      r.forEach(x => { const s = m.get(x.listing_id || x.id); if (s) { x.specs = s.specs; x.item_icon = s.item_icon; } }); }
+    catch (e) { if (/PGRST202|Could not find the function|permission denied/i.test(e.message)) specsOn = false; }
+    return r; }; });
+// 存：东西先存好，再存规格；规格没存上只提示，不让人重发
+if (!DEMO) [['create', 0, null], ['update', 1, null], ['adminCreate', 1, 'admin'], ['adminUpdate', 2, 'admin']].forEach(([k, at, adm]) => { const raw = api[k].bind(api);
+  api[k] = async (...a) => { const data = a[at], sp = data && data._specs; if (sp) delete data._specs;
+    const r = await raw(...a); const id = k.endsWith('reate') ? r : a[at - 1];
+    if (sp && id) { try { await supa.rpc(adm ? 'admin_set_listing_specs' : 'set_listing_specs', adm ? { pw:a[0], listing_id:id, specs:sp.specs, item_icon:sp.item_icon } : { listing_id:id, specs:sp.specs, item_icon:sp.item_icon }); }
+      catch (e) { if (!/PGRST202|Could not find the function/i.test(e.message)) toast(L('规格没存上：', 'Specs not saved: ') + emsg(e.message)); } }
+    return r; }; });
+/* ===== end §specs ===== */
 /* ===== end §size ===== */
 { const raw = api.myAlerts.bind(api); api.myAlerts = async () => ((await raw()) || []).filter(a => GEAR[a.pass_product]); }
 const refreshDot = force => { if (!session) { pendN = 0; return; } if (!force && Date.now() - pendAt < 30000) return; pendAt = Date.now(); api.myListings().catch(() => {}); };
@@ -2575,13 +2720,13 @@ async function drawMyBookings(){
 function renderFind(){
   const t = todayStr(), guest = isGuest(), when = curWhen(), span = when ? W.span(when.from, when.to) : null;
   const base0 = cache.filter(l => (filters.brand === 'all' || l.pass_brand === filters.brand) && (filters.gender === 'all' || !l.gender || l.gender === filters.gender));
-  const sizes = filters.brand === 'all' ? [] : [...new Set(base0.map(l => l.size).filter(Boolean))].sort(sizeSort);   // §size：选了一种雪具才有，选项 = 这些雪具里真有的尺码
+  const sizes = filters.brand === 'all' ? [] : [...new Set(base0.map(mainSpec).filter(Boolean))].sort(sizeSort);   // §size：选了一种雪具才有，选项 = 这些雪具里真有的尺码
   if (!sizes.includes(filters.size)) filters.size = 'all';
   const rsNear = (() => { try { const w = getWhere(), r = w && globalThis.Resorts?.near?.(w); if (Array.isArray(r) && r.length) return r.map(x => typeof x === 'string' ? x : x?.name).filter(Boolean); } catch {} return null; })();   // §resorts
   const rsOpts = [...new Set(rsNear || base0.flatMap(resortsOf))].sort((a, b) => a.localeCompare(b));
   if (!rsOpts.includes(filters.resort)) filters.resort = '';
   // 日子之外的筛选（雪具、男女、尺码）先做；日子条上的数字就从这里数，点哪天看到的件数和数字一样
-  const base1 = base0.filter(l => (filters.size === 'all' || l.size === filters.size) && (!filters.resort || !resortsOf(l).length || resortsOf(l).includes(filters.resort)) && (guest || (l.available_days || []).some(d => d >= t)));
+  const base1 = base0.filter(l => (filters.size === 'all' || mainSpec(l) === filters.size) && (!filters.resort || !resortsOf(l).length || resortsOf(l).includes(filters.resort)) && (guest || (l.available_days || []).some(d => d >= t)));
   // 再按日子：一天 = 那天有空；几天 = 每一天都有空；游客看不到日期，全部列出
   const base = guest || !span ? base1 : base1.filter(l => span.every(d => hasDay(l, d)));
   $('#tabs').innerHTML = [['all', L('全部', 'All')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}" ${v === 'all' ? '' : `data-g="${v}"`}>${n}</button>`).join('');
@@ -2589,7 +2734,7 @@ function renderFind(){
   $('#gtabs').innerHTML = [['all', L('全部', 'All')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
   $('#gtabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filters.gender = b.dataset.g; renderFind(); });
   const st = $('#stabs'); st.hidden = !sizes.length && !rsOpts.length;   // §size / §resorts：有选项才出现
-  st.innerHTML = (sizes.length ? `<label class="fsel${filters.size !== 'all' ? ' on' : ''}"><span>${L('尺码', 'Size')}</span><select id="szSel">${[['all', L('全部', 'All')], ...sizes.map(z => [z, sizeText(z, filters.brand)])].map(([v, n]) => `<option value="${esc(v)}" ${filters.size === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : '')
+  st.innerHTML = (sizes.length ? `<label class="fsel${filters.size !== 'all' ? ' on' : ''}"><span>${L('尺码', 'Size')}</span><select id="szSel">${[['all', L('全部', 'All')], ...sizes.map(z => [z, z])].map(([v, n]) => `<option value="${esc(v)}" ${filters.size === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : '')
     + (rsOpts.length ? `<label class="fsel${filters.resort ? ' on' : ''}"><span>${L('雪场', 'Resort')}</span><select id="rsSel"><option value="">${L('都行', 'Any')}</option>${rsOpts.map(r => `<option value="${esc(r)}" ${filters.resort === r ? 'selected' : ''}>${esc(L(`能在 ${r} 用`, `Usable at ${r}`))}</option>`).join('')}</select></label>` : '');
   const szS = $('#szSel'), rsS = $('#rsSel');
   if (szS) szS.onchange = () => { filters.size = szS.value; renderFind(); };
@@ -2749,7 +2894,7 @@ function cardHTML(l){
     : l.is_mine ? `<a class="btn gc-cta" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : `<button class="btn or gc-cta" data-book="${esc(l.id)}">${T_BOOK()}</button>`;
   const fresh = !seenCards.has(l.id); seenCards.add(l.id);   // 只有第一次出现的卡片浮上来，重画时不再放
   return `<article class="gc${fresh ? ' rise' : ''}" data-g="${gKey(l.pass_brand)}">
-    <div class="gc-top">${gIcon(l.pass_brand)}<div class="grow"><h3 class="gc-name">${esc(itemName(l))}</h3>${genBadge(l)}</div><div class="gc-price">${price}</div></div>
+    <div class="gc-top">${iconOf(l)}<div class="grow"><h3 class="gc-name">${esc(itemName(l))}</h3>${genBadge(l)}</div><div class="gc-price">${price}</div></div>
     ${!guest && span && span.length > 1 ? `<p class="gc-total">${total != null ? L(`这 ${span.length} 天一共 `, `${span.length} days: `) + `<span class="mono">${money(l, total)}</span>` : L('价格私聊', 'Price to discuss')}</p>` : ''}
     ${!guest && wkend && !day1 ? `<p class="gc-wk">${L('周末', 'Weekends')} <span class="mono">${money(l, l.price_weekend)}</span>${L('/天', '/day')}</p>` : ''}
     ${l.notes ? `<p class="gc-note">${esc(l.notes)}</p>` : ''}
@@ -2777,7 +2922,7 @@ function bookDialog(l, card, when){
   let el, close;   // 卡片「长」成预约对话框（View Transitions）；不支持时照旧打开
   const build = () => {
     ({ el, close } = openDialog({ title: itemName(l), body, foot, blocking:true, cls:'bkd', onDismiss: () => backToCard() }));
-    el.dataset.g = gKey(l.pass_brand); $('.dlg-head', el).insertAdjacentHTML('afterbegin', gIcon(l.pass_brand));
+    el.dataset.g = gKey(l.pass_brand); $('.dlg-head', el).insertAdjacentHTML('afterbegin', iconOf(l));
     const cal = $('#bkCal', el), go = $('#bkGo', el), err = $('#bkErr', el);
     const days = () => pick ? W.span(pick.from, pick.to) : [];
     let shown = 0;   // 总价从上一次的数「数」到新的数
@@ -2877,7 +3022,7 @@ function rqCard(r){
   const db = dateBlock(r.days.map(d => d.day || d));
   const g = gKey((r.b && r.b.pass_brand) || (r.d && r.d.l && r.d.l.pass_brand));
   return `<div class="rq-wrap" data-key="${esc(r.key)}"><div class="rq-in"><article class="rq s-${r.st}" data-g="${g}" data-m="${esc(r.mkey || '')}">${db.html}<div class="rq-b">
-    <h3>${r.gone ? '' : gIcon(g)}${esc(r.item)}</h3>${r.meta ? `<div class="gc-meta">${r.meta}</div>` : ''}<div class="row"><span class="st ${r.st}">${r.badge}</span>${r.sub ? `<span class="hint">${r.sub}</span>` : ''}</div>
+    <h3>${r.gone ? '' : iconOf(r.b || (r.d && r.d.l) || { pass_brand:g })}${esc(r.item)}</h3>${r.meta ? `<div class="gc-meta">${r.meta}</div>` : ''}<div class="row"><span class="st ${r.st}">${r.badge}</span>${r.sub ? `<span class="hint">${r.sub}</span>` : ''}</div>
     ${db.chips}${r.extra || ''}${r.actions ? `<div class="row mt-1 rq-act">${r.actions}</div>` : ''}<span class="rq-more">${L('详情 ›', 'Details ›')}</span></div></article></div></div>`;
 }
 let rFirst = true;   // 我的租赁：只在进页面的第一次画时浮上来
@@ -2894,7 +3039,7 @@ async function viewRentals(settleKey){
   const [bs, mine] = await Promise.all([api.myBookings().catch(() => []), api.myListings().catch(() => [])]);
   if (!$('#rPanel')) return;
   const t = todayStr(), uid = session.uid, now = Date.now();
-  const itemOf = l => { const z = l.size || (cache || []).find(x => x.id === (l.listing_id || l.id))?.size; return itemName(l) + (z ? ' · ' + sizeText(z, l.pass_brand) : ''); }, meta = (...xs) => xs.filter(Boolean).map((x, i) => `<span${i ? '' : ' class="who"'}>${esc(x)}</span>`).join('');
+  const itemOf = l => { const c = (cache || []).find(x => x.id === (l.listing_id || l.id)) || {}, m = { ...c, ...l, specs:l.specs || c.specs, size:l.size || c.size }, z = specBadgeText(m) || (m.size ? sizeText(m.size, m.pass_brand) : ''); return itemName(l) + (z ? ' · ' + z : ''); }, meta = (...xs) => xs.filter(Boolean).map((x, i) => `<span${i ? '' : ' class="who"'}>${esc(x)}</span>`).join('');
   // 我借的
   const mine_r = groupReq(bs, b => (b.request_id || b.listing_id) + '|' + b.status).map(ds => { const b = ds[0];
     return { key:(b.request_id || b.listing_id + ds[0].day) + '|' + b.status, mkey:b.request_id || b.listing_id + ds[0].day, listing_id:b.listing_id, days:ds, status:b.status, expires_at:b.expires_at, item:itemOf(b), who:b.nickname, b }; });
@@ -3021,6 +3166,7 @@ function openTrip(r, side, card){
     ${sec(L('日期', 'Dates'), (seq ? `<p class="m-0 td-big">${n === 1 ? longDay(ds[0]) : L(`${longDay(ds[0])} 到 ${longDay(ds[n - 1])}，${n} 天`, `${longDay(ds[0])} to ${longDay(ds[n - 1])}, ${n} days`)}</p>` : `<div class="gc-days">${ds.map(d => dayChip(d)).join('')}</div>`)
       + `<p class="hint mt-1 mb-0">${l.pickup_slot || l.return_slot ? L(`一般${slotText(l.pickup_slot) || '再约'}取，${slotText(l.return_slot) || '再约'}还`, `Usually picked up: ${slotText(l.pickup_slot) || 'decide later'}; returned: ${slotText(l.return_slot) || 'decide later'}`) : L('几点取、几点还，跟对方约好', 'Agree on pickup and return times together')}</p>`)}
     ${sec(L('在哪取，在哪还', 'Pickup and return'), `<div class="td-map" id="tdMap"></div><div class="td-row"><span>${L('取', 'Pick up')}</span><span>${esc(l.city || L('问对方', 'Ask them'))}</span></div><div class="td-row"><span>${L('还', 'Return')}</span><span>${l.return_city ? esc(l.return_city) : L('同一个地方', 'Same place')}</span></div>${resortsOf(l).length ? `<div class="td-row"><span>${L('能在哪用', 'Resorts')}</span><span>${L('只能在 ', 'Only at ')}${resortsOf(l).map(esc).join('、')}${L(' 用', '')}</span></div>` : ''}${resort ? `<div class="td-row"><span>${L('对方去', 'Riding at')}</span><span>${esc(resort)}</span></div>` : ''}<p class="hint mt-1 mb-0">${L('大概在这一带，具体在哪问对方', 'Roughly this area; ask them for the exact spot')}</p>`)}
+    ${specRowsHTML(l) ? sec(L('规格', 'Specs'), specRowsHTML(l)) : ''}
     ${sec(L('价格', 'Price'), priceRows(l, ds) + (l.deposit != null && l.deposit !== '' ? `<div class="td-row mt-2"><span>${L('押金', 'Deposit')}</span><span>${L(`<span class="mono">${money(l, l.deposit)}</span>，还了退`, `<span class="mono">${money(l, l.deposit)}</span>, back when returned`)}</span></div>` : '') + `<p class="hint mt-2 mb-0">${L('钱当面或者私下给，网站不经手', 'Pay in person or privately; the site never handles money')}</p>`)}
     ${sec(L('规则', 'Rules'), `<ul class="td-rules">${SITE_RULES().map(x => `<li>${x}</li>`).join('')}</ul>${(l.rules || []).length ? `<div class="td-picks">${l.rules.map(c => `<span class="badge">${esc(ruleText(c))}</span>`).join('')}</div>` : ''}${l.notes ? `<blockquote class="td-q"><b>${L('物主写的', 'From the owner')}</b><span>${esc(l.notes)}</span></blockquote>` : ''}${side === 'o' && r.listing_id ? `<a class="linkbtn" href="#/edit/${esc(r.listing_id)}">${L('改', 'Edit')}</a>` : ''}`)}
     ${sec(L('联系', 'Contact'), side === 'r' ? (r.st === 'booked' || r.st === 'past' ? `<div class="rq-ct">${contacts().filter(([k]) => l[k]).map(([k, nm]) => `<button type="button" class="rq-c" data-copy="${esc(l[k])}"><span class="hint">${nm}</span><span class="mono">${esc(l[k])}</span></button>`).join('') || `<p class="hint m-0">${L('对方没留联系方式', 'No contact given')}</p>`}</div>` : `<p class="hint m-0">${L('对方同意后能看到联系方式', 'You see their contact once they accept')}</p>`)
@@ -3033,7 +3179,7 @@ function openTrip(r, side, card){
   const keep = card.style.viewTransitionName;
   const build = () => {
     ({ el, close } = openDialog({ title: r.item, body: body.replace(' style-free', ''), foot, cls:'trip-d', onDismiss: () => back() }));
-    el.dataset.g = g; $('.dlg-head', el).insertAdjacentHTML('afterbegin', gIcon(g));
+    el.dataset.g = g; $('.dlg-head', el).insertAdjacentHTML('afterbegin', iconOf(l));
     Places.ready().then(() => { const box = $('#tdMap', el); if (!box) return; const m = tripMap(l.city ? Places.locate(l.city) : null); box.innerHTML = m; box.hidden = !m; }).catch(() => {});
     el.querySelectorAll('[data-copy]').forEach(c => c.onclick = async () => { try { await navigator.clipboard.writeText(c.dataset.copy); } catch { return copy(c.dataset.copy); } replay(c, 'flash'); toast(L('复制好了', 'Copied')); });
     el.querySelectorAll('[data-ck]').forEach(c => c.onchange = () => { const set = new Set(hand); c.checked ? set.add(+c.dataset.ck) : set.delete(+c.dataset.ck); hand.length = 0; hand.push(...set);
@@ -3560,11 +3706,13 @@ function formHTML(l, mode){
     <section class="sec" id="bkSec" hidden><h3>${L('收到的预约', 'Requests')}</h3><div id="bkList"></div></section>
     <section class="sec"><h3>${L('出租什么', 'What you are renting out')}</h3>
       <select id="gearSel" class="inp" aria-label="${L('物品类型', 'Item type')}">${GEAR_KEYS.map(k => `<option value="${k}" ${l.pass_brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select>
+      ${itemIconPickHTML(l.item_icon || '')}
       <div class="field" id="gearOther" ${l.pass_brand === 'other' ? '' : 'hidden'}><label for="gearName">${L('是什么东西', 'What is it')}</label><input type="text" id="gearName" maxlength="40" placeholder="${L('比如 护具、手套、雪服', 'e.g. pads, gloves, jacket')}" value="${esc(l.pass_brand === 'other' ? l.pass_product : '')}"></div>
 
       <div class="field" id="sizeF" hidden><div id="sizeBox">${sizeInputHTML(l.pass_brand, l.size || '')}</div></div>
       <div class="mt-2 chips" id="genChips">${['m','f',''].map(g => `<button type="button" class="pill ${(l.gender || '')===g?'on':''}" data-gender="${g}">${g ? GEN(g) : L('通用', 'Unisex')}</button>`).join('')}</div>
     </section>
+    <section class="sec" id="specSec" hidden><h3>${L('规格', 'Specs')}</h3><p class="hint mt-0">${L('带 * 的要填，别人靠这些判断合不合适', 'Fields with * are needed; renters use them to check the fit')}</p><div id="specBox">${specFieldsHTML(specKind(l.pass_brand, l.item_icon), specsOf(l))}</div></section>
     <section class="sec"><h3>${L('在哪交接', 'Where to hand it off')}</h3>
       <div class="two"><input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="${L('每天价格，不填=私聊', 'Price per day, blank = ask')}" value="${l.price ?? ''}">
       <select name="currency" id="currency" class="inp"><option ${l.currency==='USD'?'selected':''}>USD</option><option ${l.currency==='RMB'?'selected':''}>RMB</option></select></div>
@@ -3605,7 +3753,8 @@ function calendarHTML(month){
 }
 
 function bindForm(root, l, mode, onSubmit){
-  checkSize().then(on => { const f = $('#sizeF', root); if (f) f.hidden = !on; });   // §size：后台代发也有
+  checkSize().then(on => { const f = $('#sizeF', root); if (f) f.hidden = !on || specsOn === true; });   // §size：后台代发也有；有规格就不用它
+  checkSpecs().then(on => { const sec = $('#specSec', root); if (!sec) return; sec.hidden = !on; if (on) { const f = $('#sizeF', root); if (f) f.hidden = true; } showIcon(); });   // §specs
   const rsGet = bindResorts(root);   // §resorts
   bindTripCard(root);   // §trip details
   const isNew = mode === 'new' || mode === 'admin-new';
@@ -3620,8 +3769,15 @@ function bindForm(root, l, mode, onSubmit){
   const f = $('#lf', root);
 
   const szIn = bindSizeInput($('#sizeBox', root), () => st.brand);   // §size
+  st.icon = l?.item_icon || '';   // §specs：其他物品的头像
+  const spc = bindSpecs($('#specBox', root), () => specKind(st.brand, st.icon));
+  root.addEventListener('input', e => e.target.closest?.('.field')?.querySelector('.ferr-in')?.remove()); root.addEventListener('click', e => e.target.closest?.('[data-v],[data-icon],[data-din-unknown]') && e.target.closest('.field')?.querySelector('.ferr-in')?.remove());
+  const showIcon = () => { const f = $('#iconF', root); if (f) f.hidden = !(specsOn && st.brand === 'other'); };
+  root.querySelectorAll('#iconF [data-icon]').forEach(b => b.onclick = () => { st.icon = b.dataset.icon;
+    root.querySelectorAll('#iconF [data-icon]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); spc.redraw();
+    const n = $('#gearName', root); if (n && (!n.value.trim() || n.value === n.dataset.auto)) { n.value = st.icon !== 'other' ? itemIconName(st.icon) : ''; n.dataset.auto = n.value; } });   // 名字空着就先填上，自己改过就不动
   const tintGear = () => { const sec = $('#gearSel', root).closest('.sec'); if (sec) sec.dataset.g = gKey(st.brand); }; tintGear();   // §6：选中的雪具颜色
-  $('#gearSel', root).onchange = e => { st.brand = e.target.value; tintGear(); szIn.redraw(); $('#gearOther', root).hidden = st.brand !== 'other'; if (st.brand === 'other') $('#gearName', root).focus(); };
+  $('#gearSel', root).onchange = e => { st.brand = e.target.value; tintGear(); szIn.redraw(); spc.redraw(); showIcon(); $('#gearOther', root).hidden = st.brand !== 'other'; if (st.brand === 'other') $('#gearName', root).focus(); };
   f.querySelectorAll('[data-vibe]').forEach(c => c.onclick = () => { st.vibe = c.dataset.vibe; f.querySelectorAll('[data-vibe]').forEach(x => x.classList.toggle('on', x === c)); });
   f.querySelectorAll('[data-gender]').forEach(c => c.onclick = () => { st.gender = c.dataset.gender; f.querySelectorAll('[data-gender]').forEach(x => x.classList.toggle('on', x === c)); });
   const cls = s => st.booked.has(s) ? 'rt' : st.days.has(s) ? 'av' : '';
@@ -3655,6 +3811,15 @@ function bindForm(root, l, mode, onSubmit){
       price:f.price.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
     const szF = $('#sizeF', root); if (szF && !szF.hidden) { const z = sizeValue(szF, st.brand); if (z === null) { err.textContent = L('长度写 60 到 220 之间的数字（厘米）', 'Length: a number from 60 to 220 (cm)'); $('#sizeIn', root).focus(); return; } data.size = z; }   // §size
     data.resorts = rsGet();   // §resorts：总是带上，不然 update_listing 会把它清空
+    const spSec = $('#specSec', root);   // §specs：必填的检查，说清楚为什么要填
+    if (spSec && !spSec.hidden) {
+      if (st.brand === 'other' && !st.icon) { err.textContent = L('给这件东西选个头像，别人一眼能认出来', 'Pick an icon so people can tell what it is'); root.querySelectorAll('.ferr-in').forEach(x => x.remove()); $('#iconF', root)?.insertAdjacentHTML('beforeend', `<p class="ferr-in" role="alert">${esc(err.textContent)}</p>`); $('#iconF', root)?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+      const r = readSpecs($('#specBox', root), spc.kind(), true);
+      root.querySelectorAll('.ferr-in').forEach(x => x.remove());
+      if (r.msg) { err.textContent = r.msg; r.el?.closest('.field')?.insertAdjacentHTML('beforeend', `<p class="ferr-in" role="alert">${esc(r.msg)}</p>`); r.el?.scrollIntoView({ behavior:'smooth', block:'center' }); r.el?.focus({ preventScroll:true }); return; }
+      const ic = st.brand === 'other' ? st.icon : null;
+      if (DEMO) Object.assign(data, { specs:r.specs, item_icon:ic }); else data._specs = { specs:r.specs, item_icon:ic };
+    }
     const trip = tripFromForm(root); if (trip) { if (DEMO) Object.assign(data, trip); else data._trip = trip; }   // §trip details
     const t = todayStr();
     const days = [...st.days.values()].filter(d => d.day >= t).map(d => ({ day:d.day, status:'available', renter:'', price:null, deposit:false, deposit_amount:null, deposit_back:false, note:'' }));

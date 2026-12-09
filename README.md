@@ -143,6 +143,7 @@ node scripts/preview.mjs
 - 🧾 **租借规则与押金：** 跑 S12（`202612091300_trip_details.sql`），发布页出现「租借规则（选填）」并显示在「详情 ›」里；不跑也能用，网页照常。
 
 - 📏 **后台代发也存尺码：** 跑 S13（`202612091400_admin_listing_size.sql`），后台「代发一件」和编辑时填的尺码也能存上；不跑也能用，后台存雪具时跳过尺码。
+- 📐 **规格：** 跑 S14（`202612091500_listing_specs.sql`），发布 / 编辑时出现「规格」卡片（单板长度和固定器尺码、双板长度和 DIN、雪裤尺码和版型等，带 * 的必填），「其他物品」要选物品头像；卡片、预约、详情、我的租赁都显示规格。不跑也能用，网页照常（没有规格卡片）。
 
 - 🔗 **在线预览：** 在 Cloudflare 开分支预览（S2）、Supabase 加回调（S3），仅在线看分支时用到。
 
@@ -371,6 +372,22 @@ node scripts/preview.mjs
 - **不做会怎样：** 后台照常能代发和编辑，只是尺码存不上（自己发布的雪具不受影响，用的是 S4 的函数）。
 
 - **怎么撤回：** `drop function admin_set_listing_size(text, uuid, text);`
+
+### S14 · 规格和物品头像（可选）
+
+- **谁来做：** Claude 准备好，你来运行
+
+- **先做完：** 无（S6 跑过的话，后台代发也能存规格）
+
+- **在哪里：** Supabase → SQL Editor
+
+- **做什么：** 打开 `supabase/migrations/202612091500_listing_specs.sql`，整个文件复制进去，点 Run。给雪具加两样选填的东西：`specs`（每种雪具自己的几项规格，比如单板的长度、固定器尺码）和 `item_icon`（「其他物品」的物品头像）；加四个函数（存规格、后台存规格、读规格）。不改已有的表结构以外的东西，也不改列表视图和预约规则。
+
+- **怎么确认：** `select count(*) from pg_proc where proname in ('set_listing_specs','admin_set_listing_specs','listing_specs');` → `3`。然后在网站上发布一件单板，能看到「规格」卡片，不填长度会提示「这块板多长？别人要看能不能滑」；发布后卡片上显示比如「155 cm｜固定器 M」。
+
+- **不做会怎样：** 网页和现在一样：没有「规格」卡片，卡片上只显示以前的尺码（如果跑了 S4）。
+
+- **怎么撤回：** `drop function listing_specs(uuid[]), set_listing_specs(uuid, jsonb, text), admin_set_listing_specs(text, uuid, jsonb, text), _set_specs(uuid, jsonb, text), _clean_specs(text, jsonb), _spec_kind(text, text); alter table listings drop column specs, drop column item_icon;`
 
 **把下面这段贴给 Claude：**
 
