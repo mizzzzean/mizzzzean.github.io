@@ -4,63 +4,129 @@
 
 BeforeItMelts is a small Chinese-language site where nearby riders rent ski and snowboard gear to each other **by the day**. An owner lists an item and the days it is free; a renter picks days and sends a request; once the owner approves, they meet in person to hand it over. Payment and deposit happen off-site; the site never handles money.
 
-> [!IMPORTANT]
-> ## ⚠️ TA / Claude 需要做的事 — What she or her Claude needs to do (Supabase & Cloudflare)
->
-> `puppy/dev` 上的改动需要在 Supabase 或 Cloudflare 里做的事，**按 ID 顺序做**。每一步都用同样的格式。`TA only` = 只能你本人在后台点；`Claude can prepare, TA runs` = Claude 准备好，你来运行；`Claude can do` = Claude 自己能做。长的 SQL 在 `supabase/migrations/`，这里只写文件名。
-> Steps that changes on `puppy/dev` need in Supabase or Cloudflare, **in ID order**, all in the same format. `TA only` = only she can click it in a dashboard; `Claude can prepare, TA runs` = Claude prepares, she runs it; `Claude can do` = Claude can do it alone. Long SQL lives in `supabase/migrations/`; steps only name the files.
->
-> ### S1 · 已有的历史 SQL 不要再跑 / Reconstructed migrations: nothing to run
-> - **Who:** Claude can do（只需检查 / check only）
-> - **Depends on:** —
-> - **Where:** Supabase → SQL Editor
-> - **Do:** 不运行任何文件。`supabase/migrations/` 里开头写着 `reconstructed from claude/schema-transfer` 或 `NOT reconstructed … Known gap` 的文件，是数据库里早就有的东西，**不要再跑**。
->   Run nothing. Files whose header says `reconstructed from claude/schema-transfer` or `NOT reconstructed … Known gap` describe what the live database already has. **Never run them again.**
-> - **Check:** `select count(*) from information_schema.columns where table_schema='public' and ((table_name='listings' and column_name in ('pinned','vibe')) or (table_name='alerts' and column_name='intro'));` → `3`
-> - **If skipped:** 没影响 / no effect（这一步只是确认 / it is only a check）。如果结果不是 3，说明线上数据库和历史文件不一致：停下来告诉 TA。/ If the result is not 3, the live database differs from the files: stop and tell her.
-> - **Undo:** —
->
-> ### S2 · 给 `puppy/dev` 开预览（可选）/ Preview builds for `puppy/dev` (optional)
-> - **Who:** TA only
-> - **Depends on:** —
-> - **Where:** Cloudflare dashboard → Workers & Pages → 这个网站的项目 / this site's project → Settings → Builds → Branch control
-> - **Do:** 确认 “Preview branches” 包含 `puppy/dev`（或 All non-Production branches）。
->   Make sure “Preview branches” includes `puppy/dev` (or All non-Production branches).
-> - **Check:** 推一次 `puppy/dev` 后，Deployments 里出现 `puppy/dev` 的部署，`https://puppy-dev.<项目名 / project>.pages.dev/version.txt` 能打开。/ After the next push to `puppy/dev`, a `puppy/dev` deployment shows under Deployments and `https://puppy-dev.<project>.pages.dev/version.txt` opens.
-> - **If skipped:** 没有预览网址；正式网站不受影响。/ No preview link; the live site is unaffected.
-> - **Undo:** 把 Branch control 改回原来的设置。/ Set Branch control back.
-> - ⚠️ 预览网页连的是正式数据库：只点点看，不要在预览上下单、发布或删除。/ The preview uses the production database: look around, but don't book, list or delete there.
->
-> ### S3 · 预览上也能 Google 登录（可选）/ Google sign-in on the preview (optional)
-> - **Who:** TA only
-> - **Depends on:** S2
-> - **Where:** Supabase dashboard → Authentication → URL Configuration → Redirect URLs
-> - **Do:** Add URL → `https://puppy-dev.<项目名 / project>.pages.dev/**`（和 S2 的预览网址同一个 / same host as S2）。
-> - **Check:** 在预览网址上用 Google 登录，登录完回到预览网址，而不是 beforeitmelts.fyi。/ Google sign-in on the preview lands back on the preview, not on beforeitmelts.fyi.
-> - **If skipped:** 预览上 Google 登录会跳回正式网站；邮箱验证码登录不受影响。/ Google sign-in on the preview lands on the live site; email-code sign-in is unaffected.
-> - **Undo:** 在 Redirect URLs 里删掉这一行。/ Delete that entry from Redirect URLs.
->
-> ### S4 · 雪具尺码（选填）/ Optional size on gear
-> - **Who:** Claude can prepare, TA runs
-> - **Depends on:** S1
-> - **Where:** Supabase → SQL Editor
-> - **Do:** 打开 `supabase/migrations/202612090640_listing_size.sql`，整个文件复制进去，点 Run。只加一列 `listings.size`、给两个列表视图加上这一列、加一个函数 `set_listing_size`；不改已有的函数。
->   Paste the whole of `supabase/migrations/202612090640_listing_size.sql` and click Run. It only adds the column `listings.size`, appends it to the two list views and adds the function `set_listing_size`; existing functions are not changed.
-> - **Check:** `select (select count(*) from information_schema.columns where table_schema='public' and column_name='size' and table_name in ('listings','public_listings','guest_listings')) as cols, (select count(*) from pg_proc where proname='set_listing_size') as fn;` → `cols = 3, fn = 1`。然后在网站上发布/编辑雪具，表单里出现「尺码（选填）」。/ Then the post/edit form shows "Size (optional)".
-> - **If skipped:** 网页和现在一样：表单里没有尺码，卡片上也没有尺码。/ The page stays as it is today: no size field, no size on cards.
-> - **Undo:** 用一个新的迁移往前修（删函数、把两个视图改回没有 `size` 的版本、删列）。/ Fix forward with a new migration (drop the function, recreate both views without `size`, drop the column).
-> - ⚠️ 如果 Run 报错 “cannot change name of view column” 之类：说明线上视图和历史文件不一样，什么都没改（整个文件是一个事务）。停下来告诉 TA。/ If Run fails with something like "cannot change name of view column", the live views differ from the files and nothing was changed (the file is one transaction): stop and tell her.
->
-> **Paste this to Claude / 把下面这段贴给 Claude：**
->
-> ```text
-> Read the section "⚠️ TA / Claude 需要做的事" and the section "Rules for agents" in README.md on the puppy/dev branch.
-> Do the steps in ID order (S1, S2, ...). For each step, do only what its "Do" line says, then run its "Check" and compare with the expected result.
-> Stop and ask me before any step marked "TA only", and whenever a Check does not give the expected result.
-> Never run files in supabase/migrations whose header says "reconstructed" or "Known gap"; the live database already has them.
-> Never merge or push into main without my OK.
-> When you finish, tell me which steps are done, which are waiting for me, and each Check result.
-> ```
+## 这个分支是什么 / What this branch is
+
+几个帮手在网站的一份副本上试了些想法，都放在 `puppy/dev` 这个分支里，正式网站一点没动。喜欢哪个就拿哪个，其余的不用管。
+
+A few of us tried some ideas on a copy of the site, all on this `puppy/dev` branch. The live site hasn't changed. Take whatever you like and leave the rest.
+
+### 和 main 比，多了什么 / What's different from main
+
+- 这份说明，还有一个给你的 Claude 看的 `CLAUDE.md`。
+  This README, and a short `CLAUDE.md` for your Claude.
+- `supabase/migrations/`：`claude/schema-transfer` 里每一版 SQL 各存一个文件，按时间排好，以后想查数据库是怎么改过来的，翻这里就行。
+  `supabase/migrations/`: every past version of your SQL from `claude/schema-transfer`, one file each, in order, so the database's history is easy to look up.
+- 在电脑上测数据库的小脚本，不用 Supabase 账号就能把这些 SQL 跑一遍。
+  A small script that replays that SQL on your computer, no Supabase account needed.
+- 每次推送到 `puppy/*` 会自动检查：脚本有没有写错、页面用到的数据库函数都在不在、手机和电脑宽度打开有没有报错。
+  Each push to `puppy/*` runs a check: script syntax, that every database function the page calls exists, and that the page opens without errors at phone and desktop widths.
+- `index.html` 里加了目录和分节注释，好找东西，代码本身没动。
+  A table of contents and section comments in `index.html` so things are easier to find. The code itself is unchanged.
+- 标题、链接预览和首页那句话直接说清楚这是租雪具的；Google 登录下面多了一个「随便看看」按钮。
+  The title, link preview and headline now say it's for renting snow gear, and there's a 随便看看 button under Google sign-in.
+- 颜色、字号、圆角都改成了变量（说明在 `docs/DESIGN-SYSTEM.md`）。你的主题样子基本不变，只是小字对比度高了一点，最小字号 12px。
+  Colours, sizes and corners are now CSS variables (see `docs/DESIGN-SYSTEM.md`). Your theme looks about the same, with a bit more contrast on small text and 12px as the smallest size.
+- Frost：一套可选的冰雪配色，点雪花切换，默认还是你的主题。
+  Frost: an optional icy theme behind a snowflake toggle. Yours stays the default.
+- 读屏软件能读到的标签（邮箱、验证码、筛选按钮）。
+  Labels that screen readers can read (email, code, filter buttons).
+- 雪具可以填尺码，选填。
+  An optional size on gear.
+- 预约面板里有了「举报」链接，用的是你已有的举报功能。
+  A Report link in the booking panel, using your existing report feature.
+- `main` 和 `claude/schema-transfer` 只加了 README，别的都没动。
+  `main` and `claude/schema-transfer` only got a README.
+
+### 先看一眼 / Take a look
+
+```sh
+node scripts/preview.mjs
+```
+
+在电脑上打开这个分支的网站，用的是示例数据，碰不到你的数据库。Mac 上也可以双击 `preview.command`，Windows 上双击 `preview.bat`。截图过几天放上来。
+
+This opens the branch on your computer with sample data, away from your database. On a Mac you can double-click `preview.command`; on Windows, `preview.bat`. Screenshots will follow.
+
+### 想用的话 / If you want to use it
+
+- 全都要：把 `puppy/dev` 合进 `main`，Cloudflare 一分钟左右就上线。
+  All of it: merge `puppy/dev` into `main`, and Cloudflare puts it live in about a minute.
+- 只要几样：跟你的 Claude 说要哪几样，让它把对应的提交挑过去（`git cherry-pick`）。
+  Only some: tell your Claude which ones, and it can cherry-pick those commits.
+
+大部分改动只在网页里，合过去就能用。要在后台点一下的只有这几样，都是可选的：
+
+Most of it lives in the page and works as soon as it's merged. A few pieces need a small step in a dashboard, all optional:
+
+- 雪具尺码：在 Supabase 的 SQL Editor 里跑一个文件（下面的 S4）。不跑的话网页照常，只是没有尺码。
+  Gear size: run one file in the Supabase SQL Editor (S4 below). Without it the page works as today, just without sizes.
+- 这个分支的在线预览网址（S2，Cloudflare），以及在预览网址上用 Google 登录（S3，Supabase）。只有想在线上看这个分支时才用得到。
+  An online preview link for this branch (S2, Cloudflare) and Google sign-in on that preview (S3, Supabase). Only useful if you want to see the branch online.
+
+在线预览连的是正式数据库，在上面随便看看没关系，发布和预约还是留给正式网站吧。
+
+The online preview talks to your real database, so looking around there is fine; posting and booking are best left to the live site.
+
+<details>
+<summary>给 Claude 的详细步骤 / Step-by-step for Claude</summary>
+
+每一步写着谁来做、在哪里、做什么、怎么确认、不做会怎样、怎么撤回。`TA only` 是只有你能在后台点的；`Claude can prepare, TA runs` 是 Claude 准备好、你来运行；`Claude can do` 是 Claude 自己就能做。长的 SQL 在 `supabase/migrations/`，这里只写文件名。
+
+Each step says who does it, where, what, how to check it, what happens without it, and how to undo it. `TA only` = only she can click it in a dashboard; `Claude can prepare, TA runs` = Claude prepares, she runs it; `Claude can do` = Claude can do it alone. Long SQL lives in `supabase/migrations/`; steps only name the files.
+
+### S1 · 历史 SQL 不用再跑 / Reconstructed migrations: nothing to run
+- **Who:** Claude can do（只需检查 / check only）
+- **Depends on:** —
+- **Where:** Supabase → SQL Editor
+- **Do:** 不运行任何文件。`supabase/migrations/` 里开头写着 `reconstructed from claude/schema-transfer` 或 `NOT reconstructed … Known gap` 的文件，是数据库里早就有的东西，不用再跑。
+  Run nothing. Files whose header says `reconstructed from claude/schema-transfer` or `NOT reconstructed … Known gap` describe what the live database already has, so there is no need to run them again.
+- **Check:** `select count(*) from information_schema.columns where table_schema='public' and ((table_name='listings' and column_name in ('pinned','vibe')) or (table_name='alerts' and column_name='intro'));` → `3`
+- **If skipped:** 没影响 / no effect（这一步只是确认 / it is only a check）。如果结果不是 3，说明线上数据库和历史文件不太一样，先问问 TA。/ If the result is not 3, the live database differs from the files; ask her before going on.
+- **Undo:** —
+
+### S2 · 给 `puppy/dev` 开预览（可选）/ Preview builds for `puppy/dev` (optional)
+- **Who:** TA only
+- **Depends on:** —
+- **Where:** Cloudflare dashboard → Workers & Pages → 这个网站的项目 / this site's project → Settings → Builds → Branch control
+- **Do:** 确认 “Preview branches” 包含 `puppy/dev`（或 All non-Production branches）。
+  Make sure “Preview branches” includes `puppy/dev` (or All non-Production branches).
+- **Check:** 推一次 `puppy/dev` 后，Deployments 里出现 `puppy/dev` 的部署，`https://puppy-dev.<项目名 / project>.pages.dev/version.txt` 能打开。/ After the next push to `puppy/dev`, a `puppy/dev` deployment shows under Deployments and `https://puppy-dev.<project>.pages.dev/version.txt` opens.
+- **If skipped:** 没有预览网址；正式网站不受影响。/ No preview link; the live site is unaffected.
+- **Undo:** 把 Branch control 改回原来的设置。/ Set Branch control back.
+- 预览网址连的是正式数据库，看看没关系，发布、预约和删除留给正式网站。/ The preview uses the real database: looking around is fine; posting, booking and deleting are best left to the live site.
+
+### S3 · 预览上也能 Google 登录（可选）/ Google sign-in on the preview (optional)
+- **Who:** TA only
+- **Depends on:** S2
+- **Where:** Supabase dashboard → Authentication → URL Configuration → Redirect URLs
+- **Do:** Add URL → `https://puppy-dev.<项目名 / project>.pages.dev/**`（和 S2 的预览网址同一个 / same host as S2）。
+- **Check:** 在预览网址上用 Google 登录，登录完回到预览网址，而不是 beforeitmelts.fyi。/ Google sign-in on the preview lands back on the preview, not on beforeitmelts.fyi.
+- **If skipped:** 预览上 Google 登录会跳回正式网站；邮箱验证码登录不受影响。/ Google sign-in on the preview lands on the live site; email-code sign-in is unaffected.
+- **Undo:** 在 Redirect URLs 里删掉这一行。/ Delete that entry from Redirect URLs.
+
+### S4 · 雪具尺码（选填）/ Optional size on gear
+- **Who:** Claude can prepare, TA runs
+- **Depends on:** S1
+- **Where:** Supabase → SQL Editor
+- **Do:** 打开 `supabase/migrations/202612090640_listing_size.sql`，整个文件复制进去，点 Run。只加一列 `listings.size`、给两个列表视图加上这一列、加一个函数 `set_listing_size`；不改已有的函数。
+  Paste the whole of `supabase/migrations/202612090640_listing_size.sql` and click Run. It only adds the column `listings.size`, appends it to the two list views and adds the function `set_listing_size`; existing functions are not changed.
+- **Check:** `select (select count(*) from information_schema.columns where table_schema='public' and column_name='size' and table_name in ('listings','public_listings','guest_listings')) as cols, (select count(*) from pg_proc where proname='set_listing_size') as fn;` → `cols = 3, fn = 1`。然后在网站上发布/编辑雪具，表单里出现「尺码（选填）」。/ Then the post/edit form shows "Size (optional)".
+- **If skipped:** 网页和现在一样：表单里没有尺码，卡片上也没有尺码。/ The page stays as it is today: no size field, no size on cards.
+- **Undo:** 用一个新的迁移往前修（删函数、把两个视图改回没有 `size` 的版本、删列）。/ Fix forward with a new migration (drop the function, recreate both views without `size`, drop the column).
+- 如果 Run 报错 “cannot change name of view column” 之类：说明线上视图和历史文件不一样，什么都没改（整个文件是一个事务）。先问问 TA。/ If Run fails with something like "cannot change name of view column", the live views differ from the files and nothing was changed (the file is one transaction); ask her before going on.
+
+**把下面这段贴给 Claude / Paste this to Claude:**
+
+```text
+Read the section "这个分支是什么 / What this branch is" (including "Step-by-step for Claude") and the section "Rules for agents" in README.md on the puppy/dev branch.
+Do the steps in ID order (S1, S2, ...). For each step, do only what its "Do" line says, then run its "Check" and compare with the expected result.
+Ask me before any step marked "TA only", and whenever a Check does not give the expected result.
+Leave the files in supabase/migrations whose header says "reconstructed" or "Known gap" alone; the live database already has them.
+Check with me before merging or pushing into main.
+When you finish, tell me which steps are done, which are waiting for me, and each Check result.
+```
+
+</details>
 
 ## How it works
 
@@ -81,7 +147,7 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
 | `next/index.html` | Redirects old `/next` links to `/` |
 | `supabase/migrations/` | Database SQL in run order, history rebuilt from `claude/schema-transfer`; see its README for known gaps |
 | `supabase/tests/` | SQL tests run by `scripts/test-migrations.mjs` |
-| `CLAUDE.md` | Points agents to the ⚠️ section and the rules below |
+| `CLAUDE.md` | Points agents to "Step-by-step for Claude" and the rules below |
 | `scripts/`, `package.json` | Local checks (also run by CI); not needed to run the site |
 
 ## Branches
@@ -97,7 +163,7 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
 
 Database changes are run **by hand in the Supabase SQL editor** (Supabase dashboard → SQL Editor). There is no automatic migration step.
 
-On `puppy/dev`, each change is a new file in `supabase/migrations/<YYYYMMDDHHMM>_<name>.sql` (additive and safe to re-run, ending with explicit `grant`/`revoke` lines and `notify pgrst, 'reload schema';`). A file that needs running also gets a step (S1, S2, …) in the ⚠️ section above, in the same fields. Run the SQL **before** the page that needs it goes live. Any page code that calls a new function keeps working if the SQL has not been run yet.
+On `puppy/dev`, each change is a new file in `supabase/migrations/<YYYYMMDDHHMM>_<name>.sql` (additive and safe to re-run, ending with explicit `grant`/`revoke` lines and `notify pgrst, 'reload schema';`). A file that needs running also gets a step (S1, S2, …) in "Step-by-step for Claude" above, in the same fields. Run the SQL **before** the page that needs it goes live. Any page code that calls a new function keeps working if the SQL has not been run yet.
 
 ## Run it locally
 
@@ -142,11 +208,11 @@ npm run check
 
 ## Rules for agents
 
-- Work on a `puppy/*` branch and merge into `puppy/dev`. Never push to `main` or rewrite history (no rebase of pushed branches, no force-push).
+- Work on a `puppy/*` branch and merge into `puppy/dev`. `main` changes only when she says so. Keep history as it is (no rebase of pushed branches, no force-push).
 - Keep her style, theme, naming and voice. User text is Chinese first, with the English line next to it.
 - Styling follows `docs/DESIGN-SYSTEM.md`: tokens only (colours, type sizes, radii, shadows, durations), AA contrast in both themes (hers and Frost), new CSS in its own `§name (puppy)` block, and no AI-sounding copy.
-- Never use live data or the live admin from tests: no `admin_*` calls, bookings, listings, alerts, sign-ups or code requests on beforeitmelts.fyi or a preview. Previews use the production database.
-- SQL is delivered as an unapplied migration file plus a step in the ⚠️ section (fields: ID · Who · Depends on · Where · Do · Check · If skipped · Undo). Say “migration written, not applied”, never “fixed”.
+- Keep tests away from live data and the live admin: no `admin_*` calls, bookings, listings, alerts, sign-ups or code requests on beforeitmelts.fyi or a preview. Previews use the production database.
+- SQL is delivered as an unapplied migration file plus a line in "What's different from main" and a step in "Step-by-step for Claude" (fields: ID · Who · Depends on · Where · Do · Check · If skipped · Undo). Say “migration written, not applied”, never “fixed”.
 - Page code that needs new SQL must fall back to today's behaviour when the function is missing (PostgREST `PGRST202`).
 - Run `npm run check` before merging; look at the screenshots in `test-results/page/`.
 - Commit messages: short, in the existing style.

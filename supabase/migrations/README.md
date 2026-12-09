@@ -9,7 +9,7 @@ The database SQL for BeforeItMelts, in run order (file names start with `YYYYMMD
 | `202612081242_initial_schema.sql` | `schema.sql` from `claude/schema-transfer` 95f1ef5 | **No**, already run |
 | `202612081433_…` to `202612090403_…` | each version of `mig.sql` from `claude/schema-transfer`, one file per commit, named by commit time | **No**, already run |
 | `202612081300_known_gap_listings_pinned.sql` | not from any commit; fills a gap so the history replays on a test database | **No**, the live database already has the column |
-| later files | new migrations | Yes, when the ⚠️ section of the main README says so |
+| later files | new migrations | Yes, if she wants that piece (see "Step-by-step for Claude" in the main README) |
 
 Every reconstructed file starts with `-- reconstructed from claude/schema-transfer <sha> …; live database may differ`. The commit times are when the SQL was saved to git, not when it was run in Supabase.
 
@@ -21,7 +21,7 @@ Every reconstructed file starts with `-- reconstructed from claude/schema-transf
 
 ## Adding a migration
 
-New file `supabase/migrations/<YYYYMMDDHHMM>_<name>.sql`: additive and safe to re-run (`if not exists`, `create or replace`); every new or changed function ends with explicit `revoke execute … from public, anon` and `grant execute … to authenticated` (only what the page needs); last line `notify pgrst, 'reload schema';`. Add its step to the ⚠️ section of the main README in the same commit. Never edit an old file; fix forward with a new one.
+New file `supabase/migrations/<YYYYMMDDHHMM>_<name>.sql`: additive and safe to re-run (`if not exists`, `create or replace`); every new or changed function ends with explicit `revoke execute … from public, anon` and `grant execute … to authenticated` (only what the page needs); last line `notify pgrst, 'reload schema';`. In the same commit, add a line to "What's different from main" and a step to "Step-by-step for Claude" in the main README. Never edit an old file; fix forward with a new one.
 
 ## Testing locally
 
