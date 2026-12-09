@@ -351,6 +351,7 @@ footer.legal{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);f
 .copy{font-size:var(--fs-6);color:var(--muted);margin:10px 0 0}
 .fun{border:0;border-left:4px solid var(--orange);background:var(--orange-soft);color:var(--accent-text);border-radius:0 var(--r-ctl) var(--r-ctl) 0;padding:var(--sp-2) var(--sp-3);font-size:var(--fs-8);margin-bottom:16px;line-height:1.6}
 footer.legal p{margin:0 0 8px}
+.ft-gap{margin-left:var(--sp-4)}
 footer.legal a{color:var(--muted)}
 .toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 32px);bottom:calc(96px + env(safe-area-inset-bottom, 0px));background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:var(--r-ctl);box-shadow:var(--shadow-3);font-size:var(--fs-8);font-weight:var(--fw-ui);z-index:50;opacity:0;transition:opacity var(--dur-quick);pointer-events:none}
 .toast.show{opacity:1;animation:bim-rise var(--dur-quick) var(--ease)}
@@ -1634,7 +1635,7 @@ async function checkAdmin(){
 function adminLinkHTML(){
   if (adminState() === 'no') return '';
   if (!adminState()) setTimeout(() => checkAdmin().then(s => { if (s === 'no') document.querySelectorAll('[data-admin-link]').forEach(e => e.remove()); }), 0);
-  return `<span data-admin-link>　·　<a href="#/admin">${L('管理员入口', 'Admin')}</a></span>`;
+  return `<span data-admin-link class="ft-gap"><a href="#/admin">${L('管理员入口', 'Admin')}</a></span>`;
 }
 /* ===== end §security ===== */
 
