@@ -32,6 +32,8 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
   **My rentals (work in progress):** this part is still being worked out — lots of edge cases and design details left to polish, and some behaviours may not be fully right yet; more fixes coming soon.
 - 👤 **更清爽的「我的」：** 现在只放个人卡片、提醒、设置（邮箱、语言、再看一遍介绍）、隐私和退出登录，不再混放雪具和预约。
   Profile now keeps only the profile card, alerts, settings (email, language, 再看一遍介绍), privacy, and sign-out — no gear or bookings mixed in.
+- 👋 **新手小引导：** 首次登录且资料为空时，会弹出全屏四步小引导：选头像（6 款预设、首字母或照片）和昵称 → 选单/双板及可选段位与 i/e 标签 → 常滑区域 → 确认页后进入「找雪具」。全程由用户自己选填、随时可点「先逛逛」跳过、每个账号只出现一次，也能在「我的 → 再看一遍介绍」里回看修改；动效在减少动态效果下会立即完成。
+  First-time introduction for signed-in users with an empty profile: full-screen 4-step walkthrough (avatar — 6 presets, initial, or photo — and name → ride + optional rank & i/e tag → usual area → recap into 找雪具). Everything is user-picked/typed, skippable anytime (先逛逛), shown once per account, and replayable prefilled from 我的 → 「再看一遍介绍」; instant under reduced motion.
 - ➕ **发布页与小动效：** 点 `＋` 从底部升起发布页，顺着「出租什么 / 在哪交接 / 什么时候能借 / 怎么联系你」一路填完（去掉了 `01 ·` 编号）；点日历变橙色并轻弹，点「发布」跳回「我借出的」且新卡片轻弹一下，「其他物品」和描述照旧由用户自己写。隐私页、两行简洁页脚、「不许举报我」提示框、登录输入框和管理员登录也一并翻新；所有小动效在手机开启「减少动态效果」时自动关闭。
   The `＋` post page rises from the button and flows top-to-bottom (出租什么 / 在哪交接 / 什么时候能借 / 怎么联系你, no `01 ·` numbers); calendar taps turn orange with a bounce, 发布 lands on 我借出的 with a new-card bounce, and 其他物品 + descriptions stay user-typed. Privacy page, clean 2-line footer, "不许举报我" callout, sign-in input, and admin login were refreshed too; all motion stops when "reduce motion" is enabled.
 - 🪟 **顺滑弹窗：** 举报、「有货提醒」、编辑资料和编辑雪具都换成了真正的弹窗，会挡住背后页面、开关有动效，手机上从底部滑出。
