@@ -700,6 +700,9 @@ html:has(dialog[open]){overflow:hidden}
 :root[data-nav=up] #app > *{animation:bim-up var(--dur-calm) var(--ease) both}
 @keyframes bim-up{from{opacity:0;transform:translateY(48px) scale(.98)}}
 #myGear .card.settle{animation:bim-settle var(--dur-calm) ease-out}
+.pcard.settle{animation:bim-settle-soft var(--dur-calm) ease-out}
+@keyframes bim-settle-soft{40%{transform:scale(1.02)}}
+.bkrow.leaving,.pill.leaving{opacity:0;transform:scale(.96);transition:opacity var(--dur-quick),transform var(--dur-quick)}
 .cal .d{transition:background-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
 /* ===== end §dock ===== */
 /* ===== §intro and §music (puppy) ===== */
@@ -1829,7 +1832,7 @@ function bookDialog(l){
     $('#bkSum', el).innerHTML = n ? `${L(`${n} 天`, `${n} ${n === 1 ? 'day' : 'days'}`)}${tot ? ` <span class="mono">${tot}</span>` : ''}` : `<span class="hint">${L('还没选日子', 'No days yet')}</span>`;
     go.disabled = !n;
     $('#bkPicked', el).innerHTML = [...picked].sort().map(d => `<button type="button" class="pill on rise" data-unpick="${d}" aria-label="${L('去掉', 'Remove')} ${md(d)}"><span class="mono">${md(d)}</span> ${wd(d)} ✕</button>`).join('');
-    $('#bkPicked', el).querySelectorAll('[data-unpick]').forEach(b => b.onclick = () => { picked.delete(b.dataset.unpick); draw(); sum(); }); };
+    $('#bkPicked', el).querySelectorAll('[data-unpick]').forEach(b => b.onclick = () => { picked.delete(b.dataset.unpick); b.classList.add('leaving'); setTimeout(() => { draw(); sum(); }, durMs('--dur-quick')); }); };
   const draw = dir => {
     if (!months.length) { cal.innerHTML = `<p class="hint">${L('这件暂时没有能借的日子', 'No open days right now')}</p>`; return; }
     const [y, m] = months[mi].split('-').map(Number);
@@ -2080,7 +2083,9 @@ async function viewMe(){
     <p class="mt-3 me-foot"><button class="linkbtn" id="pfOut">${L('退出登录', 'Sign out')}</button></p>`;
   bindTop();
 
+  let painted = false;
   const paintCard = () => {
+    if (painted) replay($('.pcard'), 'settle'); painted = true;
     $('#pfAv').innerHTML = profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
     $('#pcName').textContent = displayName();
     $('#pcChips').innerHTML = (profile.ride ? `<span class="chip">${rideLabel(profile.ride)}</span>` : '') + (profile.level ? `<span class="chip">${levelLabel(profile.level)}</span>` : '') + (profile.base ? `<span class="chip">${esc(profile.base)}</span>` : '') + (!profile.ride ? `<button type="button" class="chip add" data-edit2>${L('选单板 / 双板', 'Snowboard or ski?')}</button>` : '');
@@ -2135,8 +2140,8 @@ async function viewMe(){
   // ---- 提醒 ----
   const drawAlerts = async () => { let as = []; try { as = await api.myAlerts(); } catch {}
     $('#alCnt').textContent = L(`${as.length} 个提醒`, `${as.length} ${as.length === 1 ? 'alert' : 'alerts'}`);
-    $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => `<div class="bkrow"><div class="mid"><span class="dt2">${mdy(a.day)}</span><b>${esc(gearName(a.pass_product) || a.pass_product || '')}${a.gender ? ' · ' + GEN(a.gender) : ''}</b>${a.intro ? `<small>${esc(a.intro)}</small>` : ''}${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}</div><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`).join('')}</div>` : '';
-    $('#alList').querySelectorAll('[data-al]').forEach(b => b.onclick = async () => { try { await api.deleteAlert(b.dataset.al); drawAlerts(); } catch (ex) { toast(emsg(ex.message)); } }); };
+    $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => `<div class="bkrow rise"><div class="mid"><span class="dt2">${mdy(a.day)}</span><b>${esc(gearName(a.pass_product) || a.pass_product || '')}</b>${a.gender ? ` <span class="badge gd">${GEN(a.gender)}</span>` : ''}${a.intro ? `<small>${esc(a.intro)}</small>` : ''}${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}</div><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`).join('')}</div>` : '';
+    $('#alList').querySelectorAll('[data-al]').forEach(b => b.onclick = async () => { try { await api.deleteAlert(b.dataset.al); const row = b.closest('.bkrow'); row.classList.add('leaving'); setTimeout(drawAlerts, durMs('--dur-quick')); } catch (ex) { toast(emsg(ex.message)); } }); };
   $('#alNew').onclick = () => alertSheet(drawAlerts);
   drawAlerts();
 
