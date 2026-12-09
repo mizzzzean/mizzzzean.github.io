@@ -1090,40 +1090,38 @@ dialog.intro .opt,dialog.intro .pill{transition:background-color var(--dur-brisk
 :root{--sc-sky1:#0F2A20;--sc-sky2:#2E5038;--sc-sky3:#D99A68;--sc-sun:#FFC08A;--sc-far:#6E8A6E;--sc-far-sh:#5D785E;--sc-cap-far:#E9DCC0;--sc-cap-far-sh:#CFC1A3;--sc-mid:#3B5E45;--sc-mid-sh:#2F4F39;--sc-snow:#FAF0DA;--sc-snow-sh:#E6D6B4;--sc-pine:#0F2A20;--sc-pine2:#173525;--sc-line:#7E6A4C;--sc-rider:#FF5A1F;--sc-coat:#0F2A20;--sc-skin:#F3C9A2;--sc-flake:rgba(250,240,218,.85);--dur-drift:44s;--dur-lift:26s;--dur-drift:44s;--dur-lift:26s}
 :root[data-theme="frost"]{--sc-sky1:#0B2340;--sc-sky2:#24507E;--sc-sky3:#9CC3E2;--sc-sun:#F1F7FC;--sc-far:#7395B8;--sc-far-sh:#6587AB;--sc-cap-far:#E4EFF8;--sc-cap-far-sh:#C4D6E7;--sc-mid:#3A6491;--sc-mid-sh:#30567F;--sc-snow:#FBFDFF;--sc-snow-sh:#D3E3F1;--sc-pine:#0B2340;--sc-pine2:#163A60;--sc-line:#5A7896;--sc-rider:#FF5A1F;--sc-coat:#1D5FA6;--sc-skin:#F3C9A2;--sc-flake:rgba(255,255,255,.9)}
 @media (prefers-reduced-motion:reduce){:root,:root[data-theme]{--dur-drift:0s;--dur-lift:0s}}
-.scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;--lx:68.6px;--ly:-27.7px}
-.sc-l{position:absolute;top:0;bottom:0;left:-24px;width:calc(100% + 48px);height:100%;display:block}
-.sc-far,.sc-mid,.sc-near{animation:sc-drift var(--dur-drift) var(--ease-io) infinite alternate;will-change:transform}
+:root{--scene-strip:clamp(56px,8vw,104px);--sc-foot:color-mix(in srgb,var(--band) 10%,var(--bg))}
+.scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--sc-sky1);contain:strict}
+.scene .sc-l{position:absolute;top:0;left:-24px;width:calc(100% + 48px);height:100%;display:block}
+.scene .sc-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sc-far,.sc-mid,.sc-near{animation:sc-drift var(--dur-drift) var(--ease-io) var(--sc-t,0s) infinite alternate;will-change:transform}
 .sc-far{--d:-6px} .sc-mid{--d:-12px} .sc-near{--d:-20px}
 @keyframes sc-drift{to{transform:translateX(var(--d))}}
-.sc-chairs{animation:sc-lift var(--dur-lift) linear infinite}
-@keyframes sc-lift{to{transform:translate(var(--lx),var(--ly))}}
-.sc-snow{position:absolute;left:0;right:0;top:-400px;height:calc(100% + 400px);background-image:radial-gradient(circle at 20% 30%,var(--sc-flake) 0 1.6px,transparent 2.4px),radial-gradient(circle at 70% 60%,var(--sc-flake) 0 1.2px,transparent 2px),radial-gradient(circle at 45% 85%,var(--sc-flake) 0 2px,transparent 3px),radial-gradient(circle at 85% 15%,var(--sc-flake) 0 1px,transparent 1.8px);background-size:200px 200px,400px 400px,400px 400px,200px 200px;animation:bim-snow var(--dur-snow) linear infinite;will-change:transform}
-.sc-snow2{background-size:300px 300px,260px 260px,520px 520px,340px 340px;opacity:.6;animation-duration:calc(var(--dur-snow) * 1.6)}
-.scene .sk0{stop-color:var(--sc-sky1)}
-.scene .sk1{stop-color:var(--sc-sky2)}
-.scene .sk2{stop-color:var(--sc-sky3)}
-.scene .sk3{stop-color:var(--sc-sun);stop-opacity:.55}
-.scene .sk4{stop-color:var(--sc-sun);stop-opacity:0}
-.scene .sk5{fill:var(--sc-sun)}
-.scene .sk6{fill:var(--sc-far)}
-.scene .sk7{fill:var(--sc-far-sh)}
-.scene .sk8{fill:var(--sc-cap-far)}
-.scene .sk9{fill:var(--sc-cap-far-sh)}
-.scene .sk10{fill:var(--sc-mid)}
-.scene .sk11{fill:var(--sc-mid-sh)}
-.scene .sk12{fill:var(--sc-snow)}
-.scene .sk13{fill:var(--sc-snow-sh)}
-.scene .sk14{fill:var(--sc-pine2)}
-.scene .sk15{fill:var(--sc-line)}
-.scene .sk16{stroke:var(--sc-line);stroke-width:1.4}
-.scene .sk17{fill:none;stroke:var(--sc-line);stroke-width:1.6;stroke-linecap:round}
-.scene .sk18{fill:var(--sc-skin)}
-.scene .sk19{fill:var(--sc-rider)}
-.scene .sk20{fill:var(--sc-coat)}
-.scene .sk21{stroke:var(--sc-rider);stroke-width:2.4;stroke-linecap:round}
-.scene .sk22{fill:var(--sc-pine)}
-.scene .sk23{fill:none;stroke:var(--sc-snow-sh);stroke-width:2.2;stroke-linecap:round}
-.scene .sk24{stroke:var(--sc-line);stroke-width:3;stroke-linecap:round}
+.sc-chairs{animation:sc-lift var(--dur-lift) linear var(--sc-t,0s) infinite}
+@keyframes sc-lift{to{transform:translate(68.6px,-27.7px)}}
+.scene .g1{stop-color:var(--sc-sky1)} .scene .g2{stop-color:var(--sc-sky2)} .scene .g3{stop-color:var(--sc-sky3)}
+.scene .g4{stop-color:var(--sc-sun);stop-opacity:.55} .scene .g5{stop-color:var(--sc-sun);stop-opacity:0}
+.scene .s-sun{fill:var(--sc-sun)} .scene .s-far{fill:var(--sc-far)} .scene .s-far-sh{fill:var(--sc-far-sh)} .scene .s-cap-far{fill:var(--sc-cap-far)} .scene .s-cap-far-sh{fill:var(--sc-cap-far-sh)}
+.scene .s-mid{fill:var(--sc-mid)} .scene .s-mid-sh{fill:var(--sc-mid-sh)} .scene .s-snow{fill:var(--sc-snow)} .scene .s-snow-sh{fill:var(--sc-snow-sh)}
+.scene .s-pine{fill:var(--sc-pine)} .scene .s-pine2{fill:var(--sc-pine2)} .scene .s-line{fill:var(--sc-line)} .scene .s-cable{stroke:var(--sc-line);stroke-width:1.4}
+.scene .s-wire{fill:none;stroke:var(--sc-line);stroke-width:1.6;stroke-linecap:round} .scene .s-skin{fill:var(--sc-skin)} .scene .s-rider{fill:var(--sc-rider)} .scene .s-coat{fill:var(--sc-coat)}
+.scene .s-ski,.scene .s-arm{stroke:var(--sc-rider);stroke-width:2.4;stroke-linecap:round} .scene .s-board{stroke:var(--sc-line);stroke-width:3;stroke-linecap:round}
+.scene .s-trail{fill:none;stroke:var(--sc-snow-sh);stroke-width:2.2;stroke-linecap:round}
+/* full：落地页和搜索卡片后面，铺满屏幕，卡片浮在上面 */
+.scene[data-scene=full]{position:fixed;z-index:0}
+html.vt-route .scene[data-scene=full]{view-transition-name:scene}
+.lp-foot{background:linear-gradient(to top,var(--band) 60%,transparent)}
+/* band：顶栏下面一条山；字都在上面的天空里，往下滚时山比内容慢一点 */
+.band:has(> .scene){position:relative;overflow:hidden;background:var(--sc-sky1);padding-bottom:var(--scene-strip)}
+.band > .scene ~ *{position:relative;z-index:1}
+.scene[data-scene=band] .sc-l:not(.sc-sky){translate:0 var(--sc-py,0px)}
+/* 页脚：长页面最下面、dock 后面一道很淡的山影 */
+.app:has(> .band){position:relative;isolation:isolate;min-height:100svh}
+.app:has(> .band)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(64px,11vw,132px);z-index:-1;pointer-events:none;background:var(--sc-foot);-webkit-mask:var(--scene-foot) repeat-x left bottom/auto 100%,linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask:var(--scene-foot) repeat-x left bottom/auto 100%,linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
+/* strip：登录页上的一条（原来那根山脊线的位置） */
+.si .scene{position:relative;inset:auto;height:72px;margin:20px -4px 4px;border-radius:var(--r-6)}
+@media (max-height:760px){.si .scene{height:44px;margin:10px -4px 0}}
+@media (max-height:620px){.si .scene{display:none}}
 /* ===== end §intro and §music ===== */
 </style>
 </head>
@@ -2274,7 +2272,7 @@ const NOTE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const musicBtn = () => `<button class="me th" data-music-btn aria-pressed="${BIMMusic.isPlaying()}" aria-label="${L('背景音乐', 'Background music')}" title="${L('背景音乐', 'Background music')}" data-hint="${L('点一下就有音乐', 'Tap for music')}">${NOTE_ICON}</button>`;
 const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
 const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session ? '' : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
-const band = inner => `<header class="band">${topHTML()}${inner || ''}</header>`;
+const band = inner => `<header class="band">${sceneHTML('band')}${topHTML()}${inner || ''}</header>`;
 const RIDGE = `<svg class="ridge" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 L46 30 L70 38 L118 8 L150 26 L176 18 L214 44 L250 22 L282 32 L318 4 L352 28 L376 20 L400 34" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M118 8 L106 14 L118 13 L128 17 Z M318 4 L306 11 L318 10 L329 13 Z" fill="currentColor"/></svg>`;
 function bindTop(){
   const lb = $('#loginBtn'); if (lb) lb.onclick = toSignIn;
@@ -2479,7 +2477,7 @@ function viewSignIn(next){
           <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" aria-label="${L('6 位验证码', '6-digit code')}" maxlength="6" placeholder="······"></div>
           <button class="btn or block" id="go">${L('登录', 'Sign in')}</button><div class="err" id="err"></div></form>
           <p class="hint mt-2 mb-0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`;
-    app.innerHTML = `<div class="si"><a class="me si-home" href="#/" aria-label="${L('回首页', 'Back to home')}">‹</a><div class="si-lang">${langBtn()}${themeBtn()}${musicBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${RIDGE}
+    app.innerHTML = `<div class="si"><a class="me si-home" href="#/" aria-label="${L('回首页', 'Back to home')}">‹</a><div class="si-lang">${langBtn()}${themeBtn()}${musicBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${sceneHTML('strip')}
         <p class="si-tag">${SLOGAN()}</p><p class="si-def"><b>${SITE_COPY.head()}</b>${SITE_COPY.sub()}</p>${demoNote()}
         <div class="si-steps"><div class="si-step ${move}">${step === 'email' ? emailH : codeH}</div><div class="si-ghost${move ? ' leaving ' + (move === 'si-fwd' ? 'to-l' : 'to-r') : ''}" aria-hidden="true" inert>${(step === 'email' ? codeH : emailH).replace(/\sid="[^"]*"/g, '')}</div></div>
         <p class="si-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
@@ -3360,8 +3358,104 @@ function maybeIntro(){
     if (!quick && session?.uid === uid && introFree()) openIntro();
   }).catch(() => {}).finally(() => { introAsking = false; });
 }
-const introScene = vb => `<svg class="sc-l sc-sky" viewBox="${vb}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="scSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sk0"/><stop offset=".55" class="sk1"/><stop offset="1" class="sk2"/></linearGradient><radialGradient id="scGlow"><stop offset="0" class="sk3"/><stop offset="1" class="sk4"/></radialGradient></defs><rect x="-40" y="0" width="680" height="800" fill="url(#scSky)"/><circle cx="380" cy="330" r="160" fill="url(#scGlow)"/><circle cx="380" cy="330" r="34" class="sk5"/></svg><svg class="sc-l sc-far" viewBox="${vb}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-40 560 -40 420 30 360 90 392 170 300 240 372 300 340 360 380 440 286 520 360 580 330 640 372 640 560Z" class="sk6"/><path d="M30 360 90 392 48 510ZM170 300 240 372 191 495ZM300 340 360 380 318 505ZM440 286 520 360 464 491.5ZM580 330 640 372 598 502.5Z" class="sk7"/><path d="M30 360 63 377.6 49.6 373.2 36.2 382 22.8 372.3 9.5 377.6ZM170 300 208.5 339.6 190.3 329.7 172 349.5 153.8 327.7 135.6 339.6ZM300 340 326.4 357.6 311.5 353.2 296.7 362 281.9 352.3 267 357.6ZM440 286 483.2 326 463.9 316 444.6 336 425.3 314 406 326ZM580 330 603.6 346.5 589.4 342.4 575.3 350.6 561.1 341.6 547 346.5Z" class="sk8"/><path d="M30 360 63 377.6 49.6 373.2 36.2 382ZM170 300 208.5 339.6 190.3 329.7 172 349.5ZM300 340 326.4 357.6 311.5 353.2 296.7 362ZM440 286 483.2 326 463.9 316 444.6 336ZM580 330 603.6 346.5 589.4 342.4 575.3 350.6Z" class="sk9"/></svg><svg class="sc-l sc-mid" viewBox="${vb}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-40 690 -40 540 40 494 120 524 210 424 290 500 350 470 420 524 500 446 580 496 640 476 640 690Z" class="sk10"/><path d="M40 494 120 524 64 641ZM210 424 290 500 234 623.5ZM350 470 420 524 371 635ZM500 446 580 496 524 629Z" class="sk11"/><path d="M40 494 84 510.5 65.8 506.4 47.7 514.6 29.5 505.6 11.3 510.5ZM210 424 252.1 464 232.6 454 213.1 474 193.5 452 174 464ZM350 470 371.4 486.5 357.8 482.4 344.2 490.6 330.6 481.6 317 486.5ZM500 446 544 473.5 525.9 466.6 507.9 480.4 489.8 465.3 471.8 473.5Z" class="sk12"/><path d="M40 494 84 510.5 65.8 506.4 47.7 514.6ZM210 424 252.1 464 232.6 454 213.1 474ZM350 470 371.4 486.5 357.8 482.4 344.2 490.6ZM500 446 544 473.5 525.9 466.6 507.9 480.4Z" class="sk13"/><path d="M150 622.3L160.9 635.3L139.1 635.3ZM150 617.4L158.7 629.1L141.3 629.1ZM150 614L156.3 623.9L143.7 623.9ZM148.9 635.3h2.2v4.7h-2.2ZM168 628.4L176.4 638.4L159.6 638.4ZM168 624.6L174.7 633.6L161.3 633.6ZM168 622L172.9 629.6L163.1 629.6ZM167.2 638.4h1.7v3.6h-1.7ZM185 623.7L195.1 635.7L174.9 635.7ZM185 619.1L193.1 629.9L176.9 629.9ZM185 616L190.8 625.1L179.2 625.1ZM184 635.7h2v4.3h-2ZM400 653L409.2 664L390.8 664ZM400 648.9L407.4 658.8L392.6 658.8ZM400 646L405.4 654.4L394.6 654.4ZM399.1 664h1.8v4h-1.8ZM416 657.8L423.6 666.8L408.4 666.8ZM416 654.3L422 662.4L410 662.4ZM416 652L420.4 658.8L411.6 658.8ZM415.2 666.8h1.5v3.2h-1.5ZM300 662.4L308.4 672.4L291.6 672.4ZM300 658.6L306.7 667.6L293.3 667.6ZM300 656L304.9 663.6L295.1 663.6ZM299.2 672.4h1.7v3.6h-1.7ZM312 667.1L318.7 675.1L305.3 675.1ZM312 664.1L317.4 671.3L306.6 671.3ZM312 662L315.9 668.1L308.1 668.1ZM311.3 675.1h1.3v2.9h-1.3Z" class="sk14"/><path d="M233.4 657.8h3V733.8h-3Z M226.9 657.8h16v3h-16ZM409.5 586.6h3V662.6h-3Z M403 586.6h16v3h-16ZM585.7 515.3h3V591.3h-3Z M579.2 515.3h16v3h-16Z" class="sk15"/><path d="M170 690L640 500" class="sk16"/><g class="sc-chairs"><g transform="translate(101.4 717.7) scale(1.5) translate(-101.4 -717.7)"><path d="M101.4 717.7v14M94.4 731.7h14v7M94.4 731.7v-1" class="sk17"/></g><g transform="translate(170 690) scale(1.5) translate(-170 -690)"><path d="M170 690v14M163 704h14v7M163 704v-1" class="sk17"/><circle cx="171" cy="696" r="3.6" class="sk18"/><path d="M167.2 694.5a3.8 3.8 0 0 1 7.6 0Z" class="sk19"/><circle cx="171" cy="690.6" r="1.4" class="sk19"/><path d="M167 700h8v4.5h-8Z" class="sk20"/><path d="M166 699.6h9v1.8h-9Z" class="sk19"/><path d="M161 712l14 3" class="sk21"/></g><g transform="translate(238.6 662.3) scale(1.5) translate(-238.6 -662.3)"><path d="M238.6 662.3v14M231.6 676.3h14v7M231.6 676.3v-1" class="sk17"/></g><g transform="translate(307.2 634.5) scale(1.5) translate(-307.2 -634.5)"><path d="M307.2 634.5v14M300.2 648.5h14v7M300.2 648.5v-1" class="sk17"/></g><g transform="translate(375.8 606.8) scale(1.5) translate(-375.8 -606.8)"><path d="M375.8 606.8v14M368.8 620.8h14v7M368.8 620.8v-1" class="sk17"/><circle cx="376.8" cy="612.8" r="3.6" class="sk18"/><path d="M373 611.3a3.8 3.8 0 0 1 7.6 0Z" class="sk19"/><circle cx="376.8" cy="607.4" r="1.4" class="sk19"/><path d="M372.8 616.8h8v4.5h-8Z" class="sk20"/><path d="M371.8 616.4h9v1.8h-9Z" class="sk19"/><path d="M366.8 628.8l14 3" class="sk21"/></g><g transform="translate(444.4 579.1) scale(1.5) translate(-444.4 -579.1)"><path d="M444.4 579.1v14M437.4 593.1h14v7M437.4 593.1v-1" class="sk17"/></g><g transform="translate(513 551.3) scale(1.5) translate(-513 -551.3)"><path d="M513 551.3v14M506 565.3h14v7M506 565.3v-1" class="sk17"/></g><g transform="translate(581.6 523.6) scale(1.5) translate(-581.6 -523.6)"><path d="M581.6 523.6v14M574.6 537.6h14v7M574.6 537.6v-1" class="sk17"/><circle cx="582.6" cy="529.6" r="3.6" class="sk18"/><path d="M578.8 528.1a3.8 3.8 0 0 1 7.6 0Z" class="sk19"/><circle cx="582.6" cy="524.2" r="1.4" class="sk19"/><path d="M578.6 533.6h8v4.5h-8Z" class="sk20"/><path d="M577.6 533.2h9v1.8h-9Z" class="sk19"/><path d="M572.6 545.6l14 3" class="sk21"/></g></g></svg><svg class="sc-l sc-near" viewBox="${vb}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-40 800V650C40 620 120 615 200 640S360 690 450 655S580 610 640 630V800Z" class="sk12"/><path d="M-40 800V700C80 680 200 700 330 730S560 720 640 700V800Z" class="sk13"/><path d="M30 610.6L54.4 639.6L5.6 639.6ZM30 599.5L49.5 625.6L10.5 625.6ZM30 592L44.1 614L15.9 614ZM27.6 639.6h4.9v10.4h-4.9ZM62 618.1L80.5 640.1L43.5 640.1ZM62 609.7L76.8 629.5L47.2 629.5ZM62 604L72.7 620.7L51.3 620.7ZM60.2 640.1h3.7v7.9h-3.7ZM92 627.5L107.1 645.5L76.9 645.5ZM92 620.7L104.1 636.9L79.9 636.9ZM92 616L100.8 629.7L83.2 629.7ZM90.5 645.5h3v6.5h-3ZM210 650.3L220.9 663.3L199.1 663.3ZM210 645.4L218.7 657.1L201.3 657.1ZM210 642L216.3 651.9L203.7 651.9ZM208.9 663.3h2.2v4.7h-2.2ZM228 658.4L236.4 668.4L219.6 668.4ZM228 654.6L234.7 663.6L221.3 663.6ZM228 652L232.9 659.6L223.1 659.6ZM227.2 668.4h1.7v3.6h-1.7ZM500 597.8L526 628.8L474 628.8ZM500 586.1L520.8 614L479.2 614ZM500 578L515.1 601.6L484.9 601.6ZM497.4 628.8h5.2v11.2h-5.2ZM536 603.4L556.2 627.4L515.8 627.4ZM536 594.2L552.1 615.8L519.9 615.8ZM536 588L547.7 606.2L524.3 606.2ZM534 627.4h4v8.6h-4ZM566 603.3L588.7 630.3L543.3 630.3ZM566 593L584.1 617.3L547.9 617.3ZM566 586L579.2 606.5L552.8 606.5ZM563.7 630.3h4.5v9.7h-4.5ZM596 620.2L612 639.2L580 639.2ZM596 612.9L608.8 630L583.2 630ZM596 608L605.3 622.4L586.7 622.4ZM594.4 639.2h3.2v6.8h-3.2Z" class="sk22"/><path d="M250 760c40-20 70-10 110-34s60-28 90-30" class="sk23"/><g transform="translate(450 694) rotate(-14)"><path d="M-13 9h26" class="sk24"/><path d="M-4 8l3-9h5l2 9" class="sk20"/><path d="M-3 0h8l-1-9h-6Z" class="sk19"/><circle cx="1" cy="-12.5" r="3.8" class="sk18"/><path d="M-3 -13a4 4 0 0 1 8 0Z" class="sk20"/><path d="M-3 -6l-8 3M5 -6l8 -4" class="sk21"/></g></svg><i class="sc-snow"></i><i class="sc-snow sc-snow2"></i>`;   // 介绍页左边的雪山：远中近三层山、松树、缆车和一个小人，雪慢慢下
-const introWide = () => !!globalThis.matchMedia?.('(min-width:900px)').matches;
+/* ===== §scene (puppy) ===== 雪山场景：一个组件，几种用法 —— full（落地页、搜索卡片后面）、band（各页顶栏下面一条）、strip（登录页）、intro（介绍页）、
+   页面最下面 dock 后面淡淡一道山影（CSS 的 .app::after，用同一组山画的遮罩）。
+   山是同一个生成器按 600 宽一段段接出来的，宽屏也不会拉伸；视窗按盒子大小算好，山顶落在指定高度，字永远在天空里。
+   漂移和缆车按同一个时钟走（换页重画也接得上，不会跳）；雪只有一个 rAF 循环（各处共用），页面看不见时停；「减少动态效果」时全停。 */
+const Scene = (() => {
+  const T0 = performance.now(), TW = 600, r1 = n => Math.round(n * 10) / 10, rnd = (a, b) => a + Math.random() * (b - a);
+  const FAR = [[0, 420], [30, 360], [90, 392], [170, 300], [240, 372], [300, 340], [360, 380], [440, 286], [520, 360], [580, 330]];
+  const MID = [[0, 540], [40, 494], [120, 524], [210, 424], [290, 500], [350, 470], [420, 524], [500, 446], [580, 496]];
+  const VARY = [0, 22, -12, 10], PEAK = 280;
+  const P = a => a.map(([x, y]) => `${r1(x)} ${r1(y)}`).join(' ');
+  const across = (src, t0, t1) => { const o = []; for (let t = t0; t <= t1; t++) for (const [x, y] of src) { const v = VARY[((t % 4) + 4) % 4]; o.push([t * TW + x, y + (y < 470 ? v * (470 - y) / 180 : 0)]); } return o; };
+  function range(ridge, base, capH){
+    const body = `M${P([[ridge[0][0], base], ...ridge, [ridge[ridge.length - 1][0], base]])}Z`; let caps = '', shade = '', capSh = '';
+    ridge.forEach((p, i) => { const a = ridge[i - 1], b = ridge[i + 1]; if (!a || !b || p[1] >= a[1] || p[1] >= b[1]) return;
+      const h = Math.min(capH, (a[1] - p[1]) * .55, (b[1] - p[1]) * .55);
+      const L = [p[0] + (a[0] - p[0]) * h / (a[1] - p[1]), p[1] + h], Rr = [p[0] + (b[0] - p[0]) * h / (b[1] - p[1]), p[1] + h];
+      const at = t => [L[0] + (Rr[0] - L[0]) * t, L[1] + (Rr[1] - L[1]) * t], m1 = at(.25), m2 = at(.5), m3 = at(.75);
+      const z1 = [m1[0], m1[1] - h * .3], z2 = [m2[0], m2[1] + h * .25], z3 = [m3[0], m3[1] - h * .25];
+      caps += `M${P([p, Rr, z3, z2, z1, L])}Z`; capSh += `M${P([p, Rr, z3, z2])}Z`;
+      shade += `M${P([p, b, [p[0] + (b[0] - p[0]) * .3, p[1] + (base - p[1]) * .75]])}Z`; });
+    return { body, caps, shade, capSh };
+  }
+  const pine = (x, y, h) => { const w = h * .42, t = (yy, ww, hh) => `M${r1(x)} ${r1(yy - hh)}L${r1(x + ww)} ${r1(yy)}L${r1(x - ww)} ${r1(yy)}Z`;
+    return t(y - h * .18, w, h * .5) + t(y - h * .42, w * .8, h * .45) + t(y - h * .62, w * .58, h * .38) + `M${r1(x - w * .1)} ${r1(y - h * .18)}h${r1(w * .2)}v${r1(h * .18)}h${r1(-w * .2)}Z`; };
+  const NEAR_P = [[30, 650, 58], [62, 648, 44], [92, 652, 36], [210, 668, 26], [228, 672, 20], [500, 640, 62], [536, 636, 48], [566, 640, 54], [596, 646, 38]];
+  const MID_P = [[150, 640, 26], [168, 642, 20], [185, 640, 24], [400, 668, 22], [416, 670, 18], [300, 676, 20], [312, 678, 16]];
+  // the lift (tile 0): cable from (170,690) to (640,500), a chair every S along it; the group moves one spacing and loops
+  const C0 = [170, 690], C1 = [640, 500], LEN = Math.hypot(C1[0] - C0[0], C1[1] - C0[1]), UX = (C1[0] - C0[0]) / LEN, UY = (C1[1] - C0[1]) / LEN, S = 74;
+  const at = s => [C0[0] + UX * s, C0[1] + UY * s];
+  const tower = s => { const [x, y] = at(s); return `M${r1(x - 1.5)} ${r1(y - 6)}h3V${r1(y + 70)}h-3ZM${r1(x - 8)} ${r1(y - 6)}h16v3h-16Z`; };
+  const chair = (s, rider) => { const [x, y] = at(s);
+    return `<g transform="translate(${r1(x)} ${r1(y)}) scale(1.5)"><path class="s-wire" d="M0 0v14M-7 14h14v7M-7 14v-1"/>` + (rider ? `<circle class="s-skin" cx="1" cy="6" r="3.6"/><path class="s-rider" d="M-2.8 4.5a3.8 3.8 0 0 1 7.6 0ZM-4 9.6h9v1.8h-9Z"/><circle class="s-rider" cx="1" cy=".6" r="1.4"/><path class="s-coat" d="M-3 10h8v4.5h-8Z"/><path class="s-ski" d="M-9 22l14 3"/>` : '') + '</g>'; };
+  let chairs = ''; for (let s = -S, k = 0; s < LEN; s += S, k++) chairs += chair(s, k % 3 === 1);
+  const LIFT = `<path class="s-line" d="${tower(70)}${tower(260)}${tower(450)}"/><path class="s-cable" d="M${C0.join(' ')}L${C1.join(' ')}"/><g class="sc-chairs">${chairs}</g>`;
+  const RIDER = `<path class="s-trail" d="M250 760c40-20 70-10 110-34s60-28 90-30"/><g transform="translate(450 694) rotate(-14)"><path class="s-board" d="M-13 9h26"/><path class="s-coat" d="M-4 8l3-9h5l2 9"/><path class="s-rider" d="M-3 0h8l-1-9h-6Z"/><circle class="s-skin" cx="1" cy="-12.5" r="3.8"/><path class="s-coat" d="M-3 -13a4 4 0 0 1 8 0Z"/><path class="s-arm" d="M-3 -6l-8 3M5 -6l8 -4"/></g>`;
+  // what each use shows: f = where the highest peak sits (0 top … 1 bottom), yB = lowest scene line shown, glow radius
+  const MODES = { full: () => ({ f: .5, yB: 800, glow: 160 }), strip: () => ({ f: .16, yB: 600, glow: 90 }),
+    intro: (W, H) => H > W * .9 ? { f: .3, yB: 800, glow: 160 } : { f: .14, yB: 580, glow: 100 },
+    band: (W, H, el) => { const s = parseFloat(getComputedStyle(el.parentElement).paddingBottom) || 44; return { f: Math.min(.88, Math.max(.3, 1 - (s - 2) / H)), yB: 600, glow: 60 }; } };
+  function svg(W, H, mode, el){
+    const m = MODES[mode](W, H, el), h = (m.yB - PEAK) / (1 - m.f), w = h * W / H, x0 = TW / 2 - w / 2, y0 = m.yB - h;
+    const t0 = Math.floor((x0 - 60) / TW), t1 = Math.ceil((x0 + w + 60) / TW) - 1, vb = `${r1(x0)} ${r1(y0)} ${r1(w)} ${r1(h)}`;
+    const far = range(across(FAR, t0, t1), 560, 40), mid = range(across(MID, t0, t1), 690, 40);
+    let nearP = '', midP = '', near = `M${t0 * TW} 800V650`, nearSh = `M${t0 * TW} 800V700`;
+    for (let t = t0; t <= t1; t++) { const x = t * TW;
+      near += `C${x + 40} 620 ${x + 120} 615 ${x + 200} 640S${x + 360} 690 ${x + 450} 655S${x + 580} 620 ${x + 600} 650`;
+      nearSh += `C${x + 80} 680 ${x + 200} 700 ${x + 330} 730S${x + 560} 720 ${x + 600} 700`;
+      nearP += NEAR_P.map(([px, py, ph]) => pine(x + px, py, ph)).join(''); midP += MID_P.map(([px, py, ph]) => pine(x + px, py, ph)).join(''); }
+    near += 'V800Z'; nearSh += 'V800Z';
+    const L = (cls, inner) => `<svg class="sc-l ${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMax slice">${inner}</svg>`;
+    const id = 'sg' + Math.random().toString(36).slice(2, 7);
+    return L('sc-sky', `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g1"/><stop offset=".6" class="g2"/><stop offset="1" class="g3"/></linearGradient><radialGradient id="${id}g"><stop offset="0" class="g4"/><stop offset="1" class="g5"/></radialGradient></defs><rect x="${r1(x0 - 40)}" y="${r1(y0)}" width="${r1(w + 80)}" height="${r1(800 - y0)}" fill="url(#${id})"/><circle cx="380" cy="330" r="${m.glow}" fill="url(#${id}g)"/><circle class="s-sun" cx="380" cy="330" r="34"/>`)
+      + L('sc-far', `<path class="s-far" d="${far.body}"/><path class="s-far-sh" d="${far.shade}"/><path class="s-cap-far" d="${far.caps}"/><path class="s-cap-far-sh" d="${far.capSh}"/>`)
+      + L('sc-mid', `<path class="s-mid" d="${mid.body}"/><path class="s-mid-sh" d="${mid.shade}"/><path class="s-snow" d="${mid.caps}"/><path class="s-snow-sh" d="${mid.capSh}"/><path class="s-pine2" d="${midP}"/>${LIFT}`)
+      + L('sc-near', `<path class="s-snow" d="${near}"/><path class="s-snow-sh" d="${nearSh}"/><path class="s-pine" d="${nearP}"/>${RIDER}`);
+  }
+  // the faint silhouette for page feet: far + mid ridges, two tiles, as a mask (colour comes from CSS)
+  const foot = (() => { const f = range(across(FAR, 0, 1), 470, 0).body, m = range(across(MID, 0, 1).map(([x, y]) => [x, y - 90]), 470, 0).body;
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 280 1200 190" preserveAspectRatio="none"><path d="${f}" fill-opacity=".5"/><path d="${m}"/></svg>`)}")`; })();
+  document.documentElement.style.setProperty('--scene-foot', foot);
+
+  // ---- snow: one rAF loop for every scene; flakes are kept per use (key), so a redrawn band carries on where the old one was ----
+  const LAYERS = [[0.8, 1.2, 18, 28, .45], [1.4, 1.9, 30, 42, .65], [2, 2.6, 45, 60, .85]], pools = {}, live = new Set();
+  const pool = k => pools[k] || (pools[k] = Array.from({ length: 110 }, (_, i) => { const l = LAYERS[i % 3]; return { x: Math.random(), y: Math.random(), r: rnd(l[0], l[1]), v: rnd(l[2], l[3]), a: l[4], p: Math.random() * 6.28 }; }));
+  let raf = 0, last = 0, t = 0, colour = '', sy = -1;
+  const readColour = () => { colour = getComputedStyle(document.documentElement).getPropertyValue('--sc-flake').trim() || 'rgba(250,240,218,.85)'; };
+  const fitCanvas = s => { const cv = s.cv, W = cv.clientWidth, H = cv.clientHeight; if (W === s.W && H === s.H) return; s.W = W; s.H = H;
+    const dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); s.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); s.n = Math.max(16, Math.min(110, Math.round(W * H / 9000))); };
+  const draw = s => { const { ctx, W, H } = s, fl = pool(s.key); ctx.clearRect(0, 0, W, H); ctx.fillStyle = colour;
+    for (let i = 0; i < s.n; i++) { const f = fl[i]; ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x * W + Math.sin(t * .6 + f.p) * 12, f.y * (H + 8) - 4, f.r, 0, 6.2832); ctx.fill(); }
+    ctx.globalAlpha = 1; };
+  const frame = now => { const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; t += dt; const moved = new Set();
+    for (const s of live) { if (!s.cv.isConnected) { live.delete(s); continue; } fitCanvas(s);
+      if (!moved.has(s.key)) { moved.add(s.key); const H = s.H || 400; for (const f of pool(s.key)) { f.y += f.v * dt / H; if (f.y > 1) { f.y = 0; f.x = Math.random(); } } }
+      draw(s); }
+    const y = scrollY; if (y !== sy) { sy = y; for (const s of live) if (s.mode === 'band') s.el.style.setProperty('--sc-py', r1(Math.min(y, 400) * .35) + 'px'); }
+    raf = live.size ? requestAnimationFrame(frame) : 0; };
+  const run = () => { if (!raf && live.size && prefersMotion() && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
+  const still = () => { for (const s of live) if (s.cv.isConnected) { fitCanvas(s); draw(s); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else run(); });
+  document.addEventListener('bim-theme', () => { readColour(); still(); });
+  readColour();
+
+  // ---- mounting: sceneHTML() writes an empty box; it is filled before the first paint and refitted when its size changes ----
+  const ro = new ResizeObserver(es => { for (const e of es) { const el = e.target, W = Math.round(e.contentRect.width), H = Math.round(e.contentRect.height);
+    if (!W || !H || (el._w === W && el._h === H)) continue; el._w = W; el._h = H;
+    el.querySelectorAll('.sc-l').forEach(n => n.remove()); el.insertAdjacentHTML('afterbegin', svg(W, H, el.dataset.scene, el)); }
+    still(); });
+  function mount(el){
+    if (el._s) return; const mode = el.dataset.scene, cv = el.querySelector('canvas');
+    el.style.setProperty('--sc-t', `-${r1((performance.now() - T0) / 1000)}s`);   // same phase as every other scene: no jump when redrawn
+    el._s = { el, cv, ctx: cv.getContext('2d'), mode, key: mode, W: 0, H: 0, n: 0 }; live.add(el._s); ro.observe(el); run();
+  }
+  new MutationObserver(() => document.querySelectorAll('.scene[data-scene]').forEach(mount)).observe(document.documentElement, { childList: true, subtree: true });
+  return { html: (mode, id) => `<div class="scene" data-scene="${mode}" aria-hidden="true"><canvas class="sc-cv"${id ? ` id="${id}"` : ''}></canvas></div>` };
+})();
+const sceneHTML = (mode, id) => Scene.html(mode, id);
+/* ===== end §scene ===== */
 function openIntro({ again = false, now = false } = {}){
   if (!session || document.querySelector('dialog.intro')) return;
   if (introVT) introVT.skipTransition();
@@ -3373,11 +3467,9 @@ function openIntro({ again = false, now = false } = {}){
   const d = document.createElement('dialog'); d.className = 'intro' + (now ? ' now' : ''); d.setAttribute('aria-labelledby', 'inH');
   const word = `<span class="intro-word"><b aria-hidden="true">◆</b>BeforeItMelts</span>`;
   d.innerHTML = `<div class="intro-band">${word}<button type="button" class="linkbtn intro-skip">${L('跳过', 'Skip')}</button></div>
-<div class="intro-main"><div class="intro-story" aria-hidden="true"><div class="scene"></div>${word}</div>
+<div class="intro-main"><div class="intro-story" aria-hidden="true">${sceneHTML('intro')}${word}</div>
 <div class="intro-col"><div><p class="intro-of"></p><div class="intro-bars">${'<i></i>'.repeat(4)}</div></div><div class="intro-stage"><div class="intro-step"></div></div></div></div>`;
   document.body.appendChild(d);
-  const sc = $('.scene', d), paintScene = () => { sc.innerHTML = introScene(introWide() ? '0 0 600 800' : '0 250 600 240'); };   // 手机上只要上面一条：山尖和太阳
-  paintScene(); globalThis.matchMedia?.('(min-width:900px)').addEventListener?.('change', () => { if (d.isConnected) paintScene(); });
   d.addEventListener('cancel', e => e.preventDefault());
   const body = $('.intro-step', d), bars = d.querySelectorAll('.intro-bars i');
   const has = r => s.ride === r || s.ride === 'both';
@@ -3800,7 +3892,7 @@ function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   document.body.classList.add('lp'); document.body.classList.toggle('lp-find', inFind);
   const saved = getWhere(); let choice = saved, when = getWhen();
   const signHref = '#/signin?next=' + encodeURIComponent(inFind ? '#/find' : '#/');
-  $('#app').innerHTML = `${inFind ? '' : '<canvas id="snow" aria-hidden="true"></canvas>'}
+  $('#app').innerHTML = `${sceneHTML('full', inFind ? '' : 'snow')}
     <header class="lp-top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session
       ? (inFind ? '' : `<a class="me lp-go" href="#/find">${L('去找雪具', 'Find gear')}</a>`) : `<a class="me lp-go" href="${signHref}">${L('登录', 'Sign in')}</a>`}</div></header>
     ${searchCardHTML(saved, when)}
@@ -3840,7 +3932,7 @@ function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   if (params.get('edit') === '1') setTimeout(() => { if (input.isConnected) { input.focus(); input.select(); } }, durMs('--dur-calm') + 60);   // after the chip→field morph
   // Load the place data when the browser is idle, so typing is instant (never before the page has painted)
   const idle = window.requestIdleCallback || (f => setTimeout(f, 3000)); let idleId = 0; const idleT = setTimeout(() => { idleId = idle(() => Places.ready().catch(() => {})); }, 2000);
-  lpSnowStop = inFind ? () => {} : startSnow($('#snow'));
+  lpSnowStop = () => {};   // the snow belongs to the shared scene loop (§scene)
   lpStop = () => { if (!lpKeepSnow) { lpSnowStop(); lpSnowStop = null; } clearTimeout(idleT); if (idleId) (window.cancelIdleCallback || clearTimeout)(idleId); document.body.classList.remove('lp', 'lp-focus', 'lp-dates', 'lp-find'); lpStop = null; };
 }
 // Home chip: the user's own 常在哪, one tap to use it. It unfolds when it is ready (the profile and places load late).
@@ -3864,38 +3956,6 @@ function goFind(h, when){
   const rr = document.querySelector('.lp-card .pk-rad-track [aria-checked=true]'); h = Object.assign({}, h, { r: rr ? +rr.dataset.rad : radiusOf(h) });
   const play = tripWanted(h); setWhere(h); setWhen(when || null);
   if (play) trip(h); else location.hash = findHref(h, getWhen());
-}
-// Snow: three layers of flakes on a canvas; one still frame when motion is reduced
-function startSnow(cv){
-  if (!cv) return () => {};
-  const ctx = cv.getContext('2d'); let W = 0, H = 0, flakes = [], raf = 0, last = 0, colour = '', resizeT = 0, t = 0;
-  const LAYERS = [[0.8, 1.2, 18, 28, .45], [1.4, 1.9, 30, 42, .65], [2, 2.6, 45, 60, .85]];
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const readColour = () => { colour = getComputedStyle(document.documentElement).getPropertyValue('--snow').trim() || 'rgba(250,240,218,.85)'; };
-  const size = () => {
-    const dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.max(40, Math.min(110, Math.round(W * H / 9000)));
-    flakes = Array.from({ length: n }, (_, i) => { const L_ = LAYERS[i % 3]; return { x: Math.random() * W, y: Math.random() * H, r: rnd(L_[0], L_[1]), v: rnd(L_[2], L_[3]), a: L_[4], p: Math.random() * 6.28 }; });
-  };
-  const draw = () => {
-    ctx.clearRect(0, 0, W, H); ctx.fillStyle = colour;
-    for (const f of flakes) { ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x + Math.sin(t * 0.6 + f.p) * 12, f.y, f.r, 0, 6.2832); ctx.fill(); }
-    ctx.globalAlpha = 1;
-  };
-  const frame = now => {
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; t += dt;
-    for (const f of flakes) { f.y += f.v * dt; if (f.y - f.r > H) { f.y = -f.r; f.x = Math.random() * W; } }
-    draw(); raf = requestAnimationFrame(frame);
-  };
-  const run = () => { if (!raf && prefersMotion() && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
-  const pause = () => { cancelAnimationFrame(raf); raf = 0; };
-  const onVis = () => document.hidden ? pause() : run();
-  const onResize = () => { clearTimeout(resizeT); resizeT = setTimeout(() => { size(); draw(); }, 150); };
-  const onTheme = () => { readColour(); draw(); };
-  readColour(); size(); draw(); run();
-  document.addEventListener('visibilitychange', onVis); addEventListener('resize', onResize); document.addEventListener('bim-theme', onTheme);
-  return () => { pause(); clearTimeout(resizeT); document.removeEventListener('visibilitychange', onVis); removeEventListener('resize', onResize); document.removeEventListener('bim-theme', onTheme); };
 }
 /* ===== end §landing ===== */
 /* ===== §trip (puppy) ===== 选好地点后：雪地美国地图 → 飞过去 → 雷达扫一圈 → 淡出到列表（约 3 秒，点一下或按任意键跳过） */
