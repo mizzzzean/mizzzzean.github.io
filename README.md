@@ -30,8 +30,8 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
   Buttons, cards, chips, tabs, badges, and fields now share one look: one orange main button, soft-orange selected chips, rounder cards, and a focus halo on inputs.
 - ❄️ **Frost 主题：** 可选的冰雪配色，点小雪花切换，默认还是你的主题。
   Optional icy theme via the snowflake toggle; yours stays default.
-- 🎵 **轻轻的铃铛声：** 顶栏多了个 `🎵` 按钮，浏览器里现合成的轻柔 Jingle Bells 铃铛（不用音频文件、音量上限 −30.9 dBFS）。默认开启，首次点击页面后约 2 秒渐入，切走标签页自动暂停，静音会记住。不需要的话删掉 `index.html` 里的 `§music`、`musicBtn`、`bindTop` 那行和 `BIMMusic.init()` 就好。
-  Soft Jingle Bells chimes synthesized in the browser (no audio file, capped at −30.9 dBFS) behind a new `🎵` button. On by default: fades in over ~2 s on first tap, pauses when the tab is hidden, remembers mute. To undo, delete `§music`, the `musicBtn` calls, the `bindTop` line, and `BIMMusic.init()` in `index.html`.
+- 🎵 **轻轻的铃铛声：** 顶栏多了个小音符图标按钮（和 `❄` 同风格，静音时会划上一道斜线），浏览器里现合成轻柔 Jingle Bells 铃铛（不用音频文件、音量上限 −30.9 dBFS）。默认开启，首次点击页面后约 2 秒渐入，切走标签页自动暂停，静音会记住。不需要的话删掉 `index.html` 里的 `§music`、`musicBtn`、`bindTop` 那行和 `BIMMusic.init()` 就好。
+  Soft Jingle Bells chimes synthesized in the browser (no audio file, capped at −30.9 dBFS) behind a line-drawn note icon matching `❄` (draws a slash across when muted). On by default: fades in over ~2 s on first tap, pauses when the tab is hidden, remembers mute. To undo, delete `§music`, the `musicBtn` calls, the `bindTop` line, and `BIMMusic.init()` in `index.html`.
 - 🗺️ **新落地页与飞入：** `#/` 换成了飘雪落地页「去哪滑呀？❄️」和城市/邮编搜索框（下拉有热门雪点与「用我现在的位置」，`geo/` 数据约 145 KB 仅在搜索时加载）。选好地点后播一段 1.8 秒雪地美国地图飞入 + 雷达扫描，切进按距离分组的列表（就在附近 / 一小时左右 / 远一点的），点按或按键可跳过、开启减少动效时不播；列表顶部多了位置标签（如「Seattle 附近」），点一下就能换地方。
   New `#/` landing page with falling snow, 「去哪滑呀？❄️」, and a city/ZIP search box (popular spots + 「用我现在的位置」; `geo/` data ~145 KB gzipped, loaded only when searching). Picking a place plays a 1.8 s snowy US map fly-in and radar sweep into distance groups (就在附近 / 一小时左右 / 远一点的), skippable by tap/key and off with reduced motion; a near chip (e.g. 「Seattle 附近」) lets you switch places anytime.
 - 🎿 **游客与登录：** 标题、分享预览和首页写明租雪具；去掉了「随便看看」按钮，未登录直接以游客浏览；邮箱验证码和 Google 登录完都会回到刚才那页。
