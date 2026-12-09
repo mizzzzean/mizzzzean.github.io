@@ -68,8 +68,10 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
 | `version.txt` | Build number checked by open pages for auto-refresh |
 | `og.png` | Link-preview image (1200×630) |
 | `next/index.html` | Redirects old `/next` links to `/` |
-| `supabase/migrations/` | Database SQL in run order (being added on `puppy/dev`) |
-| `scripts/` | Local checks used by CI (being added on `puppy/dev`) |
+| `supabase/migrations/` | Database SQL in run order, history rebuilt from `claude/schema-transfer`; see its README for known gaps |
+| `supabase/tests/` | SQL tests run by `scripts/test-migrations.mjs` |
+| `CLAUDE.md` | Points agents to the ⚠️ section and the rules below |
+| `scripts/`, `package.json` | Local checks (also run by CI); not needed to run the site |
 
 ## Branches
 
@@ -101,6 +103,15 @@ mkdir -p /tmp/bim-demo && cp -r og.png version.txt next /tmp/bim-demo/
 sed "s|^const SUPABASE_URL = '.*';|const SUPABASE_URL = '';|" index.html > /tmp/bim-demo/index.html
 cd /tmp/bim-demo && python3 -m http.server 8001   # http://localhost:8001
 ```
+
+## Test the database SQL locally
+
+```sh
+npm install
+node scripts/test-migrations.mjs   # replays supabase/migrations on in-memory Postgres, then runs supabase/tests
+```
+
+No Docker or Supabase account needed. It uses stand-ins for Supabase's roles and `auth` schema, so a pass means "tested on local Postgres with Supabase stubs", not on her database.
 
 ## Rules for agents
 
