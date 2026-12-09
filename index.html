@@ -1015,7 +1015,7 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
       if (e.isComposing) return; e.preventDefault();
       if (active >= 0 && rows[active]) return pick(rows[active]);
       const q = input.value.trim();
-      if (/^\d{5}$/.test(q) && Places.isReady()) return pick(Places.search(q)[0]);
+      if (/^\d{5}$/.test(q)) return void Places.ready().then(() => pick(Places.search(q)[0])).catch(() => {});
       if (rows.length === 1) return pick(rows[0]);
       if (q) say(L('用上下键选一个，或者直接点。', 'Use the arrow keys to pick one, or tap it.'));
     }
