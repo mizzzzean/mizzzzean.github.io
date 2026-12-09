@@ -910,7 +910,9 @@ function toggleBook(btn){
     <input type="text" id="bkResort" maxlength="40" style="margin-top:8px" placeholder="${L('比如 Crystal Mountain', 'e.g. Crystal Mountain')}">
     <input type="text" id="bkNote" maxlength="150" style="margin-top:8px" placeholder="${L('留句话（选填）', 'Leave a note (optional)')}">
     <button class="btn or block" id="bkGo" style="margin-top:10px"></button><div class="err" id="bkErr"></div>
-    <div class="nt">${L('提交后对方会收到邮件。对方同意了才算数，同意后你就能看到联系方式。', 'They get an email. It counts once they say yes, and then you can see how to reach them.')}</div></div>`;
+    <div class="nt">${L('提交后对方会收到邮件。对方同意了才算数，同意后你就能看到联系方式。', 'They get an email. It counts once they say yes, and then you can see how to reach them.')}</div>
+    <button type="button" class="linkbtn rp" data-rp>${L('举报', 'Report')}</button></div>`;
+  $('[data-rp]', slot).onclick = () => reportSheet(l);
   const go = $('#bkGo', slot);
   const label = () => { const tot = hasNum(l.price) && picked.size ? ' · ' + money(l, [...picked].reduce((a, d) => a + Number(priceOn(l, d)), 0)) : '';
     go.textContent = picked.size ? L(`提交预约 ${picked.size} 天`, `Request ${picked.size} ${picked.size === 1 ? 'day' : 'days'}`) + tot : L('先选日期', 'Pick dates first'); go.disabled = !picked.size; };
@@ -922,6 +924,19 @@ function toggleBook(btn){
     $('#bkErr', slot).textContent = ''; go.disabled = true; go.textContent = L('预约中…', 'Sending…');
     try { await api.book(l.id, [...picked].sort(), L('去 ', 'Going to ') + resort + (words ? '；' + words : '')); cache = null; toast(DEMO ? L('已提交，等对方同意（预览模式不会真的发邮件）', 'Sent. Waiting for a yes (preview mode sends no real email)') : L('已提交，等对方同意', 'Sent. Waiting for a yes')); viewFind(); }
     catch (ex) { $('#bkErr', slot).textContent = emsg(ex.message); label(); } };
+}
+// 举报：只有管理员看得到，被举报的人不知道是谁（隐私政策里写过）
+function reportSheet(l){
+  const sh = openSheet(L('举报这件', 'Report this'), L('只有管理员能看到，对方不会知道是谁举报的。', 'Only the admin sees this. They are not told who sent it.'), `
+    <div class="field"><label for="rpWhy">${L('原因', 'Reason')}</label><textarea id="rpWhy" rows="3" maxlength="300" placeholder="${L('比如：东西和描述不符、联系方式不对', 'e.g. not as described, wrong contact')}"></textarea></div>
+    <button class="btn dark block" id="rpGo">${L('提交举报', 'Send report')}</button><div class="err" id="rpErr" role="alert"></div>`);
+  const go = $('#rpGo', sh);
+  go.onclick = async () => { const why = $('#rpWhy', sh).value.trim();
+    if (!why) { $('#rpErr', sh).textContent = L('写一句原因吧', 'Write a short reason'); $('#rpWhy', sh).focus(); return; }
+    go.disabled = true;
+    try { await api.report(l.id, why); closeSheet(); toast(L('已举报，谢谢', 'Reported. Thank you')); }
+    catch (ex) { $('#rpErr', sh).textContent = emsg(ex.message); go.disabled = false; } };
+  $('#rpWhy', sh).focus();
 }
 function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? b0 : 'snowboard', gender = g0 === 'm' || g0 === 'f' ? g0 : ''; const day0 = d0 && d0 >= tomorrowStr() ? d0 : tomorrowStr();
     const sh = openSheet(L('有货了告诉我', 'Tell me when one opens'), L('说说你想要什么。有合适的挂出来，就发邮件告诉你。', 'Say what you are looking for. When something fits, we email you.'), `
