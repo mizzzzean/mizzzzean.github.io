@@ -35,7 +35,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 // Pages to open, as a guest. Add routes here when new screens appear.
 const ROUTES = [
   ['home', '/'],
-  ['guest', '/', async page => { await page.getByText('先逛逛').first().click(); }],   // 「不登录，先逛逛」: browse as a guest
+  ['guest', '/', async page => { await page.locator('#guestGo').click(); }],   // the browse-as-guest button (id stays when its wording changes)
   ['privacy', '/#/privacy'],
 ];
 const SIZES = [['phone', 390, 844], ['desktop', 1440, 900]];
