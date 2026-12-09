@@ -2427,7 +2427,7 @@ function bindSpecs(box, getKind){
     kind:() => kind };
 }
 function itemIconPickHTML(cur){
-  return `<div class="field" id="iconF" hidden><label id="iconL">${L('物品头像', 'Item icon')}<b class="req" aria-hidden="true"> *</b></label><div class="ico-pick" role="radiogroup" aria-labelledby="iconL">${Object.keys(itemIcons()).map(k =>
+  return `<div class="field" id="iconF" hidden><label id="iconL">${L('物品头像', 'Item icon')}<b class="req" aria-hidden="true"> *</b></label>${typeof itemIconPickerHTML === 'function' ? itemIconPickerHTML(cur) : ''}<div class="ico-pick" role="radiogroup" aria-labelledby="iconL" ${typeof itemIconPickerHTML === 'function' ? 'hidden' : ''}>${Object.keys(itemIcons()).map(k =>
     `<button type="button" role="radio" class="ico${cur === k ? ' on' : ''}" data-icon="${esc(k)}" aria-checked="${cur === k}" title="${esc(itemIconName(k))}"><span class="gi" data-g="other" aria-hidden="true">${itemIconSVG(k)}</span><small>${esc(itemIconName(k))}</small></button>`).join('')}</div></div>`;
 }
 // 读：找雪具、我的预约拿到的列表没有规格这两列，另外要一次（一次最多 500 件）
@@ -4173,15 +4173,17 @@ function bindForm(root, l, mode, onSubmit){
   const spc = bindSpecs($('#specBox', root), () => specKind(st.brand, st.icon));
   root.addEventListener('input', e => e.target.closest?.('.field')?.querySelector('.ferr-in')?.remove()); root.addEventListener('click', e => e.target.closest?.('[data-v],[data-icon],[data-din-unknown]') && e.target.closest('.field')?.querySelector('.ferr-in')?.remove());
   const showIcon = () => { const f = $('#iconF', root); if (f) f.hidden = !(specsOn && st.brand === 'other'); };
-  root.querySelectorAll('#iconF [data-icon]').forEach(b => b.onclick = () => { st.icon = b.dataset.icon;
-    root.querySelectorAll('#iconF [data-icon]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); spc.redraw();
-    const n = $('#gearName', root); if (n && (!n.value.trim() || n.value === n.dataset.auto)) { n.value = st.icon !== 'other' ? itemIconName(st.icon) : ''; n.dataset.auto = n.value; } paintHead(); });   // 名字空着就先填上，自己改过就不动；头上的图标和名字跟着换
+  const onIcon = (key, noPop) => { st.icon = key; spc.redraw();
+    const n = $('#gearName', root); if (n && (!n.value.trim() || n.value === n.dataset.auto)) { n.value = st.icon !== 'other' ? itemIconName(st.icon) : ''; n.dataset.auto = n.value; } paintHead(noPop); };
+  const headIcon = () => { const dl = root.tagName === 'DIALOG' ? root : root.closest?.('dialog'); return (dl ? $('.dlg-head > .gi', dl) : $('#lfHead > .gi', root)); };
+  if (typeof bindItemIconPicker === 'function' && $('#iconF .iip', root)) bindItemIconPicker($('#iconF', root), key => onIcon(key, true), headIcon);   // helper 2 的选图标：图标飞到头上
+  else root.querySelectorAll('#iconF .ico-pick [data-icon]').forEach(b => b.onclick = () => { root.querySelectorAll('#iconF .ico-pick [data-icon]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); onIcon(b.dataset.icon); });   // 名字空着就先填上，自己改过就不动；头上的图标和名字跟着换
   const tintGear = () => { const sec = $('#gearSel', root).closest('.lf-s'); if (sec) sec.dataset.g = gKey(st.brand); paintHead(); };   // §6：选中的雪具颜色
   // §post layout：头上的颜色、图标和名字跟着雪具变（编辑对话框里是对话框自己的头）
-  const paintHead = () => { const g = gKey(st.brand), name = st.brand === 'other' ? ($('#gearName', root)?.value.trim() || gearName('other')) : gearName(st.brand), ic = iconOf({ pass_brand:st.brand, item_icon:st.icon });
+  const paintHead = (noPop) => { const g = gKey(st.brand), name = st.brand === 'other' ? ($('#gearName', root)?.value.trim() || gearName('other')) : gearName(st.brand), ic = iconOf({ pass_brand:st.brand, item_icon:st.icon });
     const heads = [$('#lfHead', root)]; const dl = root.closest?.('dialog') || (root.tagName === 'DIALOG' ? root : null); if (dl) { dl.dataset.g = g; heads.push($('.dlg-head', dl)); }
     heads.forEach(h => { if (!h) return; h.dataset.g = g; const t = h.querySelector('h2'); if (t && t.textContent !== name) t.textContent = name; const old = h.querySelector(':scope > .gi');
-      if (old && old.outerHTML !== ic) { old.insertAdjacentHTML('afterend', ic); old.remove(); const n = h.querySelector(':scope > .gi'); if (prefersMotion()) n.animate([{ transform:'scale(.6)', opacity:0 }, { transform:'none', opacity:1 }], { duration:durMs('--dur-brisk'), easing:'cubic-bezier(.34,1.56,.64,1)' }); }
+      if (old && old.outerHTML !== ic) { old.insertAdjacentHTML('afterend', ic); old.remove(); const n = h.querySelector(':scope > .gi'); if (prefersMotion() && !noPop) n.animate([{ transform:'scale(.6)', opacity:0 }, { transform:'none', opacity:1 }], { duration:durMs('--dur-brisk'), easing:'cubic-bezier(.34,1.56,.64,1)' }); }
       else if (!old) h.insertAdjacentHTML('afterbegin', ic); }); };
   $('#gearName', root)?.addEventListener('input', () => paintHead());
   $('#gearSel', root).onchange = e => { st.brand = e.target.value; tintGear(); szIn.redraw(); spc.redraw(); showIcon(); $('#gearOther', root).hidden = st.brand !== 'other'; if (st.brand === 'other') $('#gearName', root).focus(); };
