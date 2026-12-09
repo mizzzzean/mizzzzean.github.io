@@ -24,8 +24,8 @@ A few of us tried some ideas on a copy of the site, all on this `puppy/dev` bran
   A table of contents and section comments in `index.html` so things are easier to find. The code itself is unchanged.
 - 标题、链接预览和首页那句话直接说清楚这是租雪具的；Google 登录下面多了一个「随便看看」按钮。
   The title, link preview and headline now say it's for renting snow gear, and there's a 随便看看 button under Google sign-in.
-- 颜色、字号、圆角都改成了变量（说明在 `docs/DESIGN-SYSTEM.md`）。你的主题样子基本不变，只是小字对比度高了一点，最小字号 12px。
-  Colours, sizes and corners are now CSS variables (see `docs/DESIGN-SYSTEM.md`). Your theme looks about the same, with a bit more contrast on small text and 12px as the smallest size.
+- 颜色、字号、圆角都改成了变量（说明在 `docs/DESIGN-SYSTEM.md`）。你的主题还是墨绿、米白和橙色，但有几处看得出来：橙色按钮上的字从白色换成了深绿（白字在橙色上太难认），橙色和灰色的小字深了一点，最小字号 12px。不喜欢的话，删掉 `index.html` 里「§her theme refined」那一段就完全回到原样。
+  Colours, sizes and corners are now CSS variables (see `docs/DESIGN-SYSTEM.md`). Your theme keeps its pine, cream and orange, with a few visible changes: text on the orange buttons is dark green instead of white (white on that orange was hard to read), orange and grey text is a little darker, and 12px is the smallest size. To undo it, delete the "§her theme refined" block in `index.html`.
 - Frost：一套可选的冰雪配色，点雪花切换，默认还是你的主题。
   Frost: an optional icy theme behind a snowflake toggle. Yours stays the default.
 - 读屏软件能读到的标签（邮箱、验证码、筛选按钮）。
