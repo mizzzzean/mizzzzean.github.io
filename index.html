@@ -103,11 +103,14 @@ body{transition:background-color var(--dur-mid) var(--ease),color var(--dur-mid)
 .app:not(.nobar){padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 /* ===== §2 Top band ===== */
 /* 顶部深色带 */
-.band{background:var(--band);color:var(--band-ink);margin:0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px));margin-top:calc(-1 * env(safe-area-inset-top, 0px))}
+.band{background:var(--band);color:var(--band-ink);margin:0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));margin-top:calc(-1 * env(safe-area-inset-top, 0px))}
+/* §v2 band (puppy)：顶上一行 56px；下面有标题/返回时留 16px */
+.top{min-height:56px}
+.band > :not(.top):not(.vh):last-child{margin-bottom:16px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .word{font-weight:900;font-stretch:125%;font-size:var(--fs-15);letter-spacing:.02em;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 .word::before{content:"";width:10px;height:10px;background:var(--mark);transform:rotate(45deg)}
-.me{border:1px solid var(--band-line-md);background:transparent;color:var(--band-ink);border-radius:var(--r-4);height:34px;min-width:34px;padding:0 10px;font-weight:800;font-size:var(--fs-8);cursor:pointer}
+.me{border:1px solid var(--band-line-md);background:transparent;color:var(--band-ink);border-radius:var(--r-ctl);height:40px;min-width:40px;padding:0 10px;font-weight:var(--fw-ui);font-size:var(--fs-8);cursor:pointer;transition:background-color var(--dur-fast),border-color var(--dur-fast)}
 .band h1{color:var(--band-ink)}
 .me-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
 .me-head h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;text-align:center}
@@ -117,17 +120,6 @@ body{transition:background-color var(--dur-mid) var(--ease),color var(--dur-mid)
 h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em;margin:6px 0 6px;text-wrap:balance}
 .sub{color:var(--muted);font-size:var(--fs-10);margin:0}
 /* ===== §3 Find page: date stubs, filters, trail signs, ticket cards ===== */
-/* 日期票根 */
-.dates{display:flex;gap:6px;overflow-x:auto;margin:14px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:0 max(16px, env(safe-area-inset-right, 0px)) 2px max(16px, env(safe-area-inset-left, 0px));scrollbar-width:none}
-.dates::-webkit-scrollbar{display:none}
-.dt{flex:none;width:54px;border:0;border-radius:var(--r-4);background:var(--band-tile);color:var(--band-ink);padding:7px 0 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
-.dt small{font-size:var(--fs-4);color:var(--band-muted)}
-.dt b{font-family:var(--mono);font-size:var(--fs-17);line-height:1.1}
-.dt i{font-style:normal;font-size:var(--fs-3);color:var(--band-muted)}
-.dt.all{width:62px}
-.dt.all b{font-family:var(--display);font-size:var(--fs-12);font-weight:800;line-height:1.5}
-.dt.on{background:var(--orange);color:var(--orange-ink)}
-.dt.on small,.dt.on i{color:var(--orange-ink);opacity:.85}
 /* 筛选 */
 /* ===== §v2 tabs (puppy) ===== 抄 CodeSlack .cs-tabs */
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
@@ -137,8 +129,6 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 .frow{display:flex;gap:8px;margin-top:10px}
 .frow select{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:var(--r-4);padding:9px 10px;font-size:var(--fs-10);font-weight:600}
 .frow select.country{flex:0 0 auto}
-.listhead{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 4px;gap:10px}
-.listhead b{font-size:var(--fs-14);font-weight:900}
 .key{font-size:var(--fs-6);color:var(--muted);display:flex;gap:10px;white-space:nowrap}
 /* 雪道标志 */
 .mk{display:inline-block;width:9px;height:9px;flex:none;vertical-align:1px;margin-right:5px}
@@ -146,30 +136,39 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 .mk.l{background:var(--ink);transform:rotate(45deg) scale(.9)}
 .mk.x{background:var(--faint);border-radius:var(--r-1)}
 /* 雪具卡片（右边撕票口） */
-.tk{position:relative;display:grid;grid-template-columns:1fr 108px;background:var(--card);border-radius:var(--r-6);margin:10px 0;border:1px solid var(--line)}
-.tk::before,.tk::after{content:"";position:absolute;right:99px;width:18px;height:18px;border-radius:var(--r-round);background:var(--bg);border:1px solid var(--line)}
-.tk::before{top:-10px;clip-path:inset(50% 0 0 0)}
-.tk::after{bottom:-10px;clip-path:inset(0 0 50% 0)}
-.tk-main{padding:14px 12px 14px 14px;min-width:0}
-.tk-stub{border-left:2px dashed var(--line);padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;text-align:center}
 .brand{display:inline-block;font-weight:900;font-stretch:125%;font-size:var(--fs-3);letter-spacing:.12em;border:1.5px solid var(--ink);border-radius:var(--r-2);padding:1px 5px;margin-right:6px;vertical-align:2px}
 .prod{font-weight:900;font-size:var(--fs-15);letter-spacing:-.01em}
-.res{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:var(--fs-8);font-weight:600}
-.res span{white-space:nowrap}
-.res em{font-style:normal;font-weight:500;color:var(--muted);font-size:var(--fs-5);margin-left:3px}
-.days{font-family:var(--mono);font-size:var(--fs-6);color:var(--muted);margin-top:8px;line-height:1.6}
-.days b{color:var(--ink);font-weight:500}
-.who{font-size:var(--fs-8);color:var(--muted);margin-top:8px}
-.who b{color:var(--ink)}
 .note{font-size:var(--fs-8);margin-top:6px}
-.p{font-family:var(--mono);font-size:var(--fs-18);font-weight:500;line-height:1}
-.pu{font-size:var(--fs-3);color:var(--muted);margin-top:3px;letter-spacing:.04em}
 .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--orange);border-radius:var(--r-ctl);background:var(--orange);color:var(--orange-ink);font:var(--fw-ui) var(--fs-10)/1.2 var(--display);cursor:pointer;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
 .go:active{transform:translateY(1px)}
-.cslot{grid-column:1 / -1}
 .go.alt{background:var(--card);color:var(--ink);border-color:var(--line-strong)}
-.stub-btns{display:grid;gap:6px;width:100%}
-.bk{margin:0 12px 12px;border-top:1px dashed var(--line);padding-top:10px;font-size:var(--fs-10)}
+/* ===== §v2 find (puppy) ===== 找雪具：地点那一行、筛选、分组标题、.gc 雪具卡片 */
+.near-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-top:var(--sp-2);min-height:36px}
+.near-n{font-size:var(--fs-8);color:var(--muted)} .near-n b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.chiprow{display:flex;gap:var(--sp-2);margin-top:var(--sp-2);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.chiprow::-webkit-scrollbar{display:none}
+.chiprow .gtabs{margin-top:0;flex:none} .chiprow .stabs{align-items:center;flex-wrap:nowrap}
+.grp-h{display:flex;align-items:baseline;gap:var(--sp-2);margin:var(--sp-5) 0 var(--sp-2);font:var(--fw-title) var(--fs-14)/1.3 var(--display)}
+.grp-h .n{font-size:var(--fs-8);color:var(--muted);font-weight:500}
+#list > .gc:first-child{margin-top:var(--sp-3)} #list > .grp-h:first-child{margin-top:var(--sp-4)}
+#app > .demo{margin-top:var(--sp-2)}
+.near-row + .tabs{margin-top:var(--sp-1)}
+.gc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-2);padding:var(--sp-4) 18px;margin:0 0 var(--sp-3);display:grid;gap:var(--sp-2);transition:box-shadow var(--dur-brisk) var(--ease)}
+@media (hover:hover) and (pointer:fine){.gc:hover{box-shadow:var(--shadow-3)}}
+.gc-top{display:flex;align-items:flex-start;gap:var(--sp-3)}
+.gc-name{display:inline;margin:0 4px 0 0;font:var(--fw-title) var(--fs-14)/1.3 var(--display)}
+.gc-price{flex:none;text-align:right;display:flex;align-items:baseline;gap:2px}
+.gc-p{font-family:var(--mono);font-size:var(--fs-17);font-weight:500}
+.gc-pu,.gc-wk,.gc-hint,.gc-more{font-size:var(--fs-8);color:var(--muted)}
+.gc-wk,.gc-hint,.gc-note{margin:0}
+.gc-note{font-size:var(--fs-10);line-height:1.5}
+.gc-meta{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);font-size:var(--fs-8);color:var(--muted)} .gc-meta .who{color:var(--ink);font-weight:600}
+.gc-days{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip.day{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--r-pill);background:var(--soft);font-size:var(--fs-6);font-weight:600;color:var(--ink)}
+.mono{font-family:var(--mono);font-weight:500}
+.gc-cta{width:100%;margin-top:var(--sp-1)}
+.loading{color:var(--muted);font-size:var(--fs-8);text-align:center;margin:var(--sp-5) 0;animation:bim-fade var(--dur-mid) var(--ease) .3s both}
+/* ===== end §v2 find ===== */
+.bk{margin:var(--sp-2) 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
 .bk input[type=text]{width:100%;margin-top:10px}
 .bk .nt{font-size:var(--fs-7);color:var(--muted);margin-top:8px}
@@ -307,8 +306,6 @@ details.more[open] summary::after{content:"  －"}
 .st.gone{background:var(--soft);color:var(--danger)}
 .st.past{background:var(--soft);color:var(--muted)}
 /* ===== end §v2 badges ===== */
-.tk-stub .wk1{margin-bottom:3px;font-weight:800;color:var(--accent-text);white-space:nowrap}
-.tk-stub .wk2{margin-top:4px;font-weight:800;color:var(--ink);white-space:nowrap}
 .badge.vb{background:var(--vibe-soft);color:var(--vibe)}
 .badge.gd{background:var(--soft);color:var(--ink);margin-left:6px;vertical-align:2px;white-space:nowrap;padding:2px 8px}
 .badge.w{background:var(--orange-soft);color:var(--accent-text)}.badge.g{background:var(--ok-soft);color:var(--ok)}.badge.h{background:var(--soft);color:var(--muted)}
@@ -456,14 +453,8 @@ a.go{display:block;text-align:center;text-decoration:none}
 .sheet input[type=date]{display:block;width:100%;min-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:58px;padding:14px 16px;font-size:var(--fs-15);font-weight:700;text-align:left;border-radius:var(--r-7)}
 .sheet input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
 /* 一周一周的日期 */
-.wk{display:flex;align-items:center;justify-content:space-between;margin-top:14px;color:var(--band-ink)}
-.wk b{font-size:var(--fs-10);font-weight:800}
-.wk button{width:34px;height:34px;border-radius:var(--r-4);border:1px solid var(--band-line-md);background:transparent;color:var(--band-ink);font-size:var(--fs-15);font-weight:900;cursor:pointer}
-.wk button:disabled{opacity:.3;cursor:default}
 .dates.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;overflow:visible;margin:10px 0 0;padding:0}
 .dates.week .dt{width:auto}
-.dt.none b,.dt.none small{opacity:.55}
-.dt.gone{opacity:.3;cursor:default}
 /* ===== §11 Publish button and privacy page ===== */
 /* 发布按钮 */
 select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237D8A84' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
@@ -1629,22 +1620,21 @@ function viewSignIn(next){
 
 /* ===== §9 Find page (找雪具) ===== */
 /* ================= 找雪具 ================= */
-const filters = { brand:'all', gender:'all', date:'', size:'all' };   // size: §size (puppy)
-let wk = 0, curWeek = []; const MAXWK = 25;   // 主页正在看第几周（0 = 本周）
+const filters = { brand:'all', gender:'all', size:'all' };   // size: §size (puppy)
 let cache = null;
 
 async function viewFind(params = new URLSearchParams()){
   const near = params.get('near'); if (near) { const w = Places.search(near, { limit:1 })[0]; if (w) setWhere(w); }
   setDock(0);
   const app = $('#app');
-  app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1>` + (isGuest() ? `<button type="button" class="back" id="guestBack" style="cursor:pointer;font-family:inherit;margin-bottom:14px">‹ ${L('返回', 'Back')}</button>` : `<div class="wk"><button id="wkPrev" aria-label="${L('上一周', 'Previous week')}">‹</button><b id="wkl"></b><button id="wkNext" aria-label="${L('下一周', 'Next week')}">›</button></div><div class="dates week" id="strip" aria-label="${L('按日期查看', 'Browse by date')}"></div>`))
-    + `${demoNote()}${isGuest() ? `<div class="demo" style="border-style:solid">${L('游客模式：', 'Guest mode: ')}<button class="linkbtn" id="guestLogin">${L('登录', 'Sign in')}</button>${L('后可以看日期和价格，还能直接预约。', ' to see dates and prices, and to book.')}</div>` : ''}<div class="tabs" id="tabs"></div><div class="gtabs" id="gtabs"></div><div class="gtabs stabs" id="stabs" hidden></div>
-    <div id="nearSlot"></div><div id="myBk"></div>
-    <div class="listhead"><b id="lh"></b></div>
-    <div id="list"><div class="empty">${L('加载中…', 'Loading…')}</div></div>${footerHTML()}`;
+  app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1>`)
+    + `${demoNote()}<div class="near-row"><div id="nearSlot"></div><span class="near-n" id="lh"></span></div>
+    <div class="tabs" id="tabs"></div><div class="chiprow"><div class="gtabs" id="gtabs"></div><div class="gtabs stabs" id="stabs" hidden></div></div>
+    <div id="guestNote"></div><div id="myBk"></div>
+    <div id="list"><p class="loading">${L('正在加载…', 'Loading…')}</p></div>${footerHTML()}`;
   bindTop();
-  if (isGuest()) { $('#guestLogin').onclick = toSignIn; $('#guestBack').onclick = toSignIn; }
-  try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty">${esc(emsg(e.message))}</div>`; return; }
+  drawNearChip($('#nearSlot'));
+  try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty"><p>${esc(emsg(e.message))}</p></div>`; return; }
   renderFind();
   drawMyBookings();
 }
@@ -1672,76 +1662,58 @@ function renderFind(){
   const base0 = cache.filter(l => (filters.brand === 'all' || l.pass_brand === filters.brand) && (filters.gender === 'all' || !l.gender || l.gender === filters.gender));
   const sizes = [...new Set(base0.map(l => l.size).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric:true }));   // §size
   if (!sizes.includes(filters.size)) filters.size = 'all';
-  const base = base0.filter(l => filters.size === 'all' || l.size === filters.size);
-  const tabs = () => {
-    $('#tabs').innerHTML = [['all', L('全部', 'All')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}">${n}</button>`).join('');
-    $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
-    $('#gtabs').innerHTML = [['all', L('全部', 'All')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
-    $('#gtabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filters.gender = b.dataset.g; renderFind(); });
-    const st = $('#stabs'); st.hidden = !sizes.length;   // §size：有人填了尺码才出现
-    st.innerHTML = sizes.length ? `<span class="stabs-l">${L('尺码', 'Size')}</span>` + [['all', L('全部', 'All')], ...sizes.map(z => [z, esc(z)])].map(([v, n]) => `<button class="${filters.size === v ? 'on' : ''}" data-z="${esc(v)}">${n}</button>`).join('') : '';
-    st.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { filters.size = b.dataset.z; renderFind(); });
-  };
-  const n张 = n => L(`${n} 件`, `${n}`);
-  if (isGuest()) {   // 游客看不到真实日期
-    tabs();
-    $('#lh').textContent = L(`${base.length} 件`, `${base.length} ${base.length === 1 ? 'item' : 'items'}`);
-    $('#list').innerHTML = base.length ? base.map(cardHTML).join('') : `<div class="empty">${L('暂时还没有东西', 'Nothing here yet')}</div>`;
-    $('#list').querySelectorAll('[data-login]').forEach(b => b.onclick = toSignIn);
-    return;
-  }
-  // 日期一周一周显示（周一到周日），‹ › 换周
-  const now = parseYmd(t); const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + wk * 7);
-  const week = Array.from({ length:7 }, (_, i) => ymd(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i)));
-  curWeek = week;
-  const count = {};
-  base.forEach(l => (l.available_days||[]).forEach(d => { if (d >= t) count[d] = (count[d]||0) + 1; }));
-  if (filters.date && !week.includes(filters.date)) filters.date = '';
-  const inWeek = base.filter(l => (l.available_days||[]).some(d => d >= t && week.includes(d)));
-  const shown = filters.date ? base.filter(l => (l.available_days||[]).includes(filters.date)) : inWeek;
-  const range = `${md(week[0])}–${md(week[6])}`;
-  $('#wkl').textContent = wk === 0 ? L(`本周 ${range}`, `This week ${range}`) : wk === 1 ? L(`下周 ${range}`, `Next week ${range}`) : range;
-  $('#wkPrev').disabled = wk === 0; $('#wkNext').disabled = wk >= MAXWK;
-  $('#wkPrev').onclick = () => { if (wk > 0) { wk--; filters.date = ''; renderFind(); } };
-  $('#wkNext').onclick = () => { if (wk < MAXWK) { wk++; filters.date = ''; renderFind(); } };
-  $('#strip').innerHTML = week.map(d => { const dd = parseYmd(d); const n = count[d] || 0;
-    return `<button class="dt ${filters.date===d?'on':''} ${d < t ? 'gone' : n ? '' : 'none'}" data-date="${d}" ${d < t ? 'disabled' : ''}><small>${d === t ? L('今天', 'Today') : wd(d)}</small><b>${dd.getDate()}</b><i>${d < t ? '·' : n ? n张(n) : '—'}</i></button>`; }).join('');
-  $('#strip').querySelectorAll('[data-date]').forEach(b => b.onclick = () => { filters.date = filters.date === b.dataset.date ? '' : b.dataset.date; renderFind(); });
-  tabs();
-  $('#lh').textContent = `${filters.date ? fmtDay(filters.date) : wk === 0 ? L('本周', 'This week') : wk === 1 ? L('下周', 'Next week') : range} · ${L(`${shown.length} 件可租`, `${shown.length} available`)}`;
-  $('#list').innerHTML = shown.length ? shown.map(cardHTML).join('') : `<div class="empty">${filters.date ? L('这天暂时没有，换一天看看', 'Nothing on this day. Try another one') : L('这一周暂时没有，看看下一周', 'Nothing this week. Try the next one')}</div>`;
+  // 登录后只列出今天以后还有空的；游客看不到日期，全部列出
+  const base = base0.filter(l => (filters.size === 'all' || l.size === filters.size) && (isGuest() || (l.available_days || []).some(d => d >= t)));
+  $('#tabs').innerHTML = [['all', L('全部', 'All')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}">${n}</button>`).join('');
+  $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
+  $('#gtabs').innerHTML = [['all', L('全部', 'All')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
+  $('#gtabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filters.gender = b.dataset.g; renderFind(); });
+  const st = $('#stabs'); st.hidden = !sizes.length;   // §size：有人填了尺码才出现
+  st.innerHTML = sizes.length ? `<span class="stabs-l">${L('尺码', 'Size')}</span>` + [['all', L('全部', 'All')], ...sizes.map(z => [z, esc(z)])].map(([v, n]) => `<button class="${filters.size === v ? 'on' : ''}" data-z="${esc(v)}">${n}</button>`).join('') : '';
+  st.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { filters.size = b.dataset.z; renderFind(); });
+  $('#lh').innerHTML = L(`<b>${base.length}</b> 件可租`, `<b>${base.length}</b> available`);
+  const groups = groupNear(base, getWhere());
+  const grouped = groups.some(g => g.key !== 'all');
+  $('#guestNote').innerHTML = isGuest() && !grouped ? `<div class="demo">${L('登录后能看到哪些离你近', 'Sign in to see which ones are near you')} <button type="button" class="linkbtn" data-login>${L('登录', 'Sign in')}</button></div>` : '';
+  $('#list').innerHTML = base.length ? renderGroups(groups) : `<div class="empty"><h3>${L('暂时还没有东西', 'Nothing here yet')}</h3></div>`;
+  $('#app').querySelectorAll('[data-login]').forEach(b => b.onclick = toSignIn);
   $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => toggleBook(b));
-  $('#list').insertAdjacentHTML('beforeend', `<p class="hint" style="text-align:center;margin:16px 0 0">${L('想要的那天没有？', 'Nothing on the day you want?')} <button type="button" class="linkbtn" id="homeAl">${L('设个提醒', 'Set an alert')}</button>${L('，有货了发邮件告诉你。', ' and we will email you when one shows up.')}</p>`);
-  $('#homeAl').onclick = () => isGuest() ? toSignIn() : alertSheet(null, filters.brand, filters.date, filters.gender);
+  if (!isGuest()) {
+    $('#list').insertAdjacentHTML('beforeend', `<p class="hint ta-c mt-4">${L('想要的那天没有？', 'Nothing on the day you want?')} <button type="button" class="linkbtn" id="homeAl">${L('设个提醒', 'Set an alert')}</button>${L('，有货了发邮件告诉你。', ' and we will email you when one shows up.')}</p>`);
+    $('#homeAl').onclick = () => alertSheet(null, filters.brand, '', filters.gender);
+  }
 }
+// 雪具卡片 .gc：名字和价格、周末价、介绍、出租人/城市/距离、最近 5 个能借的日子、预约按钮
+const dayChip = d => `<span class="chip day"><span class="mono">${md(d)}</span> ${wd(d)}</span>`;
 function cardHTML(l){
-  const t = todayStr();
-  const av = (l.available_days||[]).filter(d => d >= t && curWeek.includes(d));   // 只显示正在看的这一周
-  const hasPrice = hasNum(l.price); const shown = hasPrice ? priceOn(l, filters.date) : null;
-  const note = filters.date && isWeekend(filters.date) && l.notes_weekend ? l.notes_weekend : l.notes;   // 选了周六周日就显示周末备注
-  const wkend = hasPrice && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price);
-  return `<article class="tk">
-    <div class="tk-main">
-      <div><span class="prod">${esc(itemName(l))}</span>${genBadge(l)}</div>
-      ${note ? `<div class="note">${esc(note)}</div>` : ''}
-      ${isGuest() ? `<div class="days">${L('登录后看可租日期', 'Sign in to see open dates')}</div>` : `<div class="days">${wk === 0 ? L('本周可租', 'Open this week') : wk === 1 ? L('下周可租', 'Open next week') : L('当周可租', 'Open that week')} ${av.map(d => d === filters.date ? `<b>${wd(d)}</b>` : wd(d)).join(' ')}</div>`}
-      ${isGuest() ? '' : `<div class="who"><b>${esc(l.nickname)}</b>${l.city ? ` · ${esc(l.city)}` : ''}</div>`}
-    </div>
-    <div class="tk-stub">${isGuest() ? `<div><div class="pu" style="font-size:var(--fs-6)">${L('登录后<br>看价格', 'Sign in<br>for price')}</div></div><button class="go" data-login="1">${L('登录', 'Sign in')}</button></div><div class="cslot"></div></article>` : `<div>${hasPrice ? `${wkend && !(filters.date && isWeekend(filters.date)) ? `<div class="pu wk1">${L('周中特惠', 'Midweek deal')}</div>` : ''}<div class="p">${money(l, shown)}</div><div class="pu">${l.currency}${L(' / 天', ' / day')}</div>${wkend && !(filters.date && isWeekend(filters.date)) ? `<div class="pu wk2">${L('周末 ', 'Weekends ') + money(l, l.price_weekend)}</div>` : ''}` : `<div class="pu" style="font-size:var(--fs-6)">${L('价格<br>再聊', 'Price<br>to discuss')}</div>`}</div>
-      <div class="stub-btns">${l.is_mine ? '' : `<button class="go" data-book="${esc(l.id)}">${T_BOOK()}</button>`}${l.is_mine ? `<a class="go alt" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : ''}</div></div>
-    <div class="cslot"></div></article>`}`;
+  const t = todayStr(), guest = isGuest();
+  const hasPrice = hasNum(l.price), wkend = hasPrice && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price);
+  const days = (l.available_days || []).filter(d => d >= t);
+  const price = guest ? `<span class="gc-pu">${L('登录后看价格', 'Sign in for price')}</span>`
+    : hasPrice ? `<span class="gc-p">${money(l, l.price)}</span><span class="gc-pu">${L('/天', '/day')}</span>` : `<span class="gc-pu">${L('价格再聊', 'Price to discuss')}</span>`;
+  const meta = guest ? (l.area ? `<div class="gc-meta"><span>${esc(l.area)}</span></div>` : '')
+    : `<div class="gc-meta"><span class="who">${esc(l.nickname || '')}</span>${l.city ? `<span>${esc(l.city)}</span>` : ''}${l._mi != null ? `<span>${esc(distLabel(l._mi, l._approx))}</span>` : ''}</div>`;
+  const dayRow = guest ? `<p class="gc-hint">${L('登录后看可租日期', 'Sign in to see open dates')}</p>`
+    : days.length ? `<div class="gc-days">${days.slice(0, 5).map(dayChip).join('')}${days.length > 5 ? `<span class="gc-more">${L(`还有 ${days.length - 5} 天`, `${days.length - 5} more days`)}</span>` : ''}</div>` : '';
+  const cta = guest ? `<button class="btn or gc-cta" data-login>${L('登录预约', 'Sign in to book')}</button>`
+    : l.is_mine ? `<a class="btn gc-cta" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : `<button class="btn or gc-cta" data-book="${esc(l.id)}">${T_BOOK()}</button>`;
+  return `<article class="gc rise">
+    <div class="gc-top"><div class="grow"><h3 class="gc-name">${esc(itemName(l))}</h3>${genBadge(l)}</div><div class="gc-price">${price}</div></div>
+    ${!guest && wkend ? `<p class="gc-wk">${L('周末', 'Weekends')} <span class="mono">${money(l, l.price_weekend)}</span>${L('/天', '/day')}</p>` : ''}
+    ${l.notes ? `<p class="gc-note">${esc(l.notes)}</p>` : ''}
+    ${meta}${dayRow}${cta}<div class="cslot"></div></article>`;
 }
 const T_BOOK = () => L('预约', 'Book'), T_CLOSE = () => L('收起', 'Close');
 const T_HOLD = () => L('等待回复，48小时内有效', 'Waiting for a reply, open for 48 hours');   // §security (puppy)
 function resetStub(tk){ const a = $('[data-book]', tk); if (a) a.textContent = T_BOOK(); }
 function toggleBook(btn){
-  const tk = btn.closest('.tk'); const slot = $('.cslot', tk);
+  const tk = btn.closest('.gc'); const slot = $('.cslot', tk);
   const open = slot.dataset.kind === 'book'; resetStub(tk); slot.innerHTML = ''; slot.dataset.kind = '';
   if (open) return;
   slot.dataset.kind = 'book'; btn.textContent = T_CLOSE();
   const l = cache.find(x => x.id === btn.dataset.book); const t = todayStr();
-  const av = (l.available_days || []).filter(d => d >= t && curWeek.includes(d));
-  const picked = new Set(filters.date && av.includes(filters.date) ? [filters.date] : []);
+  const av = (l.available_days || []).filter(d => d >= t).slice(0, 31);
+  const picked = new Set();
   slot.innerHTML = `<div class="bk"><b>${L('选要预约的日期', 'Pick your dates')}</b>
     <div class="chips">${av.map(d => `<button type="button" class="pill ${picked.has(d) ? 'on' : ''}" data-d="${d}">${md(d)} ${wd(d)}${hasNum(l.price) && hasNum(l.price_weekend) ? ' · ' + money(l, priceOn(l, d)) : ''}</button>`).join('')}</div>
     <b style="display:block;margin-top:12px">${L('去哪里滑雪', 'Where are you riding')}</b>
@@ -1793,7 +1765,8 @@ function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? 
       try { await api.addAlert(brand, day, gender, $('#alIntro', sh).value.trim()); await closeDlg(sh); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
       catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; }
 /* ===== §rentals (puppy) ===== M0 占位：renderGroups / viewRentals；B4、B6 换成真的 */
-const renderGroups = groups => groups.map(g => g.items.map(cardHTML).join('')).join('');
+// 分组：就在附近 / 一小时左右 / 远一点的 / 没写清楚在哪的；没有地点时只有一组，不显示标题
+const renderGroups = groups => groups.filter(g => g.items.length).map(g => (g.key === 'all' ? '' : `<h2 class="grp-h">${esc(g.title)}<span class="n">${g.items.length}</span></h2>`) + g.items.map(cardHTML).join('')).join('');
 function viewRentals(){ return viewMe(); }   // 现在「我的」页面里就有我的雪具和预约
 /* ===== end §rentals ===== */
 /* ===== §10 My listings (我的雪具) ===== */

@@ -22,6 +22,8 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
   Colours, sizes and corners use CSS variables (see `docs/DESIGN-SYSTEM.md`). Your pine, cream and orange stay; orange buttons use dark green text, orange/grey text is slightly darker, and 12px is the minimum size. Delete "§her theme refined" in `index.html` to undo.
 - 🧭 **底部悬浮三栏：** 底部换成了悬浮三栏（找雪具 / 我的租赁 / 我的）加旁边一颗圆形 `＋`，切换时高亮滑块和页面顺着方向滑动，新预约红点放在「我的租赁」上；头像从顶栏移走了。
   Floating 3-tab bottom bar (找雪具 / 我的租赁 / 我的) with a separate round `＋`, sliding highlight and directional page slide; the new-request red dot sits on 我的租赁, and the avatar left the top bar.
+- 🏂 **找雪具新卡片：** 去掉顶部「本周」日期条，所有有空档的雪具直接列出来；新卡片告别票根样式，显示名称、日租/周末价、物主描述、城市距离、最近 5 个可租日（更多显示「还有 N 天」）和一颗大「预约」按钮；顶栏更纤细、按钮 40px，单行筛选配「N 件可租」，游客态清晰提示登录看价、看日期和看距离。
+  Find gear drops the top week strip and lists every item with open days on new cards (no more ticket stub): name, daily/weekend price, owner's description, owner/city/distance, next 5 open days ("还有 N 天" if more), and one big 预约 button; slimmer top bar with 40px buttons, one chip row with "N 件可租", and guest hints.
 - 🪟 **顺滑弹窗：** 举报、「有货提醒」、编辑资料和编辑雪具都换成了真正的弹窗，会挡住背后页面、开关有动效，手机上从底部滑出。
   Report, "tell me when", edit profile, and edit gear now use real dialogs that block the background, animate smoothly, and slide up from the bottom on phones.
 - ✨ **统一组件：** 按钮、卡片、标签、输入框统一到同一套样式：一个橙色主按钮、淡橙选中标签、更圆润的卡片、输入框聚焦光晕。
