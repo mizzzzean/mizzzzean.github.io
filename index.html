@@ -106,6 +106,7 @@ body{transition:background-color var(--dur-mid) var(--ease),color var(--dur-mid)
 .band{background:var(--band);color:var(--band-ink);margin:0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));margin-top:calc(-1 * env(safe-area-inset-top, 0px))}
 /* §v2 band (puppy)：顶上一行 56px；下面有标题/返回时留 16px */
 .top{min-height:56px}
+.band{display:flow-root}
 .band > :not(.top):not(.vh):last-child{margin-bottom:16px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .word{font-weight:900;font-stretch:125%;font-size:var(--fs-15);letter-spacing:.02em;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
@@ -179,6 +180,26 @@ h1{font-size:var(--fs-21);line-height:1.18;font-weight:900;letter-spacing:-.01em
 .dlg-foot .bkd-sum + .btn.or{flex:none}
 .tb a svg.settle{animation:bim-settle var(--dur-calm) ease-out}
 /* ===== end §v2 find ===== */
+/* ===== §v2 rentals (puppy) ===== 我的租赁的卡片：左边 4px 状态边，日期块，收起/跳一下 */
+.rq-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--dur-mid) var(--ease),opacity var(--dur-quick)} .rq-in{min-height:0;overflow:hidden}
+.rq-wrap.leaving{grid-template-rows:0fr;opacity:0}
+.rq{position:relative;overflow:hidden;display:grid;grid-template-columns:64px 1fr;gap:12px;padding:14px 16px;margin-bottom:var(--sp-3);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
+.rq::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--line-strong);transition:background-color var(--dur-fast) ease}
+.rq.s-pending::before{background:var(--orange)} .rq.s-booked::before{background:var(--ok)} .rq.s-gone::before{background:var(--danger)}
+.rq.settle{animation:bim-settle var(--dur-calm) ease-out}
+.rq-date{text-align:center;font-family:var(--mono);display:flex;flex-direction:column;justify-content:flex-start;gap:2px;padding-top:2px}
+.rq-date b{font-size:var(--fs-17);font-weight:500;line-height:1.1;white-space:nowrap} .rq-date b.long{font-size:var(--fs-12)} .rq-date small{font-size:var(--fs-6);color:var(--muted);font-family:var(--display)}
+.rq-b{min-width:0;display:grid;gap:6px} .rq-b h3{margin:0;font:var(--fw-title) var(--fs-12)/1.3 var(--display)}
+.rq-note{margin:0;font-size:var(--fs-8);color:var(--muted)}
+.rq-act{flex-wrap:wrap}
+.rq-ct{display:grid;gap:var(--sp-1)}
+.rq-c{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-row);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;transition:background-color var(--dur-brisk)}
+.rq-c.flash{animation:bim-flash var(--dur-brisk) var(--ease)}
+@keyframes bim-flash{50%{background:var(--ok-soft)}}
+details.rq-g summary{cursor:pointer;list-style:none} details.rq-g summary::-webkit-details-marker{display:none}
+details.rq-g summary::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin-left:4px;transition:transform var(--dur-fast)} details.rq-g[open] summary::after{transform:rotate(-135deg)}
+#rPanel > .rq-g:first-child .grp-h{margin-top:var(--sp-4)}
+/* ===== end §v2 rentals ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
 .bk input[type=text]{width:100%;margin-top:10px}
@@ -392,7 +413,7 @@ body.signin .app{max-width:440px;min-height:100vh;min-height:100svh;display:flex
 [hidden]{display:none !important}
 /* 我：一张墨绿的资料卡，其余部分不用框，标题 + 一颗软按钮 */
 a.go{display:block;text-align:center;text-decoration:none}
-.pcard{position:relative;overflow:hidden;background:var(--band);color:var(--band-ink);border-radius:var(--r-10);padding:20px 20px 18px;margin:16px 0 6px}
+.pcard{position:relative;overflow:hidden;background:var(--band);color:var(--band-ink);border-radius:var(--r-card);padding:20px 20px 18px;margin:16px 0 6px}
 .pcard .ridge{position:absolute;left:0;right:0;bottom:0;width:100%;height:56px;color:var(--band-muted);opacity:.28;pointer-events:none}
 .pc-row{display:flex;gap:16px;align-items:center;position:relative}
 .pc-av{position:relative;flex:none}
@@ -921,6 +942,19 @@ const demoApi = (() => {
       if (!ds.length) throw new Error('这个预约已经过期或被取消了');
       ds.forEach(d => { Object.assign(d, { status:'available', note:'' }); ['booked_by', 'booker_email', 'booked_at', 'expires_at', 'request_id'].forEach(k => delete d[k]); }); save(all); return wait({ days:ds.length }); },
     /* ===== end §security ===== */
+    // §rentals (puppy)：预览模式给「我的租赁」放几条例子（每个账号一次）：等回复、已同意、以前的、一条没约成，和一件别人想约的我的雪具
+    async seedRentals(){ const u = me(), k = 'bim_demo_rentals:' + u; if (store.get(k)) return; const all = load();
+      const t = new Date(), d = n => ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n)), others = all.filter(l => l.owner !== u);
+      const take = (l, n, extra) => { let x = l.days.find(y => y.day === d(n)); if (!x) { x = { day:d(n), status:'available' }; l.days.push(x); }
+        Object.assign(x, { booked_by:u, booker_email:session.email, note:L('去 Crystal Mountain', 'Going to Crystal Mountain'), booked_at:now(), request_id:rid() }, extra); };
+      if (others[0]) { const rq = rid(); [5, 6].forEach(n => take(others[0], n, { status:'pending', request_id:rq, expires_at:new Date(Date.now() + 31 * 3600e3).toISOString() })); }
+      if (others[1]) take(others[1], 9, { status:'booked' });
+      if (others[2]) take(others[2], -8, { status:'booked' });
+      all.push({ id:rid(), owner:u, status:'active', created_by:'holder', created_at:now(), updated_at:now(), pass_brand:'goggles', pass_product:'', gender:'', city:'Seattle 98105', nickname:displayName() || 'Me', wechat:'me_demo', instagram:'', xhs:'', price:6, currency:'USD', notes:L('Oakley 雪镜，粉色镜片。', 'Oakley goggles, pink lens.'),
+        days:[{ day:d(3), status:'pending', booked_by:'demo:pat', booker_email:'pat@example.com', note:L('去 Stevens Pass；第一次滑双板', 'Going to Stevens Pass; first time on skis'), booked_at:now(), expires_at:new Date(Date.now() + 20 * 3600e3).toISOString(), request_id:rid() }, { day:d(4), status:'available' }, { day:d(10), status:'available' }] });
+      save(all); store.set(k, 1);
+      try { localStorage.setItem('bim_req:' + u, JSON.stringify({ seedgone: { key:'seedgone', listing_id:'gone', days:[d(2)], status:'pending', expires_at:null, item:L('双板', 'Skis'), who:'Sam', seenAt:Date.now() } })); } catch {}
+      return wait(null); },
     async setStatus(id, s){ const all = load(); mine(all, id).status = s; save(all); return wait(null); },
     async remove(id){ const all = load(); mine(all, id); save(all.filter(l => l.id !== id)); return wait(null); },
     async adminList(pw){ chkPw(pw); return wait(load().map(full).sort((a,b) => b.created_at.localeCompare(a.created_at))); },
@@ -1319,13 +1353,12 @@ async function viewFind(params = new URLSearchParams()){
   app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1>`)
     + `${demoNote()}<div class="near-row"><div id="nearSlot"></div><span class="near-n" id="lh"></span></div>
     <div class="tabs" id="tabs"></div><div class="chiprow"><div class="gtabs" id="gtabs"></div><div class="gtabs stabs" id="stabs" hidden></div></div>
-    <div id="guestNote"></div><div id="myBk"></div>
+    <div id="guestNote"></div>
     <div id="list"><p class="loading">${L('正在加载…', 'Loading…')}</p></div>${footerHTML()}`;
   bindTop();
   drawNearChip($('#nearSlot'));
   try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty"><p>${esc(emsg(e.message))}</p></div>`; return; }
   renderFind();
-  drawMyBookings();
 }
 const hasNum = v => v != null && v !== '';
 const isWeekend = day => { const g = parseYmd(day).getDay(); return g === 0 || g === 6; };
@@ -1473,10 +1506,126 @@ function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? 
       if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
       try { await api.addAlert(brand, day, gender, $('#alIntro', sh).value.trim()); await closeDlg(sh); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
       catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; }
-/* ===== §rentals (puppy) ===== M0 占位：renderGroups / viewRentals；B4、B6 换成真的 */
+/* ===== §rentals (puppy) ===== 我的租赁：我借的（我的预约）和我借出的（我的雪具），按状态分组，没有日期条 */
 // 分组：就在附近 / 一小时左右 / 远一点的 / 没写清楚在哪的；没有地点时只有一组，不显示标题
 const renderGroups = groups => groups.filter(g => g.items.length).map(g => (g.key === 'all' ? '' : `<h2 class="grp-h">${esc(g.title)}<span class="n">${g.items.length}</span></h2>`) + g.items.map(cardHTML).join('')).join('');
-function viewRentals(){ return viewMe(); }   // 现在「我的」页面里就有我的雪具和预约
+let rSide = null;
+// 几天合成一张卡：按 request_id（没有就按雪具）+ 状态
+function groupReq(days, keyOf){ const m = new Map(); days.forEach(d => { const k = keyOf(d); if (!m.has(k)) m.set(k, []); m.get(k).push(d); }); return [...m.values()].map(ds => ds.sort((a, b) => a.day.localeCompare(b.day))); }
+// 记住上次看到的预约；不见了的就是「没约成」（数据库不存拒绝/过期/取消的）
+function remember(store_key, list, why){
+  let mem = {}; try { mem = JSON.parse(localStorage.getItem(store_key) || '{}') || {}; } catch {}
+  const now = Date.now(), y = ymd(new Date(now - 864e5)), seen = new Set(list.map(r => r.mkey));
+  Object.values(mem).forEach(e => { if (!e.gone && !seen.has(e.key)) {
+      if (e.days[e.days.length - 1] < y) return delete mem[e.key];
+      e.gone = true; e.why = why(e); } });
+  list.forEach(r => { mem[r.mkey] = { key:r.mkey, listing_id:r.listing_id, days:r.days.map(d => d.day), status:r.status, expires_at:r.expires_at || null, item:r.item, who:r.who, seenAt:now }; });
+  Object.values(mem).forEach(e => { if (now - e.seenAt > 14 * 864e5) delete mem[e.key]; });
+  try { localStorage.setItem(store_key, JSON.stringify(mem)); } catch {}
+  return Object.values(mem).filter(e => e.gone);
+}
+const forget = (store_key, key, gone) => { try { const m = JSON.parse(localStorage.getItem(store_key) || '{}'); if (gone) Object.assign(m[key] || {}, gone); else delete m[key]; localStorage.setItem(store_key, JSON.stringify(m)); } catch {} };
+const hoursLeft = e => e ? Math.max(1, Math.ceil((Date.parse(e) - Date.now()) / 36e5)) : null;
+function dateBlock(days){
+  const n = days.length, seq = days.every((d, i) => !i || (parseYmd(d) - parseYmd(days[i - 1])) / 864e5 === 1);
+  const a = parseYmd(days[0]), z = parseYmd(days[n - 1]);
+  const b = n === 1 ? md(days[0]) : seq ? (a.getMonth() === z.getMonth() ? `${md(days[0])}–${z.getDate()}` : `${md(days[0])}–${md(days[n - 1])}`) : md(days[0]) + L(' 起', '+');
+  return { html:`<div class="rq-date"><b${b.length > 5 ? ' class="long"' : ''}>${b}</b><small>${n === 1 ? wd(days[0]) : L(`${n} 天`, `${n} days`)}</small></div>`, chips: n > 1 && !seq ? `<div class="gc-days">${days.map(dayChip).join('')}</div>` : '' };
+}
+function rqCard(r){
+  const db = dateBlock(r.days.map(d => d.day || d));
+  return `<div class="rq-wrap" data-key="${esc(r.key)}"><div class="rq-in"><article class="rq s-${r.st}">${db.html}<div class="rq-b">
+    <h3>${esc(r.item)}</h3>${r.meta ? `<div class="gc-meta">${r.meta}</div>` : ''}<div class="row"><span class="st ${r.st}">${r.badge}</span>${r.sub ? `<span class="hint">${r.sub}</span>` : ''}</div>
+    ${db.chips}${r.extra || ''}${r.actions ? `<div class="row mt-1 rq-act">${r.actions}</div>` : ''}</div></article></div></div>`;
+}
+const grp = (title, items, open = true) => items.length ? (open ? `<section class="rq-g rise"><h2 class="grp-h">${title}<span class="n">${items.length}</span></h2>${items.map(rqCard).join('')}</section>`
+  : `<details class="rq-g rise"><summary class="grp-h">${title}<span class="n">${items.length}</span></summary><div class="rise">${items.map(rqCard).join('')}</div></details>`) : '';
+const btn2 = (label, act, cls = '') => `<button type="button" class="btn sm ${cls}" data-act="${act}" data-label="${esc(label)}">${label}</button>`;
+async function viewRentals(settleKey){
+  setDock(1);
+  const app = $('#app');
+  app.innerHTML = band(`<h1>${L('我的租赁', 'My rentals')}</h1>`) + `${demoNote()}<div class="seg mt-3" id="rSeg" role="tablist" hidden></div><div id="rPanel"><p class="loading">${L('正在加载…', 'Loading…')}</p></div>`;
+  bindTop();
+  if (DEMO) await api.seedRentals().catch(() => {});
+  const [bs, mine] = await Promise.all([api.myBookings().catch(() => []), api.myListings().catch(() => [])]);
+  if (!$('#rPanel')) return;
+  const t = todayStr(), uid = session.uid, now = Date.now();
+  const itemOf = l => itemName(l), meta = (...xs) => xs.filter(Boolean).map((x, i) => `<span${i ? '' : ' class="who"'}>${esc(x)}</span>`).join('');
+  // 我借的
+  const mine_r = groupReq(bs, b => (b.request_id || b.listing_id) + '|' + b.status).map(ds => { const b = ds[0];
+    return { key:(b.request_id || b.listing_id + ds[0].day) + '|' + b.status, mkey:b.request_id || b.listing_id + ds[0].day, listing_id:b.listing_id, days:ds, status:b.status, expires_at:b.expires_at, item:itemOf(b), who:b.nickname, b }; });
+  const goneR = remember('bim_req:' + uid, mine_r,
+    e => e.status === 'booked' ? L('对方取消了', 'They cancelled') : e.expires_at && Date.parse(e.expires_at) < now ? L('过期了，对方没回', 'Expired, no reply') : L('对方没同意', 'They said no'));
+  const contactRows = b => `<div class="rq-ct">${contacts().filter(([k]) => b[k]).map(([k, n]) => `<button type="button" class="rq-c rise" data-copy="${esc(b[k])}"><span class="hint">${n}</span><span class="mono">${esc(b[k])}</span></button>`).join('')}</div>`;
+  const R = { wait:[], ok:[], gone:[], past:[] };
+  mine_r.forEach(r => { const last = r.days[r.days.length - 1].day, b = r.b, m = meta(b.nickname, b.city);
+    if (r.status === 'pending') R.wait.push({ ...r, st:'pending', badge:L('等回复', 'Waiting'), sub: hoursLeft(r.expires_at) ? L(`还剩 ${hoursLeft(r.expires_at)} 小时`, `${hoursLeft(r.expires_at)} hours left`) : '', meta:m, actions:btn2(L('撤回', 'Withdraw'), 'cancel') });
+    else if (last >= t) R.ok.push({ ...r, st:'booked', badge:L('已同意', 'Accepted'), meta:m, extra:contactRows(b), actions:btn2(L('取消', 'Cancel'), 'cancel') });
+    else R.past.push({ ...r, st:'past', badge:L('已结束', 'Done'), meta:m }); });
+  goneR.forEach(e => R.gone.push({ key:'gone|' + e.key, mkey:e.key, days:e.days, item:e.item, st:'gone', badge:L('没约成', "Didn't work out"), sub:esc(e.why), meta:e.who ? meta(e.who) : '', gone:true,
+    actions:btn2(L('知道了', 'Got it'), 'dismiss') + `<a class="btn sm" href="#/find">${L('再找找', 'Look again')}</a>` }));
+  // 我借出的
+  const ownDays = mine.flatMap(l => (l.days || []).filter(d => d.status === 'pending' || d.status === 'booked').map(d => ({ ...d, l })));
+  const mine_o = groupReq(ownDays, d => (d.request_id || d.l.id + d.booker_email) + '|' + d.status).map(ds => { const d = ds[0];
+    return { key:(d.request_id || d.l.id + ds[0].day) + '|' + d.status, mkey:d.request_id || d.l.id + ds[0].day, listing_id:d.l.id, days:ds, status:d.status, expires_at:d.expires_at, item:itemOf(d.l), who:d.booker_email, d }; });
+  const goneO = remember('bim_own:' + uid, mine_o,
+    e => e.status === 'booked' ? L('对方取消了', 'They cancelled') : e.expires_at && Date.parse(e.expires_at) < now ? L('过期了，你没回', "Expired, you didn't reply") : L('对方撤回了', 'They withdrew it'));
+  const O = { wait:[], ok:[], gone:[], past:[] };
+  mine_o.forEach(r => { const last = r.days[r.days.length - 1].day, d = r.d, n = r.days.length;
+    const extra = d.note ? `<p class="rq-note">${esc(d.note)}</p>` : '';
+    if (r.status === 'pending') O.wait.push({ ...r, st:'pending', badge:L('等你回复', 'Waiting for you'), sub: hoursLeft(r.expires_at) ? L(`还剩 ${hoursLeft(r.expires_at)} 小时，没回会自动取消`, `${hoursLeft(r.expires_at)} hours left, then it cancels itself`) : '', meta:meta(d.booker_email), extra,
+      actions:`<button type="button" class="btn sm or" data-act="approve">${n > 1 ? L(`同意 ${n} 天`, `Accept ${n} days`) : L('同意', 'Accept')}</button>` + btn2(L('拒绝', 'Decline'), 'decline') });
+    else if (last >= t) O.ok.push({ ...r, st:'booked', badge:L('已借出', 'Lent out'), meta:meta(d.booker_email), extra, actions:btn2(L('取消', 'Cancel'), 'cancel') });
+    else O.past.push({ ...r, st:'past', badge:L('已结束', 'Done'), meta:meta(d.booker_email) }); });
+  goneO.forEach(e => O.gone.push({ key:'gone|' + e.key, mkey:e.key, days:e.days, item:e.item, st:'gone', badge:L('没约成', "Didn't work out"), sub:esc(e.why), meta:e.who ? meta(e.who) : '', gone:true, actions:btn2(L('知道了', 'Got it'), 'dismiss') }));
+  const sortUp = a => a.sort((x, y) => (x.days[0].day || x.days[0]).localeCompare(y.days[0].day || y.days[0])); [R, O].forEach(G => { sortUp(G.wait); sortUp(G.ok); sortUp(G.gone); sortUp(G.past).reverse(); });
+  const all = { r:[...R.wait, ...R.ok, ...R.gone, ...R.past], o:[...O.wait, ...O.ok, ...O.gone, ...O.past] };
+  // 分段：有雪具才显示；有人等我回复时默认看「我的雪具」
+  if (rSide == null || !mine.length) rSide = mine.length && O.wait.length ? 'o' : 'r';
+  const seg = $('#rSeg'); seg.hidden = !mine.length;
+  seg.innerHTML = `<span class="seg-ind" aria-hidden="true"></span>` + [['r', L('我租的', 'Renting'), all.r.length], ['o', L('我借出的', 'Lending'), all.o.length]].map(([k, n, c]) => `<button type="button" role="tab" aria-selected="${rSide === k}" data-side="${k}">${n}<span class="n">${c}</span></button>`).join('');
+  seg.style.setProperty('--i', rSide === 'o' ? 1 : 0);
+  const panel = () => rSide === 'r'
+    ? (all.r.length ? grp(L('等对方回复', 'Waiting for reply'), R.wait) + grp(L('已同意', 'Accepted'), R.ok) + grp(L('没约成', "Didn't work out"), R.gone) + grp(L('以前的', 'Earlier'), R.past, false)
+      : `<div class="empty mt-4 rise"><h3>${L('还没有预约', 'No requests yet')}</h3><a class="btn or mt-3" href="#/find">${L('去找雪具', 'Find gear')}</a></div>`)
+    : grp(L('等你回复', 'Waiting for you'), O.wait) + grp(L('已借出', 'Lent out'), O.ok) + grp(L('没约成', "Didn't work out"), O.gone) + grp(L('以前的', 'Earlier'), O.past, false)
+      + `<section class="rq-g rise"><h2 class="grp-h">${L('我的雪具', 'My gear')}<span class="n">${mine.length}</span></h2><div id="myGear">${mineListHTML(mine)}</div></section><section class="rq-g" id="wishSec" hidden><h2 class="grp-h">${L('想租的人', 'People looking')}</h2><p class="hint">${L('这些人设了提醒，想租你这类雪具。把那天挂成可租，他们就会收到邮件。', 'These people set an alert for gear like yours. Mark that day open and they get an email.')}</p><div id="wishList"></div></section>`;
+  const items = [...all.r, ...all.o];
+  const draw = dir => {
+    const P = $('#rPanel'); P.innerHTML = panel();
+    if (dir) P.style.animation = `${dir > 0 ? 'bim-from-right' : 'bim-from-left'} var(--dur-calm) var(--ease)`;
+    if (settleKey) { const c = P.querySelector(`[data-key="${CSS.escape(settleKey)}"] .rq`); if (c) c.classList.add('settle'); settleKey = null; }
+    bindPanel(P);
+    if (rSide === 'o' && mine.length) {
+      P.querySelectorAll('[data-editpass]').forEach(c => { c.onclick = () => editSheet(c.dataset.editpass); c.onkeydown = e => { if (e.key === 'Enter') editSheet(c.dataset.editpass); }; });
+      api.myWishes().then(ws => { ws = ws || []; const w = $('#wishSec'); if (!w) return; w.hidden = !ws.length;
+        $('#wishList').innerHTML = ws.length ? `<div class="wcard">${ws.map(x => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(x.day)}</span><b>${L('想租', 'Wants ')}${esc(gearName(x.pass_product))}</b>${x.gender ? ` <span class="badge gd">${GEN(x.gender)}</span>` : ''}${x.intro ? `<small>${esc(x.intro)}</small>` : ''}</div></div>`).join('')}</div>` : ''; }).catch(() => {});
+    }
+  };
+  seg.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { if (b.dataset.side === rSide) return; const dir = b.dataset.side === 'o' ? 1 : -1; rSide = b.dataset.side;
+    seg.style.setProperty('--i', rSide === 'o' ? 1 : 0); seg.querySelectorAll('[data-side]').forEach(x => x.setAttribute('aria-selected', String(x === b))); draw(dir); });
+  // 卡片离开：先收起来（高度 → 0），再重画；跑到新组的那张轻轻一跳
+  const leave = (wrap, then) => { const done = () => then(); if (durMs('--dur-mid') === 0) return done(); wrap.classList.add('leaving'); let ran = false;
+    const go = () => { if (!ran) { ran = true; done(); } }; wrap.addEventListener('transitionend', e => { if (e.propertyName === 'grid-template-rows') go(); }); setTimeout(go, durMs('--dur-mid') + 150); };
+  const two = (b, run) => { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = L('再点一次确认', 'Tap again to confirm'); b.classList.add('danger'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = b.dataset.label; b.classList.remove('danger'); } }, 3000); return; } run(); };
+  function bindPanel(P){
+    P.querySelectorAll('[data-copy]').forEach(c => c.onclick = async () => { try { await navigator.clipboard.writeText(c.dataset.copy); } catch { return copy(c.dataset.copy); } replay(c, 'flash'); toast(L('复制好了', 'Copied')); });
+    P.querySelectorAll('[data-act]').forEach(b => { const wrap = b.closest('.rq-wrap'), r = items.find(x => x.key === wrap.dataset.key); if (!r) return;
+      const act = b.dataset.act, side = all.r.includes(r) ? 'bim_req:' : 'bim_own:';
+      const run = async () => { b.disabled = true; b.setAttribute('aria-busy', 'true');
+        try {
+          if (act === 'dismiss') { forget(side + uid, r.mkey); return leave(wrap, () => viewRentals()); }
+          const days = r.days.map(d => d.day), id = r.listing_id;
+          if (act === 'cancel') { forget(side + uid, r.mkey); for (const d of days) await api.cancelBooking(id, d); cache = null; return leave(wrap, () => viewRentals()); }
+          if (act === 'approve') { await orOld(() => api.approveRequest(r.d.request_id), async () => { for (const d of days) await api.approveBooking(id, d); }); cache = null; refreshDot(true);
+            return leave(wrap, () => viewRentals((r.d.request_id || id + days[0]) + '|booked')); }
+          if (act === 'decline') { await orOld(() => api.declineRequest(r.d.request_id), async () => { for (const d of days) await api.cancelBooking(id, d); }); cache = null; refreshDot(true);
+            forget(side + uid, r.mkey, { gone:true, why:L('你拒绝了', 'You said no'), seenAt:Date.now() }); return leave(wrap, () => viewRentals('gone|' + r.mkey)); }
+        } catch (ex) { b.disabled = false; b.removeAttribute('aria-busy'); toast(emsg(ex.message)); } };
+      b.onclick = () => (act === 'cancel' || act === 'decline') ? two(b, run) : run(); });
+  }
+  draw();
+}
 /* ===== end §rentals ===== */
 /* ===== §10 My listings (我的雪具) ===== */
 /* ================= 我的雪具 ================= */
@@ -1524,26 +1673,16 @@ const optHTML = (attr, val, label, on) => `<button type="button" class="opt ${on
 async function viewMe(){
   setDock(currentDockIndex() ?? 2);
   const app = $('#app');
-  const rec = { out:0, in:0, has:false };
-  app.innerHTML = band(`<div class="me-head"><a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('我', 'Me')}</h1></div>`) + `${demoNote()}
+  app.innerHTML = band(`<h1>${L('我的', 'Me')}</h1>`) + `${demoNote()}
     <section class="pcard">${RIDGE}
       <div class="pc-row"><div class="pc-av"><div class="pf-av" id="pfAv"></div><button type="button" class="pc-edit" data-edit aria-label="${L('编辑资料', 'Edit profile')}">${PENCIL}</button></div>
         <div style="min-width:0"><div class="pc-name" id="pcName"></div><div class="pc-chips" id="pcChips"></div></div></div>
-      <div class="pc-rec" id="pcRec"></div>
       <button type="button" class="linkbtn pc-link" data-edit>${L('编辑资料', 'Edit profile')}</button>
     </section>
 
-    <section class="ms" id="mySec" hidden><div class="ms-h"><h2>${L('我的雪具', 'My gear')}</h2><span id="myCnt"></span></div>
-      <div id="list" class="pf-list"></div></section>
-    <section class="ms sm2" id="wishSec" hidden><div class="ms-h"><h2>${L('想租的人', 'People looking')}</h2><span id="wishCnt"></span></div>
-      <p class="hint">${L('这些人设了提醒，想租你这类雪具。把那天挂成可租，他们就会收到邮件。', 'These people set an alert for gear like yours. Open that day and they get an email.')}</p><div id="wishList"></div></section>
-
-    <section class="ms"><div class="ms-h"><h2>${L('已收', 'Borrowed')}</h2><span id="inCnt"></span></div><div id="inList"></div></section>
-    <section class="ms" id="outSec" hidden><div class="ms-h"><h2>${L('已出', 'Lent out')}</h2><span id="outCnt"></span></div><div id="outList"></div></section>
-
     <section class="ms sm2"><div class="ms-h"><h2>${L('有货提醒我', 'Gear alerts')}</h2><span id="alCnt"></span></div>
       <p class="hint">${L('想要的那天还没有？设个提醒，有人挂出来就告诉你。', 'Nothing on the day you want? Set an alert and we tell you when one opens up.')}</p>
-      <div id="alList"></div><button class="softbtn" id="alNew">${L('新提醒', 'New alert')}</button></section>
+      <div id="alList"></div><button class="btn sm mt-2" id="alNew">${L('新提醒', 'New alert')}</button></section>
 
     <section class="ms sm2" ${AI_ON ? '' : 'hidden'}><div class="ms-h"><h2>${L('AI 助手', 'AI assistant')}</h2></div>
       <p class="hint">${L('让你自己的 AI 助手（ChatGPT、Claude）替你查雪具、设提醒、发预约、看状态。同意别人的预约，仍然只能你本人点。', 'Let your own AI assistant (ChatGPT, Claude) look for gear, keep your alerts, send booking requests and check where things stand. Saying yes to a request stays your own tap.')}</p>
@@ -1552,7 +1691,8 @@ async function viewMe(){
     <div class="rows">
       <label class="rowi sw"><span><b>${L('邮件通知', 'Email notifications')}</b><small>${L('有人想约你的雪具、对方同意了你、提醒的东西出现时发给你。', 'When someone asks for your gear, when your request is accepted, or when something fits your alert.')} ${esc(session.email || '')}</small></span>
         <input type="checkbox" id="pfMail" ${profile.email_on === false ? '' : 'checked'}><i></i></label>
-      <div class="rowi"><b>${L('语言', 'Language')}</b><button class="softbtn sm" data-lang>${L('English', '中文')}</button></div>
+      <div class="rowi"><b>${L('语言', 'Language')}</b><button class="btn sm" data-lang>${L('English', '中文')}</button></div>
+      <div class="rowi"><b>${L('再看一遍介绍', 'Show the intro again')}</b><button class="btn sm" id="introAgain">${L('打开', 'Open')}</button></div>
     </div>
     <p class="me-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
     <p class="me-foot" style="margin-top:14px"><button class="linkbtn" id="pfOut">${L('退出登录', 'Sign out')}</button></p>`;
@@ -1564,7 +1704,6 @@ async function viewMe(){
     $('#pcChips').innerHTML = (profile.ride ? `<span class="chip">${rideLabel(profile.ride)}</span>` : '') + (profile.level ? `<span class="chip">${levelLabel(profile.level)}</span>` : '') + (profile.base ? `<span class="chip">${esc(profile.base)}</span>` : '') + (!profile.ride ? `<button type="button" class="chip add" data-edit2>${L('选单板 / 双板', 'Snowboard or ski?')}</button>` : '');
     const c2 = $('[data-edit2]'); if (c2) c2.onclick = () => editProfile();
     const days = n => L(' 天', n === 1 ? ' day' : ' days');
-    $('#pcRec').innerHTML = `<span><b>${rec.in}</b>${L('已收', 'Borrowed')}</span>${rec.has ? `<span><b>${rec.out}</b>${L('已出', 'Lent out')}</span>` : ''}`;
     const mb = $('#meBtn'); if (mb) mb.innerHTML = avatarHTML();
   };
   $('#pfMail').onchange = async e => { const on = e.target.checked;
@@ -1634,26 +1773,7 @@ async function viewMe(){
     $('#keyNew').onclick = async () => { try { const key = await api.createKey(); await drawKey(); showKey(key); } catch (ex) { toast(emsg(ex.message)); } }; };
   if (AI_ON) drawKey();
 
-  // ---- 我的雪具、已出、已收 ----
-  const row = (day, title, sub) => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(day)}</span><b>${esc(title)}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
-  const nDays = n => L(`${n} 天`, `${n} ${n === 1 ? 'day' : 'days'}`);
-  try { const mine = await api.myListings();
-    $('#mySec').hidden = !mine.length; rec.has = !!mine.length; $('#outSec').hidden = !mine.length;
-    $('#myCnt').textContent = L(`${mine.length} 件`, `${mine.length} ${mine.length === 1 ? 'item' : 'items'}`);
-    $('#list').innerHTML = mine.length ? mineListHTML(mine) : '';
-    if (mine.length) api.myWishes().then(ws => { ws = ws || []; if (!$('#wishSec')) return; $('#wishSec').hidden = !ws.length; $('#wishCnt').textContent = L(`${ws.length} 人`, `${ws.length}`);
-      $('#wishList').innerHTML = ws.length ? `<div class="wcard">${ws.map(w => row(w.day, L('想租', 'Wants ') + gearName(w.pass_product) + (w.gender ? ' · ' + GEN(w.gender) : ''), w.intro ? esc(w.intro) : '')).join('')}</div>` : ''; }).catch(() => {});
-    $('#list').querySelectorAll('[data-editpass]').forEach(c => { c.onclick = () => editSheet(c.dataset.editpass); c.onkeydown = e => { if (e.key === 'Enter') editSheet(c.dataset.editpass); }; });
-    const out = mine.flatMap(l => (l.days || []).filter(d => d.status === 'booked').map(d => ({ ...d, l }))).sort((a, b) => b.day.localeCompare(a.day));
-    rec.out = out.length; $('#outCnt').textContent = nDays(out.length);
-    $('#outList').innerHTML = out.length ? `<div class="wcard">${out.map(d => row(d.day, brandName(d.l), esc(d.booker_email || ''))).join('')}</div>`
-      : `<p class="hint">${mine.length ? L('还没有。你同意过的预约会记在这里。', 'Nothing yet. Requests you accept are listed here.') : L('还没有。在主页点 ＋ 登记一件雪具，挂出你用不上的日子。', 'Nothing yet. Tap ＋ on the home page to add gear and mark the days you are not using it.')}</p>`;
-  } catch (e) { $('#outList').innerHTML = `<p class="hint">${esc(emsg(e.message))}</p>`; }
-  try { const got = (await api.myBookings()).filter(b => b.status === 'booked').sort((a, b) => b.day.localeCompare(a.day));
-    rec.in = got.length; $('#inCnt').textContent = nDays(got.length);
-    $('#inList').innerHTML = got.length ? `<div class="wcard">${got.map(b => row(b.day, brandName(b), `${esc(b.nickname)}${b.city ? ' · ' + esc(b.city) : ''}<br>${contacts().filter(([k]) => b[k]).map(([k, n]) => n + ' ' + esc(b[k])).join(' · ')}`)).join('')}</div>`
-      : `<p class="hint">${L('还没有。双方确认好的日期会记在这里。', 'Nothing yet. Days both sides have confirmed are listed here.')}</p>`;
-  } catch {}
+  $('#introAgain').onclick = () => openIntro({ again:true });   // §intro（Dev C）
   paintCard();
 }
 
@@ -1822,7 +1942,7 @@ function bindForm(root, l, mode, onSubmit){
   };
   drawCal();
   const bkSec = $('#bkSec', root);
-  if (bkSec && st.booked.size) { bkSec.hidden = false; $('#bkList', root).innerHTML = requestsHTML([...st.booked.values()]); }
+  if (bkSec && st.booked.size) { bkSec.hidden = false; $('#bkList', root).innerHTML = `<p class="hint">${L(`这件有 ${st.booked.size} 天被预约了，在「我的租赁」里同意或拒绝。`, `${st.booked.size} days of this item are requested or booked. Answer them in My rentals.`)} <a class="linkbtn" href="#/rentals">${L('去看看', 'Open')}</a></p>`; }   // §rentals：预约只在一个地方处理
 
   f.onsubmit = async e => {
     e.preventDefault(); const err = $('#ferr', root); err.textContent = '';
@@ -1860,15 +1980,9 @@ async function editSheet(id){
   let l; try { l = (await api.myListings()).find(x => x.id === id); } catch (e) { toast(emsg(e.message)); return; }
   if (!l) { toast(emsg('找不到这件东西')); return; }
   document.querySelectorAll('dialog.dlg.edit-dlg').forEach(d => { try { d.close(); } catch {} d.remove(); });   // 重新打开时换掉旧的
-  const back = () => closeDlg(sh).then(viewMe);
+  const back = () => closeDlg(sh).then(() => route());
   const sh = dialogSheet(l.nickname || brandName(l), esc(brandName(l)) + ' · ' + (l.status === 'hidden' ? L('已下架，别人看不到。', 'Hidden. Nobody else can see it.') : L('正在展示中。', 'Showing now.')), `<div class="edit-in">${formHTML(l, 'edit')}</div>`, { cls:'wide edit-dlg', blocking:true });
   bindForm(sh, l, 'edit', async (data, days) => { await api.update(id, data, days); cache = null; await back(); toast(L('已保存', 'Saved')); });
-  bindRequests(sh, id);
-  sh.querySelectorAll('[data-approve]').forEach(b => b.onclick = async () => {
-    try { await api.approveBooking(id, b.dataset.approve); cache = null; toast(L('已同意', 'Accepted')); editSheet(id); } catch (ex) { toast(emsg(ex.message)); } });
-  sh.querySelectorAll('[data-ownercancel]').forEach(b => b.onclick = async () => {
-    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = L('确认', 'Sure'); return; }
-    try { await api.cancelBooking(id, b.dataset.ownercancel); cache = null; toast(L('好了，这天重新可租', 'Done. The day is open again')); editSheet(id); } catch (ex) { toast(emsg(ex.message)); } });
   $('#toggleStatus', sh).onclick = async () => { await api.setStatus(id, l.status === 'hidden' ? 'active' : 'hidden'); cache = null; toast(l.status === 'hidden' ? L('已上架', 'Showing again') : L('已下架', 'Hidden')); editSheet(id); };
   $('#delBtn', sh).onclick = async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = T_SURE_DEL(); return; }
     await api.remove(id); cache = null; toast(L('已删除', 'Deleted')); back(); };
