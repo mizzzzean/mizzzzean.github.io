@@ -756,7 +756,7 @@ html:has(dialog[open]){overflow:hidden}
 .band{view-transition-name:band} .dock{view-transition-name:dock}
 .near-chip{view-transition-name:place} .lp-card .pk{view-transition-name:place}
 html.vt #app > *,html.vt dialog.dlg[open],html.vt dialog.dlg[open]::backdrop{animation:none!important}
-:root[data-nav=still] #app .rise,dialog.dlg.no-enter[open]{animation:none}
+:root[data-nav=still] #app .rise,#app .rise.seen,dialog.dlg.no-enter[open]{animation:none}
 ::view-transition-group(*){animation-duration:var(--dur-calm);animation-timing-function:var(--ease-slide)}
 html[data-vt=fwd]::view-transition-old(root){animation:vt-out-l var(--dur-calm) var(--ease-slide) both}
 html[data-vt=fwd]::view-transition-new(root){animation:vt-in-r var(--dur-calm) var(--ease-slide) both}
@@ -1559,7 +1559,7 @@ const langBtn = () => `<button class="me lg" data-lang aria-label="${L('Switch t
 // Frost 主题开关：EN 旁边一颗雪花按钮，选择记在 localStorage（bim_theme）。删掉这三行 + 下面 topHTML/si-lang 里的 ${themeBtn()} + bindTop 里那一行即可撤销
 const SNOWFLAKE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>`;
 const themeBtn = () => `<button class="me th" data-theme-btn aria-pressed="${document.documentElement.dataset.theme === 'frost'}" aria-label="${L('Frost 主题', 'Frost theme')}" title="${L('Frost 主题', 'Frost theme')}">${SNOWFLAKE}</button>`;
-function setTheme(on){ const r = document.documentElement; if (on) r.dataset.theme = 'frost'; else delete r.dataset.theme; try { on ? localStorage.setItem('bim_theme', 'frost') : localStorage.removeItem('bim_theme'); } catch {} const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#0B2340' : '#0F2A20'; document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', String(on)));  document.dispatchEvent(new Event('bim-theme')); }
+function setTheme(on){ const apply = () => { const r = document.documentElement; if (on) r.dataset.theme = 'frost'; else delete r.dataset.theme; try { on ? localStorage.setItem('bim_theme', 'frost') : localStorage.removeItem('bim_theme'); } catch {} const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#0B2340' : '#0F2A20'; document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', String(on)));  document.dispatchEvent(new Event('bim-theme')); }; if (vtOK()) { delete document.documentElement.dataset.vt; vtRun(apply); } else apply(); }   // 整页颜色一起淡入淡出
 /* ===== end §frost theme toggle ===== */
 /* ===== §music (puppy) =====
    背景音乐：浏览器里现合成的铃铛版《Jingle Bells》副歌（1857，公有领域），没有音频文件。
@@ -1754,7 +1754,8 @@ function setBar(which){ setDock(which ? currentDockIndex() ?? 0 : null); }   // 
    路由是 Dev A 的：这里只是把 route 包一层，不改它。 */
 const vtOK = () => !!document.startViewTransition && prefersMotion();
 function vtRun(update, done){ const r = document.documentElement; r.classList.add('vt'); const t = document.startViewTransition(update);
-  t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {}).finally(() => { r.classList.remove('vt'); done?.(); }); return t; }   // 中途被打断也不报错
+  t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); t.finished.catch(() => {}).finally(() => { r.classList.remove('vt');
+    document.querySelectorAll('#app .rise').forEach(e => e.classList.add('seen')); delete r.dataset.nav; delete r.dataset.vt; done?.(); }); return t; }   // 中途被打断也不报错
 function morph(fromEl, name, update, toEl){
   if (!vtOK() || !fromEl) return update();
   fromEl.style.viewTransitionName = name;
