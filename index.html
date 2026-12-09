@@ -3185,7 +3185,7 @@ function openIntro({ again = false, now = false } = {}){
   const keep = () => store.sset(DK, JSON.stringify(s));
   const d = document.createElement('dialog'); d.className = 'intro' + (now ? ' now' : ''); d.setAttribute('aria-labelledby', 'inH');
   const word = `<span class="intro-word"><b aria-hidden="true">◆</b>BeforeItMelts</span>`;
-  d.innerHTML = `<div class="intro-band">${word}<button type="button" class="linkbtn intro-skip">${L('先逛逛', 'Look around first')}</button></div>
+  d.innerHTML = `<div class="intro-band">${word}<button type="button" class="linkbtn intro-skip">${L('跳过', 'Skip')}</button></div>
 <div class="intro-main"><div class="intro-story" aria-hidden="true"><div class="scene"></div>${word}</div>
 <div class="intro-col"><div><p class="intro-of"></p><div class="intro-bars">${'<i></i>'.repeat(4)}</div></div><div class="intro-stage"><div class="intro-step"></div></div></div></div>`;
   document.body.appendChild(d);
@@ -3267,7 +3267,7 @@ ${avatarPickHTML(s.avatar, ([...s.name.trim()][0] || '?').toUpperCase())}</div>
     $('.intro-col', d).scrollTop = 0;
     $('#inH', d).focus({ preventScroll:true });
   }
-  // 结束（去找雪具）或跳过（先逛逛）：先把后面的页面和底部导航摆好，再让介绍连同背景一起淡出
+  // 结束（去找雪具）或跳过：先把后面的页面和底部导航摆好，再让介绍连同背景一起淡出
   function finish(to, keepKey){
     if (d.classList.contains('closing')) return;
     if (!keepKey) { try { localStorage.setItem('bim_intro:' + uid, '1'); } catch {} }
