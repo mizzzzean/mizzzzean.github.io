@@ -144,6 +144,7 @@ npm run check
 
 - Work on a `puppy/*` branch and merge into `puppy/dev`. Never push to `main` or rewrite history (no rebase of pushed branches, no force-push).
 - Keep her style, theme, naming and voice. User text is Chinese first, with the English line next to it.
+- Styling follows `docs/DESIGN-SYSTEM.md`: tokens only (colours, type sizes, radii, shadows, durations), AA contrast in both themes (hers and Frost), new CSS in its own `§name (puppy)` block, and no AI-sounding copy.
 - Never use live data or the live admin from tests: no `admin_*` calls, bookings, listings, alerts, sign-ups or code requests on beforeitmelts.fyi or a preview. Previews use the production database.
 - SQL is delivered as an unapplied migration file plus a step in the ⚠️ section (fields: ID · Who · Depends on · Where · Do · Check · If skipped · Undo). Say “migration written, not applied”, never “fixed”.
 - Page code that needs new SQL must fall back to today's behaviour when the function is missing (PostgREST `PGRST202`).
