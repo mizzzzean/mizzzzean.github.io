@@ -105,14 +105,14 @@ node scripts/preview.mjs
 👀 本地打开预览，只用示例数据，碰不到正式数据库。Mac 可双击 `preview.command`，Windows 双击 `preview.bat`。
 
 <p>
-  <img src="docs/preview/walkthrough.gif" width="240" alt="录屏：登录、看列表、打开一件雪具、换成 Frost、发布表单">
-  <img src="docs/preview/her-phone-2-list.png" width="240" alt="你的主题，列表">
-  <img src="docs/preview/frost-phone-2-list.png" width="240" alt="Frost 主题，列表">
+  <img src="docs/preview/walkthrough.gif" width="240" alt="13 秒动图：飘雪落地页、搜索与雷达飞入">
+  <img src="docs/preview/her-phone-2-list.png" width="240" alt="你的主题，找雪具彩色卡片">
+  <img src="docs/preview/frost-phone-2-list.png" width="240" alt="Frost 冰雪主题，找雪具列表">
 </p>
 
-🎬 [20 秒录屏 (mp4)](docs/preview/walkthrough.mp4)
+🎬 [87 秒完整功能录屏（带中文字幕，mp4）](docs/preview/walkthrough.mp4) — 涵盖新手引导与头像、飘雪落地页与半径搜索、雷达飞入、彩色雪具卡片、预约弹窗、我的租赁（我租的/我借出的与一键同意）、`＋` 发布、我的、Frost / 英文切换和背景音乐（视频里把音乐调大了，网页里会更轻）。
 
-📸 [全部截图：两种主题，手机和电脑](docs/preview/)
+📸 [全部 32 张截图（两种主题、手机与电脑、8 个页面）](docs/preview/)
 
 这些都是预览模式拍的，里面的人和联系方式是示例数据。
 
