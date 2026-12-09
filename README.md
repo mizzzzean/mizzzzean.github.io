@@ -228,7 +228,7 @@ Each step says who does it, where, what, how to check it, what happens without i
 - **Check:** `select count(*) from information_schema.columns where table_name='guest_listings' and column_name='area';` → `1`。然后退出登录，在首页搜一个城市：列表按「就在附近 / 一小时左右 / 远一点的」分好组，不显示具体英里数。/ Then sign out and search a city on the landing page: the list is grouped (close by / about an hour / farther), with no mile numbers.
 - **If skipped:** 游客照样能搜、能看到雷达动画，但雷达上没有点，列表不分远近；登录的人照常按远近排。/ Guests can still search and see the radar, but with no dots and an ungrouped list; signed-in people get distance groups as usual.
 - **Undo:** 用一个新的迁移往前修：把 `202612091020_booking_holds.sql` 里 `guest_listings` 那一段再跑一次（会去掉 `area`）。/ Fix forward: run the `guest_listings` part of `202612091020_booking_holds.sql` again (it drops `area`).
-- 隐私政策那句话（游客能看到大概区域）等你确认了措辞再改，现在页面上的隐私政策不变。/ The privacy page sentence about the rough area changes only once you've approved its wording; until then the privacy page stays as it is.
+- 跑过之后，隐私政策里关于游客的那句会自动换成：「没登录的访客只能看到有哪些雪具，以及邮编前三位代表的大概区域；看不到名字、城市、日期、价格和联系方式。」不跑就不变。/ Once it has run, the privacy page's sentence about visitors switches by itself to: "Visitors who are not signed in only see which items are listed and the rough area from the first three digits of the ZIP. They cannot see names, cities, dates, prices or contacts." Without it, nothing changes.
 
 **把下面这段贴给 Claude / Paste this to Claude:**
 
