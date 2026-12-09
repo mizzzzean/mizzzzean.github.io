@@ -19,6 +19,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Mono:wght@400;500&display=swap">
 <style>
+/* STYLES
+   Contents (search for "§N" to jump; the section markers are navigation only):
+     §1 Theme colours and base
+     §2 Top band
+     §3 Find page: date stubs, filters, trail signs, ticket cards
+     §4 Shared pieces and bottom bar
+     §5 Sign-in box and forms
+     §6 Calendar and rental records
+     §7 Page footer
+     §8 Sign-in page (full green)
+     §9 Top-right menu and profile
+     §10 Bottom sheets and week picker
+     §11 Publish button and privacy page
+   New CSS from a helper goes in its own marked block next to the section it belongs to,
+   e.g. "===== §ice theme (puppy) =====" … "===== end §ice theme =====", each as a block comment.
+*/
+/* ===== §1 Theme colours and base ===== */
 /* 雪场缆车票的感觉：松林墨绿 + 雪地白 + 巡逻橙。卡片像一张缆车票（右边撕票口），雪场用雪道标志（● 无限次 / ◆ 限天数） */
 :root{
   --bg:#F6EBD3; --card:#FFF9EA; --ink:#0F2A20; --muted:#666A5E; --faint:#A39F92;
@@ -38,6 +55,7 @@ a{color:inherit}
 :focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 .app{max-width:460px;margin:0 auto;min-height:100vh;padding:0 max(16px, env(safe-area-inset-right, 0px)) 110px max(16px, env(safe-area-inset-left, 0px))}
 .app.nobar{padding-bottom:40px}
+/* ===== §2 Top band ===== */
 /* 顶部深色带 */
 .band{background:var(--band);color:var(--band-ink);margin:0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px));margin-top:calc(-1 * env(safe-area-inset-top, 0px))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -52,6 +70,7 @@ a{color:inherit}
 .band .eyebrow{color:var(--band-muted)}
 h1{font-size:28px;line-height:1.18;font-weight:900;letter-spacing:-.01em;margin:6px 0 6px;text-wrap:balance}
 .sub{color:var(--muted);font-size:14px;margin:0}
+/* ===== §3 Find page: date stubs, filters, trail signs, ticket cards ===== */
 /* 日期票根 */
 .dates{display:flex;gap:6px;overflow-x:auto;margin:14px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:0 max(16px, env(safe-area-inset-right, 0px)) 2px max(16px, env(safe-area-inset-left, 0px));scrollbar-width:none}
 .dates::-webkit-scrollbar{display:none}
@@ -115,6 +134,7 @@ h1{font-size:28px;line-height:1.18;font-weight:900;letter-spacing:-.01em;margin:
 .contact .c{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .contact .c b{font-family:var(--mono);font-weight:500;word-break:break-all}
 .contact .nt{font-size:12.5px;color:var(--muted)}
+/* ===== §4 Shared pieces and bottom bar ===== */
 /* 通用 */
 .card{background:var(--card);border-radius:12px;border:1px solid var(--line);padding:16px;margin:12px 0}
 .row1{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -144,6 +164,7 @@ h1{font-size:28px;line-height:1.18;font-weight:900;letter-spacing:-.01em;margin:
 .tabbar .plus{align-self:center;justify-self:center;width:58px;height:58px;margin-top:-26px;border-radius:50%;background:var(--orange);color:var(--orange-ink);font-size:30px;font-weight:400;line-height:1;padding:0;justify-content:center;box-shadow:0 6px 16px rgba(255,90,31,.35)}
 .tabbar .plus::before{display:none}
 .tabbar .plus span{font-size:10px;font-weight:800;margin-top:-2px}
+/* ===== §5 Sign-in box and forms ===== */
 /* 登录 */
 .hero{padding:22px 0 8px;position:relative;overflow:hidden}
 .hero h1{font-size:34px;line-height:1.15;margin-top:10px}
@@ -179,6 +200,7 @@ details.more[open] summary::after{content:"  －"}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;cursor:pointer}
 .check input{width:18px;height:18px;flex:none;margin-top:2px;accent-color:var(--orange)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* ===== §6 Calendar and rental records ===== */
 /* 日历 */
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .cal-head b{font-size:15px;font-weight:900}
@@ -224,6 +246,7 @@ details.more[open] summary::after{content:"  －"}
 .mine-stats b{color:var(--ink);font-family:var(--mono);font-weight:500}
 .savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));background:var(--card);border-top:1px solid var(--line)}
 .savebar .in{max-width:460px;margin:0 auto}
+/* ===== §7 Page footer ===== */
 /* 页底 */
 footer.legal{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.65}
 .copy{font-size:12px;color:var(--muted);margin:10px 0 0}
@@ -241,6 +264,7 @@ footer.legal a{color:var(--muted)}
   .tk-main{padding:18px 18px 18px 20px}
   .tabbar .in,.savebar .in{max-width:560px}
 }
+/* ===== §8 Sign-in page (full green) ===== */
 /* 登录页：整页墨绿 */
 body.signin{background:var(--band)}
 /* 折叠屏合上、展开竖着拿：宽度在手机和平板之间，深色顶栏也要铺满整个宽度 */
@@ -263,6 +287,7 @@ body.signin .app{max-width:440px;min-height:100vh;min-height:100svh;display:flex
 @media (max-height:760px){ .si{padding:14px 4px} .si-word{margin-top:40px} .si .ridge{height:36px;margin:10px 0 0} .si-tag{margin:8px 0 4px} .si .title{margin-top:14px} .si .or-line{margin:10px 0} .si .si-foot{margin-top:12px} }
 @media (max-height:620px){ .si{padding:8px 4px} .si-word{margin-top:34px} .si .ridge{display:none} .si-tag{font-size:19px;margin:6px 0 2px} .si .title{margin-top:8px} .si .field{margin-top:8px} .si .btn{min-height:44px;padding-top:10px;padding-bottom:10px} .si .demo{display:none} .si .or-line{margin:6px 0} .si .si-foot{margin-top:8px} }
 .badge.p{background:var(--orange-soft);color:var(--orange)}
+/* ===== §9 Top-right menu and profile ===== */
 /* 右上角：语言 + 头像 */
 .top-r{display:flex;align-items:center;gap:8px}
 .me{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
@@ -330,6 +355,7 @@ a.go{display:block;text-align:center;text-decoration:none}
 .me-foot .linkbtn{font-weight:600;color:var(--muted)}
 .tag{display:inline-block;vertical-align:3px;margin-left:8px;font-size:12px;font-weight:800;text-decoration:none;background:var(--orange-soft);color:var(--orange);border-radius:999px;padding:3px 10px}
 .pcard .chip.add{cursor:pointer;color:var(--band-ink);border-style:dashed;font-family:inherit}
+/* ===== §10 Bottom sheets and week picker ===== */
 /* 底部弹出的面板 */
 .ms.sm2{margin-top:24px}
 .ms:not(.sm2) + .ms.sm2{margin-top:56px}
@@ -367,6 +393,7 @@ a.go{display:block;text-align:center;text-decoration:none}
 .dates.week .dt{width:auto}
 .dt.none b,.dt.none small{opacity:.55}
 .dt.gone{opacity:.3;cursor:default}
+/* ===== §11 Publish button and privacy page ===== */
 /* 发布按钮 */
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:20;width:58px;height:58px;border-radius:50%;background:var(--orange);color:var(--orange-ink);font-size:30px;line-height:1;text-decoration:none;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(255,90,31,.35)}
 select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237D8A84' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
@@ -388,6 +415,27 @@ footer.legal a{font-weight:700}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* SCRIPT
+   Contents (search for "§N" to jump; the section markers are navigation only):
+     §1 Config
+     §2 Gear types and language
+     §3 Utilities and local storage
+     §4 Auth and session
+     §5 Supabase layer (all server calls)
+     §6 DEMO backend (data in the browser)
+     §7 Shared snippets
+     §8 Sign-in page
+     §9 Find page (我找卡)
+     §10 My listings (我有卡)
+     §11 Profile
+     §12 Privacy page
+     §13 Publish / edit sheet
+     §14 Admin
+     §15 Router and boot
+   New JS from a helper goes in its own marked block next to the section it belongs to,
+   e.g. "===== §admin gate (puppy) =====" … "===== end §admin gate =====", each as a block comment.
+*/
+/* ===== §1 Config ===== */
 /* ================= 配置 =================
    接好 Supabase 后，把下面两项换成你自己项目的值
    （Supabase 后台 → Project Settings → API）。
@@ -398,6 +446,7 @@ const BUILD = '20261209040404';   // 上线时由 deploy.sh 换成版本号；�
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
+/* ===== §2 Gear types and language ===== */
 /* ================= 物品类型和语言 ================= */
 // 数据库里的 pass_brand 现在存物品类型；选「其他」时 pass_product 存用户自己写的名字。旧的雪卡（epic / ikon / summit）页面不再显示
 const GEAR = { snowboard:['单板', 'Snowboard'], ski:['双板', 'Skis'], pants:['雪裤', 'Pants'], goggles:['雪镜', 'Goggles'], other:['其他物品', 'Something else'] };   // ZZ 12/9：只留这五种
@@ -410,6 +459,7 @@ const WD = () => L(['日','一','二','三','四','五','六'], ['Sun','Mon','Tu
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 
+/* ===== §3 Utilities and local storage ===== */
 /* ================= 工具 ================= */
 const pad = n => String(n).padStart(2,'0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -434,6 +484,7 @@ const store = {
   sset(k,v){ try { v==null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k,v); } catch {} },
 };
 
+/* ===== §4 Auth and session ===== */
 /* ================= 登录 ================= */
 const DEMO = !SUPABASE_URL;
 let session = store.get('snowpass_session');
@@ -493,6 +544,7 @@ const displayName = () => profile.name || session?.gname || (session?.email || '
 const initial = () => ([...displayName()][0] || '?').toUpperCase();
 async function loadProfile(){ if (!session) return; try { setProfile(await api.getProfile() || {}); } catch {} }
 
+/* ===== §5 Supabase layer (all server calls) ===== */
 /* ================= 后端：Supabase ================= */
 const supa = {
   async headers(){ const t = await auth.token(); return { apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${t}`, 'Content-Type':'application/json' }; },
@@ -543,6 +595,7 @@ const realApi = {
   adminDelete: (pw, listing_id) => supa.rpc('admin_delete', { pw, listing_id }, true),
 };
 
+/* ===== §6 DEMO backend (data in the browser) ===== */
 /* ================= 后端：预览模式（存在浏览器里）================= */
 const DEMO_PW = 'demo1234';
 const demoApi = (() => {
@@ -648,6 +701,7 @@ const setDot = mine => { const t = todayStr(); pendN = (mine || []).reduce((a, l
 { const raw = api.myAlerts.bind(api); api.myAlerts = async () => ((await raw()) || []).filter(a => GEAR[a.pass_product]); }
 const refreshDot = force => { if (!session) { pendN = 0; return; } if (!force && Date.now() - pendAt < 30000) return; pendAt = Date.now(); api.myListings().catch(() => {}); };
 
+/* ===== §7 Shared snippets ===== */
 /* ================= 公共片段 ================= */
 const ERR_EN = {
   '请先登录':'Please sign in first', '请填写称呼':'Please enter a name', '微信、Instagram、小红书至少填一个':'Add at least one of WeChat, Instagram or RedNote',
@@ -689,6 +743,7 @@ const VIBE = v => v === 'i' ? L('i 人', 'Introvert') : v === 'e' ? L('e 人', '
 const genBadge = l => (l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '') + (VIBE(l.vibe) ? `<span class="badge gd vb" title="${L('出租人的性格', 'The owner’s personality')}">${VIBE(l.vibe)}</span>` : '');
 const brandName = itemName;
 
+/* ===== §8 Sign-in page ===== */
 /* ================= 登录页 ================= */
 const SLOGAN = () => L('嘘，山上下雪了', "Shh. It's snowing up there.");
 const GICON = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
@@ -732,6 +787,7 @@ function viewSignIn(){
   draw(store.sget('snowpass_email') ? 'code' : 'email');
 }
 
+/* ===== §9 Find page (我找卡) ===== */
 /* ================= 我找卡 ================= */
 const filters = { brand:'all', gender:'all', date:'' };
 let wk = 0, curWeek = []; const MAXWK = 25;   // 主页正在看第几周（0 = 本周）
@@ -870,6 +926,7 @@ function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? 
       if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
       try { await api.addAlert(brand, day, gender, $('#alIntro', sh).value.trim()); closeSheet(); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
       catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; }
+/* ===== §10 My listings (我有卡) ===== */
 /* ================= 我有卡 ================= */
 function mineListHTML(mine){
   const t = todayStr();
@@ -881,6 +938,7 @@ function mineListHTML(mine){
       <div class="mine-stats"><span>${L('未来可租', 'Open days')} <b>${av}</b>${L(' 天', '')}</span>${pe ? `<span class="badge p">${L(`${pe} 天等你同意`, `${pe} waiting for your yes`)}</span>` : ''}${bo ? `<span>${L('已预约', 'Booked')} <b>${bo}</b>${L(' 天', '')}</span>` : ''}</div></div>`; }).join('')
     : `<div class="card" style="text-align:center"><div class="title">${L('还没发布过雪具', 'No gear posted yet')}</div><p class="sub" style="margin:6px 0 14px">${L('发布一件，挂出你用不上的日子。', 'Post one and mark the days you are not using it.')}</p><a class="btn or" href="#/new">${L('＋ 发布雪具', '＋ Post gear')}</a></div>`;
 }
+/* ===== §11 Profile ===== */
 /* ================= 我的资料 ================= */
 function shrinkImage(file){
   return new Promise((resolve, reject) => {
@@ -1047,6 +1105,7 @@ async function viewMe(){
   paintCard();
 }
 
+/* ===== §12 Privacy page ===== */
 /* ================= 隐私政策和免责声明 ================= */
 const CONTACT_EMAIL = 'hello@beforeitmelts.fyi';   // 上线前要先把这个邮箱设好（Cloudflare 免费转发）
 const POLICY = () => L([
@@ -1119,6 +1178,7 @@ function viewPrivacy(){
   bindTop();
 }
 
+/* ===== §13 Publish / edit sheet ===== */
 /* ================= 发布 / 编辑 ================= */
 // mode: 'new' | 'edit' | 'admin-new' | 'admin-edit'
 function formHTML(l, mode){
@@ -1255,6 +1315,7 @@ async function editSheet(id){
     await api.remove(id); cache = null; toast(L('已删除', 'Deleted')); back(); };
 }
 
+/* ===== §14 Admin ===== */
 /* ================= 管理员 ================= */
 async function viewAdmin(sub){
   setBar(null);
@@ -1300,6 +1361,7 @@ async function viewAdmin(sub){
     app.querySelectorAll('[data-rep]').forEach(b => b.onclick = async () => { try { await api.adminCloseReport(pw, b.dataset.rep); viewAdmin(''); } catch (ex) { toast(emsg(ex.message)); } }); }
 }
 
+/* ===== §15 Router and boot ===== */
 /* ================= 路由 ================= */
 function route(){
   const h = location.hash.replace(/^#\/?/, '');
