@@ -765,6 +765,10 @@ html:has(dialog[open]){overflow:hidden}
 [data-music-btn]:active svg{transform:scale(.86)}
 [data-music-btn] .m-off{stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset var(--dur-mid) var(--ease)}
 [data-music-btn][aria-pressed="false"] .m-off{stroke-dashoffset:0}
+[data-music-btn]::before{content:attr(data-hint);position:absolute;top:calc(100% + 8px);right:-4px;z-index:5;white-space:nowrap;padding:5px 10px;border-radius:var(--r-pill);background:var(--card);color:var(--ink);font:var(--fw-ui) var(--fs-6)/1.2 var(--display);box-shadow:var(--shadow-2);pointer-events:none;opacity:0;transform:translateY(-4px);transition:opacity var(--dur-mid) var(--ease),transform var(--dur-mid) var(--ease)}
+.mus-hint [data-music-btn]::before{opacity:1;transform:none}
+.mus-wait [data-music-btn] svg{animation:mus-pulse var(--dur-breathe) var(--ease) infinite}
+@keyframes mus-pulse{50%{transform:scale(1.14);opacity:.75}}
 dialog.intro{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overflow:hidden}
 dialog.intro[open]{display:grid;grid-template-rows:auto 1fr;animation:bim-fade var(--dur-mid) var(--ease) both}
 dialog.intro::backdrop{background:var(--bg)}
@@ -1545,11 +1549,12 @@ function setTheme(on){ const r = document.documentElement; if (on) r.dataset.the
 /* ===== §music (puppy) =====
    背景音乐：浏览器里现合成的铃铛版《Jingle Bells》副歌（1857，公有领域），没有音频文件。
    默认开；浏览器要等第一次点击/按键才允许出声，所以第一次操作后约 2 秒淡入。
-   硬上限：最后一道限幅让输出不超过 0.952，再乘固定的 CAP 0.03，所以数字峰值不会超过 −30.9 dBFS。
-   切到别的标签页就淡出暂停；🎵 静音并记住（localStorage bim_music = 'off'）。不看「减少动态效果」设置，声音有自己的开关。
+   硬上限：最后一道限幅让输出不超过 0.952，再乘固定的 CAP 0.12，所以数字峰值不会超过 −18.8 dBFS（Ian 听过后要求比原来大 12 dB）。
+   切到别的标签页就淡出暂停；音符按钮静音并记住（localStorage bim_music = {"off":true,"v":2}；旧版存的 'off' 清掉一次）。
+   第一次手势之前，音符按钮轻轻跳，第一次还会在旁边提示「点一下就有音乐」，开始放就淡掉。不看「减少动态效果」设置，声音有自己的开关。
    撤销：删掉这一段、§intro and §music 样式里那一行、bindTop 里的 §music 行、boot 里的 BIMMusic.init()、各处 ${musicBtn()}。 */
 const BIMMusic = (() => {
-  const KEY = 'bim_music', CAP = 0.03, PRE = 0.5, MAKEUP = 1.75, FADE_IN = 2, FADE_OUT = 0.4;
+  const KEY = 'bim_music', CAP = 0.12, PRE = 0.5, MAKEUP = 1.75, FADE_IN = 2, FADE_OUT = 0.4;
   const BEAT = 60 / 92;
   const E = 4, G = 7, C = 0, D = 2, F = 5;                        // 半音，相对 C5
   const A = [[E,1],[E,1],[E,2], [E,1],[E,1],[E,2], [E,1],[G,1],[C,1.5],[D,.5], [E,4]];
@@ -1565,7 +1570,10 @@ const BIMMusic = (() => {
   const LOWBELL = [[1, 1, 1.6], [2.0, 0.2, 0.6], [2.76, 0.06, 0.25]];
 
   let ctx = null, bus = null, fade = null, noise = null, timer = 0, next = 0, idx = 0, beatPos = 0;
-  let on = (() => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } })();
+  let on = (() => { try { const v = localStorage.getItem(KEY); if (v === 'off') { localStorage.removeItem(KEY); return true; }   // 旧版的静音（没有版本号）清掉一次
+    return !(v && JSON.parse(v).off); } catch { return true; } })();
+  const root = document.documentElement, HINT = 'bim_music_hint';
+  const waiting = w => { root.classList.toggle('mus-wait', w); let h = false; try { h = w && !localStorage.getItem(HINT); } catch {} root.classList.toggle('mus-hint', h); };
 
   function bell(c, out, t, f, v, parts) {                         // 正弦泛音，25 ms 软起音，指数衰减
     for (const [mul, amp, tau] of parts) {
@@ -1642,6 +1650,7 @@ const BIMMusic = (() => {
       next = Math.max(next, ctx.currentTime + 0.1);
       ramp(1, FADE_IN);
       clearInterval(timer); timer = setInterval(tick, 200); tick();
+      waiting(false); try { localStorage.setItem(HINT, '1'); } catch {}
     }, () => {});
   }
   function stop(suspend) {
@@ -1651,12 +1660,14 @@ const BIMMusic = (() => {
     if (suspend) setTimeout(() => { if (!timer && ctx.state === 'running') ctx.suspend(); }, FADE_OUT * 1500);
   }
   function set(v) {
-    on = v; try { v ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, 'off'); } catch {}
+    on = v; try { v ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, JSON.stringify({ off:true, v:2 })); } catch {}
+    if (!v) waiting(false);
     document.querySelectorAll('[data-music-btn]').forEach(b => b.setAttribute('aria-pressed', String(v)));
     v ? start() : stop(true);
   }
   // 浏览器要求用户手势才出声；监听一直留着，iOS 来电后 context 变 interrupted，下一次手势再恢复
   function gesture(e) {
+    if (e.type === 'focusin' && !(navigator.userActivation && navigator.userActivation.hasBeenActive)) return;   // 页面自己聚焦不算手势
     if (!on || document.hidden || (ctx && ctx.state === 'running' && timer)) return;
     if (e.target && e.target.closest && e.target.closest('[data-music-btn]')) return;   // 第一下就点 🎵 = 静音，不先响
     start();
@@ -1664,7 +1675,8 @@ const BIMMusic = (() => {
   let inited = false;
   function init() {
     if (inited || typeof window === 'undefined') return; inited = true;
-    ['pointerdown', 'touchend', 'click', 'keydown'].forEach(n => addEventListener(n, gesture, true));
+    ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown', 'focusin'].forEach(n => addEventListener(n, gesture, true));   // 越早越好：按下、触摸、按键、聚焦搜索框都算
+    waiting(on);
     document.addEventListener('visibilitychange', () => { if (ctx && on) document.hidden ? stop(true) : start(); });
     addEventListener('pageshow', () => { if (ctx && on && !document.hidden) start(); });
   }
@@ -1682,7 +1694,7 @@ const BIMMusic = (() => {
 /* ===== end §music ===== */
 // 🎵 画成 SVG（和 ❄ 一样的线条），静音时多一道斜线；emoji 在每台设备上长得不一样，无头浏览器里还会变成方框
 const NOTE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="m-off" d="M3 3l18 18"/></svg>`;
-const musicBtn = () => `<button class="me th" data-music-btn aria-pressed="${BIMMusic.isOn()}" aria-label="${L('背景音乐', 'Background music')}" title="${L('背景音乐', 'Background music')}">${NOTE_ICON}</button>`;
+const musicBtn = () => `<button class="me th" data-music-btn aria-pressed="${BIMMusic.isOn()}" aria-label="${L('背景音乐', 'Background music')}" title="${L('背景音乐', 'Background music')}" data-hint="${L('点一下就有音乐', 'Tap for music')}">${NOTE_ICON}</button>`;
 const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
 const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session ? '' : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
 const band = inner => `<header class="band">${topHTML()}${inner || ''}</header>`;

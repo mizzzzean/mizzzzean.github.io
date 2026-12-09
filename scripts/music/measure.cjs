@@ -1,7 +1,7 @@
 // Digital level of the music: render offline in headless Chromium, report sample peak, true peak (4x oversampled),
 // RMS and the loudest 400 ms. Dev-only. Nothing is played aloud.
 //   node scripts/music/measure.cjs [seconds=20] [file=index.html] [--wav out.wav] [--check]
-//   --check: render 5 s and fail unless the true peak is at most -30 dBFS (acceptance check §16).
+//   --check: render 5 s and fail unless the true peak is at most -18 dBFS (cap 0.952 x 0.12 = -18.8 dBFS; target about -20).
 const fs = require('fs');
 const { musicSource, chromium } = require('./src.cjs');
 const args = process.argv.slice(2), flag = f => { const i = args.indexOf(f); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -43,5 +43,5 @@ const DUR = check ? 5 : Number(num || 20);
   delete r.wav;
   console.log(JSON.stringify(r, (k, v) => typeof v === 'number' ? Math.round(v * 100) / 100 : v, 1));
   await browser.close();
-  if (check) { const ok = r.truePeak_dBTP <= -30; console.log(`${ok ? 'ok   ' : 'FAIL '} renderOffline(5) true peak ${r.truePeak_dBTP.toFixed(2)} dBTP (limit -30)`); process.exit(ok ? 0 : 1); }
+  if (check) { const ok = r.truePeak_dBTP <= -18; console.log(`${ok ? 'ok   ' : 'FAIL '} renderOffline(5) true peak ${r.truePeak_dBTP.toFixed(2)} dBTP (limit -18)`); process.exit(ok ? 0 : 1); }
 })();
