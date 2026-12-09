@@ -22,4 +22,9 @@ for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
   catch (e) { bad++; console.log(`FAIL  inline script #${n} (index.html line ${line})\n${String(e.stderr).replace(out, file)}`); }
 }
 if (!n) { console.log('FAIL  no inline <script> found'); process.exit(1); }
+// Inline styles: only a few dynamic ones are allowed (design system: utilities instead of style="").
+// Limit 7 until the sign-in markup drops its 4 static ones (then 3: the trip's dynamic opacity, fill and start opacity).
+const STYLE_MAX = 7, styles = (html.match(/style="/g) || []).length;
+if (styles > STYLE_MAX) { bad++; console.log(`FAIL  ${styles} inline style="" attributes (max ${STYLE_MAX}); use the utility classes`); }
+else console.log(`ok    ${styles} inline style="" attributes (max ${STYLE_MAX})`);
 process.exit(bad ? 1 : 0);
