@@ -612,12 +612,169 @@ function replay(el, className){ if (!el || !prefersMotion()) return; el.classLis
 // 读一个时长 token，返回毫秒（「减少动态效果」时是 0）
 function durMs(name){ const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); const n = parseFloat(v) || 0; return /ms$/.test(v) ? n : n * 1000; }
 /* ===== end §motion ===== */
-/* ===== §places (puppy) ===== M0 占位：Dev A 换成真的地点搜索。接口不要改 */
-const Places = { ready: () => Promise.resolve(), search: (q, { limit = 6 } = {}) => [], locate: cityText => null };
-function getWhere(){ try { const w = JSON.parse(localStorage.getItem('bim_where') || 'null'); return w && typeof w === 'object' ? w : null; } catch { return null; } }
-function setWhere(w){ try { w ? localStorage.setItem('bim_where', JSON.stringify(w)) : localStorage.removeItem('bim_where'); } catch {} }
-const groupNear = (list, where) => [{ key:'all', title:'', items:list }];
-const distLabel = (mi, approx) => '';
+/* ===== §places (puppy) ===== 地点搜索：geo/ 里的美国城市和邮编，scripts/build-geo.mjs 生成 */
+// Place search for the landing box, the post form and the profile; distances for the find list.
+// Data: geo/places.txt, geo/zip3.txt, geo/us48.json (built by scripts/build-geo.mjs, US only).
+const Places = (() => {
+  let rows = null, byKey = null, zip3 = null, us48 = null, loading = null;
+  const located = new Map();
+  const norm = s => String(s ?? '').normalize('NFKC').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[.'’]/g, '').replace(/[,，]/g, ' ').replace(/\s+/g, ' ').trim();
+  const hasCJK = s => /[㐀-鿿]/.test(s);
+  const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const ST = { alabama:'AL', alaska:'AK', arizona:'AZ', arkansas:'AR', california:'CA', colorado:'CO', connecticut:'CT', delaware:'DE',
+    florida:'FL', georgia:'GA', hawaii:'HI', idaho:'ID', illinois:'IL', indiana:'IN', iowa:'IA', kansas:'KS', kentucky:'KY', louisiana:'LA',
+    maine:'ME', maryland:'MD', massachusetts:'MA', michigan:'MI', minnesota:'MN', mississippi:'MS', missouri:'MO', montana:'MT',
+    nebraska:'NE', nevada:'NV', 'new hampshire':'NH', 'new jersey':'NJ', 'new mexico':'NM', 'new york':'NY', 'north carolina':'NC',
+    'north dakota':'ND', ohio:'OH', oklahoma:'OK', oregon:'OR', pennsylvania:'PA', 'rhode island':'RI', 'south carolina':'SC',
+    'south dakota':'SD', tennessee:'TN', texas:'TX', utah:'UT', vermont:'VT', virginia:'VA', washington:'WA', 'west virginia':'WV',
+    wisconsin:'WI', wyoming:'WY', 'district of columbia':'DC' };
+  const STATES = new Set(Object.values(ST));
+  // Chinese names (and a few English short forms) → "Name|ST" in places.txt.
+  const ALIAS = {
+    '西雅图':'Seattle|WA', '贝尔维尤':'Bellevue|WA', '贝尔维':'Bellevue|WA', '雷德蒙德':'Redmond|WA', '柯克兰':'Kirkland|WA', '斯波坎':'Spokane|WA',
+    '波特兰':'Portland|OR', '丹佛':'Denver|CO', '博尔德':'Boulder|CO', '科罗拉多泉':'Colorado Springs|CO', '韦尔':'Vail|CO', '范尔':'Vail|CO',
+    '布雷肯里奇':'Breckenridge|CO', '阿斯彭':'Aspen|CO', '斯廷博特':'Steamboat Springs|CO', '盐湖城':'Salt Lake City|UT', '帕克城':'Park City|UT',
+    '普罗沃':'Provo|UT', '奥格登':'Ogden|UT', '波士顿':'Boston|MA', '剑桥':'Cambridge|MA', '纽约':'New York|NY', '伊萨卡':'Ithaca|NY',
+    '绮色佳':'Ithaca|NY', '普莱西德湖':'Lake Placid|NY', '费城':'Philadelphia|PA', '匹兹堡':'Pittsburgh|PA', '华盛顿特区':'Washington|DC',
+    '华盛顿':'Washington|DC', '芝加哥':'Chicago|IL', '香槟':'Champaign|IL', '安娜堡':'Ann Arbor|MI', '麦迪逊':'Madison|WI',
+    '明尼阿波利斯':'Minneapolis|MN', '旧金山':'San Francisco|CA', '三藩':'San Francisco|CA', '圣何塞':'San Jose|CA', '伯克利':'Berkeley|CA',
+    '洛杉矶':'Los Angeles|CA', '尔湾':'Irvine|CA', '圣地亚哥':'San Diego|CA', '猛犸':'Mammoth Lakes|CA', '猛犸湖':'Mammoth Lakes|CA',
+    '大熊湖':'Big Bear Lake|CA', '特拉基':'Truckee|CA', '南太浩湖':'South Lake Tahoe|CA', '里诺':'Reno|NV', '拉斯维加斯':'Las Vegas|NV',
+    '杰克逊':'Jackson|WY', '杰克逊霍尔':'Jackson|WY', '博兹曼':'Bozeman|MT', '大天空':'Big Sky|MT', '太阳谷':'Sun Valley|ID', '斯托':'Stowe|VT',
+    '基灵顿':'Killington|VT', '伯灵顿':'Burlington|VT', '安克雷奇':'Anchorage|AK', '檀香山':'Urban Honolulu|HI', '火奴鲁鲁':'Urban Honolulu|HI',
+    honolulu:'Urban Honolulu|HI', slc:'Salt Lake City|UT', nyc:'New York|NY', sf:'San Francisco|CA', la:'Los Angeles|CA', dc:'Washington|DC',
+    philly:'Philadelphia|PA', vegas:'Las Vegas|NV',
+  };
+  // Areas: English name, Chinese name, centre place, close radius (miles).
+  const REGIONS = [['Lake Tahoe', '太浩湖', 'South Lake Tahoe|CA', 35], ['Summit County, CO', '夏峰县', 'Frisco|CO', 20],
+    ['Wasatch', '瓦萨奇', 'Salt Lake City|UT', 40], ['Bay Area', '湾区', 'San Francisco|CA', 50],
+    ['Puget Sound', '西雅图地区', 'Seattle|WA', 40], ['Front Range', '', 'Denver|CO', 50]];
+  const CLOSE = 15;
+
+  function parse(placesTxt, zip3Txt, us48Json) {
+    rows = placesTxt.trim().split('\n').map(l => { const [n, s, a, o, p, k] = l.split('|'); return { n, s, a: +a, o: +o, p: +p, ski: k === '1', k: norm(n) }; });
+    byKey = new Map(rows.map(r => [`${r.n}|${r.s}`, r]));
+    zip3 = new Map(zip3Txt.trim().split('\n').map(l => { const [z, a, o, i] = l.split(','); return [z, { a: +a, o: +o, i: +i }]; }));
+    us48 = us48Json;
+  }
+  function ready() {
+    if (rows) return Promise.resolve();
+    if (!loading) {
+      const get = f => fetch(`geo/${f}?v=${BUILD}`).then(r => { if (!r.ok) throw new Error(`geo/${f} ${r.status}`); return f.endsWith('.json') ? r.json() : r.text(); });
+      loading = Promise.all([get('places.txt'), get('zip3.txt'), get('us48.json')]).then(([p, z, u]) => parse(p, z, u))
+        .catch(e => { loading = null; throw e; });
+    }
+    return loading;
+  }
+
+  const placeHit = r => ({ kind: 'place', q: slug(`${r.n} ${r.s}`), label: r.n, sub: r.s, lat: r.a, lng: r.o, r: CLOSE, approx: false });
+  const regionHit = ([en, zh, key, radius]) => { const c = byKey.get(key); return { kind: 'region', q: slug(en.replace(/,.*/, '')), label: en, sub: zh, lat: c.a, lng: c.o, r: radius, approx: false }; };
+  function zipHit(digits) {
+    const z = zip3.get(digits.slice(0, 3)); if (!z) return null; const p = rows[z.i];
+    return { kind: 'zip', q: digits.length === 5 ? digits : digits.slice(0, 3), label: digits.length === 5 ? digits : digits.slice(0, 3), sub: p ? `${p.n}, ${p.s}` : '', lat: z.a, lng: z.o, r: CLOSE, approx: true };
+  }
+  // Strength of a Chinese/alias match: 3 exact, 2 prefix, 1 substring, 0 none.
+  const cjkHit = (name, q) => name === q ? 3 : name.startsWith(q) ? 2 : name.includes(q) ? 1 : 0;
+  const searchable = q => { const t = q.trim(); return hasCJK(t) || /^\d{3,5}$/.test(t.replace(/\s/g, '')) || norm(t).replace(/[^a-z]/g, '').length >= 2; };
+
+  function search(q, { limit = 6 } = {}) {
+    if (!rows) return [];
+    const raw = String(q ?? '').normalize('NFKC').trim(); if (!searchable(raw)) return [];
+    const digits = raw.replace(/\s/g, '');
+    if (/^\d{3,5}$/.test(digits)) { const h = zipHit(digits); return h ? [h] : []; }
+    const out = [], seen = new Set(); const add = h => { if (h && out.length < limit && !seen.has(h.q)) { seen.add(h.q); out.push(h); } };
+    const nq = norm(raw);
+    // Aliases and areas first: exact, then prefix, then substring; places before areas on a tie.
+    const named = [];
+    if (hasCJK(raw)) {
+      for (const [k, v] of Object.entries(ALIAS)) { const s = hasCJK(k) ? cjkHit(k, raw) : 0; if (s && byKey.has(v)) named.push([s, 1, placeHit(byKey.get(v))]); }
+      for (const g of REGIONS) { const s = g[1] ? cjkHit(g[1], raw) : 0; if (s) named.push([s, 0, regionHit(g)]); }
+    } else {
+      if (ALIAS[nq] && byKey.has(ALIAS[nq])) named.push([3, 1, placeHit(byKey.get(ALIAS[nq]))]);
+      if (nq.length >= 3) for (const g of REGIONS) { const e = norm(g[0]); const s = e === nq ? 3 : e.startsWith(nq) ? 2 : 0; if (s) named.push([s, 0, regionHit(g)]); }
+    }
+    named.sort((x, y) => y[0] - x[0] || y[1] - x[1]).forEach(([, , h]) => add(h));
+    if (hasCJK(raw)) return out;
+    // Place names. A trailing state ("boulder co", "bellevue, washington") narrows the list.
+    let name = nq, st = null;
+    for (const [full, code] of Object.entries(ST)) if (name.endsWith(' ' + full) && name.length > full.length + 2) { name = name.slice(0, -full.length - 1); st = code; break; }
+    if (!st) { const m = name.match(/^(.*\S)\s+([a-z]{2})$/); if (m && STATES.has(m[2].toUpperCase()) && m[1].length >= 2) { name = m[1]; st = m[2].toUpperCase(); } }
+    const scored = [];
+    for (const r of rows) {
+      if (st && r.s !== st) continue;
+      const s = r.k === name ? 300 : r.k.startsWith(name) ? 200 : r.k.includes(' ' + name) ? 100 : -1;
+      if (s >= 0) scored.push([s + 10 * r.p + (r.ski ? 60 : 0) - 0.1 * r.k.length, r]);
+    }
+    scored.sort((x, y) => y[0] - x[0]);
+    for (const [, r] of scored) { if (out.length >= limit) break; add(placeHit(r)); }
+    return out;
+  }
+
+  // A listing's free-text city → {lat, lng, approx} or null. Never biased toward the searcher.
+  function locate(text) {
+    if (!rows) return null;
+    const key = String(text ?? ''); if (located.has(key)) return located.get(key);
+    let hit = null;
+    const t = key.normalize('NFKC');
+    const z = t.match(/(?:^|\D)(\d{5})(?:-\d{4})?(?!\d)/);
+    if (z) { const p = zip3.get(z[1].slice(0, 3)); if (p) hit = { lat: p.a, lng: p.o, approx: true }; }
+    if (!hit) {
+      const rest = t.replace(/\d+/g, ' ').trim();
+      for (const [k, v] of Object.entries(ALIAS)) if (hasCJK(k) && rest.includes(k) && byKey.has(v)) { const r = byKey.get(v); hit = { lat: r.a, lng: r.o, approx: false }; break; }
+      if (!hit && rest) {
+        let name = norm(rest), st = null;
+        const m = name.match(/^(.*\S)\s+([a-z]{2})$/); if (m && STATES.has(m[2].toUpperCase())) { name = m[1]; st = m[2].toUpperCase(); }
+        else for (const [full, code] of Object.entries(ST)) if (name.endsWith(' ' + full)) { name = name.slice(0, -full.length - 1); st = code; break; }
+        let best = null, bs = -1;
+        for (const r of rows) if (r.k === name && (!st || r.s === st)) { const s = r.p + (r.ski ? 6 : 0); if (s > bs) { bs = s; best = r; } }
+        if (best) hit = { lat: best.a, lng: best.o, approx: false };
+      }
+    }
+    located.set(key, hit); return hit;
+  }
+  // A #/find?near= value → the same object search() returns, or null.
+  function fromQ(q) {
+    if (!rows || !q) return null; q = String(q);
+    const at = q.match(/^@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
+    if (at) return { kind: 'here', q, label: '', sub: '', lat: +at[1], lng: +at[2], r: CLOSE, approx: false };
+    if (/^\d{3,5}$/.test(q)) return zipHit(q);
+    const g = REGIONS.find(g => slug(g[0].replace(/,.*/, '')) === q); if (g) return regionHit(g);
+    const r = rows.find(r => slug(`${r.n} ${r.s}`) === q); return r ? placeHit(r) : null;
+  }
+  const nearestName = (lat, lng) => { let b = null, bd = 1e9; for (const r of rows || []) { if (r.p < 6) continue; const d = miles(lat, lng, r.a, r.o); if (d < bd) { bd = d; b = r; } } return b ? b.n : ''; };
+  return { ready, isReady: () => !!rows, search, locate, fromQ, zip3: z => zip3 && zip3.get(String(z)) || null, us48: () => us48, nearestName, _parse: parse };
+})();
+
+const miles = (a1, o1, a2, o2) => { const r = Math.PI / 180, x = (o2 - o1) * r * Math.cos((a1 + a2) / 2 * r), y = (a2 - a1) * r; return 3958.8 * Math.hypot(x, y); };
+function getWhere(){ try { const w = JSON.parse(localStorage.getItem('bim_where')); return w && typeof w.lat === 'number' && typeof w.lng === 'number' ? w : null; } catch { return null; } }
+function setWhere(w){ try { w ? localStorage.setItem('bim_where', JSON.stringify({ q: w.q, kind: w.kind, label: w.label, sub: w.sub || '', lat: w.lat, lng: w.lng, r: w.r || 15, approx: !!w.approx })) : localStorage.removeItem('bim_where'); } catch {} }
+// "12 英里" / "约 12 英里" / "<1 英里"
+function distLabel(mi, approx){
+  if (mi == null) return '';
+  if (mi < 1) return L('<1 英里', '<1 mi');
+  const n = Math.round(mi);
+  return approx ? L(`约 ${n} 英里`, `about ${n} mi`) : L(`${n} 英里`, `${n} mi`);
+}
+// Listings → groups by distance from w. Guests with the area column use its ZIP3 point.
+function groupNear(list, w){
+  if (!w || !Places.isReady()) return [{ key: 'all', title: '', items: list }];
+  const close = Math.max(15, w.kind === 'region' ? w.r : 15);
+  const G = { close: [], hour: [], far: [], none: [] };
+  for (const l of list) {
+    const z = l.area ? Places.zip3(l.area) : null;
+    const p = z ? { lat: z.a, lng: z.o, approx: true } : l.city ? Places.locate(l.city) : null;
+    if (!p) { G.none.push(l); continue; }
+    const mi = miles(w.lat, w.lng, p.lat, p.lng);
+    const item = Object.assign({}, l, { _mi: mi, _approx: p.approx || !!w.approx });
+    (mi <= close ? G.close : mi <= HOUR_MI ? G.hour : G.far).push(item);
+  }
+  G.far.sort((a, b) => a._mi - b._mi);
+  const T = { close: L('就在附近', 'Close by'), hour: L('一小时左右', 'About an hour away'), far: L('远一点的', 'Farther'), none: L('没写清楚在哪的', 'No location given') };
+  return ['close', 'hour', 'far', 'none'].filter(k => G[k].length).map(k => ({ key: k, title: T[k], items: G[k] }));
+}
+const HOUR_MI = 60;
+// M0 stubs, replaced in later steps (near chip, place picker fields)
 function drawNearChip(el){}
 function placeField({ id, value = '', label = '', hint = '' } = {}){
   if (id === 'city') return `<div class="field"><label for="city">${L('交接城市和 zip code', 'Handoff city and zip code')}</label><input type="text" id="city" name="city" maxlength="60" placeholder="" value="${esc(value)}"></div>`;
