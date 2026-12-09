@@ -4,9 +4,9 @@
 
 ## 录屏
 
-[walkthrough.mp4](walkthrough.mp4)（约 93 秒，手机尺寸，中文字幕）：第一次登录的介绍、首页和方圆、搜「西雅」再挑几天、雷达、找雪具、预约弹窗、我的租赁（我租的 / 我借出的）、发布雪具、我的、Frost 主题和 English、背景音乐。视频里把音乐调大了，网页里会更轻。
+[walkthrough.mp4](walkthrough.mp4)（约 114 秒，手机尺寸，中文字幕）：第一次登录（雪山背景、新头像）、雪山上的搜索卡和底部三栏、去哪滑（地点、方圆、哪几天）、雷达（约 4 秒，转两圈半）、找雪具（上面的搜索摘要、卡片上的规格和能用的雪场）、换地方、预约、我的租赁（我租的看详情、我借出的点同意）、＋ 发布（其他物品挑图标、选雪场和日子）、我的、Frost 主题和 English、背景音乐。视频里把音乐调大了，网页里会更轻。
 
-[walkthrough.gif](walkthrough.gif)（约 15 秒）：首页、搜地点、挑日子、雷达。
+[walkthrough.gif](walkthrough.gif)（约 14 秒）：输地点、挑日子、整段雷达、进到列表。
 
 ## 截图（手机 390×844）
 
@@ -18,11 +18,17 @@
 | 找雪具 | <img src="her-phone-2-list.png" width="200"> | <img src="frost-phone-2-list.png" width="200"> |
 | 预约 | <img src="her-phone-3-booking.png" width="200"> | <img src="frost-phone-3-booking.png" width="200"> |
 | 我的租赁 | <img src="her-phone-6-rentals.png" width="200"> | <img src="frost-phone-6-rentals.png" width="200"> |
+| 详情 | <img src="her-phone-10-details.png" width="200"> | <img src="frost-phone-10-details.png" width="200"> |
 | 我的 | <img src="her-phone-7-me.png" width="200"> | <img src="frost-phone-7-me.png" width="200"> |
 | 发布 | <img src="her-phone-4-post.png" width="200"> | <img src="frost-phone-4-post.png" width="200"> |
+| 发布其他物品（挑图标） | <img src="her-phone-11-post-icons.png" width="200"> | <img src="frost-phone-11-post-icons.png" width="200"> |
 | 第一次登录 | <img src="her-phone-8-intro.png" width="200"> | <img src="frost-phone-8-intro.png" width="200"> |
 
 电脑尺寸（1440×900）：同一个文件夹里的 `her-desktop-*.png`、`frost-desktop-*.png`。
+
+宽屏（2560×1440）的搜索卡：
+
+<img src="her-wide-1-landing.png" width="640"> <img src="frost-wide-1-landing.png" width="640">
 
 ## 重新拍
 

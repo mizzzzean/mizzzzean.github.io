@@ -7,7 +7,9 @@
 //
 // Output: docs/preview/<theme>-<size>-<view>.png for theme her|frost, size phone (390×844) | desktop (1440×900):
 //   1-landing, 2-list (signed in, grouped by distance), 3-booking (dialog with days picked), 4-post,
-//   5-trip (radar sweep), 6-rentals, 7-me, 8-intro (first sign-in), 9-dates (the search card with its calendar open).
+//   5-trip (radar sweep), 6-rentals, 7-me, 8-intro (first sign-in), 9-dates (the search card with its calendar open),
+//   10-details (a request's 详情 sheet), 11-post-icons (＋ 其他物品 with its icon picker).
+// Plus <theme>-wide-1-landing.png: the search card at 2560×1440.
 // The walkthrough video (walkthrough.mp4 / .gif) is recorded separately (see docs/preview/README.md).
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -32,7 +34,8 @@ const server = createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/`;
 
-const SIZES = { phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }, desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 } };
+const SIZES = { phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }, desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+  wide: { viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1 } };
 const errors = [];
 const browser = await chromium.launch();
 for (const theme of ['her', 'frost']) for (const size of Object.keys(SIZES)) {
@@ -42,7 +45,8 @@ for (const theme of ['her', 'frost']) for (const size of Object.keys(SIZES)) {
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push(`${theme}-${size}: ${e.message}`));
   const w = ms => page.waitForTimeout(ms);
   const shot = view => page.screenshot({ path: join(out, `${theme}-${size}-${view}.png`) });
-  await page.goto(base); await w(1200); await shot('1-landing');
+  await page.goto(base); await w(1600); await shot('1-landing');
+  if (size === 'wide') { await ctx.close(); continue; }   // the wide size is only the search card
   // first sign-in shows the introduction
   await page.goto(base + '#/signin'); await w(400);
   await page.fill('#email', 'rider@example.test'); await page.click('#go'); await w(500); await page.fill('#code', '123456'); await page.click('#go'); await w(1600);
@@ -57,10 +61,15 @@ for (const theme of ['her', 'frost']) for (const size of Object.keys(SIZES)) {
   await page.waitForFunction(() => !document.getElementById('trip'), null, { timeout: 8000 }); await w(900); await shot('2-list');
   // booking dialog with three days
   await page.locator('[data-book]').first().click(); await w(1000);
-  await w(700); await shot('3-booking');   // the dialog opens with the searched days already picked await page.keyboard.press('Escape'); await w(600);
+  await w(700); await shot('3-booking');   // the dialog opens with the searched days already picked
+  await page.keyboard.press('Escape'); await w(600);
   await page.goto(base + '#/rentals'); await w(1200); await shot('6-rentals');
+  await page.locator('[data-side="r"]').click(); await w(900); await page.locator('#app .rq .rq-more').first().click(); await w(2600); await shot('10-details');   // its little map loads the outlines first
+  await page.keyboard.press('Escape'); await w(600);
   await page.goto(base + '#/me'); await w(1000); await shot('7-me');
   await page.goto(base + '#/new'); await w(1000); await shot('4-post');
+  await page.selectOption('#gearSel', 'other'); await w(900);
+  await page.evaluate(() => { const e = document.querySelector('#gearSel'); scrollTo(0, scrollY + e.getBoundingClientRect().top - 140); }); await w(700); await shot('11-post-icons');
   await ctx.close();
 }
 await browser.close(); server.close();
