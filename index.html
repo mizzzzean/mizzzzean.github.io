@@ -85,6 +85,7 @@ h1{font-size:28px;line-height:1.18;font-weight:900;letter-spacing:-.01em;margin:
 .tk::after{bottom:-10px;clip-path:inset(0 0 50% 0)}
 .tk-main{padding:14px 12px 14px 14px;min-width:0}
 .tk-stub{border-left:2px dashed var(--line);padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;text-align:center}
+.tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:0 0 auto;white-space:nowrap}
 .brand{display:inline-block;font-weight:900;font-stretch:125%;font-size:10.5px;letter-spacing:.12em;border:1.5px solid var(--ink);border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:2px}
 .prod{font-weight:900;font-size:18px;letter-spacing:-.01em}
 .res{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13px;font-weight:600}
@@ -213,6 +214,7 @@ details.more[open] summary::after{content:"  －"}
 .badge{font-size:11px;font-weight:800;border-radius:4px;padding:1px 6px}
 .tk-stub .wk1{margin-bottom:3px;font-weight:800;color:var(--orange, #FF5A1F);white-space:nowrap}
 .tk-stub .wk2{margin-top:4px;font-weight:800;color:var(--ink);white-space:nowrap}
+.badge.vb{background:var(--or-soft,#fdebd9);color:var(--or,#c2571a)}
 .badge.gd{background:var(--soft);color:var(--ink);margin-left:6px;vertical-align:3px;white-space:nowrap}
 .gtabs{display:flex;gap:8px;margin-top:12px}
 .gtabs button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px;color:var(--muted);cursor:pointer}
@@ -392,18 +394,14 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261209030532';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261209032501';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
-/* ================= 卡种和语言 ================= */
-const PRODUCTS = {
-  ikon: ['Ikon Full Pass', 'Ikon Base Pass'],
-  epic: ['Epic Pass', 'Epic Local Pass'],
-  summit: ['Snoqualmie + Alpental', 'Snoqualmie, no Alpental'],
-};
-const PROD_ZH = { 'Snoqualmie + Alpental':'Snoqualmie 含 Alpental', 'Snoqualmie, no Alpental':'Snoqualmie 不含 Alpental' };
-const BRAND = { epic:'Epic', ikon:'Ikon', summit:'SQ' };
+/* ================= 物品类型和语言 ================= */
+// 数据库里的 pass_brand 现在存物品类型；选「其他」时 pass_product 存用户自己写的名字。旧的雪卡（epic / ikon / summit）页面不再显示
+const GEAR = { snowboard:['单板', 'Snowboard'], ski:['双板', 'Skis'], helmet:['头盔', 'Helmet'], goggles:['雪镜', 'Goggles'], poles:['雪杖', 'Poles'], boots:['雪鞋', 'Boots'], pants:['雪裤', 'Pants'], other:['其他物品', 'Something else'] };
+const GEAR_KEYS = Object.keys(GEAR);
 let lang = (() => { try { return localStorage.getItem('bim_lang') === 'en' ? 'en' : 'zh'; } catch { return 'zh'; } })();
 const L = (zh, en) => lang === 'en' ? en : zh;
 function setLang(v){ lang = v; try { localStorage.setItem('bim_lang', v); } catch {} route(); }
@@ -547,7 +545,7 @@ const realApi = {
 /* ================= 后端：预览模式（存在浏览器里）================= */
 const DEMO_PW = 'demo1234';
 const demoApi = (() => {
-  const KEY = 'snowpass_demo_v6', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
+  const KEY = 'snowpass_demo_v7', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
   const rid = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
   const now = () => new Date().toISOString();
   function seed(){
@@ -557,13 +555,13 @@ const demoApi = (() => {
     const L = (o, days) => ({ id:rid(), owner:'demo:someone', status:'active', created_by:'holder', created_at:now(), updated_at:now(),
       pass_product:'', resorts:[], city:'', price:null, currency:'USD', notes:'', wechat:'', instagram:'', xhs:'', ...o, days });
     return [
-      L({ gender:'f', pass_brand:'epic', pass_product:'Epic Pass', resorts:['Vail','Breckenridge','Keystone','Beaver Creek'], city:'Denver 80202', nickname:'Lily', wechat:'lily_ski_demo', price:60, notes:'丹佛市区当面交接，可提前一天取卡。' },
-        [A(1),A(2),A(3),R(4,'小周',60,200,true),A(8),A(9),A(10),A(15),A(16)]),
-      L({ gender:'m', pass_brand:'ikon', pass_product:'Ikon Full Pass', resorts:[], city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', price:55, price_weekend:65, notes:'UW 附近自取。押金 $5。', notes_weekend:'UW 附近自取。押金 $10。' },
-        [A(1),R(2,'Amy',55),A(6),A(7),A(13),A(14)]),
-      L({ gender:'f', pass_brand:'ikon', pass_product:'Ikon Base Pass', resorts:['Banff Sunshine','Lake Louise','Mt. Norquay'], city:'Bellevue 98004', nickname:'Momo', wechat:'momo_demo', price:250, currency:'RMB' },
-        [A(2),A(3),A(9),A(10),A(16),A(17)]),
-      L({ gender:'m', pass_brand:'epic', pass_product:'Epic Local Pass', resorts:['Whistler Blackcomb','Stevens Pass'], city:'Salt Lake City 84101', nickname:'Kevin', instagram:'kevin.shreds', price:65, notes:'周中优先，节假日卡用不了。' },
+      L({ gender:'f', pass_brand:'snowboard', city:'Denver 80202', nickname:'Lily', wechat:'lily_ski_demo', price:25, notes:'Burton 146，固定器 S 码。丹佛市区当面交接。' },
+        [A(0),A(1),A(2),A(5),A(6),A(7),A(12),A(13),A(14)]),
+      L({ gender:'m', vibe:'e', pass_brand:'ski', city:'西雅图98105', nickname:'阿杰', xhs:'阿杰滑雪中', instagram:'ajie.rides', price:30, price_weekend:40, notes:'170 全能板，带雪杖。UW 附近自取。押金 $5。', notes_weekend:'170 全能板，带雪杖。UW 附近自取。押金 $10。' },
+        [A(0),A(2),A(3),A(4),A(8),A(9),A(15),A(16)]),
+      L({ gender:'', vibe:'i', pass_brand:'helmet', city:'Bellevue 98004', nickname:'Momo', wechat:'momo_demo', price:8, notes:'Smith M 码，很新。' },
+        [A(0),A(1),A(3),A(4),A(10),A(11),A(20),A(21),A(22)]),
+      L({ gender:'', pass_brand:'other', pass_product:'护具三件套', city:'Salt Lake City 84101', nickname:'Kevin', instagram:'kevin.shreds', price:10, notes:'护臀护膝护腕，M 码。' },
         [A(1),A(3),A(4),A(9),A(23),A(24)]),
     ];
   }
@@ -575,7 +573,7 @@ const demoApi = (() => {
   const full = l => { const { owner, ...rest } = l; const o = JSON.parse(JSON.stringify(rest)); o.days.forEach(d => delete d.booked_by); return o; };
   const keepBooked = (l, days) => { const b = (l.days || []).filter(d => d.status === 'booked' || d.status === 'pending'); const taken = new Set(b.map(d => d.day)); return [...cleanDays(days).filter(d => !taken.has(d.day)), ...b]; };
   const clean = p => {
-    if (!['m', 'f'].includes(p.gender)) throw new Error('请选男或女');
+    if (p.pass_brand === 'other' && !p.pass_product) throw new Error('请写一下是什么东西');
     if (!p.nickname?.trim()) throw new Error('请填写称呼');
     if (!p.wechat && !p.instagram && !p.xhs) throw new Error('微信、Instagram、小红书至少填一个');
     return { ...p, price: p.price === '' || p.price == null ? null : Number(p.price), price_weekend: p.price_weekend === '' || p.price_weekend == null ? null : Number(p.price_weekend) };
@@ -584,7 +582,7 @@ const demoApi = (() => {
   const cleanDays = days => days.map(x => ({ ...x, price:num(x.price), deposit_amount:num(x.deposit_amount) }));
   const wait = v => new Promise(r => setTimeout(() => r(v), 80));
   const me = () => { if (!session) throw new Error('请先登录'); return session.uid; };
-  const mine = (all, id) => { const l = all.find(x => x.id === id && x.owner === me()); if (!l) throw new Error('找不到这张卡'); return l; };
+  const mine = (all, id) => { const l = all.find(x => x.id === id && x.owner === me()); if (!l) throw new Error('找不到这件东西'); return l; };
   const chkPw = pw => { if (pw !== DEMO_PW) throw new Error('管理员密码错误（预览模式密码：demo1234）'); };
   return {
     async getProfile(){ return wait((store.get(PKEY) || {})[me()] || {}); },
@@ -601,7 +599,7 @@ const demoApi = (() => {
       if (all.filter(a => a.user === u).length >= 20) throw new Error('提醒太多了，先删掉几个');
       all.push({ id:rid(), user:u, pass_product:pass_product || '', gender:gender || '', day }); store.set(AKEY, all); return wait(null); },
     async deleteAlert(id){ const u = me(); store.set(AKEY, (store.get(AKEY) || []).filter(a => !(a.id === id && a.user === u))); return wait(null); },
-    async report(id, reason){ me(); const l = load().find(x => x.id === id); if (!l) throw new Error('找不到这张卡');
+    async report(id, reason){ me(); const l = load().find(x => x.id === id); if (!l) throw new Error('找不到这件东西');
       const all = store.get(RKEY) || []; all.push({ id:rid(), listing_id:id, pass_product:l.pass_product, nickname:l.nickname, reason:String(reason).slice(0, 300), reporter_email:session.email, created_at:now() }); store.set(RKEY, all); return wait(null); },
     async adminUsers(pw){ chkPw(pw); return wait([{ email:'a@b.co', name:'阿杰', created_at:'2026-12-08T10:00:00Z', last_sign_in_at:'2026-12-08T12:00:00Z', google:false, passes:1, bookings:2 }, { email:'lily@example.com', name:'', created_at:'2026-12-07T10:00:00Z', last_sign_in_at:null, google:true, passes:0, bookings:0 }]); },
     async adminReports(pw){ chkPw(pw); return wait((store.get(RKEY) || []).slice().reverse()); },
@@ -614,7 +612,7 @@ const demoApi = (() => {
       all.push(l); save(all); return wait(l.id); },
     async update(id, listing, days){ const all = load(); const l = mine(all, id); Object.assign(l, clean(listing), { days:keepBooked(l, days), updated_at:now() }); save(all); return wait(null); },
     async book(id, days, note){ const u = me(); const all = load(); const l = all.find(x => x.id === id && x.status === 'active');
-      if (!l) throw new Error('找不到这张卡'); if (l.owner === u) throw new Error('不能预约自己的卡');
+      if (!l) throw new Error('找不到这件东西'); if (l.owner === u) throw new Error('不能预约自己的东西');
       if (!days.length) throw new Error('请先选日期');
       const hit = days.map(d => l.days.find(x => x.day === d && x.status === 'available'));
       if (hit.some(x => !x)) throw new Error('有的日期刚被别人约走了，请刷新再选');
@@ -638,17 +636,19 @@ const demoApi = (() => {
   };
 })();
 const api = DEMO ? demoApi : realApi;
-// 头像右上角的小红点：自己的雪卡里有人申请预约、还没点同意
+// 头像右上角的小红点：自己的雪具里有人申请预约、还没点同意
 let pendN = 0, pendAt = 0;
 const setDot = mine => { const t = todayStr(); pendN = (mine || []).reduce((a, l) => a + (l.days || []).filter(d => d.status === 'pending' && d.day >= t).length, 0); pendAt = Date.now();
   document.querySelectorAll('#meDot').forEach(e => e.hidden = !pendN); };
-{ const raw = api.myListings.bind(api); api.myListings = async () => { const r = await raw(); setDot(r); return r; }; }
+{ const raw = api.myListings.bind(api); api.myListings = async () => { const r = ((await raw()) || []).filter(isGear); setDot(r); return r; }; }
+['listPublic', 'listGuest', 'myBookings'].forEach(k => { const raw = api[k].bind(api); api[k] = async (...a) => ((await raw(...a)) || []).filter(isGear); });
+{ const raw = api.myAlerts.bind(api); api.myAlerts = async () => ((await raw()) || []).filter(a => GEAR[a.pass_product]); }
 const refreshDot = force => { if (!session) { pendN = 0; return; } if (!force && Date.now() - pendAt < 30000) return; pendAt = Date.now(); api.myListings().catch(() => {}); };
 
 /* ================= 公共片段 ================= */
 const ERR_EN = {
   '请先登录':'Please sign in first', '请填写称呼':'Please enter a name', '微信、Instagram、小红书至少填一个':'Add at least one of WeChat, Instagram or RedNote',
-  '提交失败':'Could not submit', '找不到这张卡':'Pass not found', '不能预约自己的卡':"You can't book your own pass", '请先选日期':'Pick dates first',
+  '提交失败':'Could not submit', '找不到这件东西':'Item not found', '不能预约自己的东西':"You can't book your own item", '请选物品类型':'Pick an item type', '请写一下是什么东西':'Say what the item is', '请选男款、女款或通用':'Pick men, women or unisex', '请选男款、女款或都行':'Pick men, women or either', '请先选日期':'Pick dates first',
   '有的日期刚被别人约走了，请刷新再选':'Some of those dates were just taken. Refresh and pick again', '找不到这个预约':'Booking not found',
   '管理员密码错误（预览模式密码：demo1234）':'Wrong admin password (preview password: demo1234)', '管理员密码错误':'Wrong admin password', '管理员密码还没有设置':'Admin password is not set yet',
   '金额请填数字':'Price must be a number', '日期太多了':'Too many dates', '今天发布太多了，明天再来吧':'Too many posts today. Try again tomorrow',
@@ -677,14 +677,15 @@ function bindTop(){
 }
 function setBar(which){
   $('#app').classList.toggle('nobar', !which);
-  $('#barSlot').innerHTML = which ? `<a class="fab" href="#/new" aria-label="${L('发布雪卡', 'Post a pass')}">＋</a>` : '';
+  $('#barSlot').innerHTML = which ? `<a class="fab" href="#/new" aria-label="${L('发布雪具', 'Post gear')}">＋</a>` : '';
 }
-const prodLabel = p => (lang === 'zh' && PROD_ZH[p]) || p;
-const SHORT = { 'Snoqualmie + Alpental':['含 Alpental', '+ Alpental'], 'Snoqualmie, no Alpental':['不含 Alpental', 'No Alpental'] };
-const shortName = l => { const p = l.pass_product || ''; if (SHORT[p]) return L(...SHORT[p]); const b = BRAND[l.pass_brand] || ''; return (p.toLowerCase().startsWith(b.toLowerCase() + ' ') ? p.slice(b.length + 1) : p) || b; };   // 前面已经有品牌方块，名字里不再重复品牌
+const gearName = k => GEAR[k] ? L(...GEAR[k]) : '';
+const isGear = l => !!GEAR[l.pass_brand];
+const itemName = l => !GEAR[l.pass_brand] ? (l.pass_product || '') : l.pass_brand === 'other' ? (l.pass_product || gearName('other')) : gearName(l.pass_brand);
 const GEN = g => g === 'm' ? L('男', 'Men') : g === 'f' ? L('女', 'Women') : '';
-const genBadge = l => l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '';
-const brandName = l => prodLabel(l.pass_product) || BRAND[l.pass_brand];
+const VIBE = v => v === 'i' ? L('i 人', 'Introvert') : v === 'e' ? L('e 人', 'Extrovert') : '';
+const genBadge = l => (l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '') + (VIBE(l.vibe) ? `<span class="badge gd vb" title="${L('出租人的性格', 'The owner’s personality')}">${VIBE(l.vibe)}</span>` : '');
+const brandName = itemName;
 
 /* ================= 登录页 ================= */
 const SLOGAN = () => L('嘘，山上下雪了', "Shh. It's snowing up there.");
@@ -758,7 +759,7 @@ async function drawMyBookings(){
   let bs = []; try { bs = await api.myBookings(); } catch { return; }
   const t = todayStr(); bs = bs.filter(b => b.day >= t);
   if (!bs.length) { box.innerHTML = ''; return; }
-  box.innerHTML = `<section class="sec" style="margin-top:14px"><h3>${L(`我的预约 · ${bs.length} 天`, `My bookings · ${bs.length} ${bs.length === 1 ? 'day' : 'days'}`)}</h3>${bs.map(b => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(b.day)}</span><b>${esc(b.pass_product || BRAND[b.pass_brand])}</b> <span class="badge ${b.status === 'booked' ? 'g' : 'p'}">${b.status === 'booked' ? L('已确认', 'Confirmed') : L('等对方同意', 'Waiting for a yes')}</span>
+  box.innerHTML = `<section class="sec" style="margin-top:14px"><h3>${L(`我的预约 · ${bs.length} 天`, `My bookings · ${bs.length} ${bs.length === 1 ? 'day' : 'days'}`)}</h3>${bs.map(b => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(b.day)}</span><b>${esc(itemName(b))}</b> <span class="badge ${b.status === 'booked' ? 'g' : 'p'}">${b.status === 'booked' ? L('已确认', 'Confirmed') : L('等对方同意', 'Waiting for a yes')}</span>
       <small>${esc(b.nickname)}${b.city ? ' · ' + esc(b.city) : ''}${priceText0({ ...b, price:priceOn(b, b.day) })}</small>
       <small>${b.status === 'booked' ? contacts().filter(([k]) => b[k]).map(([k, n]) => n + ' ' + esc(b[k])).join(' · ') : L('对方同意后，这里会显示联系方式', 'Their contact shows here once they say yes')}</small></div>
       <button class="btn sm" data-cancel="${esc(b.listing_id)}|${b.day}">${L('取消', 'Cancel')}</button></div>`).join('')}</section>`;
@@ -769,18 +770,18 @@ async function drawMyBookings(){
 }
 function renderFind(){
   const t = todayStr();
-  const base = cache.filter(l => (filters.brand === 'all' || l.pass_brand === filters.brand) && (filters.gender === 'all' || l.gender === filters.gender));
+  const base = cache.filter(l => (filters.brand === 'all' || l.pass_brand === filters.brand) && (filters.gender === 'all' || !l.gender || l.gender === filters.gender));
   const tabs = () => {
-    $('#tabs').innerHTML = [['all', L('全部', 'All')],['ikon','IKON'],['epic','EPIC'],['summit','SQ']].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}">${n}</button>`).join('');
+    $('#tabs').innerHTML = [['all', L('全部', 'All')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}">${n}</button>`).join('');
     $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
     $('#gtabs').innerHTML = [['all', L('全部', 'All')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
     $('#gtabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filters.gender = b.dataset.g; renderFind(); });
   };
-  const n张 = n => L(`${n} 张`, `${n}`);
+  const n张 = n => L(`${n} 件`, `${n}`);
   if (guest) {   // 游客看不到真实日期
     tabs();
-    $('#lh').textContent = L(`${base.length} 张卡`, `${base.length} ${base.length === 1 ? 'pass' : 'passes'}`);
-    $('#list').innerHTML = base.length ? base.map(cardHTML).join('') : `<div class="empty">${L('暂时没有卡', 'No passes yet')}</div>`;
+    $('#lh').textContent = L(`${base.length} 件`, `${base.length} ${base.length === 1 ? 'item' : 'items'}`);
+    $('#list').innerHTML = base.length ? base.map(cardHTML).join('') : `<div class="empty">${L('暂时还没有东西', 'Nothing here yet')}</div>`;
     $('#list').querySelectorAll('[data-login]').forEach(b => b.onclick = toSignIn);
     return;
   }
@@ -802,10 +803,10 @@ function renderFind(){
     return `<button class="dt ${filters.date===d?'on':''} ${d < t ? 'gone' : n ? '' : 'none'}" data-date="${d}" ${d < t ? 'disabled' : ''}><small>${d === t ? L('今天', 'Today') : wd(d)}</small><b>${dd.getDate()}</b><i>${d < t ? '·' : n ? n张(n) : '—'}</i></button>`; }).join('');
   $('#strip').querySelectorAll('[data-date]').forEach(b => b.onclick = () => { filters.date = filters.date === b.dataset.date ? '' : b.dataset.date; renderFind(); });
   tabs();
-  $('#lh').textContent = `${filters.date ? fmtDay(filters.date) : wk === 0 ? L('本周', 'This week') : wk === 1 ? L('下周', 'Next week') : range} · ${L(`${shown.length} 张可租`, `${shown.length} available`)}`;
-  $('#list').innerHTML = shown.length ? shown.map(cardHTML).join('') : `<div class="empty">${filters.date ? L('这天暂时没有卡，换一天看看', 'Nothing on this day. Try another one') : L('这一周暂时没有卡，看看下一周', 'Nothing this week. Try the next one')}</div>`;
+  $('#lh').textContent = `${filters.date ? fmtDay(filters.date) : wk === 0 ? L('本周', 'This week') : wk === 1 ? L('下周', 'Next week') : range} · ${L(`${shown.length} 件可租`, `${shown.length} available`)}`;
+  $('#list').innerHTML = shown.length ? shown.map(cardHTML).join('') : `<div class="empty">${filters.date ? L('这天暂时没有，换一天看看', 'Nothing on this day. Try another one') : L('这一周暂时没有，看看下一周', 'Nothing this week. Try the next one')}</div>`;
   $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => toggleBook(b));
-  $('#list').insertAdjacentHTML('beforeend', `<p class="hint" style="text-align:center;margin:16px 0 0">${L('想要的那天没卡？', 'No pass on the day you want?')} <button type="button" class="linkbtn" id="homeAl">${L('设个提醒', 'Set an alert')}</button>${L('，有卡了发邮件告诉你。', ' and we will email you when one shows up.')}</p>`);
+  $('#list').insertAdjacentHTML('beforeend', `<p class="hint" style="text-align:center;margin:16px 0 0">${L('想要的那天没有？', 'Nothing on the day you want?')} <button type="button" class="linkbtn" id="homeAl">${L('设个提醒', 'Set an alert')}</button>${L('，有货了发邮件告诉你。', ' and we will email you when one shows up.')}</p>`);
   $('#homeAl').onclick = () => guest ? toSignIn() : alertSheet(null, filters.brand, filters.date, filters.gender);
 }
 function cardHTML(l){
@@ -816,7 +817,7 @@ function cardHTML(l){
   const wkend = hasPrice && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price);
   return `<article class="tk">
     <div class="tk-main">
-      <div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(shortName(l))}</span>${genBadge(l)}</div>
+      <div><span class="prod">${esc(itemName(l))}</span>${genBadge(l)}</div>
       ${note ? `<div class="note">${esc(note)}</div>` : ''}
       ${guest ? `<div class="days">${L('登录后看可租日期', 'Sign in to see open dates')}</div>` : `<div class="days">${wk === 0 ? L('本周可租', 'Open this week') : wk === 1 ? L('下周可租', 'Open next week') : L('当周可租', 'Open that week')} ${av.map(d => d === filters.date ? `<b>${wd(d)}</b>` : wd(d)).join(' ')}</div>`}
       ${guest ? '' : `<div class="who"><b>${esc(l.nickname)}</b>${l.city ? ` · ${esc(l.city)}` : ''}</div>`}
@@ -837,7 +838,7 @@ function toggleBook(btn){
   const picked = new Set(filters.date && av.includes(filters.date) ? [filters.date] : []);
   slot.innerHTML = `<div class="bk"><b>${L('选要预约的日期', 'Pick your dates')}</b>
     <div class="chips">${av.map(d => `<button type="button" class="pill ${picked.has(d) ? 'on' : ''}" data-d="${d}">${md(d)} ${wd(d)}${hasNum(l.price) && hasNum(l.price_weekend) ? ' · ' + money(l, priceOn(l, d)) : ''}</button>`).join('')}</div>
-    <b style="display:block;margin-top:12px">${L('去哪个雪场', 'Which resort')}</b>
+    <b style="display:block;margin-top:12px">${L('去哪里滑雪', 'Where are you riding')}</b>
     <input type="text" id="bkResort" maxlength="40" style="margin-top:8px" placeholder="${L('比如 Crystal Mountain', 'e.g. Crystal Mountain')}">
     <input type="text" id="bkNote" maxlength="150" style="margin-top:8px" placeholder="${L('留句话（选填）', 'Leave a note (optional)')}">
     <button class="btn or block" id="bkGo" style="margin-top:10px"></button><div class="err" id="bkErr"></div>
@@ -849,21 +850,20 @@ function toggleBook(btn){
   label();
   go.onclick = async () => {
     const resort = $('#bkResort', slot).value.trim(), words = $('#bkNote', slot).value.trim();
-    if (!resort) { $('#bkErr', slot).textContent = L('写一下去哪个雪场吧', 'Tell them which resort you are heading to'); $('#bkResort', slot).focus(); return; }
+    if (!resort) { $('#bkErr', slot).textContent = L('写一下去哪里滑雪吧', 'Tell them where you are riding'); $('#bkResort', slot).focus(); return; }
     $('#bkErr', slot).textContent = ''; go.disabled = true; go.textContent = L('预约中…', 'Sending…');
     try { await api.book(l.id, [...picked].sort(), L('去 ', 'Going to ') + resort + (words ? '；' + words : '')); cache = null; toast(DEMO ? L('已提交，等对方同意（预览模式不会真的发邮件）', 'Sent. Waiting for a yes (preview mode sends no real email)') : L('已提交，等对方同意', 'Sent. Waiting for a yes')); viewFind(); }
     catch (ex) { $('#bkErr', slot).textContent = emsg(ex.message); label(); } };
 }
-function alertSheet(done, b0, d0, g0){ let brand = BRAND[b0] ? b0 : 'ikon', gender = g0 === 'm' || g0 === 'f' ? g0 : ''; const day0 = d0 && d0 >= tomorrowStr() ? d0 : tomorrowStr();
-    const sh = openSheet(L('有卡了告诉我', 'Tell me when a pass opens'), L('说说你想要什么。有合适的卡挂出来，就发邮件告诉你。', 'Say what you are looking for. When a pass fits, we email you.'), `
-      <div class="field"><label>${L('哪种卡', 'Which pass')}</label><div class="opts" style="grid-template-columns:repeat(3,1fr)">${optHTML('data-b', 'ikon', 'Ikon', brand === 'ikon')}${optHTML('data-b', 'epic', 'Epic', brand === 'epic')}${optHTML('data-b', 'summit', 'SQ', brand === 'summit')}</div></div>
-      <div class="field"><label>${L('男 / 女', 'Men / Women')}</label><div class="opts">${optHTML('data-g', 'm', GEN('m'), gender === 'm')}${optHTML('data-g', 'f', GEN('f'), gender === 'f')}</div></div>
+function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? b0 : 'snowboard', gender = g0 === 'm' || g0 === 'f' ? g0 : ''; const day0 = d0 && d0 >= tomorrowStr() ? d0 : tomorrowStr();
+    const sh = openSheet(L('有货了告诉我', 'Tell me when one opens'), L('说说你想要什么。有合适的挂出来，就发邮件告诉你。', 'Say what you are looking for. When something fits, we email you.'), `
+      <div class="field"><label for="alGear">${L('想租什么', 'What do you need')}</label><select id="alGear" class="inp">${GEAR_KEYS.filter(k => k !== 'other').map(k => `<option value="${k}" ${brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select></div>
+      <div class="field"><label>${L('男 / 女', 'Men / Women')}</label><div class="opts" style="grid-template-columns:repeat(3,1fr)">${optHTML('data-g', 'm', GEN('m'), gender === 'm')}${optHTML('data-g', 'f', GEN('f'), gender === 'f')}${optHTML('data-g', '', L('都行', 'Either'), gender === '')}</div></div>
       <div class="field"><label for="alDay">${L('哪一天', 'Which day')}</label><input type="date" id="alDay" min="${tomorrowStr()}" value="${day0}"></div>
       <button class="btn dark block" id="alGo">${L('保存提醒', 'Save alert')}</button><div class="err" id="alErr"></div>`);
-    sh.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { brand = b.dataset.b; sh.querySelectorAll('[data-b]').forEach(x => x.classList.toggle('on', x === b)); });
+    $('#alGear', sh).onchange = e => { brand = e.target.value; };
     sh.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gender = b.dataset.g; sh.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); });
     $('#alGo', sh).onclick = async () => { const day = $('#alDay', sh).value;
-      if (!gender) return $('#alErr', sh).textContent = L('选一下男还是女', 'Pick men or women');
       if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
       try { await api.addAlert(brand, day, gender); closeSheet(); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
       catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; }
@@ -873,10 +873,10 @@ function mineListHTML(mine){
   return mine.length ? mine.map(l => { const days = l.days || [];
     const av = days.filter(d => d.status === 'available' && d.day >= t).length, pe = days.filter(d => d.status === 'pending').length, bo = days.filter(d => d.status === 'booked').length;
     return `<div class="card" data-editpass="${esc(l.id)}" role="button" tabindex="0" style="cursor:pointer">
-      <div class="row1"><div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(shortName(l))}</span>${genBadge(l)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''}</div><span class="btn sm">${L('编辑', 'Edit')}</span></div>
+      <div class="row1"><div><span class="prod">${esc(itemName(l))}</span>${genBadge(l)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''}</div><span class="btn sm">${L('编辑', 'Edit')}</span></div>
       <div class="mine-name">${esc(l.nickname || '')}</div>
       <div class="mine-stats"><span>${L('未来可租', 'Open days')} <b>${av}</b>${L(' 天', '')}</span>${pe ? `<span class="badge p">${L(`${pe} 天等你同意`, `${pe} waiting for your yes`)}</span>` : ''}${bo ? `<span>${L('已预约', 'Booked')} <b>${bo}</b>${L(' 天', '')}</span>` : ''}</div></div>`; }).join('')
-    : `<div class="card" style="text-align:center"><div class="title">${L('还没发布过雪卡', 'No passes posted yet')}</div><p class="sub" style="margin:6px 0 14px">${L('发布一张，挂出你不滑的日子。', 'Post one and mark the days you are not riding.')}</p><a class="btn or" href="#/new">${L('＋ 发布雪卡', '＋ Post a pass')}</a></div>`;
+    : `<div class="card" style="text-align:center"><div class="title">${L('还没发布过雪具', 'No gear posted yet')}</div><p class="sub" style="margin:6px 0 14px">${L('发布一件，挂出你用不上的日子。', 'Post one and mark the days you are not using it.')}</p><a class="btn or" href="#/new">${L('＋ 发布雪具', '＋ Post gear')}</a></div>`;
 }
 /* ================= 我的资料 ================= */
 function shrinkImage(file){
@@ -920,14 +920,14 @@ async function viewMe(){
       <button type="button" class="linkbtn pc-link" data-edit>${L('编辑资料', 'Edit profile')}</button>
     </section>
 
-    <section class="ms" id="mySec" hidden><div class="ms-h"><h2>${L('我的雪卡', 'My passes')}</h2><span id="myCnt"></span></div>
+    <section class="ms" id="mySec" hidden><div class="ms-h"><h2>${L('我的雪具', 'My gear')}</h2><span id="myCnt"></span></div>
       <div id="list" class="pf-list"></div></section>
 
     <section class="ms"><div class="ms-h"><h2>${L('已收', 'Borrowed')}</h2><span id="inCnt"></span></div><div id="inList"></div></section>
     <section class="ms" id="outSec" hidden><div class="ms-h"><h2>${L('已出', 'Lent out')}</h2><span id="outCnt"></span></div><div id="outList"></div></section>
 
-    <section class="ms sm2"><div class="ms-h"><h2>${L('有卡提醒我', 'Pass alerts')}</h2><span id="alCnt"></span></div>
-      <p class="hint">${L('想要的那天还没卡？设个提醒，有卡挂出来就告诉你。', 'No pass on the day you want? Set an alert and we tell you when one opens up.')}</p>
+    <section class="ms sm2"><div class="ms-h"><h2>${L('有货提醒我', 'Gear alerts')}</h2><span id="alCnt"></span></div>
+      <p class="hint">${L('想要的那天还没有？设个提醒，有人挂出来就告诉你。', 'Nothing on the day you want? Set an alert and we tell you when one opens up.')}</p>
       <div id="alList"></div><button class="softbtn" id="alNew">${L('新提醒', 'New alert')}</button></section>
 
     <section class="ms sm2" ${AI_ON ? '' : 'hidden'}><div class="ms-h"><h2>${L('AI 助手', 'AI assistant')}</h2></div>
@@ -935,7 +935,7 @@ async function viewMe(){
       <div id="keyBox"></div></section>
 
     <div class="rows">
-      <label class="rowi sw"><span><b>${L('邮件通知', 'Email notifications')}</b><small>${L('有人想约你的卡、对方同意了你、提醒的卡出现时发给你。', 'When someone asks for your pass, when your request is accepted, or when a pass fits your alert.')} ${esc(session.email || '')}</small></span>
+      <label class="rowi sw"><span><b>${L('邮件通知', 'Email notifications')}</b><small>${L('有人想约你的雪具、对方同意了你、提醒的东西出现时发给你。', 'When someone asks for your gear, when your request is accepted, or when something fits your alert.')} ${esc(session.email || '')}</small></span>
         <input type="checkbox" id="pfMail" ${profile.email_on === false ? '' : 'checked'}><i></i></label>
       <div class="rowi"><b>${L('语言', 'Language')}</b><button class="softbtn sm" data-lang>${L('English', '中文')}</button></div>
     </div>
@@ -968,7 +968,7 @@ async function viewMe(){
       <div class="field"><label>${L('你滑什么？', 'What do you ride?')}</label><div class="opts">${optHTML('data-r', 'snowboard', L('单板', 'Snowboard'), sb)}${optHTML('data-r', 'ski', L('双板', 'Ski'), ski)}</div><span class="hint">${L('两个都滑就都选。', 'Pick both if both are true.')}</span></div>
       <div class="field"><label>${L('段位（选填）', 'Rank (optional)')}</label><div class="chips">${LEVELS.map(x => `<button type="button" class="pill ${level===x[0]?'on':''}" data-lv="${x[0]}">${L(x[1], x[2])}</button>`).join('')}</div></div>
       <div class="field"><label for="pfBase">${L('常驻地区/邮编（选填）', 'Home area / zip code (optional)')}</label><input type="text" id="pfBase" maxlength="60" value="${esc(profile.base || '')}">
-        <span class="hint">${L('只有你自己能看到。发布雪卡时会帮你填好交接地点。', 'Only you can see it. It fills in the handoff place when you post a pass.')}</span></div>
+        <span class="hint">${L('只有你自己能看到。发布雪具时会帮你填好交接地点。', 'Only you can see it. It fills in the handoff place when you post gear.')}</span></div>
       <button class="btn dark block" id="pfSave" hidden>${L('保存', 'Save')}</button><div class="err" id="pfErr"></div>`);
     const nameEl = $('#pfName', sh), baseEl = $('#pfBase', sh), saveBtn = $('#pfSave', sh), err = $('#pfErr', sh);
     const rideVal = () => ski && sb ? 'both' : ski ? 'ski' : sb ? 'snowboard' : '';
@@ -999,7 +999,7 @@ async function viewMe(){
   // ---- 提醒 ----
   const drawAlerts = async () => { let as = []; try { as = await api.myAlerts(); } catch {}
     $('#alCnt').textContent = L(`${as.length} 个提醒`, `${as.length} ${as.length === 1 ? 'alert' : 'alerts'}`);
-    $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => `<div class="bkrow"><div class="mid"><span class="dt2">${mdy(a.day)}</span><b>${esc(BRAND[a.pass_product] || a.pass_product || '')}${a.gender ? ' · ' + GEN(a.gender) : ''}</b>${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}</div><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`).join('')}</div>` : '';
+    $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => `<div class="bkrow"><div class="mid"><span class="dt2">${mdy(a.day)}</span><b>${esc(gearName(a.pass_product) || a.pass_product || '')}${a.gender ? ' · ' + GEN(a.gender) : ''}</b>${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}</div><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`).join('')}</div>` : '';
     $('#alList').querySelectorAll('[data-al]').forEach(b => b.onclick = async () => { try { await api.deleteAlert(b.dataset.al); drawAlerts(); } catch (ex) { toast(emsg(ex.message)); } }); };
   $('#alNew').onclick = () => alertSheet(drawAlerts);
   drawAlerts();
@@ -1024,13 +1024,13 @@ async function viewMe(){
   const nDays = n => L(`${n} 天`, `${n} ${n === 1 ? 'day' : 'days'}`);
   try { const mine = await api.myListings();
     $('#mySec').hidden = !mine.length; rec.has = !!mine.length; $('#outSec').hidden = !mine.length;
-    $('#myCnt').textContent = L(`${mine.length} 张`, `${mine.length} ${mine.length === 1 ? 'pass' : 'passes'}`);
+    $('#myCnt').textContent = L(`${mine.length} 件`, `${mine.length} ${mine.length === 1 ? 'item' : 'items'}`);
     $('#list').innerHTML = mine.length ? mineListHTML(mine) : '';
     $('#list').querySelectorAll('[data-editpass]').forEach(c => { c.onclick = () => editSheet(c.dataset.editpass); c.onkeydown = e => { if (e.key === 'Enter') editSheet(c.dataset.editpass); }; });
     const out = mine.flatMap(l => (l.days || []).filter(d => d.status === 'booked').map(d => ({ ...d, l }))).sort((a, b) => b.day.localeCompare(a.day));
     rec.out = out.length; $('#outCnt').textContent = nDays(out.length);
     $('#outList').innerHTML = out.length ? `<div class="wcard">${out.map(d => row(d.day, brandName(d.l), esc(d.booker_email || ''))).join('')}</div>`
-      : `<p class="hint">${mine.length ? L('还没有。你同意过的预约会记在这里。', 'Nothing yet. Requests you accept are listed here.') : L('还没有。在主页点 ＋ 登记一张雪卡，挂出你不滑的日子。', 'Nothing yet. Tap ＋ on the home page to add a pass and mark the days you are not riding.')}</p>`;
+      : `<p class="hint">${mine.length ? L('还没有。你同意过的预约会记在这里。', 'Nothing yet. Requests you accept are listed here.') : L('还没有。在主页点 ＋ 登记一件雪具，挂出你用不上的日子。', 'Nothing yet. Tap ＋ on the home page to add gear and mark the days you are not using it.')}</p>`;
   } catch (e) { $('#outList').innerHTML = `<p class="hint">${esc(emsg(e.message))}</p>`; }
   try { const got = (await api.myBookings()).filter(b => b.status === 'booked').sort((a, b) => b.day.localeCompare(a.day));
     rec.in = got.length; $('#inCnt').textContent = nDays(got.length);
@@ -1048,30 +1048,30 @@ const POLICY = () => L([
     '账户：你的邮箱。用 Google 登录时，Google 会把你的名字、邮箱和头像给我们，我们拿不到你的 Google 密码。',
     '个人资料：你填的名字、上传的头像、单板还是双板、段位、常驻城市和 zip code（选填）。头像会被裁成小图，照片里的位置信息不会保留。',
     ...(AI_ON ? ['AI 助手钥匙：我们只存一份打乱后的指纹，存不下钥匙本身。'] : []),
-    '你发布的卡：卡种、称呼、联系方式（微信、Instagram、小红书）、价格、交接城市和 zip code、备注、可租日期。',
+    '你发布的雪具：物品类型、称呼、联系方式（微信、Instagram、小红书）、价格、交接城市和 zip code、备注、可租日期。',
     '预约：你约了哪几天、给对方留的话。',
-    '提醒：你想要的卡种和日期。',
-    '举报：你举报了哪张卡和写的原因，最多保留一年。',
+    '提醒：你想要的物品类型和日期。',
+    '举报：你举报了哪一条和写的原因，最多保留一年。',
     '登录状态和语言选择只存在你自己的浏览器里。']],
   ['谁能看到', [
-    '没登录的访客：只能看到有哪些卡，看不到称呼、城市、日期、价格和联系方式。',
+    '没登录的访客：只能看到有哪些东西在出租，看不到称呼、城市、日期、价格和联系方式。',
     '登录用户：还能看到称呼、交接城市、可租日期、价格和备注。',
     '联系方式：只有对方同意了你的预约之后，你才能看到对方的联系方式。',
     '你预约时，对方能看到你的邮箱、要去的雪场和留言。除此之外，你的邮箱不会显示给别人。',
     '头像、常驻城市和提醒只有你自己能看到。',
     '举报只有管理员能看到，被举报的人不会知道是谁举报的。']],
-  ['邮件', ['我们只发四种邮件：登录验证码、有人预约了你的卡、你的预约被同意了、你设了提醒的卡出现了。后三种可以在「我的资料」里关掉。没有广告邮件。']],
+  ['邮件', ['我们只发四种邮件：登录验证码、有人预约了你的雪具、你的预约被同意了、你设了提醒的东西出现了。后三种可以在「我的资料」里关掉。没有广告邮件。']],
   ...(AI_ON ? [['AI 助手', ['你可以在「我」里生成一把钥匙交给自己的 AI 助手。它能替你查哪天有卡、管理你的提醒、发预约，拿不到别人的联系方式和邮箱。钥匙随时可以关掉。']]] : []),
   ['用到的服务', [
     'Supabase（数据库和登录）、Google（Google 登录）、Brevo（发邮件，会收到你的邮箱和邮件内容）、GitHub Pages 和 Cloudflare（网站托管和域名）、Google Fonts（字体）。',
     '我们不卖数据，没有广告，没有第三方统计，本站也不经手任何付款。']],
   ['保留和删除', [
-    '你随时可以修改或删除自己发布的卡、取消预约、删除提醒、改名字和头像。',
+    '你随时可以修改或删除自己发布的雪具、取消预约、删除提醒、改名字和头像。',
     `想删除整个账户，发邮件到 ${CONTACT_EMAIL}。这是人工处理的，可能要几天。`]],
   ['免责声明', [
     'BeforeItMelts 只是一个信息展示平台，内容均由用户自行发布。本站不参与、不担保任何交易，不收取任何费用，也不对信息的真实性负责。',
-    'Epic Pass、Ikon Pass 是实名个人卡，官方条款禁止转借、出租或转让。使用他人雪卡可能导致雪卡被没收、账户被封，甚至承担法律责任。发布或使用本站信息即表示你了解这些风险，相关后果由你自行承担。',
-    '卡种权益以 Epic、Ikon 官方信息为准。交易前请自行核实对方身份，谨防诈骗。']],
+    '物品的状况、尺码和是否适合你，请在交接时当面确认。使用租来的装备滑雪有受伤和损坏的风险，相关后果由双方自行承担。',
+    '交易前请自行核实对方身份，谨防诈骗。']],
   ['变更和联系', [`这一页有改动时，我们会更新内容和上面的日期。有问题请发邮件到 ${CONTACT_EMAIL}。`]],
 ], [
   ['', ['This page says what BeforeItMelts keeps, who can see it, where the data goes and how to remove it.']],
@@ -1079,30 +1079,30 @@ const POLICY = () => L([
     'Account: your email address. If you sign in with Google, Google gives us your name, email and picture. We never receive your Google password.',
     'Profile: the name you enter, the picture you upload, whether you ski or snowboard, and an optional home city and zip code. The picture is cropped to a small image and any location stored in the photo is not kept.',
     ...(AI_ON ? ['AI assistant key: we keep only a scrambled fingerprint of it, never the key itself.'] : []),
-    'Passes you post: pass type, display name, contacts (WeChat, Instagram, RedNote), price, handoff city and zip code, notes and open dates.',
+    'Gear you post: item type, display name, contacts (WeChat, Instagram, RedNote), price, handoff city and zip code, notes and open dates.',
     'Bookings: the days you asked for and the note you left.',
-    'Alerts: the pass type and day you asked to be told about.',
-    'Reports: which pass you reported and the reason you wrote, kept for up to a year.',
+    'Alerts: the item type and day you asked to be told about.',
+    'Reports: which post you reported and the reason you wrote, kept for up to a year.',
     'Your sign-in state and language choice are stored only in your own browser.']],
   ['Who can see it', [
-    'Visitors who are not signed in: only which passes are listed. They cannot see names, cities, dates, prices or contacts.',
+    'Visitors who are not signed in: only which items are listed. They cannot see names, cities, dates, prices or contacts.',
     'Signed-in members: also the display name, handoff city, open dates, price and notes.',
     'Contacts: you see the other person’s contacts only after they accept your booking.',
     'When you request a booking, the other person sees your email and your note. Otherwise your email is not shown to anyone.',
     'Your picture, home city and alerts are visible only to you.',
     'Reports go only to the admin. The person reported is not told who sent it.']],
-  ['Emails', ['We send only four kinds of email: sign-in codes, a notice that someone requested your pass, a notice that your request was accepted, and a notice that a pass matching your alert showed up. You can turn the last three off under My profile. No marketing email.']],
+  ['Emails', ['We send only four kinds of email: sign-in codes, a notice that someone requested your gear, a notice that your request was accepted, and a notice that something matching your alert showed up. You can turn the last three off under My profile. No marketing email.']],
   ...(AI_ON ? [['AI assistants', ['Under Me you can create a key for your own AI assistant. It can look up open days, manage your alerts and send booking requests for you. It never gets other people’s contacts or email addresses. You can switch the key off at any time.']]] : []),
   ['Services we use', [
     'Supabase (database and sign-in), Google (Google sign-in), Brevo (sends email, so it receives your address and the email text), GitHub Pages and Cloudflare (hosting and domain), Google Fonts (fonts).',
     'We do not sell data, show ads or use third-party analytics, and no payment goes through this site.']],
   ['Keeping and deleting', [
-    'You can edit or delete your own passes, cancel bookings, remove alerts, and change your name and picture at any time.',
+    'You can edit or delete your own posts, cancel bookings, remove alerts, and change your name and picture at any time.',
     `To delete your whole account, email ${CONTACT_EMAIL}. This is done by hand and can take a few days.`]],
   ['Disclaimer', [
     'BeforeItMelts is only a place to show information, and everything here is posted by its users. The site takes no part in any deal, guarantees nothing, charges nothing, and is not responsible for whether a post is accurate.',
-    'Epic Pass and Ikon Pass are personal passes issued under a real name, and their official terms forbid lending, renting or transferring them. Using someone else’s pass can lead to the pass being taken away, the account being closed, or legal liability. By posting or using information here you confirm that you understand these risks and accept the consequences yourself.',
-    'For what each pass includes, the official Epic and Ikon information is what counts. Check who you are dealing with before any deal, and watch out for scams.']],
+    'Check the condition, the size and whether the item suits you in person at handoff. Riding with rented gear carries a risk of injury and damage, and both sides accept the consequences themselves.',
+    'Check who you are dealing with before any deal, and watch out for scams.']],
   ['Changes and contact', [`When this page changes, we update it and the date above. Questions go to ${CONTACT_EMAIL}.`]],
 ]);
 function viewPrivacy(){
@@ -1115,17 +1115,19 @@ function viewPrivacy(){
 /* ================= 发布 / 编辑 ================= */
 // mode: 'new' | 'edit' | 'admin-new' | 'admin-edit'
 function formHTML(l, mode){
-  l = l || { pass_brand:'ikon', pass_product:'Ikon Full Pass', resorts:[], currency:'USD', nickname: mode === 'new' ? displayName() : '', city: mode === 'new' ? (profile.base || '') : '' };
+  l = l || { pass_brand:'snowboard', pass_product:'', gender:'', resorts:[], currency:'USD', nickname: mode === 'new' ? displayName() : '', city: mode === 'new' ? (profile.base || '') : '' };
   const isNew = mode === 'new' || mode === 'admin-new';
   return `<form id="lf" novalidate>
     <section class="sec" id="bkSec" hidden><h3>${L('收到的预约', 'Requests')}</h3><div id="bkList"></div></section>
-    <section class="sec"><h3>${L('01 · 你的卡', '01 · Your pass')}</h3>
-      <div class="chips">${['ikon','epic','summit'].map(b => `<button type="button" class="pill ${l.pass_brand===b?'on':''}" data-brand="${b}">${BRAND[b]}</button>`).join('')}</div>
-      <div class="chips" id="prodChips" style="margin-top:8px"></div>
-      <div class="chips" id="genChips" style="margin-top:8px">${['m','f'].map(g => `<button type="button" class="pill ${l.gender===g?'on':''}" data-gender="${g}">${GEN(g)}</button>`).join('')}</div>
+    <section class="sec"><h3>${L('01 · 出租什么', '01 · What you are renting out')}</h3>
+      <select id="gearSel" class="inp" aria-label="${L('物品类型', 'Item type')}">${GEAR_KEYS.map(k => `<option value="${k}" ${l.pass_brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select>
+      <div class="field" id="gearOther" ${l.pass_brand === 'other' ? '' : 'hidden'}><label for="gearName">${L('是什么东西', 'What is it')}</label><input type="text" id="gearName" maxlength="40" placeholder="${L('比如 护具、手套、雪服', 'e.g. pads, gloves, jacket')}" value="${esc(l.pass_brand === 'other' ? l.pass_product : '')}"></div>
+
+      <div class="chips" id="genChips" style="margin-top:10px">${['m','f',''].map(g => `<button type="button" class="pill ${(l.gender || '')===g?'on':''}" data-gender="${g}">${g ? GEN(g) : L('通用', 'Unisex')}</button>`).join('')}</div>
     </section>
     <section class="sec"><h3>${L('02 · 怎么联系你', '02 · How to reach you')}</h3>
       <div class="field" style="margin-top:0"><label for="nick">${L('称呼', 'Display name')}</label><input type="text" id="nick" name="nickname" maxlength="30" placeholder="${L('别人怎么称呼你', 'What people call you')}" value="${esc(l.nickname)}"></div>
+      <div class="field"><label>${L('我是 i 人还是 e 人（性格标签，选填）', 'Introvert or extrovert (a fun personality tag, optional)')}</label><div class="chips" id="vibeChips">${[['i', L('i 人（内向）', 'Introvert')], ['e', L('e 人（外向）', 'Extrovert')], ['', L('不选', 'Skip')]].map(([v, n]) => `<button type="button" class="pill ${(l.vibe || '')===v?'on':''}" data-vibe="${v}">${n}</button>`).join('')}</div></div>
       ${contacts().map(([k, name]) => `<div class="ctc"><label for="c_${k}">${name}</label><input type="text" id="c_${k}" name="${k}" maxlength="60" placeholder="${L('选填', 'Optional')}" value="${esc(l[k])}"></div>`).join('')}
       <div class="tip">${L('至少填一个。你同意预约之后，对方才能看到。', 'Fill in at least one. People see it only after you accept their booking.')}</div>
     </section>
@@ -1133,8 +1135,8 @@ function formHTML(l, mode){
       <div class="two"><input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="${L('每天价格，不填=私聊', 'Price per day, blank = ask')}" value="${l.price ?? ''}">
       <select name="currency" id="currency" class="inp"><option ${l.currency==='USD'?'selected':''}>USD</option><option ${l.currency==='RMB'?'selected':''}>RMB</option></select></div>
       <div class="field"><label for="city">${L('交接城市和 zip code', 'Handoff city and zip code')}</label><input type="text" id="city" name="city" maxlength="60" placeholder="" value="${esc(l.city)}"></div>
-      <details class="more" style="margin-top:14px" ${l.notes ? 'open' : ''}><summary>${L('备注（选填）', 'Notes (optional)')}</summary>
-        <div class="field" style="margin-bottom:0"><textarea id="notes" name="notes" maxlength="500" placeholder="${L('交接方式、取还卡时间、押金要求…', 'Handoff, pickup and return times, deposit…')}">${esc(l.notes)}</textarea></div>
+      <details class="more" style="margin-top:14px" open><summary>${L('描述（选填）', 'Description (optional)')}</summary>
+        <div class="field" style="margin-bottom:0"><textarea id="notes" name="notes" maxlength="500" placeholder="${L('尺码、长度、品牌、新旧，怎么交接、押金…', 'Size, length, brand, condition, handoff, deposit…')}">${esc(l.notes)}</textarea></div>
       </details>
     </section>
     <section class="sec"><h3>${L('04 · 空闲日期', '04 · Open dates')}</h3>
@@ -1145,7 +1147,7 @@ function formHTML(l, mode){
     <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
     ${mode === 'new' ? `<label class="check" style="margin:6px 4px"><input type="checkbox" id="agree"> <span>${L('我已阅读并同意<a href="#/privacy" target="_blank" rel="noopener">隐私政策和免责声明</a>。', 'I have read and agree to the <a href="#/privacy" target="_blank" rel="noopener">privacy policy and disclaimer</a>.')}</span></label>` : ''}
     <div class="err" id="ferr"></div>
-    ${mode === 'edit' || mode === 'admin-edit' ? `<div class="chips" style="margin-top:14px"><button type="button" class="btn" id="toggleStatus">${l.status === 'hidden' ? L('重新上架', 'Show again') : L('暂时下架', 'Hide for now')}</button><button type="button" class="btn danger" id="delBtn">${L('删除这张卡', 'Delete this pass')}</button></div>` : ''}
+    ${mode === 'edit' || mode === 'admin-edit' ? `<div class="chips" style="margin-top:14px"><button type="button" class="btn" id="toggleStatus">${l.status === 'hidden' ? L('重新上架', 'Show again') : L('暂时下架', 'Hide for now')}</button><button type="button" class="btn danger" id="delBtn">${L('删除这件', 'Delete this item')}</button></div>` : ''}
     <div class="savebar"><div class="in"><button type="submit" class="btn or block">${isNew ? L('发布', 'Post') : L('保存', 'Save')}</button></div></div>
   </form>`;
 }
@@ -1163,7 +1165,7 @@ function calendarHTML(month){
 function bindForm(root, l, mode, onSubmit){
   const isNew = mode === 'new' || mode === 'admin-new';
   const st = {
-    brand: l?.pass_brand || 'ikon', product: l?.pass_product || 'Ikon Full Pass', gender: l?.gender || '',
+    brand: GEAR[l?.pass_brand] ? l.pass_brand : 'snowboard', gender: l?.gender || '', vibe: l?.vibe || '',
     days: new Map((l?.days || []).filter(d => d.status === 'available').map(d => [d.day, d])),
     booked: new Map((l?.days || []).filter(d => d.status === 'booked' || d.status === 'pending').map(d => [d.day, d])),
   };
@@ -1172,17 +1174,9 @@ function bindForm(root, l, mode, onSubmit){
   if (firstFuture) month = monthKey(parseYmd(firstFuture));
   const f = $('#lf', root);
 
-  const drawProducts = () => {
-    const opts = PRODUCTS[st.brand]; if (!opts.includes(st.product)) st.product = opts[0];
-    $('#prodChips', root).innerHTML = opts.map(p => `<button type="button" class="pill ${p===st.product?'on':''}" data-prod="${esc(p)}">${esc(prodLabel(p))}</button>`).join('');
-    $('#prodChips', root).querySelectorAll('[data-prod]').forEach(c => c.onclick = () => { st.product = c.dataset.prod; drawProducts(); });
-  };
+  $('#gearSel', root).onchange = e => { st.brand = e.target.value; $('#gearOther', root).hidden = st.brand !== 'other'; if (st.brand === 'other') $('#gearName', root).focus(); };
+  f.querySelectorAll('[data-vibe]').forEach(c => c.onclick = () => { st.vibe = c.dataset.vibe; f.querySelectorAll('[data-vibe]').forEach(x => x.classList.toggle('on', x === c)); });
   f.querySelectorAll('[data-gender]').forEach(c => c.onclick = () => { st.gender = c.dataset.gender; f.querySelectorAll('[data-gender]').forEach(x => x.classList.toggle('on', x === c)); });
-  f.querySelectorAll('[data-brand]').forEach(c => c.onclick = () => {
-    if (st.brand === c.dataset.brand) return; st.brand = c.dataset.brand;
-    f.querySelectorAll('[data-brand]').forEach(x => x.classList.toggle('on', x === c));
-    st.product = PRODUCTS[st.brand][0]; drawProducts();
-  });
   const cls = s => st.booked.has(s) ? 'rt' : st.days.has(s) ? 'av' : '';
   const note = s => st.booked.has(s) ? (st.booked.get(s).status === 'pending' ? L('待同意', 'Asked') : L('已约', 'Booked')) : st.days.has(s) ? L('可租', 'Open') : '';
   const paint = () => { const t = todayStr();
@@ -1200,7 +1194,7 @@ function bindForm(root, l, mode, onSubmit){
     });
     paint();
   };
-  drawProducts(); drawCal();
+  drawCal();
   const bkSec = $('#bkSec', root);
   if (bkSec && st.booked.size) { bkSec.hidden = false;
     $('#bkList', root).innerHTML = [...st.booked.values()].sort((a,b) => a.day.localeCompare(b.day)).map(d => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(d.day)}</span><span class="badge ${d.status === 'booked' ? 'g' : 'p'}">${d.status === 'booked' ? L('已同意', 'Accepted') : L('等你同意', 'Waiting for you')}</span><small>${esc(d.booker_email || '')}</small>${d.note ? `<small>${esc(d.note)}</small>` : ''}</div>
@@ -1208,8 +1202,9 @@ function bindForm(root, l, mode, onSubmit){
 
   f.onsubmit = async e => {
     e.preventDefault(); const err = $('#ferr', root); err.textContent = '';
-    if (!st.gender) { err.textContent = L('选一下男还是女', 'Pick men or women'); $('#genChips', root).scrollIntoView({ block:'center' }); return; }
-    const data = { pass_brand:st.brand, pass_product:st.product, gender:st.gender, resorts:[],
+    const gname = st.brand === 'other' ? $('#gearName', root).value.trim() : '';
+    if (st.brand === 'other' && !gname) { err.textContent = L('写一下是什么东西', 'Say what the item is'); $('#gearName', root).focus(); return; }
+    const data = { pass_brand:st.brand, pass_product:gname, gender:st.gender, vibe:st.vibe, resorts:[],
       city:f.city.value.trim(), nickname:f.nickname.value.trim(), wechat:f.wechat.value.trim(), instagram:f.instagram.value.trim(), xhs:f.xhs.value.trim(),
       price:f.price.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
     const t = todayStr();
@@ -1231,14 +1226,14 @@ const T_SURE_DEL = () => L('再点一次确认删除', 'Tap again to delete');
 function viewNew(){
   setBar(null);
   const app = $('#app');
-  app.innerHTML = band(`<a class="back" href="#/me">‹ ${L('我的资料', 'My profile')}</a><h1>${L('发布雪卡', 'Post a pass')}</h1><p class="sub">${L('选卡、留联系方式、点可租的日期。', 'Pick the pass, leave a contact, tap the open dates.')}</p>`) + formHTML(null, 'new');
+  app.innerHTML = band(`<a class="back" href="#/me">‹ ${L('我的资料', 'My profile')}</a><h1>${L('发布雪具', 'Post gear')}</h1><p class="sub">${L('选物品、留联系方式、点可租的日期。', 'Pick the item, leave a contact, tap the open dates.')}</p>`) + formHTML(null, 'new');
   bindTop();
   bindForm(app, null, 'new', async (data, days, website) => { await api.create(data, days, website); cache = null; toast(L('发布成功', 'Posted')); location.hash = '#/me'; });
 }
 /* 编辑雪卡：在「我」页上弹出的小窗，保存后回到「我」页 */
 async function editSheet(id){
   let l; try { l = (await api.myListings()).find(x => x.id === id); } catch (e) { toast(emsg(e.message)); return; }
-  if (!l) { toast(emsg('找不到这张卡')); return; }
+  if (!l) { toast(emsg('找不到这件东西')); return; }
   const back = () => { closeSheet(); viewMe(); };
   const sh = openSheet(l.nickname || brandName(l), esc(brandName(l)) + ' · ' + (l.status === 'hidden' ? L('已下架，别人看不到。', 'Hidden. Nobody else can see it.') : L('正在展示中。', 'Showing now.')), `<div class="edit-in">${formHTML(l, 'edit')}</div>`);
   sh.classList.add('wide');
@@ -1269,7 +1264,7 @@ async function viewAdmin(sub){
   let all; try { all = await api.adminList(pw); } catch (ex) { store.sset('snowpass_admin', null); return viewAdmin(sub); }
   if (sub === 'new' || (sub && sub.startsWith('edit/'))) {
     const l = sub === 'new' ? null : all.find(x => x.id === sub.slice(5));
-    app.innerHTML = band(`<a class="back" href="#/admin">‹ ${L('后台', 'Admin')}</a><h1>${l ? L('编辑雪卡', 'Edit pass') : L('代发一张', 'Post for someone')}</h1>`) + formHTML(l, l ? 'admin-edit' : 'admin-new');
+    app.innerHTML = band(`<a class="back" href="#/admin">‹ ${L('后台', 'Admin')}</a><h1>${l ? L('编辑雪具', 'Edit gear') : L('代发一件', 'Post for someone')}</h1>`) + formHTML(l, l ? 'admin-edit' : 'admin-new');
     bindTop();
     bindForm(app, l, l ? 'admin-edit' : 'admin-new', async (data, days) => {
       if (l) await api.adminUpdate(pw, l.id, data, days); else await api.adminCreate(pw, data, days);
@@ -1282,17 +1277,17 @@ async function viewAdmin(sub){
     return;
   }
   const active = all.filter(l => l.status === 'active').length; const t = todayStr();
-  app.innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('后台', 'Admin')}</h1><p class="sub">${L(`共 ${all.length} 张，${active} 张展示中。`, `${all.length} passes, ${active} showing.`)}</p>`) + `
+  app.innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('后台', 'Admin')}</h1><p class="sub">${L(`共 ${all.length} 件，${active} 件展示中。`, `${all.length} items, ${active} showing.`)}</p>`) + `
     <div class="chips" style="margin-top:12px"><a class="btn or" href="#/admin/new">${L('＋ 代发一张', '＋ Post for someone')}</a><button class="btn" id="logoutAdmin">${L('退出后台', 'Leave admin')}</button></div>
     ${all.map(l => `<a class="card" href="#/admin/edit/${esc(l.id)}" style="display:block;text-decoration:none">
-        <div class="row1"><div><span class="brand">${BRAND[l.pass_brand].toUpperCase()}</span><span class="prod">${esc(shortName(l))}</span>${genBadge(l)}<div class="kicker">${esc(l.nickname)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''} ${l.created_by === 'admin' ? `<span class="badge w">${L('代发', 'By admin')}</span>` : ''}</div></div><span class="btn sm">${L('编辑', 'Edit')}</span></div>
+        <div class="row1"><div><span class="prod">${esc(itemName(l))}</span>${genBadge(l)}<div class="kicker">${esc(l.nickname)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''} ${l.created_by === 'admin' ? `<span class="badge w">${L('代发', 'By admin')}</span>` : ''}</div></div><span class="btn sm">${L('编辑', 'Edit')}</span></div>
         <div class="meta">${contacts().filter(([k]) => l[k]).map(([k, n]) => `${n} ${esc(l[k])}`).join(' · ')}</div>
-        <div class="mine-stats"><span>${L('可租', 'Open days')} <b>${(l.days || []).filter(d => d.status === 'available' && d.day >= t).length}</b>${L(' 天', '')}</span></div></a>`).join('') || `<div class="empty">${L('还没有雪卡', 'No passes yet')}</div>`}`;
+        <div class="mine-stats"><span>${L('可租', 'Open days')} <b>${(l.days || []).filter(d => d.status === 'available' && d.day >= t).length}</b>${L(' 天', '')}</span></div></a>`).join('') || `<div class="empty">${L('还没有雪具', 'No gear yet')}</div>`}`;
   bindTop();
   $('#logoutAdmin').onclick = () => { store.sset('snowpass_admin', null); location.hash = '#/'; };
   let us = null; try { us = await api.adminUsers(pw); } catch {}
   if (us) { const dt = v => v ? new Date(v).toLocaleDateString(lang === 'en' ? 'en-US' : 'zh-CN', { month:'numeric', day:'numeric' }) : '';
-    app.insertAdjacentHTML('beforeend', `<section class="sec"><h3>${L('注册用户', 'Registered users')} · ${us.length}</h3>${us.map(u => `<div class="bkrow"><div class="mid"><b>${esc(u.name || L('（没填名字）', '(no name)'))}</b><small style="word-break:break-all">${esc(u.email || '')}${u.google ? ' · Google' : ''}</small><small>${L('注册 ', 'Joined ')}${dt(u.created_at)}${u.last_sign_in_at ? L(' · 最近登录 ', ' · Last sign-in ') + dt(u.last_sign_in_at) : ''} · ${L(`雪卡 ${u.passes} 张 · 预约 ${u.bookings} 天`, `${u.passes} passes · ${u.bookings} booked days`)}</small></div></div>`).join('') || `<p class="hint">${L('还没有人注册', 'Nobody yet')}</p>`}</section>`); }
+    app.insertAdjacentHTML('beforeend', `<section class="sec"><h3>${L('注册用户', 'Registered users')} · ${us.length}</h3>${us.map(u => `<div class="bkrow"><div class="mid"><b>${esc(u.name || L('（没填名字）', '(no name)'))}</b><small style="word-break:break-all">${esc(u.email || '')}${u.google ? ' · Google' : ''}</small><small>${L('注册 ', 'Joined ')}${dt(u.created_at)}${u.last_sign_in_at ? L(' · 最近登录 ', ' · Last sign-in ') + dt(u.last_sign_in_at) : ''} · ${L(`发布 ${u.passes} 件 · 预约 ${u.bookings} 天`, `${u.passes} posts · ${u.bookings} booked days`)}</small></div></div>`).join('') || `<p class="hint">${L('还没有人注册', 'Nobody yet')}</p>`}</section>`); }
   let reps = []; try { reps = await api.adminReports(pw); } catch {}
   if (reps.length) { app.insertAdjacentHTML('beforeend', `<section class="sec"><h3>${L('举报', 'Reports')} · ${reps.length}</h3>${reps.map(r => `<div class="bkrow"><div class="mid"><b>${esc(r.pass_product || '')} · ${esc(r.nickname || '')}</b><small>${esc(r.reason)}</small><small>${esc(r.reporter_email || '')} · ${esc(String(r.created_at).slice(0, 10))}</small></div><button class="btn sm" data-rep="${esc(r.id)}">${L('处理完了', 'Done')}</button></div>`).join('')}</section>`);
     app.querySelectorAll('[data-rep]').forEach(b => b.onclick = async () => { try { await api.adminCloseReport(pw, b.dataset.rep); viewAdmin(''); } catch (ex) { toast(emsg(ex.message)); } }); }
