@@ -773,18 +773,21 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 #trip.out{opacity:0;transition:opacity var(--dur-mid) var(--ease)}
 #trip.out svg.trip-map{transform:scale(1.04)}
 #trip.skip{opacity:0;transition:opacity var(--dur-calm) cubic-bezier(.2,.8,.2,1)}
-#trip svg.trip-over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} #trip .trip-sweep{will-change:transform}
+#trip svg.trip-over,#trip .trip-sweep{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} #trip .trip-sweep{will-change:transform}
 #trip svg.trip-map{position:absolute;inset:0;width:100%;height:100%;animation:bim-fade var(--dur-slow) var(--ease) both;animation-delay:calc(var(--dur-calm) * .5);transition:opacity var(--dur-mid) var(--ease),transform var(--dur-mid) var(--ease)}
 .trip-land path{fill:var(--map-land);stroke:var(--map-line);stroke-width:var(--bw);vector-effect:non-scaling-stroke}
 .trip-stip{fill:var(--card);opacity:.55}
 .trip-ring{fill:none;stroke:var(--map-ring);stroke-width:var(--bw-key);vector-effect:non-scaling-stroke;transition:stroke-dashoffset var(--dur-slow) var(--ease)}
 .trip-wedge path{fill:var(--radar)}
-.trip-dot{fill:var(--orange);stroke:var(--map-sea);stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0}
-.trip-dot.far{fill:var(--map-line)}
+/* dots and their rings are small HTML elements over the map, so their scale/opacity animations stay on the compositor */
+.trip-dots{position:absolute;inset:0;pointer-events:none}
+.trip-dots i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%}
+.trip-dot{background:var(--orange);box-shadow:0 0 0 1px var(--map-sea);opacity:0}
+.trip-dot.far{background:var(--map-line)}
 .trip-dot.on{opacity:1;animation:trip-dot-in var(--dur-calm) var(--ease) both}
 @keyframes trip-dot-in{from{opacity:0;transform:scale(.6)}}
 .trip-dot.far.on{opacity:.6}
-.trip-halo{fill:none;stroke:var(--orange);stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;opacity:0}
+.trip-halo{border:2px solid var(--orange);opacity:0}
 .trip-halo.on{animation:bim-ring var(--dur-slow) var(--ease) both}
 .trip-halo.ping{animation:bim-ring var(--dur-slow) var(--ease) both}   /* a later pass of the beam: a soft re-ping */
 .trip-pin{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--mark);outline:var(--focus-w) solid var(--map-sea);transform:rotate(45deg);opacity:0}
@@ -4154,8 +4157,9 @@ function trip(h){
         <defs><pattern id="tripStip" patternUnits="userSpaceOnUse" width="${6 * px}" height="${6 * px}" patternTransform="scale(${1 / k} 1)"><circle class="trip-stip" cx="${3 * px}" cy="${3 * px}" r="${.6 * px}"/></pattern></defs>
         <g class="trip-land" transform="scale(${k} 1)">${us.map(s => `<path d="${s.d}"/>`).join('')}<path d="${us.map(s => s.d).join('')}" style="fill:url(#tripStip);stroke:none"/></g>
 </svg>
-      <svg class="trip-over trip-sweep" viewBox="${to.join(' ')}" preserveAspectRatio="xMidYMid slice"><g class="trip-wedge" style="opacity:0">${wedge}</g></svg>
-      <svg class="trip-over" viewBox="${to.join(' ')}" preserveAspectRatio="xMidYMid slice"><circle class="trip-ring" cx="${cx}" cy="${cy}" r="${R}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><g class="trip-dots"></g></svg>
+      <div class="trip-sweep"><svg class="trip-over" viewBox="${to.join(' ')}" preserveAspectRatio="xMidYMid slice"><g class="trip-wedge" style="opacity:0">${wedge}</g></svg></div>
+      <svg class="trip-over" viewBox="${to.join(' ')}" preserveAspectRatio="xMidYMid slice"><circle class="trip-ring" cx="${cx}" cy="${cy}" r="${R}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+      <div class="trip-dots"></div>
       <div class="trip-pin"></div><div class="trip-cap"></div>
       <button type="button" class="trip-skip">${L('跳过', 'Skip')}</button>`;
     // The landing's top bar and card stay on top for the first beat, then the card lifts away
@@ -4214,11 +4218,11 @@ function trip(h){
     // beat 3: ring draws, the radar turns 2.5 times; a dot appears the first time the beam passes it and re-pings on later passes
     later(tSweep, () => {
       ring.style.strokeDashoffset = '0';
-      const r = 4 * px, t1 = performance.now();
+      const t1 = performance.now();
+      const at = (x, y) => `left:${((x - to[0]) / to[2] * W).toFixed(1)}px;top:${((y - to[1]) / to[3] * H).toFixed(1)}px`;   // map point → screen pixel (the map has landed on to)
+      const put = (cls, x, y) => { const e = document.createElement('i'); e.className = cls; e.style.cssText = at(x, y); dotsG.appendChild(e); return e; };
       cap.classList.add('on');
-      const ping = (x, y) => { if (!dotsG.isConnected) return; const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        c.setAttribute('class', 'trip-halo ping'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', r);
-        dotsG.insertBefore(c, dotsG.firstChild); c.addEventListener('animationend', () => c.remove(), { once: true }); };
+      const ping = (x, y) => { if (!dotsG.isConnected) return; const c = put('trip-halo ping', x, y); dotsG.insertBefore(c, dotsG.firstChild); c.addEventListener('animationend', () => c.remove(), { once: true }); };
       // listings still loading are added when they arrive (passes already gone are skipped)
       const place = pts => {
         cap.textContent = pts === null ? L('登录后能看到哪些离你近', 'Sign in to see which ones are near you') : L(`附近 ${found} 件`, `${found} nearby`);
@@ -4231,7 +4235,7 @@ function trip(h){
             if (wait < 0 && a + 360 <= TURNS * 360) continue;
             later(Math.max(0, wait), shown ? () => ping(x, y) : () => {
               if (!dotsG.isConnected) return;
-              dotsG.insertAdjacentHTML('beforeend', `<circle class="trip-halo on" cx="${x}" cy="${y}" r="${r}"/><circle class="trip-dot on${far ? ' far' : ''}" cx="${x}" cy="${y}" r="${r}"/>`);
+              put('trip-halo on', x, y); put('trip-dot on' + (far ? ' far' : ''), x, y);
               if (!far) { found++; cap.textContent = L(`附近 ${found} 件`, `${found} nearby`); }
             });
             shown = true;
@@ -4270,12 +4274,16 @@ if (window.visualViewport) { const kb = () => { const a = document.activeElement
 // and any tap, key or scroll inside the list. 找雪具 within FIND_KEEP of it returns there as it was, without the trip.
 const FIND_KEEP = 300000;
 let findQuietUntil = 0, findTouchT = 0;
-function findMark(){ try { localStorage.setItem('bim_find_at', String(Date.now())); localStorage.setItem('bim_find_href', location.hash); localStorage.setItem('bim_find_y', String(Math.round(scrollY))); } catch {} }
+function findMark(){ try { localStorage.setItem('bim_find_at', String(Date.now())); localStorage.setItem('bim_find_href', location.hash); localStorage.setItem('bim_find_y', String(Math.round(scrollY)));
+  // anchor: the first card still on screen and how far its top is from the top of the window (survives content above changing height)
+  const cards = [...document.querySelectorAll('#list .gc')], i = cards.findIndex(c => c.getBoundingClientRect().bottom > 0);
+  localStorage.setItem('bim_find_a', i >= 0 && scrollY > 0 ? JSON.stringify([i, Math.round(cards[i].getBoundingClientRect().top)]) : ''); } catch {} }
 function findKept(){
   if (!getWhere()) return null;
   try { const at = +localStorage.getItem('bim_find_at') || 0, href = localStorage.getItem('bim_find_href') || '';
     if (!/^#\/find\?near=/.test(href) || !(Date.now() - at >= 0 && Date.now() - at < FIND_KEEP)) return null;
-    return { href, y: +localStorage.getItem('bim_find_y') || 0 }; } catch { return null; }
+    let a = null; try { a = JSON.parse(localStorage.getItem('bim_find_a') || 'null'); } catch {}
+    return { href, y: +localStorage.getItem('bim_find_y') || 0, a }; } catch { return null; }
 }
 ['pointerdown', 'touchstart', 'click', 'keydown', 'input', 'wheel', 'scroll'].forEach(ev => window.addEventListener(ev, () => {
   clearTimeout(findTouchT);   // after the page's own handlers (a date change rewrites the URL first)
@@ -4311,8 +4319,11 @@ function routeTo(h, params){
     // scroll back once the list is tall enough (cards may still be landing); stop as soon as they touch anything
     let moved = false; const stop = () => { moved = true; }; ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(e => addEventListener(e, stop, { once: true, capture: true, passive: true }));
     const until = performance.now() + 1500;
-    const back = () => { if (!k.y || moved || routePath() !== 'find') return; if (Math.abs(scrollY - k.y) > 2) window.scrollTo(0, k.y);
-      if (Math.abs(scrollY - k.y) > 2 && performance.now() < until) requestAnimationFrame(back); };
+    const back = () => { if (!k.y || moved || routePath() !== 'find') return;
+      const c = k.a && document.querySelectorAll('#list .gc')[k.a[0]];
+      const d = c ? c.getBoundingClientRect().top - k.a[1] : k.y - scrollY;   // the same card at the same height, else the same pixel offset
+      if (Math.abs(d) > 2) window.scrollBy(0, d);
+      if (performance.now() < until) requestAnimationFrame(back); };   // keep it there while the list settles
     const p = viewFind(new URLSearchParams(k.href.split('?')[1] || '')); back(); p.then(back);   // drawn from the cache at once; again when fresh data lands
     return p;
   }
