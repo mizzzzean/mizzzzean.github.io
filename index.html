@@ -2076,7 +2076,6 @@ const W = {
   sheet: o => typeof whenSheet === 'function' ? whenSheet(o) : Promise.resolve(undefined),
   hasSheet: () => typeof whenSheet === 'function',
 };
-const addDays = (s, n) => { const d = parseYmd(s); return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
 function wSpan(a, b){ const out = []; for (let d = a; d <= b && out.length < 62; d = addDays(d, 1)) out.push(d); return out; }
 function wClean(w){ const t = todayStr(); if (!w || !/^\d{4}-\d\d-\d\d$/.test(w.from || '') || !/^\d{4}-\d\d-\d\d$/.test(w.to || '') || w.to < w.from || w.to < t) return null;
   const from = w.from < t ? t : w.from; return wSpan(from, w.to).length > 31 ? null : { from, to:w.to }; }
