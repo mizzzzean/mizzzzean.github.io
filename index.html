@@ -781,14 +781,14 @@ dialog.intro.closing{animation:intro-out var(--dur-mid) var(--ease) both}
 .intro-word b{color:var(--accent-on-band)}
 .intro-main{display:grid;min-height:0}
 .intro-story{display:none}
-.intro-col{overflow:auto;overscroll-behavior:contain;width:min(100% - 40px,460px);margin:0 auto;padding:var(--sp-5) 0 calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:var(--sp-4)}
+.intro-col{overflow:auto;overscroll-behavior:contain;width:100%;margin:0;padding:var(--sp-5) max(20px,calc((100% - 460px) / 2)) calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:var(--sp-4)}
 @media (min-width:900px){
 .intro-main{grid-template-columns:minmax(300px,38%) 1fr}
 .intro-band .intro-word{visibility:hidden}
 .intro-story{display:flex;flex-direction:column;justify-content:flex-end;gap:var(--sp-4);position:relative;overflow:hidden;padding:48px;background:var(--band);color:var(--band-ink)}
 .intro-story .intro-word{font-size:var(--fs-21)}
 .intro-story .ridge{color:var(--ridge);width:100%;height:56px}
-.intro-col{width:min(100% - 64px,460px);justify-content:center}
+.intro-col{padding-inline:max(32px,calc((100% - 460px) / 2));justify-content:center}
 }
 .intro-of{margin:0 0 8px;color:var(--muted);font-size:var(--fs-8)}
 .intro-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -800,7 +800,15 @@ dialog.intro.closing{animation:intro-out var(--dur-mid) var(--ease) both}
 .intro-in-l{animation:bim-from-left var(--dur-calm) var(--ease)}
 .intro-who{display:flex;gap:var(--sp-4);align-items:flex-end}
 .intro-av{width:76px;height:76px;font-size:var(--fs-21)}
-.avc{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:12px;margin:var(--sp-4) 0}
+.avc-box{margin:var(--sp-4) 0;display:grid;gap:var(--sp-3)}
+.avc{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:12px}
+.avc-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.avc-tabs .pill{transition:background-color var(--dur-brisk) var(--ease),border-color var(--dur-brisk) var(--ease),color var(--dur-brisk) var(--ease)}
+.avc-scroll{position:relative;max-height:252px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:6px 6px 12px;margin:0 -6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.avc-h{margin:10px 0 8px;color:var(--muted);font:var(--fw-ui) var(--fs-6)/1.2 var(--display)}
+.avc-h:first-child{margin-top:4px}
+.av-ghost{position:fixed;margin:0;z-index:1000;transform-origin:0 0;pointer-events:none;box-shadow:var(--shadow-3)!important}
+@media (prefers-reduced-motion:reduce){.avc-scroll{scroll-behavior:auto}}
 .avc-t{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line);transition:box-shadow var(--dur-fast) var(--ease),transform var(--dur-brisk) var(--ease-back)}
 .avc-t img{display:block;width:100%;height:100%;border-radius:50%}
 .avc-t[aria-pressed="true"],.avc-up.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--orange)}
@@ -2284,7 +2292,7 @@ async function viewMe(){
     const saveAvatar = async () => { err.textContent = '';
       try { await api.saveProfile(displayName(), avatar, profile.ride || '', profile.base || ''); setProfile({ ...profile, name:displayName(), avatar }); toast(L('头像已更新', 'Picture updated')); }
       catch (ex) { err.textContent = emsg(ex.message); } paintCard(); paint(); };
-    const pick = bindAvatarPick(sh, (v, ex) => { if (ex) return err.textContent = emsg(ex.message); avatar = v; saveAvatar(); replay($('#edAv', sh), 'intro-pop'); });   // §avatars
+    const pick = bindAvatarPick(sh, (v, ex, from) => { if (ex) return err.textContent = emsg(ex.message); avatar = v; avMorph(from, $('#edAv', sh), () => paint()); saveAvatar(); });   // §avatars
     saveBtn.onclick = async () => { const name = nameEl.value.trim();
       if (!name) return err.textContent = L('名字不能空着', 'Name cannot be empty');
       try { await api.saveProfile(name, avatar, rideVal(), baseEl.value.trim()); if (level !== (profile.level || '')) await api.setLevel(level); setProfile({ ...profile, name, avatar, ride:rideVal(), base:baseEl.value.trim(), level }); toast(L('已保存', 'Saved')); paintCard(); closeSheet(); }
@@ -2322,54 +2330,123 @@ async function viewMe(){
 
 /* ===== §avatars (puppy) ===== 头像三种来源：上传照片、名字首字、一个画好的小图标（存成 data:image/svg+xml，save_profile 本来就收）。介绍和「编辑资料」共用 */
 const AVATARS = (() => {
-  const K = '#1B1D24';
-  const svg = (bg, body) => 'data:image/svg+xml;base64,' + btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="${bg}"/>${body}</svg>`);
+  const K = '#1B1D24', W = '#FFF', C = '#FAF0DA';
+  // N = 归一化（build.cjs 量出来的）：[dx, dy, 缩放]，让画面落在圆心、留白一致
+  const N = {pow:[0,-0.4,1.25],goggle:[0.2,0.5,0.98],fox:[0.1,-8,1.15],peak:[0.3,0,1],beanie:[0.3,0,1.04],board:[0.3,-0.5,1.12],penguin:[0.3,-4.7,1.15],cocoa:[-2.7,-8.1,1.23],flake:[0.3,0.3,1.24],snowman:[0,-3.1,1.17],sled:[-0.9,0,1],bolt:[0.8,0.3,0.95],bear:[0.3,-3.8,1.25],kitty:[0.3,-1.5,1.22],bunny:[0.2,0.7,0.96],hamster:[0.3,-0.9,1.21],turtle:[0.3,0,1],tabby:[-2.5,-5.3,1.19],tux:[0.3,2.2,1.24],honey:[0,-1,1.23],capy:[0.3,-5.2,1.09],duck:[0.3,-3.2,1.25],octo:[-0.5,-8.3,1.23],shiba:[0.3,-1.9,1.22],croissant:[0.2,-6,0.98],onigiri:[0.3,-3.6,1.16],egg:[-2.3,2.4,1.25],boba:[-0.5,-1.5,1.02],mochi:[0.3,-8.1,1.25],avo:[0.4,-2.3,1.05],flan:[0.3,-15.5,1.25],torpedo:[5.5,2.3,1.09],watch:[0.2,0.2,0.88],camera:[0.3,-3.3,1.15],plane:[-6.3,0.1,1.16],cans:[-0.8,2.7,1.1],rocket:[0.3,3.3,1.14],wisp:[0.3,-3.3,1.22],bot:[0.3,-1,1.24],bean:[0.3,0.3,1.11],cloud:[4.6,-1.5,1.14],shroom:[1.1,1.5,1.2],jelly:[0.3,-1.4,1.05],gondola:[0.5,-1.2,1.04]};
+  const svg = (k, bg, body) => { const n = N[k] || [0, 0, 1];
+    return 'data:image/svg+xml;base64,' + btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="${bg}"/><g transform="translate(${48 + n[0]} ${48 + n[1]}) scale(${n[2]}) translate(-48 -48)">${body}</g></svg>`); };
   const rot = (n, f) => Array.from({ length: n }, (_, i) => f(i * 360 / n)).join('');
-  // 脸：x,y = 两眼中点；e 眼睛 d点 h笑眯 s星星 w眨眼 o大眼；m 嘴 s笑 g咧嘴 t吐舌 k歪嘴；c 腮红颜色；c2 眼间距
+  const st = (ink, w = 3) => `stroke="${ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+  // 脸：x,y 两眼中点；眼 d点 h笑眯 c闭眼 s星星 w眨眼 o大眼 z半睁；嘴 s笑 g咧嘴 t吐舌 k歪嘴 o小圆 w f平；c 腮红；g 眼距
   const face = (x, y, e = 'd', m = 's', c = '#FF8A7A', g = 8, ink = K) => {
-    const st = `stroke="${ink}" stroke-width="3" stroke-linecap="round" fill="none"`;
-    const eye = (ex, kind) => kind === 'h' ? `<path d="M${ex - 3.5} ${y + 1}q3.5-5 7 0" ${st}/>`
-      : kind === 's' ? `<path d="M${ex} ${y - 5}l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z" fill="#FFF8EC"/>`
-      : kind === 'o' ? `<circle cx="${ex}" cy="${y}" r="4.5" fill="#FFF"/><circle cx="${ex + 1}" cy="${y + .5}" r="2.4" fill="${ink}"/>`
+    const S = st(ink);
+    const eye = (ex, t) => t === 'h' ? `<path d="M${ex - 3.5} ${y + 1}q3.5-5 7 0" ${S}/>` : t === 'c' ? `<path d="M${ex - 3.5} ${y - 1}q3.5 4 7 0" ${S}/>`
+      : t === 'z' ? `<path d="M${ex - 4} ${y}h8" ${S}/><circle cx="${ex}" cy="${y + 2}" r="1.8" fill="${ink}"/>`
+      : t === 's' ? `<path d="M${ex} ${y - 5}l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z" fill="${ink === K ? K : '#FFF8EC'}"/>`
+      : t === 'o' ? `<circle cx="${ex}" cy="${y}" r="4.5" fill="${W}"/><circle cx="${ex + 1}" cy="${y + .5}" r="2.4" fill="${K}"/>`
       : `<circle cx="${ex}" cy="${y}" r="2.6" fill="${ink}"/>`;
-    const mouth = { s: `<path d="M${x - 5} ${y + 8}q5 5 10 0" ${st}/>`, g: `<path d="M${x - 6} ${y + 7}h12q-6 9-12 0z" fill="${ink}"/>`,
-      t: `<path d="M${x - 6} ${y + 8}q6 5 12 0" ${st}/><path d="M${x - 2} ${y + 10}q2 6 5 0" fill="#FF7A90"/>`, k: `<path d="M${x - 4} ${y + 9}q6 2 9-3" ${st}/>` }[m];
-    return (e === 'w' ? `<path d="M${x - g - 3.5} ${y}h7" ${st}/>` + eye(x + g, 'd') : eye(x - g, e) + eye(x + g, e)) + mouth
+    const mouth = { s: `<path d="M${x - 5} ${y + 8}q5 5 10 0" ${S}/>`, g: `<path d="M${x - 6} ${y + 7}h12q-6 9-12 0z" fill="${ink}"/>`,
+      t: `<path d="M${x - 6} ${y + 8}q6 5 12 0" ${S}/><path d="M${x - 2} ${y + 10}q2 6 5 0" fill="#FF7A90"/>`, k: `<path d="M${x - 4} ${y + 9}q6 2 9-3" ${S}/>`,
+      o: `<circle cx="${x}" cy="${y + 9}" r="2.6" fill="#FF7A90"/>`, w: `<path d="M${x - 6} ${y + 8}q3 4 6 0q3 4 6 0" ${S}/>`, f: `<path d="M${x - 4} ${y + 9}h8" ${S}/>` }[m] || '';
+    return (e === 'w' ? `<path d="M${x - g - 3.5} ${y}h7" ${S}/>` + eye(x + g, 'd') : eye(x - g, e) + eye(x + g, e)) + mouth
       + (c ? `<circle cx="${x - g - 5}" cy="${y + 7}" r="3.5" fill="${c}" opacity=".75"/><circle cx="${x + g + 5}" cy="${y + 7}" r="3.5" fill="${c}" opacity=".75"/>` : '');
   };
+  const A = (k, grp, zh, en, bg, body) => [k, grp, zh, en, svg(k, bg, body)];
   return [
-    ['pow', '粉雪团子', 'Pow Puff', svg('#0F2A20', `<g fill="#FAF0DA"><circle cx="20" cy="22" r="2.5"/><circle cx="78" cy="18" r="2"/><circle cx="80" cy="76" r="2.5"/><path d="M48 24c17 0 28 10 28 25 0 14-12 25-29 25-16 0-27-11-27-25 0-15 12-25 28-25z"/></g>${face(48, 47, 'h', 's', '#FF7A4A')}`)],
-    ['goggle', '雪镜星星眼', 'Goggle Spark', svg('#8FD0F5', `<rect x="8" y="43" width="80" height="9" fill="#23305E"/><rect x="16" y="30" width="64" height="34" rx="17" fill="#FF7A1A"/><rect x="21" y="35" width="54" height="24" rx="12" fill="#FFB347"/><path d="M30 55l14-18" stroke="#FFF" stroke-width="3" stroke-linecap="round" opacity=".55"/>${face(48, 46, 's', '', '', 11).replace(/<path d="M\S+ \S+q5 5 10 0"[^>]*>/, '')}<path d="M42 72q6 5 12 0" stroke="#1B1D24" stroke-width="3" stroke-linecap="round" fill="none"/>`)],
-    ['fox', '小狐狸围巾', 'Slope Fox', svg('#CFE8F5', `<path d="M22 20l18 14h16l18-14-2 32-24 18-24-18z" fill="#E2622A"/><path d="M36 54l12 14 12-14q-12-6-24 0z" fill="#FAF0DA"/><circle cx="48" cy="58" r="3" fill="#1B1D24"/>${face(48, 45, 'w', '', '', 9)}<rect x="20" y="70" width="56" height="13" rx="6.5" fill="#1F5B3F"/><rect x="58" y="74" width="8" height="18" rx="3" fill="#1F5B3F"/>`)],
-    ['peak', '融化雪糕山', 'Melting Peak', svg('#23305E', `<path d="M10 84L48 22l38 62z" fill="#8FE0C2"/><path d="M36 42l12-20 12 20q-2 6-5 1-3 8-7 1-3 6-6 0-3 5-6-2z" fill="#FFF"/>${face(48, 62, 'd', 's', '#FF8A7A', 7)}`)],
-    ['beanie', '绒球毛线帽', 'Pom-Pom Beanie', svg('#DDEFFA', `<circle cx="48" cy="22" r="10" fill="#FAF0DA"/><path d="M22 58a26 26 0 0 1 52 0z" fill="#FF6B5B"/><rect x="18" y="54" width="60" height="13" rx="6.5" fill="#E04E40"/><path d="M28 56v9M38 56v9M48 56v9M58 56v9M68 56v9" stroke="#FF8B7E" stroke-width="2"/>${face(48, 78, 'o', '', '', 9)}`)],
-    ['board', '冲刺小雪板', 'Carving Board', svg('#34506B', `<path d="M10 74q26 10 56-12q-22 26-56 12z" fill="#FFF" opacity=".9"/><circle cx="20" cy="60" r="3" fill="#FFF"/><circle cx="14" cy="66" r="2" fill="#FFF"/><rect x="40" y="10" width="20" height="74" rx="10" fill="#FF8A1F" transform="rotate(38 50 47)"/>${face(56, 38, 'd', 'g', '', 5)}`)],
-    ['penguin', '滚雪球企鹅', 'Pebble Waddle', svg('#D6F2EA', `<ellipse cx="48" cy="54" rx="24" ry="28" fill="#23305E"/><path d="M24 52q-8 8-4 16M72 52q8 8 4 16" stroke="#23305E" stroke-width="6" stroke-linecap="round" fill="none"/><ellipse cx="48" cy="62" rx="15" ry="18" fill="#FAF0DA"/>${face(48, 40, 'h', '', '#FF8A7A', 8, '#FAF0DA')}<path d="M43 46h10l-5 7z" fill="#FFB020"/>`)],
-    ['cocoa', '热可可棉花糖', 'Cocoa Cloud', svg('#FFE7A8', `<path d="M62 22q-6-6 0-12" stroke="#C9A27E" stroke-width="3" stroke-linecap="round" fill="none"/><rect x="24" y="46" width="44" height="36" rx="8" fill="#7A4A2E"/><path d="M68 54h4a8 8 0 0 1 0 16h-4" stroke="#7A4A2E" stroke-width="5" fill="none"/><circle cx="34" cy="44" r="9" fill="#FFF"/><circle cx="62" cy="44" r="9" fill="#FFF"/><circle cx="48" cy="38" r="12" fill="#FFF"/>${face(48, 37, 'd', 's', '#FF8A7A', 5)}`)],
-    ['flake', '小雪花精灵', 'Flake Zip', svg('#1E2257', `<g fill="#A9B8FF">${rot(6, a => `<rect x="43" y="14" width="10" height="30" rx="5" transform="rotate(${a} 48 48)"/>`)}<circle cx="48" cy="48" r="17"/></g><g stroke="#FFF" stroke-width="2.5" stroke-linecap="round" opacity=".7">${rot(6, a => `<path d="M48 9v4" transform="rotate(${a + 30} 48 48)"/>`)}</g>${face(48, 46, 'd', 's', '#FF9DB0', 6)}`)],
-    ['bear', '松果小熊', 'Pine Cub', svg('#FFDF94', `<circle cx="28" cy="34" r="10" fill="#B8643A"/><circle cx="68" cy="34" r="10" fill="#B8643A"/><circle cx="48" cy="54" r="27" fill="#B8643A"/><path d="M26 40q22-24 46 -4l-4 6q-18-12-38 2z" fill="#1F5B3F" transform="rotate(-8 48 34)"/><ellipse cx="48" cy="64" rx="12" ry="9" fill="#E8B98F"/>${face(48, 54, 'd', 't', '', 10)}`)],
-    ['gondola', '缆车小方块', 'Gondola Pop', svg('#9EA7E0', `<path d="M0 26L96 10" stroke="#23305E" stroke-width="3"/><path d="M48 18v14" stroke="#23305E" stroke-width="3"/><g transform="rotate(6 48 58)"><rect x="24" y="32" width="48" height="48" rx="12" fill="#FF8A1F"/><rect x="30" y="40" width="14" height="14" rx="4" fill="#FFF3B0"/><rect x="52" y="40" width="14" height="14" rx="4" fill="#FFF3B0"/><circle cx="37" cy="48" r="2.6" fill="#1B1D24"/><circle cx="59" cy="48" r="2.6" fill="#1B1D24"/><path d="M42 64q6 5 12 0" stroke="#1B1D24" stroke-width="3" stroke-linecap="round" fill="none"/></g>`)],
-    ['kitty', '双板小猫', 'Twin-Tip Kitty', svg('#1F6B63', `<path d="M24 34l4-18 14 12h12l14-12 4 18v24a24 22 0 0 1-48 0z" fill="#FAF0DA"/><rect x="18" y="32" width="60" height="9" rx="4.5" fill="#FF6B5B"/><path d="M20 62h10M20 68l10-2M76 62h-10M76 68l-10-2" stroke="#1B1D24" stroke-width="2" stroke-linecap="round"/>${face(48, 52, 'd', 'k', '#FF9DB0', 9)}`)],
-    ['bolt', '冰晶闪电', 'Frost Bolt', svg('#5B2453', `<path d="M54 10L26 52h18l-8 34 34-44H52z" fill="#7FE3F0" stroke="#7FE3F0" stroke-width="6" stroke-linejoin="round"/><path d="M52 16L34 44" stroke="#FFF" stroke-width="3" stroke-linecap="round" opacity=".7"/>${face(48, 50, 'o', 's', '#FF9DB0', 7)}`)],
-    ['bunny', '雪兔耳朵', 'Bunny Hop', svg('#A9B3A2', `<g fill="#FAF0DA"><rect x="30" y="8" width="14" height="42" rx="7" transform="rotate(-10 37 40)"/><rect x="52" y="8" width="14" height="42" rx="7" transform="rotate(12 59 40)"/><circle cx="48" cy="60" r="24"/></g><rect x="34" y="14" width="6" height="28" rx="3" fill="#FFB3C1" transform="rotate(-10 37 40)"/><rect x="56" y="14" width="6" height="28" rx="3" fill="#FFB3C1" transform="rotate(12 59 40)"/>${face(48, 58, 's', '', '#FF9DB0', 9).replace(/#FFF8EC/g, '#1B1D24')}<path d="M45 64h6l-3 4z" fill="#FF7A90"/><path d="M44 70q4 3 8 0" stroke="#1B1D24" stroke-width="2.5" stroke-linecap="round" fill="none"/>`)],
+    // ---- snow ----
+    A('pow', 'snow', '粉雪团子', 'Pow Puff', '#0F2A20', `<g fill="${C}"><circle cx="20" cy="22" r="2.5"/><circle cx="78" cy="18" r="2"/><circle cx="80" cy="76" r="2.5"/><path d="M48 24c17 0 28 10 28 25 0 14-12 25-29 25-16 0-27-11-27-25 0-15 12-25 28-25z"/></g>${face(48, 47, 'h', 's', '#FF7A4A')}`),
+    A('goggle', 'snow', '雪镜星星眼', 'Goggle Spark', '#8FD0F5', `<rect x="8" y="43" width="80" height="9" fill="#23305E"/><rect x="16" y="30" width="64" height="34" rx="17" fill="#FF7A1A"/><rect x="21" y="35" width="54" height="24" rx="12" fill="#FFB347"/><path d="M30 55l14-18" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity=".55"/>${face(48, 46, 's', '', '', 11).replace(/#1B1D24"\/>/g, '#FFF8EC"/>')}<path d="M42 72q6 5 12 0" ${st(K)}/>`),
+    A('fox', 'snow', '小狐狸围巾', 'Slope Fox', '#CFE8F5', `<path d="M22 20l18 14h16l18-14-2 32-24 18-24-18z" fill="#E2622A"/><path d="M36 54l12 14 12-14q-12-6-24 0z" fill="${C}"/><circle cx="48" cy="58" r="3" fill="${K}"/>${face(48, 45, 'w', '', '', 9)}<rect x="20" y="70" width="56" height="13" rx="6.5" fill="#1F5B3F"/><rect x="58" y="74" width="8" height="16" rx="3" fill="#1F5B3F"/>`),
+    A('peak', 'snow', '融化雪糕山', 'Melting Peak', '#23305E', `<path d="M14 80L48 24l34 56z" fill="#8FE0C2"/><path d="M37 42l11-18 11 18q-2 6-5 1-3 8-7 1-3 6-6 0-3 5-4-2z" fill="${W}"/>${face(48, 60, 'd', 's', '#FF8A7A', 7)}`),
+    A('beanie', 'snow', '绒球毛线帽', 'Pom-Pom Beanie', '#DDEFFA', `<circle cx="48" cy="22" r="10" fill="${C}"/><path d="M22 58a26 26 0 0 1 52 0z" fill="#FF6B5B"/><rect x="18" y="54" width="60" height="13" rx="6.5" fill="#E04E40"/><path d="M28 56v9M38 56v9M48 56v9M58 56v9M68 56v9" stroke="#FF8B7E" stroke-width="2"/>${face(48, 78, 'o', '', '', 9)}`),
+    A('board', 'snow', '冲刺小雪板', 'Carving Board', '#34506B', `<path d="M10 74q26 10 56-12q-22 26-56 12z" fill="${W}" opacity=".9"/><circle cx="20" cy="60" r="3" fill="${W}"/><circle cx="14" cy="66" r="2" fill="${W}"/><rect x="40" y="10" width="20" height="74" rx="10" fill="#FF8A1F" transform="rotate(38 50 47)"/>${face(56, 38, 'd', 'g', '', 5)}`),
+    A('penguin', 'snow', '滚雪球企鹅', 'Pebble Waddle', '#D6F2EA', `<ellipse cx="48" cy="52" rx="24" ry="28" fill="#23305E"/><path d="M24 50q-8 8-4 16M72 50q8 8 4 16" ${st('#23305E', 6)}/><ellipse cx="48" cy="60" rx="15" ry="18" fill="${C}"/>${face(48, 38, 'h', '', '#FF8A7A', 8, C)}<path d="M43 44h10l-5 7z" fill="#FFB020"/>`),
+    A('cocoa', 'snow', '热可可棉花糖', 'Cocoa Cloud', '#FFE7A8', `<path d="M62 22q-6-6 0-12" ${st('#C9A27E')}/><rect x="24" y="46" width="44" height="36" rx="8" fill="#7A4A2E"/><path d="M68 54h4a8 8 0 0 1 0 16h-4" stroke="#7A4A2E" stroke-width="5" fill="none"/><circle cx="34" cy="44" r="9" fill="${W}"/><circle cx="62" cy="44" r="9" fill="${W}"/><circle cx="48" cy="38" r="12" fill="${W}"/>${face(48, 37, 'd', 's', '#FF8A7A', 5)}`),
+    A('flake', 'snow', '小雪花精灵', 'Flake Zip', '#1E2257', `<g fill="#A9B8FF">${rot(6, a => `<rect x="43" y="16" width="10" height="28" rx="5" transform="rotate(${a} 48 48)"/>`)}<circle cx="48" cy="48" r="17"/></g>${face(48, 46, 'd', 's', '#FF9DB0', 6)}`),
+    A('snowman', 'snow', '雪人小圆子', 'Snow Mochi', '#3A4A7A', `<circle cx="48" cy="44" r="24" fill="${W}"/><path d="M48 48l14 4-14 3z" fill="#FF8A1F"/><rect x="24" y="64" width="48" height="12" rx="6" fill="#E04E40"/><path d="M34 64v12M46 64v12M58 64v12" stroke="${C}" stroke-width="4"/><rect x="56" y="70" width="10" height="16" rx="3" fill="#E04E40"/>${face(48, 40, 'd', '', '#FF9DB0', 8)}`),
+    A('sled', 'snow', '小雪橇', 'Zoom Sled', '#7CC6C0', `<path d="M0 78q40-20 96-8v26H0z" fill="${W}"/><path d="M10 30h14M6 40h12M14 50h10" ${st(W)}/><g transform="rotate(-18 50 52)"><rect x="24" y="48" width="50" height="10" rx="5" fill="#D98B3A"/><path d="M74 58q10-2 8-14" ${st('#D98B3A', 7)}/><path d="M30 62h40" ${st('#8A5A2B', 3)}/></g>${face(52, 36, 'd', 's', '', 6)}`),
+    A('bolt', 'snow', '冰晶闪电', 'Frost Bolt', '#5B2453', `<path d="M54 10L26 52h18l-8 34 34-44H52z" fill="#7FE3F0" stroke="#7FE3F0" stroke-width="6" stroke-linejoin="round"/><path d="M52 16L34 44" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity=".7"/>${face(48, 50, 'o', 's', '#FF9DB0', 7)}`),
+    // ---- animals ----
+    A('bear', 'animals', '松果小熊', 'Pine Cub', '#FFDF94', `<circle cx="28" cy="34" r="10" fill="#B8643A"/><circle cx="68" cy="34" r="10" fill="#B8643A"/><circle cx="48" cy="54" r="27" fill="#B8643A"/><path d="M26 40q22-24 46-4l-4 6q-18-12-38 2z" fill="#1F5B3F" transform="rotate(-8 48 34)"/><ellipse cx="48" cy="64" rx="12" ry="9" fill="#E8B98F"/>${face(48, 54, 'd', 't', '', 10)}`),
+    A('kitty', 'animals', '双板小猫', 'Twin-Tip Kitty', '#1F6B63', `<path d="M24 34l4-18 14 12h12l14-12 4 18v24a24 22 0 0 1-48 0z" fill="${C}"/><rect x="18" y="32" width="60" height="9" rx="4.5" fill="#FF6B5B"/><path d="M20 62h10M20 68l10-2M76 62h-10M76 68l-10-2" ${st(K, 2)}/>${face(48, 52, 'd', 'k', '#FF9DB0', 9)}`),
+    A('bunny', 'animals', '雪兔耳朵', 'Bunny Hop', '#A9B3A2', `<g fill="${C}"><rect x="30" y="8" width="14" height="42" rx="7" transform="rotate(-10 37 40)"/><rect x="52" y="8" width="14" height="42" rx="7" transform="rotate(12 59 40)"/><circle cx="48" cy="60" r="24"/></g><rect x="34" y="14" width="6" height="28" rx="3" fill="#FFB3C1" transform="rotate(-10 37 40)"/><rect x="56" y="14" width="6" height="28" rx="3" fill="#FFB3C1" transform="rotate(12 59 40)"/>${face(48, 58, 's', '', '#FF9DB0', 9)}<path d="M45 64h6l-3 4z" fill="#FF7A90"/><path d="M44 70q4 3 8 0" ${st(K, 2.5)}/>`),
+    A('hamster', 'animals', '葵花籽仓鼠', 'Seed Hamster', '#BFE6E0', `<circle cx="30" cy="28" r="9" fill="#E9B872"/><circle cx="66" cy="28" r="9" fill="#E9B872"/><circle cx="30" cy="28" r="4" fill="#FFB3C1"/><circle cx="66" cy="28" r="4" fill="#FFB3C1"/><circle cx="48" cy="52" r="28" fill="#F2C987"/><ellipse cx="48" cy="62" rx="19" ry="15" fill="#FFF1D6"/>${face(48, 48, 'd', 'o', '#FF9D7A', 9)}<path d="M44 70q4-10 8 0q-4 8-8 0z" fill="#3B3B3B"/><path d="M48 64v12" stroke="${C}" stroke-width="1.5"/>`),
+    A('turtle', 'animals', '薄荷小龟', 'Mint Shell', '#F2C98B', `<path d="M14 92a34 30 0 0 1 68 0z" fill="#8FBF8A"/><path d="M30 76l8-8h20l8 8M38 68v-6M58 68v-6M22 88l8-12M74 88l-8-12" ${st('#6E9E69', 2.5)}/><circle cx="48" cy="44" r="22" fill="#A6E3C8"/>${face(48, 42, 'o', 's', '#FF9DB0', 8)}`),
+    A('tabby', 'animals', '打盹橘猫', 'Nap Tabby', '#B9B3D9', `<path d="M24 34l6-16 12 10h12l12-10 6 16" fill="#F4A261"/><circle cx="48" cy="54" r="28" fill="#F4A261"/><path d="M42 30v7M48 29v8M54 30v7" ${st('#D07A35', 3)}/><path d="M66 80q16-2 12-18" ${st('#F4A261', 7)}/>${face(48, 54, 'c', 'w', '#FF9DB0', 9)}<path d="M46 58h4l-2 3z" fill="#FF7A90"/>`),
+    A('tux', 'animals', '奶牛小猫', 'Tuxedo Mew', '#FFD8C2', `<path d="M22 32l6-18 14 12h12l14-12 6 18v20a26 24 0 0 1-52 0z" fill="${K}"/><path d="M34 60q4-10 14-8 12-2 16 10-8 12-16 10-12 2-14-12z" fill="${W}"/><circle cx="38" cy="44" r="5" fill="#C8F25A"/><circle cx="58" cy="44" r="5" fill="#C8F25A"/><circle cx="39" cy="44" r="2.2" fill="${K}"/><circle cx="59" cy="44" r="2.2" fill="${K}"/><path d="M43 64q6 3 11-3" ${st(K)}/>`),
+    A('honey', 'animals', '蜂蜜小熊', 'Honey Bear', '#CFE0C3', `<circle cx="28" cy="32" r="11" fill="#C98B4F"/><circle cx="68" cy="32" r="11" fill="#C98B4F"/><circle cx="28" cy="32" r="5" fill="#FFD873"/><circle cx="68" cy="32" r="5" fill="#FFD873"/><circle cx="48" cy="52" r="27" fill="#C98B4F"/><ellipse cx="48" cy="62" rx="13" ry="10" fill="#F0C995"/><ellipse cx="48" cy="57" rx="4" ry="3" fill="${K}"/>${face(48, 50, 'd', 's', '', 11)}<path d="M74 60q-4 6 0 9 4-3 0-9z" fill="#FFB703"/>`),
+    A('capy', 'animals', '发呆水豚', 'Chill Capy', '#FFEFC2', `<circle cx="28" cy="36" r="6" fill="#6E4630"/><circle cx="68" cy="36" r="6" fill="#6E4630"/><rect x="18" y="34" width="60" height="50" rx="24" fill="#8A5A3C"/><rect x="30" y="58" width="36" height="22" rx="11" fill="#A97452"/><circle cx="48" cy="26" r="9" fill="#FF8A1F"/><path d="M48 17q4-6 9-4-4 4-9 4z" fill="#2F7D3B"/>${face(48, 48, 'z', 'f', '', 12)}`),
+    A('duck', 'animals', '摇摆鸭鸭', 'Waddle Duck', '#8ED3F5', `<path d="M46 24q-2-10 6-12-2 6 2 10" fill="#FFD93D"/><circle cx="48" cy="52" r="27" fill="#FFD93D"/><ellipse cx="48" cy="62" rx="13" ry="6.5" fill="#FF7A59"/><path d="M38 62h20" ${st('#E05A3A', 2)}/>${face(48, 46, 'd', '', '#FFA07A', 9)}`),
+    A('octo', 'animals', '泡泡章鱼', 'Bloop Octo', '#23305E', `<path d="M22 58a26 28 0 0 1 52 0z" fill="#FF8FA3"/><path d="M24 58q-4 14 6 18M40 58q-2 18 8 20M56 58q2 18-8 20M72 58q4 14-6 18" ${st('#FF8FA3', 8)}/><circle cx="74" cy="22" r="3" fill="#8FD0F5"/><circle cx="80" cy="32" r="2" fill="#8FD0F5"/>${face(48, 44, 'd', 'w', '#FF5C7A', 9)}`),
+    A('shiba', 'animals', '红颊柴犬', 'Toasty Shiba', '#BFE9E2', `<path d="M22 40l4-24 16 14M74 40l-4-24-16 14" fill="#D98B4B"/><circle cx="48" cy="52" r="28" fill="#D98B4B"/><path d="M22 58q4 22 26 22 22 0 26-22-10 6-26 2-16 4-26-2z" fill="#FFF1DC"/><circle cx="38" cy="38" r="2" fill="${W}"/><circle cx="58" cy="38" r="2" fill="${W}"/><ellipse cx="48" cy="56" rx="4" ry="3" fill="${K}"/>${face(48, 46, 'h', 't', '', 10)}`),
+    // ---- food ----
+    A('croissant', 'food', '酥脆可颂', 'Flaky Croissant', '#D5E6F7', `<g fill="#E3A54A" stroke="#B9782A" stroke-width="2.5"><ellipse cx="20" cy="46" rx="9" ry="7" transform="rotate(-50 20 46)"/><ellipse cx="76" cy="46" rx="9" ry="7" transform="rotate(50 76 46)"/><ellipse cx="31" cy="56" rx="12" ry="10" transform="rotate(-30 31 56)"/><ellipse cx="65" cy="56" rx="12" ry="10" transform="rotate(30 65 56)"/><ellipse cx="48" cy="58" rx="16" ry="14"/></g>${face(48, 55, 'h', 's', '#FF8A7A', 6)}`),
+    A('onigiri', 'food', '三角饭团', 'Onigiri Pop', '#E5533D', `<path d="M48 16q6 0 10 6l22 40q4 10-6 14H22q-10-4-6-14l22-40q4-6 10-6z" fill="${W}"/><rect x="34" y="62" width="28" height="18" rx="3" fill="#1F3B2D"/>${face(48, 46, 'd', 'o', '#FF9DB0', 8)}`),
+    A('egg', 'food', '溏心荷包蛋', 'Sunny Egg', '#A9B8FF', `<path d="M22 46q-4-20 16-22 8-10 20-2 18-2 18 16 10 14-6 26-6 14-24 8-24-4-24-22z" fill="${W}"/><circle cx="48" cy="50" r="15" fill="#FFA62B"/>${face(48, 47, 'c', 'o', '', 5)}`),
+    A('boba', 'food', '珍珠奶茶', 'Boba Cup', '#FFCFA0', `<path d="M56 30l12-20" ${st('#2A9D8F', 6)}/><path d="M26 32h44l-6 50H32z" fill="#C9925E"/><rect x="24" y="28" width="48" height="8" rx="4" fill="#A8744A"/><g fill="#3B2418"><circle cx="38" cy="74" r="4"/><circle cx="48" cy="76" r="4"/><circle cx="58" cy="74" r="4"/><circle cx="43" cy="68" r="4"/></g>${face(48, 48, 'w', 's', '#FF8A7A', 8)}`),
+    A('mochi', 'food', '草莓大福', 'Berry Mochi', '#FFD1DC', `<circle cx="48" cy="56" r="26" fill="${W}"/><path d="M38 34q10-14 20 0-10 8-20 0z" fill="#E63946"/><path d="M44 26q4-8 10-4-4 4-10 4z" fill="#3FA34D"/>${face(48, 56, 'c', 's', '#FF7A90', 8)}`),
+    A('avo', 'food', '小牛油果', 'Avo Buddy', '#FFF4B0', `<path d="M20 50l-8-8M76 50l8-8" ${st('#5E8C2A', 4)}/><path d="M48 14q16 0 20 24 8 14 6 26-4 20-26 20T22 64q-2-12 6-26 4-24 20-24z" fill="#5E8C2A"/><path d="M48 20q12 0 15 20 7 12 5 22-3 16-20 16T28 62q-2-10 5-22 3-20 15-20z" fill="#DDEFA0"/><circle cx="48" cy="62" r="11" fill="#8B5A2B"/>${face(48, 38, 'd', 'g', '#FF8A7A', 7)}`),
+    A('flan', 'food', '焦糖布丁', 'Jiggly Flan', '#BFEBDD', `<ellipse cx="48" cy="80" rx="30" ry="6" fill="${W}"/><path d="M30 34h36l8 44H22z" fill="#F6C453"/><path d="M30 34h36l2 10q-4 6-7 0-3 8-7 0-4 6-8 0-4 9-8 0-3 6-7 0z" fill="#8B4A1F"/>${face(48, 56, 'd', 's', '#FF8A7A', 8)}`),
+    // ---- fun ----
+    A('torpedo', 'fun', '冲锋小鱼雷', 'Zippy Torpedo', '#23305E', `<rect x="18" y="38" width="54" height="24" rx="12" fill="#2A9D8F"/><path d="M68 38q14 12 0 24z" fill="#FF8A1F"/><path d="M18 50l-8-8v16z" fill="#D4A72C"/><circle cx="30" cy="26" r="3" fill="${W}"/><circle cx="22" cy="18" r="2" fill="${W}"/><circle cx="36" cy="16" r="1.6" fill="${W}"/><circle cx="54" cy="47" r="4.5" fill="${W}"/><circle cx="56" cy="47" r="2.4" fill="${K}"/><circle cx="42" cy="47" r="4.5" fill="${W}"/><circle cx="44" cy="47" r="2.4" fill="${K}"/><path d="M44 55q6 3 10-2" ${st(K)}/>`),
+    A('watch', 'fun', '滴答手表', 'Tick-Tock Watch', '#1F5B3F', `<rect x="36" y="8" width="24" height="20" rx="4" fill="#D4A72C"/><rect x="36" y="68" width="24" height="20" rx="4" fill="#D4A72C"/><circle cx="48" cy="48" r="24" fill="${W}" stroke="#D4A72C" stroke-width="4"/><path d="M48 40V30M48 40l8-4" ${st('#D4A72C')}/><circle cx="48" cy="40" r="2.5" fill="#D4A72C"/>${face(48, 50, 'd', 's', '#FF9DB0', 8)}`),
+    A('camera', 'fun', '胶片小相机', 'Snap Cam', '#34506B', `<rect x="18" y="32" width="60" height="42" rx="10" fill="#FF7B6B"/><rect x="18" y="32" width="60" height="12" rx="6" fill="${C}"/><rect x="26" y="26" width="14" height="8" rx="3" fill="${C}"/><circle cx="48" cy="54" r="15" fill="${C}"/><circle cx="48" cy="54" r="10" fill="#23305E"/><circle cx="52" cy="50" r="3" fill="${W}"/><path d="M66 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD93D"/><path d="M42 68q6 4 12 0" ${st(K)}/>`),
+    A('plane', 'fun', '纸飞机', 'Paper Dart', '#2F5FD0', `<path d="M10 76q20 6 30-8" stroke="#FF8A7A" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round" fill="none"/><path d="M84 18L20 44l22 8 6 22 10-16 14 8z" fill="${W}"/><path d="M42 52l42-34-26 40" fill="#DCE6FF"/>${face(46, 40, 'd', 's', '#FF9DB0', 5)}`),
+    A('cans', 'fun', '复古耳机', 'Lo-Fi Cans', '#3A3F47', `<circle cx="48" cy="52" r="20" fill="${C}"/><path d="M22 54q0-30 26-30t26 30" ${st('#7ED9B8', 6)}/><rect x="16" y="46" width="12" height="20" rx="6" fill="#FF8A1F"/><rect x="68" y="46" width="12" height="20" rx="6" fill="#FF8A1F"/>${face(48, 50, 'h', 's', '#FF9DB0', 7)}<path d="M74 22v-8l6-2v8M74 22a2 2 0 1 1-1-1M80 20a2 2 0 1 1-1-1" ${st('#7ED9B8', 2)}/>`),
+    A('rocket', 'fun', '小火箭', 'Pocket Rocket', '#1E2257', `<path d="M42 72q6 16 12 0z" fill="#FF8A1F"/><path d="M48 12q16 14 14 48H34q-2-34 14-48z" fill="${C}"/><path d="M34 46l-10 18h10M62 46l10 18H62" fill="#E04E40"/><circle cx="48" cy="38" r="9" fill="#7FE3F0"/>${face(48, 38, 's', '', '', 4)}`),
+    A('wisp', 'fun', '薰衣草小幽灵', 'Lilac Wisp', '#2B2140', `<path d="M22 46a26 26 0 0 1 52 0v30q-5 6-9 0-4 6-8 0-4 6-9 0-4 6-8 0-4 6-9 0-4 6-9 0z" fill="#C9B6FF"/>${face(48, 46, 'd', 's', '#FF9DB0', 9, '#3D2A6E')}`),
+    A('bot', 'fun', '星光小助手', 'Sparkle Bot', '#5B6B7D', `<path d="M48 22v-8" ${st('#D4A72C', 3)}/><path d="M48 6l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#FFD93D"/><rect x="20" y="24" width="56" height="52" rx="14" fill="#FFF8EC"/><rect x="28" y="36" width="40" height="20" rx="8" fill="#7ED9B8"/>${face(48, 46, 'h', '', '', 8, '#1F5B3F')}<circle cx="30" cy="64" r="4" fill="#FF9DB0"/><circle cx="66" cy="64" r="4" fill="#FF9DB0"/><path d="M42 64q6 4 12 0" ${st(K)}/>`),
+    A('bean', 'fun', '小太阳豆', 'Sunny Bean', '#8FD0F5', `<g fill="#FFC43D">${rot(8, a => `<rect x="43" y="10" width="10" height="18" rx="5" transform="rotate(${a} 48 48)"/>`)}</g><circle cx="48" cy="48" r="22" fill="#FFB020"/>${face(48, 44, 'h', 'g', '#FF7A4A', 8)}`),
+    A('cloud', 'fun', '瞌睡云朵', 'Dozy Cloud', '#2A2F6B', `<path d="M70 20a10 10 0 1 0 8 14 8 8 0 0 1-8-14z" fill="#FFD93D"/><path d="M24 70a14 14 0 0 1 2-28 16 16 0 0 1 30-6 14 14 0 0 1 16 20 10 10 0 0 1-4 14z" fill="${W}"/>${face(46, 54, 'c', 's', '#FF9DB0', 8)}`),
+    A('shroom', 'fun', '芥末蘑菇', 'Mustard Cap', '#4F7A4A', `<rect x="36" y="48" width="24" height="32" rx="10" fill="${C}"/><g transform="rotate(-10 48 44)"><path d="M16 50q0-30 32-30t32 30z" fill="#F2B134"/><circle cx="34" cy="36" r="5" fill="${C}"/><circle cx="56" cy="30" r="4" fill="${C}"/><circle cx="66" cy="42" r="3.5" fill="${C}"/></g>${face(48, 62, 'd', 'o', '', 6)}`),
+    A('jelly', 'fun', '果冻外星人', 'Jelly Sprout', '#3D1F5C', `<path d="M38 28q-6-12-12-12M58 28q6-12 12-12" ${st('#A8E063', 3)}/><circle cx="26" cy="16" r="5" fill="#FFD93D"/><circle cx="70" cy="16" r="5" fill="#FFD93D"/><path d="M20 76q-2-46 28-46t28 46q-6 6-14 0-7 6-14 0-7 6-14 0-7 6-14 0z" fill="#A8E063"/><circle cx="36" cy="48" r="3" fill="${K}"/><circle cx="48" cy="44" r="3" fill="${K}"/><circle cx="60" cy="48" r="3" fill="${K}"/><path d="M42 58q6 5 12 0" ${st(K)}/>`),
+    A('gondola', 'fun', '缆车小方块', 'Gondola Pop', '#9EA7E0', `<path d="M0 26L96 10M48 18v14" ${st('#23305E')}/><g transform="rotate(6 48 58)"><rect x="24" y="32" width="48" height="48" rx="12" fill="#FF8A1F"/><rect x="30" y="40" width="14" height="14" rx="4" fill="#FFF3B0"/><rect x="52" y="40" width="14" height="14" rx="4" fill="#FFF3B0"/><circle cx="37" cy="48" r="2.6" fill="${K}"/><circle cx="59" cy="48" r="2.6" fill="${K}"/><path d="M42 64q6 5 12 0" ${st(K)}/></g>`),
   ];
 })();
 const AV_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-const avKey = v => (AVATARS.find(x => x[3] === v) || [])[0];
+const avKey = v => (AVATARS.find(x => x[4] === v) || [])[0];
+const AV_GROUPS = [['snow', '雪地', 'Snow'], ['animals', '动物', 'Animals'], ['food', '吃的', 'Food'], ['fun', '好玩', 'Fun']];
 function avatarPickHTML(cur, initial){
-  return `<div class="avc" role="group" aria-label="${L('选头像', 'Pick a picture')}">
+  const tile = ([k, , zh, en, u]) => `<button type="button" class="avc-t" data-avc="${k}" aria-pressed="${cur === u}" aria-label="${L(zh, en)}"><img src="${u}" alt=""></button>`;
+  return `<div class="avc-box" role="group" aria-label="${L('选头像', 'Pick a picture')}"><div class="avc">
 <label class="avc-t avc-up cp ${cur && !avKey(cur) ? 'on' : ''}"><input type="file" accept="image/*" class="sr-only" data-avc-file>${AV_CAM}<span>${L('上传照片', 'Upload a photo')}</span></label>
-<button type="button" class="avc-t avc-ini" data-avc="" aria-pressed="${!cur}" aria-label="${L('用名字首字', 'Use my initial')}"><b>${esc(initial)}</b></button>
-${AVATARS.map(([k, zh, en, u]) => `<button type="button" class="avc-t" data-avc="${k}" aria-pressed="${cur === u}" aria-label="${L(zh, en)}"><img src="${u}" alt=""></button>`).join('')}</div>`;
+<button type="button" class="avc-t avc-ini" data-avc="" aria-pressed="${!cur}" aria-label="${L('用名字首字', 'Use my initial')}"><b>${esc(initial)}</b></button></div>
+<div class="avc-tabs">${AV_GROUPS.map(([g, zh, en], i) => `<button type="button" class="pill ${i ? '' : 'on'}" data-avg="${g}">${L(zh, en)}</button>`).join('')}</div>
+<div class="avc-scroll">${AV_GROUPS.map(([g, zh, en]) => `<p class="avc-h" data-avh="${g}">${L(zh, en)}</p><div class="avc">${AVATARS.filter(a => a[1] === g).map(tile).join('')}</div>`).join('')}</div></div>`;
 }
-// onPick(值) 选中时调用（'' = 用首字）；onPick(null, 错误) 照片读不了时调用
+// 选中的小图飞进大圆（FLIP），飞行的那张在最上层，不会被别的东西挡住；「减少动态效果」时直接换
+function avMorph(from, to, apply){
+  if (to && to._avm) to._avm.finish();
+  const d = durMs('--dur-calm');
+  if (!from || !to || !d || !to.animate) { apply(); return; }
+  const a = from.getBoundingClientRect(); apply(); const b = to.getBoundingClientRect();
+  const g = from.cloneNode(true); g.classList.add('av-ghost'); ['data-avc', 'aria-pressed', 'aria-label'].forEach(n => g.removeAttribute(n)); g.setAttribute('aria-hidden', 'true');
+  (to.closest('dialog') || document.body).appendChild(g);
+  Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  const r = g.getBoundingClientRect(); g.style.left = (2 * a.left - r.left) + 'px'; g.style.top = (2 * a.top - r.top) + 'px';
+  to.style.opacity = '0';
+  const anim = to._avm = g.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width})` }], { duration: d, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  const end = () => { to.style.opacity = ''; g.remove(); if (to._avm === anim) to._avm = null; };
+  anim.onfinish = end; anim.oncancel = end;
+}
+// onPick(值, 错误, 点的那一格)：'' = 用首字；照片读不了时 值 是 null
 function bindAvatarPick(root, onPick){
   const sync = v => { root.querySelectorAll('[data-avc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.avc ? avKey(v) === b.dataset.avc : !v)));
     const up = $('.avc-up', root); if (up) up.classList.toggle('on', !!v && !avKey(v)); };
-  root.querySelectorAll('[data-avc]').forEach(b => b.onclick = () => { const v = b.dataset.avc ? AVATARS.find(x => x[0] === b.dataset.avc)[3] : ''; sync(v); replay(b, 'intro-pop'); onPick(v); });
+  root.querySelectorAll('[data-avc]').forEach(b => b.onclick = () => { const v = b.dataset.avc ? AVATARS.find(x => x[0] === b.dataset.avc)[4] : ''; sync(v); onPick(v, null, b); });
   const f = $('[data-avc-file]', root);
   if (f) f.onchange = async () => { const file = f.files[0]; f.value = ''; if (!file) return;
-    try { const v = await shrinkImage(file); sync(v); replay($('.avc-up', root), 'intro-pop'); onPick(v); } catch (ex) { onPick(null, ex); } };
+    try { const v = await shrinkImage(file); sync(v); onPick(v, null, null); } catch (ex) { onPick(null, ex); } };
+  const sc = $('.avc-scroll', root), tabs = root.querySelectorAll('[data-avg]');
+  if (sc) {
+    const mark = g => tabs.forEach(t => t.classList.toggle('on', t.dataset.avg === g));
+    tabs.forEach(t => t.onclick = () => { const h = $(`[data-avh="${t.dataset.avg}"]`, sc); mark(t.dataset.avg);
+      sc.scrollTo({ top: h.offsetTop - 4, behavior: prefersMotion() ? 'smooth' : 'auto' }); });
+    let raf = 0; sc.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      let cur = AV_GROUPS[0][0]; sc.querySelectorAll('[data-avh]').forEach(h => { if (h.offsetTop - 8 <= sc.scrollTop) cur = h.dataset.avh; }); mark(cur); }); }, { passive: true });
+    const on = $('[data-avc][aria-pressed="true"]:not([data-avc=""])', sc);   // 打开时滚到已选的那一组
+    if (on) requestAnimationFrame(() => { sc.scrollTop = Math.max(0, on.parentElement.previousElementSibling.offsetTop - 4); });
+  }
   return { initial: t => { const e = $('.avc-ini b', root); if (e) e.textContent = t; } };
 }
 /* ===== end §avatars ===== */
@@ -2433,7 +2510,7 @@ ${avatarPickHTML(s.avatar, ([...s.name.trim()][0] || '?').toUpperCase())}</div>
   function bind(n){
     if (n === 0) {
       const name = $('#inName', body), av = $('.intro-av', body);
-      const pick = bindAvatarPick(body, (v, ex) => { if (ex) return err(emsg(ex.message)); s.avatar = v; keep(); av.innerHTML = avHTML(); pop(av); });
+      const pick = bindAvatarPick(body, (v, ex, from) => { if (ex) return err(emsg(ex.message)); s.avatar = v; keep(); avMorph(from, av, () => { av.innerHTML = avHTML(); }); });
       name.oninput = () => { s.name = name.value; keep(); const t = ([...s.name.trim()][0] || '?').toUpperCase(); pick.initial(t); if (!s.avatar) av.textContent = t; };
     }
     if (n === 1) {
