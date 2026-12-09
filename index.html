@@ -65,6 +65,16 @@
   /* 动效时长 durations（系统设了「减少动态效果」就全是 0） */
   --dur-fast:.15s; --dur-quick:.2s; --dur-sheet:.22s; --dur-snow:28s;
 }
+/* ===== §her theme refined (puppy) =====
+   她的主题微调：只改 token 的值，样子还是松林墨绿 + 雪地白 + 巡逻橙。上面 :root 里是她原来的值，
+   删掉这一段就完全回到原样。Refinement of her theme: token values only; delete this block to get her exact original back.
+   - 所有文字对比度到 WCAG AA（≥4.5:1）：橙色按钮上用深绿字（4.91），橙色的字加深（5.0+），灰字加深。
+   - 字号：最小 12px（日历格里的数字 11px），去掉半像素字号。 */
+:root{
+  --orange-ink:#0F2A20; --accent-text:#B23A08; --muted:#5C6055; --faint:#6E6A5E; --ok:#18703F; --vibe:#9E4510;
+  --fs-1:11px; --fs-2:11px; --fs-3:12px; --fs-4:12px; --fs-5:12px; --fs-7:13px; --fs-9:14px; --fs-11:15px;
+}
+/* ===== end §her theme refined ===== */
 @media (prefers-reduced-motion:reduce){:root,:root[data-theme]{--dur-fast:0s;--dur-quick:0s;--dur-sheet:0s;--dur-snow:0s}}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
