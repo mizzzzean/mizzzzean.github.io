@@ -40,7 +40,7 @@ if (!m) {
   console.log('note  no §places block in index.html yet: search cases skipped');
 } else {
   const store = new Map();
-  const ctx = vm.createContext({ BUILD: 'test', console, L: (zh, en) => zh, isGuest: () => false, lang: 'zh', localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) } });
+  const ctx = vm.createContext({ BUILD: 'test', console, document: { addEventListener() {} }, L: (zh, en) => zh, isGuest: () => false, lang: 'zh', localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) } });
   vm.runInContext(m[0], ctx);
   const P = vm.runInContext('Places', ctx);
   P._parse(geo('places.txt'), geo('zip3.txt'), us48);
