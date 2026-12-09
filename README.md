@@ -111,14 +111,14 @@ node scripts/preview.mjs
 👀 在项目文件夹里运行它就会自动打开浏览器（8080 被占会自动换端口，不想自动打开就加 `--no-open`），只用示例数据，碰不到正式数据库；Mac 双击 `preview.command`、Windows 双击 `preview.bat` 也一样（没装 Node 会用中文提示安装）。
 
 <p>
-  <img src="docs/preview/walkthrough.gif" width="240" alt="15 秒动图：飘雪落地页、选地点与日子、雷达飞入">
+  <img src="docs/preview/walkthrough.gif" width="240" alt="14 秒动图：打字选地点与日子、4 秒雷达转 2.5 圈、进入雪具列表">
   <img src="docs/preview/her-phone-9-dates.png" width="240" alt="地点和日子一起选：展开的小日历">
   <img src="docs/preview/her-phone-2-list.png" width="240" alt="你的主题，找雪具彩色卡片">
 </p>
 
-🎬 [93 秒完整功能录屏（带中文字幕，mp4）](docs/preview/walkthrough.mp4) — 涵盖新手引导与头像、飘雪落地页选地点与日子、雷达飞入、彩色雪具卡片与「哪几天」切换、预约弹窗、我的租赁（我租的/我借出的）、`＋` 发布、我的、Frost / 英文切换和背景音乐（视频里把音乐调大了，网页里会更轻）。
+🎬 [114 秒完整功能录屏（带中文字幕，mp4）](docs/preview/walkthrough.mp4) — 涵盖新手引导（雪山插画与 54 款头像）、雪山背景下的搜索卡与底栏、选地点/半径/日子、4 秒 2.5 圈雪地雷达、搜索摘要卡与规格/雪场标签、「换地方 / 换日子」重搜、预约弹窗、我的租赁（我租的「详情 ›」/ 我借出的「同意」）、`＋` 发布（其他物品 19 款物品头像、雪场标签、可租日）、我的、Frost / 英文切换和 120 拍背景音乐（视频里把音乐调大了，网页里会更轻）。
 
-📸 [全部 36 张截图（两种主题、手机与电脑、9 个页面）](docs/preview/)
+📸 [全部 46 张截图（两种主题、手机与电脑 11 个页面，外加 2 张 2560×1440 宽屏落地页）](docs/preview/)
 
 这些都是预览模式拍的，里面的人和联系方式是示例数据。
 
@@ -134,11 +134,11 @@ node scripts/preview.mjs
 
 大部分改动合过去就能用，只有几处需要后台点一下（都可选）：
 
-- 🧤 **雪具尺码：** 在 Supabase SQL Editor 跑 S4。不跑也能用，只是没尺码。
+- 🧤 **雪具尺码：** 在 Supabase SQL Editor 跑 S4（`202612090640_listing_size.sql`）。不跑也能用，只是没尺码。
 
-- 🔑 **后台用账号：** 网页合进 `main` 以后，跑 S5、把自己加进名单（S6）；不用密码能进了，想关掉旧密码再跑 S10。
+- 🔑 **后台用账号：** 网页合进 `main` 以后，跑 S5（`202612091000_admin_gate_account.sql`）、把自己加进名单（S6）；不用密码能进了，想关掉旧密码再跑 S10（`202612091040_admin_gate_final.sql`）。
 
-- ⏳ **雪卡、预约过期、一次同意：** S7、S8、S9，各跑一个文件。不跑也能用，和现在一样。
+- ⏳ **雪卡、预约过期、一次同意：** 依次跑 S7（`202612091010_retire_pass_items.sql`）、S8（`202612091020_booking_holds.sql`）、S9（`202612091030_approve_request.sql`）。不跑也能用，和现在一样。
 
 - 🗺️ **游客按距离分组：** 跑 S11（`202612091100_guest_area.sql`），游客也能看到距离分组（不显示具体英里数）和雷达点，隐私页说明也会自动切换；不跑也能用，游客看到不分组列表、雷达无点。
 
@@ -431,6 +431,7 @@ supabase/migrations 里开头写着 "reconstructed" 或 "Known gap" 的文件不
 | `version.txt` | 版本号，用于让已打开的页面自动刷新 |
 | `og.png` | 链接分享预览图（1200×630） |
 | `next/index.html` | 将旧 `/next` 链接跳转到 `/` |
+| `geo/` | 懒加载的美国城市/邮编索引与 236 家美国雪场列表（`resorts.json`） |
 | `supabase/migrations/` | 按执行顺序排列的数据库 SQL，历史由 `claude/schema-transfer` 整理而来（已知缺口见目录内 README） |
 | `supabase/tests/` | 由 `scripts/test-migrations.mjs` 运行的 SQL 测试 |
 | `CLAUDE.md` | 引导 agent 阅读「给 Claude 的详细步骤」与下方约定 |
