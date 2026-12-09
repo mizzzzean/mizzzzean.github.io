@@ -20,6 +20,12 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
 
 - 🎨 **主题微调：** 颜色、字号、圆角改成 CSS 变量（见 `docs/DESIGN-SYSTEM.md`）。仍保留你的墨绿、米白和橙色，只把橙色按钮字改成深绿、调深橙/灰小字、最小字号 12px。删掉 `index.html` 里的「§her theme refined」就能完全还原。
   Colours, sizes and corners use CSS variables (see `docs/DESIGN-SYSTEM.md`). Your pine, cream and orange stay; orange buttons use dark green text, orange/grey text is slightly darker, and 12px is the minimum size. Delete "§her theme refined" in `index.html` to undo.
+- 🧭 **底部悬浮三栏：** 底部换成了悬浮三栏（找雪具 / 我的租赁 / 我的）加旁边一颗圆形 `＋`，切换时高亮滑块和页面顺着方向滑动，新预约红点放在「我的租赁」上；头像从顶栏移走了。
+  Floating 3-tab bottom bar (找雪具 / 我的租赁 / 我的) with a separate round `＋`, sliding highlight and directional page slide; the new-request red dot sits on 我的租赁, and the avatar left the top bar.
+- 🪟 **顺滑弹窗：** 举报、「有货提醒」、编辑资料和编辑雪具都换成了真正的弹窗，会挡住背后页面、开关有动效，手机上从底部滑出。
+  Report, "tell me when", edit profile, and edit gear now use real dialogs that block the background, animate smoothly, and slide up from the bottom on phones.
+- ✨ **统一组件：** 按钮、卡片、标签、输入框统一到同一套样式：一个橙色主按钮、淡橙选中标签、更圆润的卡片、输入框聚焦光晕。
+  Buttons, cards, chips, tabs, badges, and fields now share one look: one orange main button, soft-orange selected chips, rounder cards, and a focus halo on inputs.
 - ❄️ **Frost 主题：** 可选的冰雪配色，点小雪花切换，默认还是你的主题。
   Optional icy theme via the snowflake toggle; yours stays default.
 - 🎵 **轻轻的铃铛声：** 顶栏多了个 `🎵` 按钮，浏览器里现合成的轻柔 Jingle Bells 铃铛（不用音频文件、音量上限 −30.9 dBFS）。默认开启，首次点击页面后约 2 秒渐入，切走标签页自动暂停，静音会记住。不需要的话删掉 `index.html` 里的 `§music`、`musicBtn`、`bindTop` 那行和 `BIMMusic.init()` 就好。
