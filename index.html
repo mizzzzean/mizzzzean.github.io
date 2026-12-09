@@ -344,6 +344,21 @@ svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-
 .fsel select{border:0;background:transparent;color:var(--ink);font:inherit;padding:6px 4px;min-height:32px;max-width:190px;cursor:pointer}
 .fsel select:focus-visible{outline:none} .fsel:focus-within{outline:var(--focus-w) solid var(--focus);outline-offset:2px}
 .fsel.on{border-color:var(--accent-text);background:var(--orange-soft);color:var(--accent-text)}
+/* §find summary (puppy)：现在的搜索 + 换地方 / 换日子 */
+.fsum{display:grid;gap:var(--sp-3);margin:var(--sp-2) 0 0;padding:var(--sp-4);border:var(--bw-key) solid var(--orange-tint);border-radius:var(--r-card);background:linear-gradient(135deg,var(--orange-soft),color-mix(in srgb,var(--orange-soft) 40%,var(--card)));box-shadow:var(--shadow-2)}
+.fsum-rows{display:grid;gap:var(--sp-2)}
+.fsum-r{display:flex;align-items:center;gap:10px} .fsum-r p{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
+.fsum-r b{font:var(--fw-title) var(--fs-12)/1.25 var(--display);color:var(--ink)} .fsum-r span{font-size:var(--fs-8);color:var(--muted)}
+.fsum-ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:var(--r-ctl);background:var(--card);color:var(--accent-text)}
+.fsum-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round}
+.fsum-go{width:100%;justify-content:space-between;background:var(--card);border-color:var(--accent-text);color:var(--accent-text)}
+.fsum-go svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur-fast) var(--ease)}
+@media (hover:hover) and (pointer:fine){.fsum-go:hover svg{transform:translateX(3px)}}
+.fsum-go:active{transform:scale(.98)}
+@media (min-width:760px){.fsum{grid-template-columns:1fr auto;align-items:center}.fsum-go{width:auto;min-width:220px}}
+.fsum.hint .fsum-go{animation:fsum-hint var(--dur-slow) var(--ease) 2;animation-delay:var(--dur-mid)}
+@keyframes fsum-hint{0%,100%{box-shadow:0 0 0 0 rgba(255,90,31,0)}40%{box-shadow:0 0 0 6px rgba(255,90,31,.22)}}
+#radSlot:empty{display:none}
 /* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:var(--bw) solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -943,10 +958,13 @@ html:has(dialog[open]){overflow:hidden}
 :root[data-nav=back] #app > :not(.band){animation:bim-from-left var(--dur-calm) var(--ease-slide) both}
 /* View Transitions：整页左右滑，顶栏和 dock 留在原地；有名字的元素彼此变形 */
 html.vt-route .band{view-transition-name:band} html.vt-route .dock{view-transition-name:dock} html.vt-route .tb-ind{view-transition-name:dock-ind}
+html.vt-route .tb > a:nth-of-type(1){view-transition-name:tb1} html.vt-route .tb > a:nth-of-type(2){view-transition-name:tb2} html.vt-route .tb > a:nth-of-type(3){view-transition-name:tb3}   /* tab 的图标和字在滑动的橙色块上面，不被盖住 */
 html.vt-route .band .word,html.vt-route .lp-top .word{view-transition-name:word}
-html.vt-place .near-chip,html.vt-place .lp-card .pk{view-transition-name:place}
-::view-transition-old(dock){display:none} html.vt .tb-ind{transition:none}
-::view-transition-old(place),::view-transition-new(place){height:100%;object-fit:none;object-position:left center}
+html.vt-place .near-chip,html.vt-place .fsum,html.vt-place .lp-card{view-transition-name:place}
+::view-transition-group(place){animation-duration:var(--dur-calm);animation-timing-function:var(--ease-slide)}
+::view-transition-old(dock){display:none} ::view-transition-new(dock){animation:none}   /* 旧的 dock 不画，新的也不淡入：滑动时 dock 一直是实的，后面的页面不会透出来 */ html.vt .tb-ind{transition:none}
+::view-transition-old(place),::view-transition-new(place){height:100%;object-fit:none;object-position:top left}
+::view-transition-old(place){animation:vt-fade-out var(--dur-quick) var(--ease) both} ::view-transition-new(place){animation:bim-fade var(--dur-mid) var(--ease) both}   /* 摘要卡 → 搜索卡片：旧字很快淡掉，新字随后淡进来，不叠在一起 */
 /* 卡片长成对话框：对话框整块在最上面；旧的卡片很快淡掉，新的对话框稍后淡进来，字不会被拉长 */
 ::view-transition-group(bkm),::view-transition-group(rq-open){z-index:100}
 ::view-transition-old(bkm),::view-transition-old(rq-open){object-fit:none;object-position:top;animation:vt-fade-out var(--dur-quick) var(--ease) both}
@@ -957,7 +975,7 @@ html.vt #app > *,html.vt dialog.dlg[open],html.vt dialog.dlg[open]::backdrop{ani
 :root[data-nav=still] #app .rise,#app .rise.seen,dialog.dlg.no-enter[open]:not(.closing),dialog.dlg.no-enter[open]:not(.closing)::backdrop{animation:none}
 /* 有对话框开着时 dock 让开 */
 .dock{transition:opacity var(--dur-mid) var(--ease),transform var(--dur-mid) var(--ease)}
-html:has(dialog.dlg[open]) .dock{opacity:0;transform:translate(-50%,24px);pointer-events:none}
+html:has(dialog.dlg[open]) .dock{animation:bim-dock-away var(--dur-mid) var(--ease) both;pointer-events:none}   /* 动画，不是 transition：bim-dock-in 的 both 会让 transition 不跑 */
 /* phone keyboard open (html.kb from §landing's visualViewport watcher): an animation, since bim-dock-in's fill would skip a transition; closing it replays bim-dock-in */
 html.kb .dock{animation:bim-dock-away var(--dur-mid) var(--ease) both;pointer-events:none}
 @keyframes bim-dock-away{to{opacity:0;transform:translate(-50%,24px)}}
@@ -2310,16 +2328,20 @@ route = function(){
   // the landing is the 找雪具 tab (ask 42): ranked like find against the other tabs; just left of find for the place morph
   const rk = (h, o) => h === '' && o !== 'find' && o !== '' ? 0 : navRank(h);
   const a = from == null ? null : rk(from, to), b = rk(to, from);
-  const dir = b === 'up' ? 'up' : a === 'up' ? 'back' : a == null || a === b ? 'rise' : b > a ? 'fwd' : 'back';
+  const search = navSearch; navSearch = false;   // §find summary：列表 → 搜索卡片，往回滑，摘要卡变成搜索卡片
+  const dir = search ? 'back' : b === 'up' ? 'up' : a === 'up' ? 'back' : a == null || a === b ? 'rise' : b > a ? 'fwd' : 'back';
   const run = () => { routeInner(); document.documentElement.dataset.nav = dir; };
   if (!vtOK() || dir === 'rise' || dir === 'up' || document.getElementById('trip')) return run();   // 地图动画（#trip）自己管换页
   const av = to === 'me' ? $('.tb a:nth-of-type(3) :is(img,svg)') : null;   // 头像从 dock 飞到「我的」的资料卡
   if (av) av.style.viewTransitionName = 'meav';
   document.documentElement.dataset.vt = dir;   // 只给 ::view-transition 选方向
-  const placeMorph = (from === 'find' && to === '') || (from === '' && to === 'find');   // 地点块 ↔ 搜索框、日子 ↔ 日子块，只在这两页之间变形
+  const placeMorph = search || (from === 'find' && to === '') || (from === '' && to === 'find');   // 地点块 ↔ 搜索框、日子 ↔ 日子块，只在这两页之间变形
   vtRun(async () => { if (av) av.style.viewTransitionName = ''; routeInner(); document.documentElement.dataset.nav = 'still'; await dataLanded(120); const pf = to === 'me' && $('#pfAv'); if (pf) pf.style.viewTransitionName = 'meav'; },
         () => { const pf = $('#pfAv'); if (pf) pf.style.viewTransitionName = ''; }, placeMorph ? ['vt-route', 'vt-place'] : ['vt-route']);
 };
+// 已经在找雪具列表上再点「找雪具」：回到搜索卡片（像原生 app 再点当前 tab 回到起点）；从别的 tab 点过来照旧（5 分钟规则）
+document.addEventListener('click', e => { const a = e.target.closest?.('.dock .tb a[href="#/find"]'); if (!a || routePath() !== 'find' || !$('#list')) return;
+  e.preventDefault(); toSearchCard(); }, true);
 // 换页动画只放一次：第一个子元素动画结束就清掉，之后同一页里重画不会再滑
 document.addEventListener('animationend', e => { if (e.target.parentElement && e.target.parentElement.id === 'app') delete document.documentElement.dataset.nav; });
 /* ===== end §dock ===== */
@@ -2466,6 +2488,33 @@ function viewSignIn(next){
 const filters = { brand:'all', gender:'all', size:'all', resort:'', from:'', to:'' };   // size: §size (puppy)
 let cache = null;
 
+/* §find summary (puppy)：列表最上面一张彩色卡片，写清楚现在搜的地方、范围和日子；按钮回到搜索卡片（带着现在的地方和日子） */
+let navSearch = false, fsumHint = false;   // 这次换页是「回到搜索卡片」：搜索摘要卡变形回搜索卡片
+function toSearchCard(){ try { localStorage.removeItem('bim_find_at'); } catch {} navSearch = true;
+  if (location.hash === '#/find') { navSearch = false; route(); } else location.hash = '#/find'; }   // #/find 过了「5 分钟」那条就是搜索卡片
+function findSumHTML(){
+  const w = getWhere(), n = w && cityName(w), when = curWhen();
+  const place = w ? `<b>${esc(L(`${n} 附近`, `Near ${n}`))}</b><span>${L(`方圆 ${radiusOf(w)} 英里`, `within ${radiusOf(w)} miles`)}</span>` : `<b>${L('还没选地方', 'No place yet')}</b><span>${L('按远近排要先选个地方', 'Pick one to sort by distance')}</span>`;
+  const days = when ? `<b>${esc(W.text(when))}</b>` : `<b>${L('日子没定', 'Any day')}</b><span>${L('哪天都看', 'Showing all days')}</span>`;
+  return `<section class="fsum${fsumHint ? ' hint' : ''}" aria-label="${L('现在的搜索', 'Current search')}"><div class="fsum-rows">${fsumRows(place, days)}</div>
+    <a class="btn fsum-go" href="#/find" id="fsumGo"><span>${L('换地方 / 换日子', 'Change place or dates')}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5"/></svg></a></section>`;
+}
+const fsumRows = (place, days) => `<div class="fsum-r"><i class="fsum-ic">${PIN}</i><p>${place}</p></div>
+      <div class="fsum-r"><i class="fsum-ic">${CAL_IC}</i><p>${days}</p></div>`;
+function drawFindSum(params){
+  const slot = $('#fsumSlot'), rad = $('#radSlot'); if (!slot) return;
+  const paint = () => { const w = getWhere();
+    if ($('.fsum', slot)) drawFindSum.paint(); else { slot.innerHTML = findSumHTML(); $('#fsumGo', slot).onclick = e => { e.preventDefault(); toSearchCard(); }; }
+    if (rad) { rad.innerHTML = w ? radiusHTML(radiusOf(w)) : ''; if (w) bindRadius(rad, r => { setWhere(Object.assign(getWhere() || w, { r })); if (Array.isArray(cache)) renderFind(); }); }
+  };
+  try { fsumHint = !localStorage.getItem('bim_fsum_seen'); localStorage.setItem('bim_fsum_seen', '1'); } catch { fsumHint = false; }   // 第一次看到：按钮轻轻亮两下
+  paint(); fsumHint = false;
+  drawFindSum.paint = () => { const r = $('#fsumSlot .fsum-rows'); if (!r) return; const tmp = document.createElement('div'); tmp.innerHTML = findSumHTML(); const n = tmp.querySelector('.fsum-rows').innerHTML; if (r.innerHTML !== n) r.innerHTML = n; };
+  const near = params && params.get('near');
+  if (!Places.isReady() && (near || getWhere())) Places.ready().then(() => {   // 从链接直接打开：地点数据到了再排一次
+    if (!slot.isConnected) return; if (near) { const w = Places.fromQ(near); if (w) setWhere(w); }
+    paint(); if (Array.isArray(cache)) renderFind(); }).catch(() => {});
+}
 async function viewFind(params = new URLSearchParams()){
   const near = params.get('near'); if (near) { const w = Places.search(near, { limit:1 })[0]; if (w) setWhere(w); }
   seenCards.clear();
@@ -2474,12 +2523,12 @@ async function viewFind(params = new URLSearchParams()){
   setDock(0);
   const app = $('#app');
   app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1><div id="whenSlot"></div>`)
-    + `${demoNote()}<div class="near-row"><div id="nearSlot"></div><span class="near-n" id="lh"></span></div>
+    + `${demoNote()}<div id="fsumSlot"></div><div class="near-row"><div id="radSlot"></div><span class="near-n" id="lh"></span></div>
     <div class="tabs" id="tabs"></div><div class="chiprow"><div class="gtabs" id="gtabs"></div><div class="gtabs stabs" id="stabs" hidden></div></div>
     <div id="guestNote"></div>
     <div id="list">${skelCards()}</div>${footerHTML()}`;
   bindTop();
-  drawNearChip($('#nearSlot'));
+  drawFindSum(params);   // §find summary：现在搜的是什么 +「换地方 / 换日子」（替换原来的地点小块）
   if (cache && cache.length) renderFind();   // 换语言、回到这一页：先用手上的数据画出来，不出骨架卡片
   try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty"><p>${esc(emsg(e.message))}</p></div>`; return; }
   if (w && !params.get('from')) writeWhenUrl();
@@ -2526,7 +2575,7 @@ function renderFind(){
   const szS = $('#szSel'), rsS = $('#rsSel');
   if (szS) szS.onchange = () => { filters.size = szS.value; renderFind(); };
   if (rsS) rsS.onchange = () => { filters.resort = rsS.value; renderFind(); };
-  lastBase1 = base1; drawWhen(base1, drawWhenDir);
+  lastBase1 = base1; drawWhen(base1, drawWhenDir); drawFindSum.paint?.();
   $('#lh').innerHTML = L(`<b>${base.length}</b> 件可租`, `<b>${base.length}</b> available`);
   const groups = groupNear(base, getWhere());
   const grouped = groups.some(g => g.key !== 'all');
