@@ -737,6 +737,18 @@ const VIBE = v => v === 'i' ? L('i 人', 'Introvert') : v === 'e' ? L('e 人', '
 const genBadge = l => (l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '') + (VIBE(l.vibe) ? `<span class="badge gd vb" title="${L('出租人的性格', 'The owner’s personality')}">${VIBE(l.vibe)}</span>` : '');
 const brandName = itemName;
 
+/* 读屏辅助（看不见的改动）：可点的选项按钮用 aria-pressed 跟着 .on 走；没有 for 的标签变成这组选项的名字 */
+const A11Y_SEL = '.opt,.pill,.tabs button,.gtabs button';
+function a11ySync(root){
+  if (root.matches && root.matches(A11Y_SEL)) root.setAttribute('aria-pressed', String(root.classList.contains('on')));
+  root.querySelectorAll && root.querySelectorAll(A11Y_SEL).forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains('on'))));
+  root.querySelectorAll && root.querySelectorAll('.field > label:not([for]) + .opts, .field > label:not([for]) + .chips').forEach(g => {
+    const lb = g.previousElementSibling; if (!lb.id) lb.id = 'lb' + Math.random().toString(36).slice(2, 8);
+    g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', lb.id); });
+}
+new MutationObserver(ms => ms.forEach(m => m.type === 'attributes' ? a11ySync(m.target) : m.addedNodes.forEach(n => n.nodeType === 1 && a11ySync(n))))
+  .observe(document.documentElement, { subtree:true, childList:true, attributes:true, attributeFilter:['class'] });
+
 /* ================= 登录页 ================= */
 const SLOGAN = () => L('嘘，山上下雪了', "Shh. It's snowing up there.");
 // 网站是做什么的：一句标题 + 一句说明，只在这里改（<head> 里的 title / description / og 也要跟着改）
@@ -756,13 +768,13 @@ function viewSignIn(){
         <p class="si-tag">${SLOGAN()}</p><p class="si-def"><b>${SITE_COPY.head()}</b>${SITE_COPY.sub()}</p><button type="button" class="linkbtn si-look" data-guest-go>${SITE_COPY.look()}</button>${demoNote()}
         ${step === 'email' ? `
           <div class="title">${L('登录', 'Sign in')}</div>
-          <form id="f1"><div class="field"><input type="email" id="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(email)}"></div>
+          <form id="f1"><div class="field"><input type="email" id="email" inputmode="email" autocomplete="email" aria-label="${L('邮箱', 'Email')}" placeholder="you@example.com" value="${esc(email)}"></div>
           <button class="btn or block" id="go">${L('发送验证码', 'Email me a code')}</button><p class="hint" style="margin:8px 0 0">${L('收一个 6 位验证码，不用设密码。', 'We send a 6-digit code. No password needed.')}</p><div class="err" id="err">${esc(oauthErr)}</div></form>
           ${DEMO || GOOGLE_ON ? `<div class="or-line"><span>${L('或者', 'or')}</span></div>
           <button class="btn block gg" id="googleGo" style="margin-top:0">${GICON}<span>${L('用 Google 登录', 'Continue with Google')}</span></button>` : ''}`
         : `
           <div class="title">${L('输入 6 位验证码', 'Enter the 6-digit code')}</div><p class="hint" style="margin:4px 0 0">${L(`已发到 ${esc(email)}，可能在垃圾邮件里。`, `Sent to ${esc(email)}. Check spam too.`)}</p>
-          <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······"></div>
+          <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" aria-label="${L('6 位验证码', '6-digit code')}" maxlength="6" placeholder="······"></div>
           <button class="btn or block" id="go">${L('登录', 'Sign in')}</button><div class="err" id="err"></div></form>
           <p class="hint" style="margin:10px 0 0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`}
         <p class="si-foot"><button class="linkbtn si-guest" id="guestGo" data-guest-go>${L('不登录，先逛逛', 'Just look around')}</button>　·　<a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
@@ -794,7 +806,7 @@ let cache = null;
 async function viewFind(){
   setBar('find');
   const app = $('#app');
-  app.innerHTML = band(guest ? `<button type="button" class="back" id="guestBack" style="cursor:pointer;font-family:inherit;margin-bottom:14px">‹ ${L('返回', 'Back')}</button>` : `<div class="wk"><button id="wkPrev" aria-label="${L('上一周', 'Previous week')}">‹</button><b id="wkl"></b><button id="wkNext" aria-label="${L('下一周', 'Next week')}">›</button></div><div class="dates week" id="strip" aria-label="${L('按日期查看', 'Browse by date')}"></div>`)
+  app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1>` + (guest ? `<button type="button" class="back" id="guestBack" style="cursor:pointer;font-family:inherit;margin-bottom:14px">‹ ${L('返回', 'Back')}</button>` : `<div class="wk"><button id="wkPrev" aria-label="${L('上一周', 'Previous week')}">‹</button><b id="wkl"></b><button id="wkNext" aria-label="${L('下一周', 'Next week')}">›</button></div><div class="dates week" id="strip" aria-label="${L('按日期查看', 'Browse by date')}"></div>`))
     + `${demoNote()}${guest ? `<div class="demo" style="border-style:solid">${L('游客模式：', 'Guest mode: ')}<button class="linkbtn" id="guestLogin">${L('登录', 'Sign in')}</button>${L('后可以看日期和价格，还能直接预约。', ' to see dates and prices, and to book.')}</div>` : ''}<div class="tabs" id="tabs"></div><div class="gtabs" id="gtabs"></div>
     <div id="myBk"></div>
     <div class="listhead"><b id="lh"></b></div>
