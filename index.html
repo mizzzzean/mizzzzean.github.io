@@ -234,7 +234,7 @@ dialog.bkd .dlg-head,dialog.trip-d .dlg-head{background:var(--gt);border-bottom-
 .gc[data-g] .gi{background:var(--card)}
 html .dock .tb-ind{background:var(--orange);box-shadow:none} html .dock .tb a[aria-current=page]{color:var(--orange-ink)}
 html .seg .seg-ind{background:var(--orange);border-color:var(--orange)} html .seg button[aria-selected=true]{color:var(--orange-ink)}
-.band{background:linear-gradient(180deg,var(--band) 0%,var(--band) 70%,color-mix(in srgb,var(--band) 85%,var(--orange)) 100%)}
+.band{background:linear-gradient(180deg,var(--band) 0%,var(--band) 70%,color-mix(in srgb,var(--band) 86%,var(--band-ink)) 100%)}
 .pcard{background:linear-gradient(135deg,var(--band),color-mix(in srgb,var(--band) 75%,var(--orange)))}
 .ms-h h2::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
 .rq.s-pending .st,.rq.s-booked .st,.rq.s-gone .st{background:var(--card)}
@@ -320,6 +320,7 @@ dialog.dlg:not(.bkd):not(.trip-d):not(.intro) .dlg-head{background:var(--soft)}
 .skel-wait{animation:skel-in 1ms 300ms both} @keyframes skel-in{from{visibility:hidden}to{visibility:visible}}
 @media (prefers-reduced-motion:reduce){.skel-wait{animation:skel-in 1ms 300ms both!important;animation-delay:300ms!important}}
 .lg-open{background:var(--orange-soft);box-shadow:inset 0 0 0 1.5px var(--orange)}
+.seg-wait{min-height:50px}
 /* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -343,7 +344,7 @@ dialog.dlg:not(.bkd):not(.trip-d):not(.intro) .dlg-head{background:var(--soft)}
 .kicker{font-size:var(--fs-6);color:var(--muted);font-weight:600}
 .title{font-size:var(--fs-16);font-weight:900;line-height:1.25;margin-top:2px}
 .meta{font-size:var(--fs-8);color:var(--muted);margin-top:6px}
-.empty{text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line-strong);border-radius:var(--r-card);padding:44px 24px;font-size:var(--fs-10)}
+.empty{text-align:center;color:var(--muted);background:color-mix(in srgb,var(--orange-soft) 55%,var(--card));border:1px dashed var(--orange-tint);border-radius:var(--r-card);padding:44px 24px;font-size:var(--fs-10)}
 .empty h3{margin:0 0 6px;color:var(--ink);font:var(--fw-title) var(--fs-17)/1.3 var(--display)}
 .empty p{margin:0 auto;max-width:32em}
 /* ===== §v2 buttons (puppy) ===== 主按钮（橙色）只有一种；次按钮白底 + 线；抄 Elsewhere v2 */
@@ -802,7 +803,7 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
    所有文字对比度 ≥ 4.5:1（WCAG AA），表见 docs/DESIGN-SYSTEM.md。
    撤销：删掉这一段、<head> 里 bim_theme 那行小脚本、JS 里的 §frost theme toggle 段和两处 ${themeBtn()}，网站和原来一模一样。 */
 :root[data-theme="frost"]{
-  --bg:#EAF3FA; --card:#FBFDFF; --ink:#0B2340; --muted:#46596F; --faint:#5D7085;
+  --bg:#DCEAF6; --card:#FBFDFF; --ink:#0B2340; --muted:#43566C; --faint:#50647A;
   --line:#CFDFEC; --soft:#DDEAF5;
   --band:#0B2340; --band-ink:#F1F7FC; --band-muted:#AFC4D8; --band-tile:rgba(241,247,252,.08);
   --orange:#1D5FA6; --orange-ink:#FFFFFF; --orange-soft:#D6E7F7;
@@ -2111,7 +2112,9 @@ function morph(fromEl, name, update, toEl){
 }
 // 我的租赁的卡片换组：只在这一次给每张卡一个名字（旧的样子 → 新的位置），完了就拿掉
 const rqName = e => 'rq-' + e.dataset.m.replace(/[^a-zA-Z0-9_-]/g, '_');
-const nameCards = on => document.querySelectorAll('#rPanel .rq[data-m]').forEach(e => { if (e.dataset.m) e.style.viewTransitionName = on ? rqName(e) : ''; });
+const nameCards = on => { document.querySelectorAll('#rPanel .rq[data-m]').forEach(e => { if (e.dataset.m) e.style.viewTransitionName = on ? rqName(e) : ''; });
+  document.querySelectorAll('#rPanel .grp-h').forEach((e, i) => { e.style.viewTransitionName = on ? 'rqh-' + [...(e.firstChild?.textContent || String(i))].map(c => c.charCodeAt(0).toString(36)).join('') : ''; });
+  document.querySelectorAll('#myGear [data-editpass]').forEach(e => { e.style.viewTransitionName = on ? 'rqg-' + e.dataset.editpass.replace(/[^a-zA-Z0-9_-]/g, '_') : ''; }); };
 const moveCards = (then, mover) => { nameCards(true); if (mover) mover.classList.add('rq-mover'); const P = $('#rPanel'); if (P) P.style.minHeight = P.offsetHeight + 'px';
   return vtRun(async () => { document.documentElement.dataset.nav = 'still'; await then(); nameCards(true); const m = mover && mover.dataset.m && document.querySelector(`#rPanel .rq[data-m="${CSS.escape(mover.dataset.m)}"]`); if (m) m.classList.add('rq-mover'); },
     () => { const P = $('#rPanel'); if (P) P.style.minHeight = ''; nameCards(false); document.querySelectorAll('.rq-mover').forEach(e => e.classList.remove('rq-mover')); const m = document.querySelector('#rPanel .rq.settle'); if (m) m.scrollIntoView({ block:'nearest', behavior:'smooth' }); }, ['vt-cards']); };
@@ -2624,7 +2627,7 @@ async function viewRentals(settleKey){
   if (!settleKey && !document.querySelector('#rPanel')) rFirst = true;
   setDock(1);
   const app = $('#app');
-  app.innerHTML = band(`<h1>${L('我的租赁', 'My rentals')}</h1>`) + `${demoNote()}<div class="seg mt-3" id="rSeg" role="tablist" hidden></div><div id="rPanel">${skelCards(2)}</div>`;
+  app.innerHTML = band(`<h1>${L('我的租赁', 'My rentals')}</h1>`) + `${demoNote()}<div class="seg mt-3 seg-wait" id="rSeg" role="tablist"></div><div id="rPanel">${skelCards(2)}</div>`;
   bindTop();
   if (DEMO) await api.seedRentals().catch(() => {});
   const [bs, mine] = await Promise.all([api.myBookings().catch(() => []), api.myListings().catch(() => [])]);
@@ -2662,12 +2665,12 @@ async function viewRentals(settleKey){
   const all = { r:[...R.wait, ...R.ok, ...R.gone, ...R.past], o:[...O.wait, ...O.ok, ...O.gone, ...O.past] };
   // 分段：有雪具才显示；有人等我回复时默认看「我的雪具」
   if (rSide == null || !mine.length) rSide = mine.length && O.wait.length ? 'o' : 'r';
-  const seg = $('#rSeg'); seg.hidden = !mine.length;
+  const seg = $('#rSeg'); seg.classList.remove('seg-wait'); seg.hidden = !mine.length;
   seg.innerHTML = `<span class="seg-ind" aria-hidden="true"></span>` + [['r', L('我租的', 'Renting'), all.r.length], ['o', L('我借出的', 'Lending'), all.o.length]].map(([k, n, c]) => `<button type="button" role="tab" aria-selected="${rSide === k}" data-side="${k}">${n}<span class="n">${c}</span></button>`).join('');
   seg.style.setProperty('--i', rSide === 'o' ? 1 : 0);
   const panel = () => rSide === 'r'
     ? (all.r.length ? grp(L('等对方回复', 'Waiting for reply'), R.wait) + grp(L('已同意', 'Accepted'), R.ok) + grp(L('没约成', "Didn't work out"), R.gone) + grp(L('以前的', 'Earlier'), R.past, false)
-      : `<div class="empty mt-4 rise">${gIcon('snowboard')}<h3>${L('还没有预约', 'No requests yet')}</h3><a class="btn or mt-3" href="#/find">${L('去找雪具', 'Find gear')}</a></div>`)
+      : `<div class="empty mt-4 rise">${gIcon('snowboard')}<h3>${L('还没有预约', 'No requests yet')}</h3><a class="btn or mt-3" href="#/find">${L('去找雪具', 'Find gear')}</a><p class="mt-3 mb-0"><a class="linkbtn" href="#/new">${L('有闲着的雪具？也可以借出去', 'Got gear sitting idle? Lend it out')}</a></p></div>`)
     : grp(L('等你回复', 'Waiting for you'), O.wait) + grp(L('已借出', 'Lent out'), O.ok) + grp(L('没约成', "Didn't work out"), O.gone) + grp(L('以前的', 'Earlier'), O.past, false)
       + `<section class="rq-g rise"><h2 class="grp-h">${L('我的雪具', 'My gear')}<span class="n">${mine.length}</span></h2><div id="myGear">${mineListHTML(mine)}</div></section><section class="rq-g" id="wishSec" hidden><h2 class="grp-h">${L('想租的人', 'People looking')}</h2><p class="hint">${L('这些人设了提醒，想租你这类雪具。把那天挂成可租，他们就会收到邮件。', 'These people set an alert for gear like yours. Mark that day open and they get an email.')}</p><div id="wishList"></div></section>`;
   const items = [...all.r, ...all.o];
