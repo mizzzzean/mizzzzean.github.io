@@ -5,26 +5,51 @@
 BeforeItMelts is a small Chinese-language site where nearby riders rent ski and snowboard gear to each other **by the day**. An owner lists an item and the days it is free; a renter picks days and sends a request; once the owner approves, they meet in person to hand it over. Payment and deposit happen off-site; the site never handles money.
 
 > [!IMPORTANT]
-> ## ⚠️ 她需要做的事 / What Mizzzzean needs to do (Supabase & Cloudflare)
+> ## ⚠️ TA / Claude 需要做的事 — What she or her Claude needs to do (Supabase & Cloudflare)
 >
-> 这里列出 `puppy/dev` 上的改动需要你在 Supabase 或 Cloudflare 里亲手做的事，**按顺序做**。每一步写了：在哪里、做什么、为什么、怎么确认做好了、不做会怎样。长的 SQL 放在 `supabase/migrations/`，这里只写文件名。
-> Steps that changes on `puppy/dev` need from you in Supabase or Cloudflare, **in run order**: where, what, why, how to check, and what happens if you skip it. Long SQL lives in `supabase/migrations/`; this list only names the files.
+> `puppy/dev` 上的改动需要在 Supabase 或 Cloudflare 里做的事，**按 ID 顺序做**。每一步都用同样的格式。`TA only` = 只能你本人在后台点；`Claude can prepare, TA runs` = Claude 准备好，你来运行；`Claude can do` = Claude 自己能做。长的 SQL 在 `supabase/migrations/`，这里只写文件名。
+> Steps that changes on `puppy/dev` need in Supabase or Cloudflare, **in ID order**, all in the same format. `TA only` = only she can click it in a dashboard; `Claude can prepare, TA runs` = Claude prepares, she runs it; `Claude can do` = Claude can do it alone. Long SQL lives in `supabase/migrations/`; steps only name the files.
 >
-> 1. **（Cloudflare，可选）给 `puppy/dev` 开预览 / Preview builds for `puppy/dev` (optional)**
->    在哪里：Cloudflare 后台 → Workers & Pages → 这个网站的项目 → Settings → Builds → Branch control，确认 “Preview branches” 包含 `puppy/dev`（或全部分支）。
->    为什么：这样每次推到 `puppy/dev` 都会生成预览网址 `https://puppy-dev.<项目名>.pages.dev`，上线前可以先看。
->    确认：Deployments 列表里出现 `puppy/dev` 的部署。　不做：没有预览网址；正式网站不受影响。
->    Where: Cloudflare dashboard → Workers & Pages → this site's project → Settings → Builds → Branch control; make sure “Preview branches” includes `puppy/dev` (or all branches). Why: each push to `puppy/dev` then gets a preview at `https://puppy-dev.<project>.pages.dev`. Check: a `puppy/dev` deployment shows under Deployments. If skipped: no preview link; the live site is unaffected.
->    ⚠️ 预览网页连的是正式数据库：只点点看，别在预览上下单、发布或删东西。/ The preview talks to the production database: look around, but don't book, list or delete there.
+> ### S1 · 已有的历史 SQL 不要再跑 / Reconstructed migrations: nothing to run
+> - **Who:** Claude can do（只需检查 / check only）
+> - **Depends on:** —
+> - **Where:** Supabase → SQL Editor
+> - **Do:** 不运行任何文件。`supabase/migrations/` 里开头写着 `reconstructed from claude/schema-transfer` 或 `NOT reconstructed … Known gap` 的文件，是数据库里早就有的东西，**不要再跑**。
+>   Run nothing. Files whose header says `reconstructed from claude/schema-transfer` or `NOT reconstructed … Known gap` describe what the live database already has. **Never run them again.**
+> - **Check:** `select count(*) from information_schema.columns where table_schema='public' and ((table_name='listings' and column_name in ('pinned','vibe')) or (table_name='alerts' and column_name='intro'));` → `3`
+> - **If skipped:** 没影响 / no effect（这一步只是确认 / it is only a check）。如果结果不是 3，说明线上数据库和历史文件不一致：停下来告诉 TA。/ If the result is not 3, the live database differs from the files: stop and tell her.
+> - **Undo:** —
 >
-> 2. **（Supabase，可选，只在想在预览上登录时）把预览网址加进登录回跳 / Allow sign-in on the preview (optional)**
->    在哪里：Supabase 后台 → Authentication → URL Configuration → Redirect URLs → Add URL：`https://puppy-dev.<项目名>.pages.dev/**`（`<项目名>` 和第 1 步的预览网址一样）。
->    为什么：Google 登录完成后要跳回发起登录的网址，Supabase 只会跳回名单里的网址。
->    确认：在预览网址上点 Google 登录，登录后回到的是预览网址，不是 beforeitmelts.fyi。　不做：在预览上用 Google 登录会跳回正式网站；邮箱验证码登录不受影响。
->    Where: Supabase dashboard → Authentication → URL Configuration → Redirect URLs → Add URL: `https://puppy-dev.<project>.pages.dev/**` (same host as step 1). Why: after Google sign-in, Supabase only returns to listed URLs. Check: Google sign-in on the preview lands back on the preview, not beforeitmelts.fyi. If skipped: Google sign-in on the preview lands on the live site; email-code sign-in is unaffected.
+> ### S2 · 给 `puppy/dev` 开预览（可选）/ Preview builds for `puppy/dev` (optional)
+> - **Who:** TA only
+> - **Depends on:** —
+> - **Where:** Cloudflare dashboard → Workers & Pages → 这个网站的项目 / this site's project → Settings → Builds → Branch control
+> - **Do:** 确认 “Preview branches” 包含 `puppy/dev`（或 All non-Production branches）。
+>   Make sure “Preview branches” includes `puppy/dev` (or All non-Production branches).
+> - **Check:** 推一次 `puppy/dev` 后，Deployments 里出现 `puppy/dev` 的部署，`https://puppy-dev.<项目名 / project>.pages.dev/version.txt` 能打开。/ After the next push to `puppy/dev`, a `puppy/dev` deployment shows under Deployments and `https://puppy-dev.<project>.pages.dev/version.txt` opens.
+> - **If skipped:** 没有预览网址；正式网站不受影响。/ No preview link; the live site is unaffected.
+> - **Undo:** 把 Branch control 改回原来的设置。/ Set Branch control back.
+> - ⚠️ 预览网页连的是正式数据库：只点点看，不要在预览上下单、发布或删除。/ The preview uses the production database: look around, but don't book, list or delete there.
 >
-> `supabase/migrations/` 里以 `reconstructed` 开头注释的文件是**已经跑过的历史 SQL**（从 `claude/schema-transfer` 的历史还原），**不要再跑**。以后新的 migration 会作为新的一步写在上面。
-> Files in `supabase/migrations/` whose header says “reconstructed” are **history you already ran** (rebuilt from `claude/schema-transfer`). **Do not run them again.** New migrations will appear above as new numbered steps.
+> ### S3 · 预览上也能 Google 登录（可选）/ Google sign-in on the preview (optional)
+> - **Who:** TA only
+> - **Depends on:** S2
+> - **Where:** Supabase dashboard → Authentication → URL Configuration → Redirect URLs
+> - **Do:** Add URL → `https://puppy-dev.<项目名 / project>.pages.dev/**`（和 S2 的预览网址同一个 / same host as S2）。
+> - **Check:** 在预览网址上用 Google 登录，登录完回到预览网址，而不是 beforeitmelts.fyi。/ Google sign-in on the preview lands back on the preview, not on beforeitmelts.fyi.
+> - **If skipped:** 预览上 Google 登录会跳回正式网站；邮箱验证码登录不受影响。/ Google sign-in on the preview lands on the live site; email-code sign-in is unaffected.
+> - **Undo:** 在 Redirect URLs 里删掉这一行。/ Delete that entry from Redirect URLs.
+>
+> **Paste this to Claude / 把下面这段贴给 Claude：**
+>
+> ```text
+> Read the section "⚠️ TA / Claude 需要做的事" and the section "Rules for agents" in README.md on the puppy/dev branch.
+> Do the steps in ID order (S1, S2, ...). For each step, do only what its "Do" line says, then run its "Check" and compare with the expected result.
+> Stop and ask me before any step marked "TA only", and whenever a Check does not give the expected result.
+> Never run files in supabase/migrations whose header says "reconstructed" or "Known gap"; the live database already has them.
+> Never merge or push into main without my OK.
+> When you finish, tell me which steps are done, which are waiting for me, and each Check result.
+> ```
 
 ## How it works
 
@@ -59,7 +84,7 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
 
 Database changes are run **by hand in the Supabase SQL editor** (Supabase dashboard → SQL Editor). There is no automatic migration step.
 
-On `puppy/dev`, each change is a new file in `supabase/migrations/<YYYYMMDDHHMM>_<name>.sql` (additive and safe to re-run, ending with explicit `grant`/`revoke` lines and `notify pgrst, 'reload schema';`). A file that needs running also gets a numbered step in the ⚠️ section above. Run the SQL **before** the page that needs it goes live. Any page code that calls a new function keeps working if the SQL has not been run yet.
+On `puppy/dev`, each change is a new file in `supabase/migrations/<YYYYMMDDHHMM>_<name>.sql` (additive and safe to re-run, ending with explicit `grant`/`revoke` lines and `notify pgrst, 'reload schema';`). A file that needs running also gets a step (S1, S2, …) in the ⚠️ section above, in the same fields. Run the SQL **before** the page that needs it goes live. Any page code that calls a new function keeps working if the SQL has not been run yet.
 
 ## Run it locally
 
@@ -82,7 +107,7 @@ cd /tmp/bim-demo && python3 -m http.server 8001   # http://localhost:8001
 - Work on a `puppy/*` branch and merge into `puppy/dev`. Never push to `main` or rewrite history (no rebase of pushed branches, no force-push).
 - Keep her style, theme, naming and voice. User text is Chinese first, with the English line next to it.
 - Never use live data or the live admin from tests: no `admin_*` calls, bookings, listings, alerts, sign-ups or code requests on beforeitmelts.fyi or a preview. Previews use the production database.
-- SQL is delivered as an unapplied migration file plus a step in the ⚠️ section. Say “migration written, not applied”, never “fixed”.
+- SQL is delivered as an unapplied migration file plus a step in the ⚠️ section (fields: ID · Who · Depends on · Where · Do · Check · If skipped · Undo). Say “migration written, not applied”, never “fixed”.
 - Page code that needs new SQL must fall back to today's behaviour when the function is missing (PostgREST `PGRST202`).
 - Test in DEMO mode at phone (390×844) and desktop (1440×900) sizes before merging.
 - Commit messages: short, in the existing style.
