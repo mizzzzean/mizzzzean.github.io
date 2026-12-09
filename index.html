@@ -394,7 +394,7 @@ footer.legal a{font-weight:700}
    留空时网站以「预览模式」运行，数据只存在当前浏览器里。 */
 const SUPABASE_URL = 'https://rwevaewycrwvdxtddoox.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5z__96qJsmZHZK5zfocj6g_HDqvUKb0';   // 公开钥匙，本来就是给网页用的
-const BUILD = '20261209032501';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
+const BUILD = '20261209032743';   // 上线时由 deploy.sh 换成版本号；网页发现线上有新版本会自己刷新
 const GOOGLE_ON = true;   // Google 登录已在 Google Cloud（项目 be4itmelts）和 Supabase 登记好
 const AI_ON = false;       // AI 助手（小暗号）：服务器那头还没建，先整块藏起来。改成 true 就回来
 
@@ -661,7 +661,6 @@ const FUN = () => L('不许举报我，举报我的一辈子滑不到粉雪 + �
 const mdy = s => { const [y, m, d] = s.split('-'); return `${m}/${d}/${y}`; };
 const COPY = () => L('© 2026 BeforeItMelts · 版权所有，最终解释权归 ZZ', '© 2026 BeforeItMelts · All rights reserved. ZZ has the final say on how this site is interpreted.');
 const footerHTML = () => `<footer class="legal">
-  <div class="fun">${FUN()}</div>
   <p><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a>　·　<a href="#/admin">${L('管理员入口', 'Admin')}</a></p>
   <p class="copy">${COPY()}</p>
 </footer>`;
