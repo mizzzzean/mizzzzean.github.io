@@ -237,6 +237,12 @@ html .seg .seg-ind{background:var(--orange);border-color:var(--orange)} html .se
 .pcard{background:linear-gradient(135deg,var(--band),color-mix(in srgb,var(--band) 75%,var(--orange)))}
 .ms-h h2::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
 .rq.s-pending .st,.rq.s-booked .st,.rq.s-gone .st{background:var(--card)}
+/* 骨架卡片：浅色块，轻轻呼吸（减少动态效果时不动） */
+.skel{display:grid;gap:10px;padding:var(--sp-4) 18px;margin:0 0 var(--sp-3);background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
+.skel i{display:block;height:12px;border-radius:var(--r-pill);background:var(--soft);animation:bim-skel var(--dur-breathe) ease-in-out infinite}
+.skel i:first-child{width:45%;height:16px} .skel i:nth-child(2){width:80%} .skel i:nth-child(3){width:60%}
+#list > .skel:first-child,#rPanel > .skel:first-child{margin-top:var(--sp-4)}
+@keyframes bim-skel{50%{opacity:.5}}
 /* ===== end §v2 colour ===== */
 .bk{margin:var(--sp-2) 0 0;border-top:1px solid var(--line);padding-top:12px;font-size:var(--fs-10)}
 .bk .chips{margin-top:8px}
@@ -1763,6 +1769,12 @@ function morph(fromEl, name, update, toEl){
         () => { const to = toEl?.(); if (to) to.style.viewTransitionName = ''; });
 }
 const moveCards = then => vtRun(() => { document.documentElement.dataset.nav = 'still'; return then(); });
+// 等新页面的数据到了再滑（最多 400ms，之后滑过去时显示骨架卡片）
+function dataLanded(ms = 400){
+  return new Promise(res => { const ok = () => !document.querySelector('#app [data-loading]');
+    if (ok()) return res(); const mo = new MutationObserver(() => { if (ok()) { mo.disconnect(); clearTimeout(t); res(); } });
+    mo.observe(document.getElementById('app'), { childList:true, subtree:true }); const t = setTimeout(() => { mo.disconnect(); res(); }, ms); });
+}
 const navRank = h => h === '' ? -1 : h === 'find' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'me' ? 2 : h === 'new' ? 'up' : 3;
 let navFrom = null;
 const routeInner = route;
@@ -1775,7 +1787,7 @@ route = function(){
   const av = to === 'me' ? $('.tb a:nth-of-type(3) :is(img,svg)') : null;   // 头像从 dock 飞到「我的」的资料卡
   if (av) av.style.viewTransitionName = 'meav';
   document.documentElement.dataset.vt = dir;   // 只给 ::view-transition 选方向
-  vtRun(() => { if (av) av.style.viewTransitionName = ''; routeInner(); document.documentElement.dataset.nav = 'still'; const pf = to === 'me' && $('#pfAv'); if (pf) pf.style.viewTransitionName = 'meav'; },
+  vtRun(async () => { if (av) av.style.viewTransitionName = ''; routeInner(); document.documentElement.dataset.nav = 'still'; await dataLanded(); const pf = to === 'me' && $('#pfAv'); if (pf) pf.style.viewTransitionName = 'meav'; },
         () => { const pf = $('#pfAv'); if (pf) pf.style.viewTransitionName = ''; });
 };
 // 换页动画只放一次：第一个子元素动画结束就清掉，之后同一页里重画不会再滑
@@ -1829,7 +1841,7 @@ function adminLinkHTML(){
 /* ===== §dialog (puppy) ===== 原生 <dialog>：挡住后面、Tab 不跑出去、打开/关上都有动画；旧浏览器退回原来的底部小窗 */
 const XSVG = `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 let dlgSeq = 0;
-function openDialog({ title = '', body = '', foot = '', cls = '', blocking = false, onClose } = {}){
+function openDialog({ title = '', body = '', foot = '', cls = '', blocking = false, onClose, onDismiss } = {}){
   if (typeof HTMLDialogElement !== 'function' || !HTMLDialogElement.prototype.showModal) {   // Safari < 15.4
     const el = openSheet(title, '', body + (foot ? `<div class="dlg-foot">${foot}</div>` : ''));
     if (cls) el.classList.add(...cls.split(' ').filter(Boolean));
@@ -1841,16 +1853,18 @@ function openDialog({ title = '', body = '', foot = '', cls = '', blocking = fal
   d.innerHTML = `<div class="dlg-head"><h2 id="${id}" tabindex="-1" class="grow">${esc(title)}</h2><button type="button" class="dlg-x" aria-label="${L('关闭', 'Close')}">${XSVG}</button></div><div class="dlg-body">${body}</div>${foot ? `<div class="dlg-foot">${foot}</div>` : ''}`;
   document.body.appendChild(d); d.showModal(); $('h2', d).focus();
   let closing = null;
-  const close = () => closing || (closing = new Promise(res => {
+  const close = (opts = {}) => closing || (closing = new Promise(res => {
     let over = false; const done = () => { if (over) return; over = true; try { d.close(); } catch {} d.remove(); if (opener && opener.isConnected) opener.focus(); onClose?.(); res(); };
+    if (opts.instant) return done();   // 变形回卡片时：马上拿掉，由 View Transition 来动
     d.classList.add('closing');
     if (getComputedStyle(d).animationDuration === '0s') return done();   // 「减少动态效果」：马上关
     d.addEventListener('animationend', e => { if (e.target === d) done(); });
     setTimeout(done, durMs('--dur-mid') + 200);   // 保险：动画事件没来也会关
   }));
-  d.addEventListener('cancel', e => { e.preventDefault(); close(); });   // Esc
-  d.addEventListener('click', e => { if (!blocking && e.target === d) close(); });   // 点背景
-  $('.dlg-x', d).onclick = close;
+  const dismiss = () => onDismiss ? onDismiss() : close();   // Esc / ✕ / 点背景
+  d.addEventListener('cancel', e => { e.preventDefault(); dismiss(); });
+  d.addEventListener('click', e => { if (!blocking && e.target === d) dismiss(); });
+  $('.dlg-x', d).onclick = dismiss;
   d._close = close;
   return { el:d, close };
 }
@@ -1928,7 +1942,7 @@ async function viewFind(params = new URLSearchParams()){
     + `${demoNote()}<div class="near-row"><div id="nearSlot"></div><span class="near-n" id="lh"></span></div>
     <div class="tabs" id="tabs"></div><div class="chiprow"><div class="gtabs" id="gtabs"></div><div class="gtabs stabs" id="stabs" hidden></div></div>
     <div id="guestNote"></div>
-    <div id="list"><p class="loading">${L('正在加载…', 'Loading…')}</p></div>${footerHTML()}`;
+    <div id="list">${skelCards()}</div>${footerHTML()}`;
   bindTop();
   drawNearChip($('#nearSlot'));
   try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty"><p>${esc(emsg(e.message))}</p></div>`; return; }
@@ -1989,6 +2003,8 @@ const GICONS = {
   other:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>' };
 const gKey = k => GICONS[k] ? k : 'other';
 const gIcon = k => `<span class="gi" data-g="${gKey(k)}" aria-hidden="true"><svg viewBox="0 0 24 24">${GICONS[gKey(k)]}</svg></span>`;
+// 骨架卡片：数据还没到时占住位置（不再出现「正在加载…」那行字）；data-loading 让换页等它一下
+const skelCards = (n = 3) => Array.from({ length:n }, () => `<div class="skel" data-loading aria-hidden="true"><i></i><i></i><i></i></div>`).join('') + `<p class="sr-only" role="status">${L('正在加载', 'Loading')}</p>`;
 const dayChip = d => `<span class="chip day"><span class="mono">${md(d)}</span> ${wd(d)}</span>`;
 function cardHTML(l){
   const t = todayStr(), guest = isGuest();
@@ -2027,7 +2043,7 @@ function bookDialog(l, card){
   const foot = `<span class="bkd-sum" id="bkSum"></span><button type="button" class="btn or" id="bkGo" disabled>${L('发送预约', 'Send request')}</button>`;
   let el, close;   // 卡片「长」成预约对话框（View Transitions）；不支持时照旧打开
   const build = () => {
-    ({ el, close } = openDialog({ title: itemName(l), body, foot, blocking:true, cls:'bkd' }));
+    ({ el, close } = openDialog({ title: itemName(l), body, foot, blocking:true, cls:'bkd', onDismiss: () => backToCard() }));
     el.dataset.g = gKey(l.pass_brand); $('.dlg-head', el).insertAdjacentHTML('afterbegin', gIcon(l.pass_brand));
     const cal = $('#bkCal', el), go = $('#bkGo', el), err = $('#bkErr', el);
     const sum = () => { const n = picked.size, tot = hasNum(l.price) && n ? money(l, [...picked].reduce((a, d) => a + Number(priceOn(l, d)), 0)) : '';
@@ -2064,6 +2080,13 @@ function bookDialog(l, card){
         await close(); toast(DEMO ? sent + L('（预览模式不会真的发邮件）', ' (preview mode sends no real email)') : sent);
         replay($('.tb a:nth-of-type(2) svg'), 'settle'); viewFind(); }
       catch (ex) { err.textContent = emsg(ex.message); go.removeAttribute('aria-busy'); go.textContent = L('发送预约', 'Send request'); go.disabled = !picked.size; } };
+  };
+  // 关上时缩回那张卡片（不支持 View Transitions 或卡片已经不在时，照常滑下去）
+  const backToCard = () => {
+    if (!vtOK() || !card || !card.isConnected || !el) return close();
+    el.style.viewTransitionName = 'bkm';
+    return new Promise(res => vtRun(() => { el.style.viewTransitionName = ''; close({ instant:true }); card.style.viewTransitionName = 'bkm'; },
+      () => { card.style.viewTransitionName = ''; res(); }));
   };
   morph(card, 'bkm', build, () => el);
 }
@@ -2133,7 +2156,7 @@ const btn2 = (label, act, cls = '') => `<button type="button" class="btn sm ${cl
 async function viewRentals(settleKey){
   setDock(1);
   const app = $('#app');
-  app.innerHTML = band(`<h1>${L('我的租赁', 'My rentals')}</h1>`) + `${demoNote()}<div class="seg mt-3" id="rSeg" role="tablist" hidden></div><div id="rPanel"><p class="loading">${L('正在加载…', 'Loading…')}</p></div>`;
+  app.innerHTML = band(`<h1>${L('我的租赁', 'My rentals')}</h1>`) + `${demoNote()}<div class="seg mt-3" id="rSeg" role="tablist" hidden></div><div id="rPanel">${skelCards(2)}</div>`;
   bindTop();
   if (DEMO) await api.seedRentals().catch(() => {});
   const [bs, mine] = await Promise.all([api.myBookings().catch(() => []), api.myListings().catch(() => [])]);
@@ -2277,7 +2300,7 @@ async function viewMe(){
 
     <section class="ms sm2"><div class="ms-h"><h2>${L('有货提醒我', 'Gear alerts')}</h2><span id="alCnt"></span></div>
       <p class="hint">${L('想要的那天还没有？设个提醒，有人挂出来就告诉你。', 'Nothing on the day you want? Set an alert and we tell you when one opens up.')}</p>
-      <div id="alList"></div><button class="btn sm mt-2" id="alNew">${L('新提醒', 'New alert')}</button></section>
+      <div id="alList">${skelCards(1)}</div><button class="btn sm mt-2" id="alNew">${L('新提醒', 'New alert')}</button></section>
 
     <section class="ms sm2" ${AI_ON ? '' : 'hidden'}><div class="ms-h"><h2>${L('AI 助手', 'AI assistant')}</h2></div>
       <p class="hint">${L('让你自己的 AI 助手（ChatGPT、Claude）替你查雪具、设提醒、发预约、看状态。同意别人的预约，仍然只能你本人点。', 'Let your own AI assistant (ChatGPT, Claude) look for gear, keep your alerts, send booking requests and check where things stand. Saying yes to a request stays your own tap.')}</p>
