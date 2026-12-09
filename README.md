@@ -22,10 +22,16 @@ BeforeItMelts is a small Chinese-language site where nearby riders rent ski and 
   Colours, sizes and corners use CSS variables (see `docs/DESIGN-SYSTEM.md`). Your pine, cream and orange stay; orange buttons use dark green text, orange/grey text is slightly darker, and 12px is the minimum size. Delete "§her theme refined" in `index.html` to undo.
 - 🧭 **底部悬浮三栏：** 底部换成了悬浮三栏（找雪具 / 我的租赁 / 我的）加旁边一颗圆形 `＋`，切换时高亮滑块和页面顺着方向滑动，新预约红点放在「我的租赁」上；头像从顶栏移走了。
   Floating 3-tab bottom bar (找雪具 / 我的租赁 / 我的) with a separate round `＋`, sliding highlight and directional page slide; the new-request red dot sits on 我的租赁, and the avatar left the top bar.
-- 🚧 **我的租赁（施工中）：** 「我的租赁」这块还在继续打磨，还有不少细节和边界情况没想全，有些地方可能还不太对，后面会慢慢改好～
-  **My rentals (work in progress):** this part is still being worked out — lots of edge cases and design details left to polish, and some behaviours may not be fully right yet; more fixes coming soon.
 - 🏂 **找雪具新卡片：** 去掉顶部「本周」日期条，所有有空档的雪具直接列出来；新卡片告别票根样式，显示名称、日租/周末价、物主描述、城市距离、最近 5 个可租日（更多显示「还有 N 天」）和一颗大「预约」按钮；顶栏更纤细、按钮 40px，单行筛选配「N 件可租」，游客态清晰提示登录看价、看日期和看距离。
   Find gear drops the top week strip and lists every item with open days on new cards (no more ticket stub): name, daily/weekend price, owner's description, owner/city/distance, next 5 open days ("还有 N 天" if more), and one big 预约 button; slimmer top bar with 40px buttons, one chip row with "N 件可租", and guest hints.
+- 📅 **预约弹窗：** 点「预约」会滑出独立弹窗（背后页面锁定），小日历可以任选不连续的日期并显示为小标签，接着填「去哪滑」和「留句话」，底部汇总天数与总价（如 `3 天 $75`）和「发送预约」；发出后会轻弹一下「我的租赁」标签，「举报」也能直接叠在上面打开。
+  Tapping 预约 opens a focused dialog (slides up on phones): pick any days on a small calendar (shown as pills), fill in 去哪滑 and 留句话, see the total (e.g. `3 天 $75`) + 发送预约, with a little bounce on the 我的租赁 tab after sending; 举报 opens right on top.
+- 🤝 **我的租赁：** 用滑动开关分成「我租的」和「我借出的」（各自带数量），状态卡片带轻弹动效，所有申请统一在这里处理（编辑雪具弹窗只留跳转链接）。「我租的」含等对方回复（显示剩余小时、撤回需二次确认）、已同意（点联系方式即复制）、没约成（知道了 / 再找找）和折叠的「以前的」；「我借出的」含等你回复（同意 N 天 / 拒绝）、已借出、没约成、以前的、我的雪具和「想租的人」。小说明：「没约成」记在当时看过申请的那台设备上（数据库不保留被拒或过期的记录），换手机看不到。
+  My rentals splits into 「我租的」 and 「我借出的」 via a sliding switch (with counts), animated status cards, and all request replies handled in one place (edit-gear links here). 「我租的」 has waiting (hours left, 2-tap cancel), approved (tap contact to copy), not-booked (知道了 / 再找找), and folded past items; 「我借出的」 has pending replies (同意 N 天 / 拒绝), lent out, not-booked, past, my gear, and 想租的人. Gentle note: 「没约成」 is remembered on the device that saw the request (the database doesn't keep declined/expired rows), so another phone won't show it.
+- 🚧 **我的租赁（施工中）：** 「我的租赁」这块还在继续打磨，还有不少细节和边界情况没想全，有些地方可能还不太对，后面会慢慢改好～
+  **My rentals (work in progress):** this part is still being worked out — lots of edge cases and design details left to polish, and some behaviours may not be fully right yet; more fixes coming soon.
+- 👤 **更清爽的「我的」：** 现在只放个人卡片、提醒、设置（邮箱、语言、再看一遍介绍）、隐私和退出登录，不再混放雪具和预约。
+  Profile now keeps only the profile card, alerts, settings (email, language, 再看一遍介绍), privacy, and sign-out — no gear or bookings mixed in.
 - 🪟 **顺滑弹窗：** 举报、「有货提醒」、编辑资料和编辑雪具都换成了真正的弹窗，会挡住背后页面、开关有动效，手机上从底部滑出。
   Report, "tell me when", edit profile, and edit gear now use real dialogs that block the background, animate smoothly, and slide up from the bottom on phones.
 - ✨ **统一组件：** 按钮、卡片、标签、输入框统一到同一套样式：一个橙色主按钮、淡橙选中标签、更圆润的卡片、输入框聚焦光晕。
