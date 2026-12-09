@@ -2257,10 +2257,11 @@ const alertSizeOf = intro => { const m = /^\[尺码 ([^\]]{1,20})\]\s*/.exec(int
 /* §resorts (puppy)：只能在哪些雪场用（listings.resorts，选填）。不填 = 哪都行 */
 const MTN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l6.5-11 4 6.5 2.5-4L21 20z"/><path d="M8 13.2l1.5-1.7 1.6 1.7"/></svg>';
 const resortsOf = l => (Array.isArray(l.resorts) ? l.resorts : []).filter(Boolean);
+const rsLabel = n => { try { return globalThis.Resorts?.label?.(n) || n; } catch { return n; } };   // helper 1 的 Resorts：中文时显示中文名
 const resortsRow = (l, cls = 'gc-rs') => { const r = resortsOf(l); if (!r.length) return '';
-  const names = r.slice(0, 2).map(esc).join(' · ') + (r.length > 2 ? L(` 等 ${r.length} 个`, ` +${r.length - 2}`) : '');
+  const names = r.slice(0, 2).map(x => esc(rsLabel(x))).join(' · ') + (r.length > 2 ? L(` 等 ${r.length} 个`, ` +${r.length - 2}`) : '');
   return `<p class="${cls}">${MTN}<span>${L('只能在 ', 'Only at ')}<b>${names}</b>${L(' 用', '')}</span></p>`; };
-const resortSearch = q => { try { const r = globalThis.Resorts?.search?.(q) || []; return (Array.isArray(r) ? r : []).map(x => typeof x === 'string' ? x : x?.name).filter(Boolean); } catch { return []; } };
+const resortSearch = q => { try { const r = globalThis.Resorts?.search?.(q) || []; return (Array.isArray(r) ? r : []).map(x => typeof x === 'string' ? x : x?.n || x?.name).filter(Boolean); } catch { return []; } };
 function resortsFieldHTML(list){
   return `<div class="field" id="rsF"><label for="rsIn">${L('只能在哪些雪场用（选填）', 'Only for these resorts (optional)')}</label>
     <div class="rs-box" id="rsBox">${list.map(rsChip).join('')}<input type="text" id="rsIn" maxlength="40" autocomplete="off" placeholder="${L('输雪场名，回车加上', 'Type a resort, press Enter')}"></div>
@@ -2268,6 +2269,13 @@ function resortsFieldHTML(list){
 }
 const rsChip = n => `<span class="rs-chip" data-rs="${esc(n)}">${esc(n)}<button type="button" aria-label="${L('去掉 ', 'Remove ')}${esc(n)}">×</button></span>`;
 function bindResorts(root){
+  const f = $('#rsF', root);
+  if (f && globalThis.ResortPicker) {   // helper 1 的选雪场组件（带热门 / 附近列表）；没有时用下面的文字小标签
+    const host = document.createElement('div'); host.className = 'rs-host'; const init = [...f.querySelectorAll('[data-rs]')].map(x => x.dataset.rs);
+    $('#rsBox', f).replaceWith(host); $('#rsSug', f)?.remove();
+    const pk = ResortPicker.mount(host, { values:init, max:10, label:L('只能在哪些雪场用', 'Only for these resorts'), placeholder:L('输雪场名，比如 水晶山 / Stevens', 'Type a resort, e.g. Crystal / Stevens') });
+    const lab = f.querySelector('label'), inp = host.querySelector('input'); if (lab && inp) lab.htmlFor = inp.id;
+    return () => pk.get(); }
   const box = $('#rsBox', root), inp = $('#rsIn', root), sug = $('#rsSug', root); if (!box) return () => [];
   const list = () => [...box.querySelectorAll('[data-rs]')].map(x => x.dataset.rs);
   const wire = c => { c.querySelector('button').onclick = () => { c.classList.add('out'); setTimeout(() => c.remove(), prefersMotion() ? 160 : 0); inp.focus(); }; };
@@ -2907,8 +2915,12 @@ function renderFind(){
   const base0 = cache.filter(l => (filters.brand === 'all' || l.pass_brand === filters.brand) && (filters.gender === 'all' || !l.gender || l.gender === filters.gender));
   const sizes = filters.brand === 'all' ? [] : [...new Set(base0.map(mainSpec).filter(Boolean))].sort(sizeSort);   // §size：选了一种雪具才有，选项 = 这些雪具里真有的尺码
   if (!sizes.includes(filters.size)) filters.size = 'all';
-  const rsNear = (() => { try { const w = getWhere(), r = w && globalThis.Resorts?.near?.(w); if (Array.isArray(r) && r.length) return r.map(x => typeof x === 'string' ? x : x?.name).filter(Boolean); } catch {} return null; })();   // §resorts
-  const rsOpts = [...new Set(rsNear || base0.flatMap(resortsOf))].sort((a, b) => a.localeCompare(b));
+  // §resorts：选项 = 这些雪具里真写了的雪场（选别的筛不出东西），离搜的地方近的排前面（helper 1 的 Resorts.near）
+  const rsNear = (() => { try { const w = getWhere(), R = globalThis.Resorts; if (!w || w.lat == null || !R) return [];
+    if (R.isReady && !R.isReady()) { R.load?.().then(() => { if ($('#list')) renderFind(); }).catch(() => {}); return []; }
+    return (R.near?.(w.lat, w.lng, 500, 80) || []).map(x => typeof x === 'string' ? x : x?.n || x?.name).filter(Boolean); } catch { return []; } })();
+  const rk = n => { const i = rsNear.indexOf(n); return i < 0 ? 999 : i; };
+  const rsOpts = [...new Set(base0.flatMap(resortsOf))].sort((a, b) => rk(a) - rk(b) || rsLabel(a).localeCompare(rsLabel(b)));
   if (!rsOpts.includes(filters.resort)) filters.resort = '';
   // 日子之外的筛选（雪具、男女、尺码）先做；日子条上的数字就从这里数，点哪天看到的件数和数字一样
   const base1 = base0.filter(l => (filters.size === 'all' || mainSpec(l) === filters.size) && (!filters.resort || !resortsOf(l).length || resortsOf(l).includes(filters.resort)) && (guest || (l.available_days || []).some(d => d >= t)));
@@ -2920,7 +2932,7 @@ function renderFind(){
   $('#gtabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filters.gender = b.dataset.g; renderFind(); });
   const st = $('#stabs'); st.hidden = !sizes.length && !rsOpts.length;   // §size / §resorts：有选项才出现
   st.innerHTML = (sizes.length ? `<label class="fsel${filters.size !== 'all' ? ' on' : ''}"><span>${L('尺码', 'Size')}</span><select id="szSel">${[['all', L('全部', 'All')], ...sizes.map(z => [z, z])].map(([v, n]) => `<option value="${esc(v)}" ${filters.size === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : '')
-    + (rsOpts.length ? `<label class="fsel${filters.resort ? ' on' : ''}"><span>${L('雪场', 'Resort')}</span><select id="rsSel"><option value="">${L('都行', 'Any')}</option>${rsOpts.map(r => `<option value="${esc(r)}" ${filters.resort === r ? 'selected' : ''}>${esc(L(`能在 ${r} 用`, `Usable at ${r}`))}</option>`).join('')}</select></label>` : '');
+    + (rsOpts.length ? `<label class="fsel${filters.resort ? ' on' : ''}"><span>${L('雪场', 'Resort')}</span><select id="rsSel"><option value="">${L('都行', 'Any')}</option>${rsOpts.map(r => `<option value="${esc(r)}" ${filters.resort === r ? 'selected' : ''}>${esc(L(`能在 ${rsLabel(r)} 用`, `Usable at ${rsLabel(r)}`))}</option>`).join('')}</select></label>` : '');
   const szS = $('#szSel'), rsS = $('#rsSel');
   if (szS) szS.onchange = () => { filters.size = szS.value; renderFind(); };
   if (rsS) rsS.onchange = () => { filters.resort = rsS.value; renderFind(); };
@@ -3350,7 +3362,7 @@ function openTrip(r, side, card){
     ${step >= 0 ? `<ol class="td-prog" style-free>${steps.map((x, i) => `<li class="${i < step ? 'done' : i === step ? 'now' : ''}"><i></i><span>${x}</span></li>`).join('')}</ol>` : ''}
     ${sec(L('日期', 'Dates'), (seq ? `<p class="m-0 td-big">${n === 1 ? longDay(ds[0]) : L(`${longDay(ds[0])} 到 ${longDay(ds[n - 1])}，${n} 天`, `${longDay(ds[0])} to ${longDay(ds[n - 1])}, ${n} days`)}</p>` : `<div class="gc-days">${ds.map(d => dayChip(d)).join('')}</div>`)
       + `<p class="hint mt-1 mb-0">${l.pickup_slot || l.return_slot ? L(`一般${slotText(l.pickup_slot) || '再约'}取，${slotText(l.return_slot) || '再约'}还`, `Usually picked up: ${slotText(l.pickup_slot) || 'decide later'}; returned: ${slotText(l.return_slot) || 'decide later'}`) : L('几点取、几点还，跟对方约好', 'Agree on pickup and return times together')}</p>`)}
-    ${sec(L('在哪取，在哪还', 'Pickup and return'), `<div class="td-map" id="tdMap"></div><div class="td-row"><span>${L('取', 'Pick up')}</span><span>${esc(l.city || L('问对方', 'Ask them'))}</span></div><div class="td-row"><span>${L('还', 'Return')}</span><span>${l.return_city ? esc(l.return_city) : L('同一个地方', 'Same place')}</span></div>${resortsOf(l).length ? `<div class="td-row"><span>${L('能在哪用', 'Resorts')}</span><span>${L('只能在 ', 'Only at ')}${resortsOf(l).map(esc).join('、')}${L(' 用', '')}</span></div>` : ''}${resort ? `<div class="td-row"><span>${L('对方去', 'Riding at')}</span><span>${esc(resort)}</span></div>` : ''}<p class="hint mt-1 mb-0">${L('大概在这一带，具体在哪问对方', 'Roughly this area; ask them for the exact spot')}</p>`)}
+    ${sec(L('在哪取，在哪还', 'Pickup and return'), `<div class="td-map" id="tdMap"></div><div class="td-row"><span>${L('取', 'Pick up')}</span><span>${esc(l.city || L('问对方', 'Ask them'))}</span></div><div class="td-row"><span>${L('还', 'Return')}</span><span>${l.return_city ? esc(l.return_city) : L('同一个地方', 'Same place')}</span></div>${resortsOf(l).length ? `<div class="td-row"><span>${L('能在哪用', 'Resorts')}</span><span>${L('只能在 ', 'Only at ')}${resortsOf(l).map(x => esc(rsLabel(x))).join('、')}${L(' 用', '')}</span></div>` : ''}${resort ? `<div class="td-row"><span>${L('对方去', 'Riding at')}</span><span>${esc(resort)}</span></div>` : ''}<p class="hint mt-1 mb-0">${L('大概在这一带，具体在哪问对方', 'Roughly this area; ask them for the exact spot')}</p>`)}
     ${specRowsHTML(l) ? sec(L('规格', 'Specs'), specRowsHTML(l)) : ''}
     ${sec(L('价格', 'Price'), priceRows(l, ds) + (l.deposit != null && l.deposit !== '' ? `<div class="td-row mt-2"><span>${L('押金', 'Deposit')}</span><span>${L(`<span class="mono">${money(l, l.deposit)}</span>，还了退`, `<span class="mono">${money(l, l.deposit)}</span>, back when returned`)}</span></div>` : '') + `<p class="hint mt-2 mb-0">${L('钱当面或者私下给，网站不经手', 'Pay in person or privately; the site never handles money')}</p>`)}
     ${sec(L('规则', 'Rules'), `<ul class="td-rules">${SITE_RULES().map(x => `<li>${x}</li>`).join('')}</ul>${(l.rules || []).length ? `<div class="td-picks">${l.rules.map(c => `<span class="badge">${esc(ruleText(c))}</span>`).join('')}</div>` : ''}${l.notes ? `<blockquote class="td-q"><b>${L('物主写的', 'From the owner')}</b><span>${esc(l.notes)}</span></blockquote>` : ''}${side === 'o' && r.listing_id ? `<a class="linkbtn" href="#/edit/${esc(r.listing_id)}">${L('改', 'Edit')}</a>` : ''}`)}
