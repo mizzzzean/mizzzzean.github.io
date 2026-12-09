@@ -922,7 +922,22 @@ html[data-vt=back]::view-transition-new(root){animation:vt-in-l var(--dur-calm) 
 dialog.intro{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overflow:hidden}
 dialog.intro[open]{display:grid;grid-template-rows:auto 1fr;animation:bim-fade var(--dur-mid) var(--ease) both}
 dialog.intro::backdrop{background:var(--bg)}
+dialog.intro[open]::backdrop{animation:bim-fade var(--dur-mid) var(--ease) both}
+dialog.intro.now,dialog.intro.now::backdrop{animation:none}
 dialog.intro.closing{animation:intro-out var(--dur-mid) var(--ease) both}
+dialog.intro.closing::backdrop{animation:intro-bd-out var(--dur-mid) var(--ease) both}
+@keyframes intro-bd-out{to{opacity:0}}
+:root[data-theme="frost"] dialog.intro,:root[data-theme="frost"] dialog.intro::backdrop{background:color-mix(in srgb,var(--band) 8%,var(--bg))}
+.intro-stage{position:relative}
+.intro-out{position:absolute;inset:0 0 auto 0;pointer-events:none}
+.intro-out .rise{animation:none}
+.intro-out.to-l{animation:intro-to-l var(--dur-mid) var(--ease-io) both}
+.intro-out.to-r{animation:intro-to-r var(--dur-mid) var(--ease-io) both}
+@keyframes intro-to-l{to{opacity:0;transform:translateX(-32px)}}
+@keyframes intro-to-r{to{opacity:0;transform:translateX(32px)}}
+.intro-step .rise{animation-fill-mode:backwards}
+.intro-step > :has(.pk-list:not([hidden])){position:relative;z-index:6}
+dialog.intro .pill.on{background:var(--orange-soft);border-color:var(--orange);color:var(--accent-text)}
 @keyframes intro-out{to{opacity:0;transform:scale(.98)}}
 .intro-band{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:10px 20px;min-height:56px;background:var(--band);color:var(--band-ink)}
 .intro-band :focus-visible{outline-color:var(--focus-on-band)}
@@ -931,7 +946,7 @@ dialog.intro.closing{animation:intro-out var(--dur-mid) var(--ease) both}
 .intro-word b{color:var(--accent-on-band)}
 .intro-main{display:grid;min-height:0}
 .intro-story{display:none}
-.intro-col{overflow:auto;overscroll-behavior:contain;width:100%;margin:0;padding:var(--sp-5) max(20px,calc((100% - 460px) / 2)) calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:var(--sp-4)}
+.intro-col{overflow:auto;overflow-x:hidden;overscroll-behavior:contain;width:100%;margin:0;padding:var(--sp-5) max(20px,calc((100% - 460px) / 2)) calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:var(--sp-4)}
 @media (min-width:900px){
 .intro-main{grid-template-columns:minmax(300px,38%) 1fr}
 .intro-band .intro-word{visibility:hidden}
@@ -954,7 +969,7 @@ dialog.intro.closing{animation:intro-out var(--dur-mid) var(--ease) both}
 .avc{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:12px}
 .avc-tabs{display:flex;gap:6px;flex-wrap:wrap}
 .avc-tabs .pill{transition:background-color var(--dur-brisk) var(--ease),border-color var(--dur-brisk) var(--ease),color var(--dur-brisk) var(--ease)}
-.avc-scroll{position:relative;max-height:252px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:6px 6px 12px;margin:0 -6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.avc-scroll{position:relative;max-height:252px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:10px 6px 16px;margin:0 -6px;-webkit-mask-image:linear-gradient(transparent,#000 10px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(transparent,#000 10px,#000 calc(100% - 16px),transparent)}
 .avc-h{margin:10px 0 8px;color:var(--muted);font:var(--fw-ui) var(--fs-6)/1.2 var(--display)}
 .avc-h:first-child{margin-top:4px}
 .av-ghost{position:fixed;margin:0;z-index:1000;transform-origin:0 0;pointer-events:none;box-shadow:var(--shadow-3)!important}
@@ -1903,7 +1918,8 @@ const BIMMusic = (() => {
   const CELESTA = [[1, 1, 0.8], [2, 0.28, 0.35], [3, 0.08, 0.12], [4.16, 0.04, 0.08]];
   const LOWBELL = [[1, 1, 1.6], [2.0, 0.2, 0.6], [2.76, 0.06, 0.25]];
 
-  let ctx = null, bus = null, fade = null, noise = null, timer = 0, next = 0, idx = 0, beatPos = 0;
+  let ctx = null, bus = null, fade = null, noise = null, timer = 0, next = 0, idx = 0, beatPos = 0, playing = false;
+  const press = v => document.querySelectorAll('[data-music-btn]').forEach(b => b.setAttribute('aria-pressed', String(v)));
   let on = (() => { try { const v = localStorage.getItem(KEY); if (v === 'off') { localStorage.removeItem(KEY); return true; }   // 旧版的静音（没有版本号）清掉一次
     return !(v && JSON.parse(v).off); } catch { return true; } })();
   const root = document.documentElement, HINT = 'bim_music_hint';
@@ -1985,10 +2001,11 @@ const BIMMusic = (() => {
       ramp(1, FADE_IN);
       clearInterval(timer); timer = setInterval(tick, 200); tick();
       waiting(false); try { localStorage.setItem(HINT, '1'); } catch {}
+      playing = true; press(true);
     }, () => {});
   }
   function stop(suspend) {
-    clearInterval(timer); timer = 0;
+    clearInterval(timer); timer = 0; playing = false; press(false);
     if (!ctx) return;
     ramp(0, FADE_OUT);
     if (suspend) setTimeout(() => { if (!timer && ctx.state === 'running') ctx.suspend(); }, FADE_OUT * 1500);
@@ -1996,14 +2013,13 @@ const BIMMusic = (() => {
   function set(v) {
     on = v; try { v ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, JSON.stringify({ off:true, v:2 })); } catch {}
     if (!v) waiting(false);
-    document.querySelectorAll('[data-music-btn]').forEach(b => b.setAttribute('aria-pressed', String(v)));
     v ? start() : stop(true);
   }
   // 浏览器要求用户手势才出声；监听一直留着，iOS 来电后 context 变 interrupted，下一次手势再恢复
   function gesture(e) {
     if (e.type === 'focusin' && !(navigator.userActivation && navigator.userActivation.hasBeenActive)) return;   // 页面自己聚焦不算手势
     if (!on || document.hidden || (ctx && ctx.state === 'running' && timer)) return;
-    if (e.target && e.target.closest && e.target.closest('[data-music-btn]')) return;   // 第一下就点 🎵 = 静音，不先响
+    if (e.target && e.target.closest && e.target.closest('[data-music-btn]')) return;   // 点音符按钮交给 toggle：没在放就开始，在放就静音
     start();
   }
   let inited = false;
@@ -2023,12 +2039,12 @@ const BIMMusic = (() => {
     noise = keep;
     return c.startRendering();
   }
-  return { init, set, toggle: () => set(!on), isOn: () => on, state: () => ctx ? ctx.state : 'none', renderOffline, CAP, LOOP };
+  return { init, set, toggle: () => on && !playing ? start() : set(!on), isOn: () => on, isPlaying: () => playing, state: () => ctx ? ctx.state : 'none', renderOffline, CAP, LOOP };
 })();
 /* ===== end §music ===== */
 // 🎵 画成 SVG（和 ❄ 一样的线条），静音时多一道斜线；emoji 在每台设备上长得不一样，无头浏览器里还会变成方框
 const NOTE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="m-off" d="M3 3l18 18"/></svg>`;
-const musicBtn = () => `<button class="me th" data-music-btn aria-pressed="${BIMMusic.isOn()}" aria-label="${L('背景音乐', 'Background music')}" title="${L('背景音乐', 'Background music')}" data-hint="${L('点一下就有音乐', 'Tap for music')}">${NOTE_ICON}</button>`;
+const musicBtn = () => `<button class="me th" data-music-btn aria-pressed="${BIMMusic.isPlaying()}" aria-label="${L('背景音乐', 'Background music')}" title="${L('背景音乐', 'Background music')}" data-hint="${L('点一下就有音乐', 'Tap for music')}">${NOTE_ICON}</button>`;
 const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
 const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session ? '' : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
 const band = inner => `<header class="band">${topHTML()}${inner || ''}</header>`;
@@ -2884,7 +2900,7 @@ async function viewMe(){
 const AVATARS = (() => {
   const K = '#1B1D24', W = '#FFF', C = '#FAF0DA';
   // N = 归一化（build.cjs 量出来的）：[dx, dy, 缩放]，让画面落在圆心、留白一致
-  const N = {pow:[0,-0.4,1.25],goggle:[0.2,0.5,0.98],fox:[0.1,-8,1.15],peak:[0.3,0,1],beanie:[0.3,0,1.04],board:[0.3,-0.5,1.12],penguin:[0.3,-4.7,1.15],cocoa:[-2.7,-8.1,1.23],flake:[0.3,0.3,1.24],snowman:[0,-3.1,1.17],sled:[-0.9,0,1],bolt:[0.8,0.3,0.95],bear:[0.3,-3.8,1.25],kitty:[0.3,-1.5,1.22],bunny:[0.2,0.7,0.96],hamster:[0.3,-0.9,1.21],turtle:[0.3,0,1],tabby:[-2.5,-5.3,1.19],tux:[0.3,2.2,1.24],honey:[0,-1,1.23],capy:[0.3,-5.2,1.09],duck:[0.3,-3.2,1.25],octo:[-0.5,-8.3,1.23],shiba:[0.3,-1.9,1.22],croissant:[0.2,-6,0.98],onigiri:[0.3,-3.6,1.16],egg:[-2.3,2.4,1.25],boba:[-0.5,-1.5,1.02],mochi:[0.3,-8.1,1.25],avo:[0.4,-2.3,1.05],flan:[0.3,-15.5,1.25],torpedo:[5.5,2.3,1.09],watch:[0.2,0.2,0.88],camera:[0.3,-3.3,1.15],plane:[-6.3,0.1,1.16],cans:[-0.8,2.7,1.1],rocket:[0.3,3.3,1.14],wisp:[0.3,-3.3,1.22],bot:[0.3,-1,1.24],bean:[0.3,0.3,1.11],cloud:[4.6,-1.5,1.14],shroom:[1.1,1.5,1.2],jelly:[0.3,-1.4,1.05],gondola:[0.5,-1.2,1.04]};
+  const N = {pow:[0.3,-0.8,1.07],goggle:[0.2,0.5,0.84],fox:[0.1,-6.9,0.99],peak:[0.3,-11.2,1.07],beanie:[0.2,0,0.89],board:[0.3,-0.5,0.97],penguin:[0.2,-4.1,0.99],cocoa:[-2.3,-7,1.06],flake:[0.3,0.3,1.07],snowman:[0,-2.7,1.01],sled:[-0.8,0,1],bolt:[0.7,0.3,0.82],bear:[0.2,-3.3,1.07],kitty:[0.3,-1.3,1.05],bunny:[0.2,0.6,0.82],hamster:[0.3,-0.8,1.04],turtle:[0.2,0,1],tabby:[-2.2,-4.5,1.02],tux:[0.3,1.8,1.07],honey:[0,-0.8,1.06],capy:[0.2,-4.4,0.94],duck:[0.3,-2.7,1.07],octo:[-0.5,-7.1,1.06],shiba:[0.3,-1.6,1.05],croissant:[0.2,-5.1,0.84],onigiri:[0.3,-3.1,1],egg:[-2,2.1,1.07],boba:[-0.4,-1.3,0.88],mochi:[0.3,-6.9,1.07],avo:[0.3,-2,0.9],flan:[0.3,-13.3,1.07],torpedo:[4.7,1.9,0.94],watch:[0.2,0.2,0.76],camera:[0.3,-2.9,0.99],plane:[-5.4,0.1,1],cans:[-0.7,2.3,0.95],rocket:[0.2,2.8,0.98],wisp:[0.3,-2.9,1.05],bot:[0.3,-0.8,1.07],bean:[0.2,0.2,0.96],cloud:[3.9,-1.3,0.98],shroom:[1,1.3,1.03],jelly:[0.2,-1.2,0.9],gondola:[0.5,-1.1,0.89]};
   const svg = (k, bg, body) => { const n = N[k] || [0, 0, 1];
     return 'data:image/svg+xml;base64,' + btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="${bg}"/><g transform="translate(${48 + n[0]} ${48 + n[1]}) scale(${n[2]}) translate(-48 -48)">${body}</g></svg>`); };
   const rot = (n, f) => Array.from({ length: n }, (_, i) => f(i * 360 / n)).join('');
@@ -2906,7 +2922,7 @@ const AVATARS = (() => {
   const A = (k, grp, zh, en, bg, body) => [k, grp, zh, en, svg(k, bg, body)];
   return [
     // ---- snow ----
-    A('pow', 'snow', '粉雪团子', 'Pow Puff', '#0F2A20', `<g fill="${C}"><circle cx="20" cy="22" r="2.5"/><circle cx="78" cy="18" r="2"/><circle cx="80" cy="76" r="2.5"/><path d="M48 24c17 0 28 10 28 25 0 14-12 25-29 25-16 0-27-11-27-25 0-15 12-25 28-25z"/></g>${face(48, 47, 'h', 's', '#FF7A4A')}`),
+    A('pow', 'snow', '粉雪团子', 'Pow Puff', '#0F2A20', `<path d="M48 24c17 0 28 10 28 25 0 14-12 25-29 25-16 0-27-11-27-25 0-15 12-25 28-25z" fill="${C}"/>${face(48, 47, 'h', 's', '#FF7A4A')}`),
     A('goggle', 'snow', '雪镜星星眼', 'Goggle Spark', '#8FD0F5', `<rect x="8" y="43" width="80" height="9" fill="#23305E"/><rect x="16" y="30" width="64" height="34" rx="17" fill="#FF7A1A"/><rect x="21" y="35" width="54" height="24" rx="12" fill="#FFB347"/><path d="M30 55l14-18" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity=".55"/>${face(48, 46, 's', '', '', 11).replace(/#1B1D24"\/>/g, '#FFF8EC"/>')}<path d="M42 72q6 5 12 0" ${st(K)}/>`),
     A('fox', 'snow', '小狐狸围巾', 'Slope Fox', '#CFE8F5', `<path d="M22 20l18 14h16l18-14-2 32-24 18-24-18z" fill="#E2622A"/><path d="M36 54l12 14 12-14q-12-6-24 0z" fill="${C}"/><circle cx="48" cy="58" r="3" fill="${K}"/>${face(48, 45, 'w', '', '', 9)}<rect x="20" y="70" width="56" height="13" rx="6.5" fill="#1F5B3F"/><rect x="58" y="74" width="8" height="16" rx="3" fill="#1F5B3F"/>`),
     A('peak', 'snow', '融化雪糕山', 'Melting Peak', '#23305E', `<path d="M14 80L48 24l34 56z" fill="#8FE0C2"/><path d="M37 42l11-18 11 18q-2 6-5 1-3 8-7 1-3 6-6 0-3 5-4-2z" fill="${W}"/>${face(48, 60, 'd', 's', '#FF8A7A', 7)}`),
@@ -2968,7 +2984,7 @@ function avatarPickHTML(cur, initial){
 }
 // 选中的小图飞进大圆（FLIP），飞行的那张在最上层，不会被别的东西挡住；「减少动态效果」时直接换
 function avMorph(from, to, apply){
-  if (to && to._avm) to._avm.finish();
+  if (to && to._avm) { const prev = to._avm; to._avm = null; prev.cancel(); }   // 快速连点：上一张直接收掉，不会同时出现两张
   const d = durMs('--dur-calm');
   if (!from || !to || !d || !to.animate) { apply(); return; }
   const a = from.getBoundingClientRect(); apply(); const b = to.getBoundingClientRect();
@@ -2977,8 +2993,9 @@ function avMorph(from, to, apply){
   Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
   const r = g.getBoundingClientRect(); g.style.left = (2 * a.left - r.left) + 'px'; g.style.top = (2 * a.top - r.top) + 'px';
   to.style.opacity = '0';
-  const anim = to._avm = g.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width})` }], { duration: d, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  const end = () => { to.style.opacity = ''; g.remove(); if (to._avm === anim) to._avm = null; };
+  const cs = getComputedStyle(to);
+  const anim = to._avm = g.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width})`, backgroundColor: cs.backgroundColor, color: cs.color }], { duration: d, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  const end = () => { g.remove(); if (to._avm === anim) { to._avm = null; to.style.opacity = ''; } };
   anim.onfinish = end; anim.oncancel = end;
 }
 // onPick(值, 错误, 点的那一格)：'' = 用首字；照片读不了时 值 是 null
@@ -2992,12 +3009,16 @@ function bindAvatarPick(root, onPick){
   const sc = $('.avc-scroll', root), tabs = root.querySelectorAll('[data-avg]');
   if (sc) {
     const mark = g => tabs.forEach(t => t.classList.toggle('on', t.dataset.avg === g));
-    tabs.forEach(t => t.onclick = () => { const h = $(`[data-avh="${t.dataset.avg}"]`, sc); mark(t.dataset.avg);
-      sc.scrollTo({ top: h.offsetTop - 4, behavior: prefersMotion() ? 'smooth' : 'auto' }); });
-    let raf = 0; sc.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
-      let cur = AV_GROUPS[0][0]; sc.querySelectorAll('[data-avh]').forEach(h => { if (h.offsetTop - 8 <= sc.scrollTop) cur = h.dataset.avh; }); mark(cur); }); }, { passive: true });
-    const on = $('[data-avc][aria-pressed="true"]:not([data-avc=""])', sc);   // 打开时滚到已选的那一组
-    if (on) requestAnimationFrame(() => { sc.scrollTop = Math.max(0, on.parentElement.previousElementSibling.offsetTop - 4); });
+    let lock = 0;   // 点了分组按钮、正在平滑滚动时，不让滚动去改高亮（不然会闪）
+    tabs.forEach(t => t.onclick = () => { const h = $(`[data-avh="${t.dataset.avg}"]`, sc); mark(t.dataset.avg); const me = ++lock;
+      const unlock = () => { if (lock === me) lock = 0; }; sc.addEventListener('scrollend', unlock, { once: true }); setTimeout(unlock, 900);
+      sc.scrollTo({ top: h.offsetTop - 4, behavior: prefersMotion() ? 'smooth' : 'instant' }); });
+    let raf = 0; sc.addEventListener('scroll', () => { if (lock) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      let cur = AV_GROUPS[0][0]; sc.querySelectorAll('[data-avh]').forEach(h => { if (h.offsetTop - 8 <= sc.scrollTop) cur = h.dataset.avh; });
+      if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) cur = AV_GROUPS[AV_GROUPS.length - 1][0];   // 滚到底：最后一组
+      mark(cur); }); }, { passive: true });
+    const on = $('[data-avc][aria-pressed="true"]:not([data-avc=""])', sc);   // 打开时直接停在已选的那一组，不滚给人看
+    if (on) { sc.scrollTo({ top: Math.max(0, on.parentElement.previousElementSibling.offsetTop - 4), behavior: 'instant' }); mark(on.parentElement.previousElementSibling.dataset.avh); }
   }
   return { initial: t => { const e = $('.avc-ini b', root); if (e) e.textContent = t; } };
 }
@@ -3005,31 +3026,40 @@ function bindAvatarPick(root, onPick){
 /* ===== §intro (puppy) ===== 第一次登录的介绍：每项都是用户自己填或点的；可跳过，每个账号只自动出现一次。
    撤销：删掉这段和样式里的 .intro 规则，换回 M0 的三个空函数。 */
 function savedVibe(){ try { const v = localStorage.getItem('bim_vibe'); return v === 'i' || v === 'e' ? v : ''; } catch { return ''; } }
-let introAsking = false;
+let introAsking = false, introVT = null;
+// 记住正在进行的换页过渡：介绍一打开就把它跳过，带名字的元素（底部导航、搜索框）才不会浮在介绍上面
+if (document.startViewTransition) { const svt = document.startViewTransition.bind(document);
+  document.startViewTransition = cb => { const t = svt(cb); introVT = t; t.finished.catch(() => {}).finally(() => { if (introVT === t) introVT = null; }); return t; }; }
 const introFree = () => currentDockIndex() != null && !document.querySelector('dialog[open], .sheet-bg, #trip');
 function maybeIntro(){
   if (!session || introAsking || !introFree()) return;
   const uid = session.uid;
   try { if (localStorage.getItem('bim_intro:' + uid)) return; } catch { return; }
   if (store.sget('bim_intro_no:' + uid)) return;
-  introAsking = true;
+  const cached = store.get('snowpass_profile');   // 刚登录时 loadProfile 已经存好最新的资料：空的就直接打开，找雪具页不会先闪一下
+  const quick = cached && cached.uid === uid && !(cached.name || cached.avatar || cached.ride || cached.base);
+  if (cached && cached.uid === uid && !quick) return;
+  if (quick) openIntro({ now:true });
+  introAsking = true;   // 资料以服务器为准：缓存说是空的但服务器上有资料（换过设备），就把刚打开的介绍悄悄收起
   api.getProfile().then(p => {
     p = p || {};
-    if (p.name || p.avatar || p.ride || p.base) return store.sset('bim_intro_no:' + uid, '1');
-    if (session?.uid === uid && introFree()) openIntro();
+    if (p.name || p.avatar || p.ride || p.base) { store.sset('bim_intro_no:' + uid, '1'); document.querySelector('dialog.intro')?.dispatchEvent(new Event('intro-drop')); return; }
+    if (!quick && session?.uid === uid && introFree()) openIntro();
   }).catch(() => {}).finally(() => { introAsking = false; });
 }
-function openIntro({ again = false } = {}){
+function openIntro({ again = false, now = false } = {}){
   if (!session || document.querySelector('dialog.intro')) return;
+  if (introVT) introVT.skipTransition();
+  setDock(null);
   const uid = session.uid, DK = 'bim_intro_draft:' + uid, p = again ? profile : {};
   let s = null; try { s = JSON.parse(store.sget(DK) || 'null'); } catch {}
   s = s || { step:0, name:p.name || '', avatar:p.avatar || '', ride:p.ride || '', level:p.level || '', vibe:again ? savedVibe() : '', base:p.base || '' };
   const keep = () => store.sset(DK, JSON.stringify(s));
-  const d = document.createElement('dialog'); d.className = 'intro'; d.setAttribute('aria-labelledby', 'inH');
+  const d = document.createElement('dialog'); d.className = 'intro' + (now ? ' now' : ''); d.setAttribute('aria-labelledby', 'inH');
   const word = `<span class="intro-word"><b aria-hidden="true">◆</b>BeforeItMelts</span>`;
   d.innerHTML = `<div class="intro-band">${word}<button type="button" class="linkbtn intro-skip">${L('先逛逛', 'Look around first')}</button></div>
 <div class="intro-main"><div class="intro-story" aria-hidden="true">${word}${RIDGE}</div>
-<div class="intro-col"><div><p class="intro-of"></p><div class="intro-bars">${'<i></i>'.repeat(4)}</div></div><div class="intro-step"></div></div></div>`;
+<div class="intro-col"><div><p class="intro-of"></p><div class="intro-bars">${'<i></i>'.repeat(4)}</div></div><div class="intro-stage"><div class="intro-step"></div></div></div></div>`;
   document.body.appendChild(d);
   d.addEventListener('cancel', e => e.preventDefault());
   const body = $('.intro-step', d), bars = d.querySelectorAll('.intro-bars i');
@@ -3079,41 +3109,51 @@ ${avatarPickHTML(s.avatar, ([...s.name.trim()][0] || '?').toUpperCase())}</div>
     body.querySelectorAll('.intro-skipstep').forEach(b => b.onclick = () => { s.base = ''; next(n); });
     body.querySelectorAll('.intro-done').forEach(b => b.onclick = () => finish('#/find'));
   }
-  async function next(n){
+  let saving = false;
+  function next(n){
     if (n === 0 && !s.name.trim()) { err(L('名字不能空着', 'Name cannot be empty')); return $('#inName', body).focus(); }
-    const ctl = body.querySelectorAll('button, input'); ctl.forEach(c => c.disabled = true); d.setAttribute('aria-busy', 'true');
-    try {
-      const name = s.name.trim(), base = s.base.trim();
+    if (saving) return; saving = true;
+    const name = s.name.trim(), base = s.base.trim(), lv = s.level, vibe = s.vibe;
+    (async () => {   // 一边滑到下一步，一边在后台保存；存不上就退回这一步并说原因
       await api.saveProfile(name, s.avatar, s.ride, base);
       let level = profile.level || '';
-      if (s.level !== level) { try { await api.setLevel(s.level); level = s.level; } catch {} }
+      if (lv !== level) { try { await api.setLevel(lv); level = lv; } catch {} }
       setProfile({ ...profile, name, avatar:s.avatar, ride:s.ride, base, level });
-      if (n === 1) { try { s.vibe ? localStorage.setItem('bim_vibe', s.vibe) : localStorage.removeItem('bim_vibe'); } catch {} }
-      const slot = $('#barSlot'); if (slot && !slot.hidden) setDock(currentDockIndex());
-      show(n + 1, 1);
-    } catch (ex) { ctl.forEach(c => c.disabled = false); err(emsg(ex.message)); }
-    finally { d.removeAttribute('aria-busy'); }
+      if (n === 1) { try { vibe ? localStorage.setItem('bim_vibe', vibe) : localStorage.removeItem('bim_vibe'); } catch {} }
+    })().catch(ex => { if (d.isConnected) { show(n, -1); err(emsg(ex.message)); } }).finally(() => { saving = false; });
+    show(n + 1, 1);
   }
   function show(n, dir){
     s.step = n; keep();
     bars.forEach((b, k) => b.classList.toggle('on', k <= n));
     $('.intro-of', d).textContent = L(`第 ${n + 1} 步，共 4 步`, `Step ${n + 1} of 4`);
+    const t = dir ? durMs('--dur-mid') : 0;
+    if (t) {   // 旧的一步往外滑、新的一步往里滑，同时进行
+      const out = body.cloneNode(true); out.className = 'intro-step intro-out ' + (dir > 0 ? 'to-l' : 'to-r'); out.inert = true; out.setAttribute('aria-hidden', 'true');
+      out.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); body.before(out); setTimeout(() => out.remove(), t);
+    }
     body.innerHTML = STEPS[n](); bind(n);
     if (dir) replay(body, dir > 0 ? 'intro-in-r' : 'intro-in-l');
     $('.intro-col', d).scrollTop = 0;
     $('#inH', d).focus({ preventScroll:true });
   }
-  function finish(to){
-    try { localStorage.setItem('bim_intro:' + uid, '1'); } catch {}
+  // 结束（去找雪具）或跳过（先逛逛）：先把后面的页面和底部导航摆好，再让介绍连同背景一起淡出
+  function finish(to, keepKey){
+    if (d.classList.contains('closing')) return;
+    if (!keepKey) { try { localStorage.setItem('bim_intro:' + uid, '1'); } catch {} }
     store.sset(DK, null);
-    d.classList.add('closing');
-    const done = () => {
-      try { d.close(); } catch {} d.remove();
-      if (to && location.hash !== to) location.hash = to;
-      requestAnimationFrame(() => { replay($('.dock'), 'intro-dock-in'); replay($('.tb a:last-child img, .tb a:last-child svg'), 'intro-pop'); });
-    };
-    const t = durMs('--dur-mid'); t ? setTimeout(done, t) : done();
+    if (to && location.hash !== to) location.hash = to;
+    const later = f => durMs('--dur-mid') ? requestAnimationFrame(() => requestAnimationFrame(f)) : f();   // 减少动态效果：马上关
+    later(() => {
+      if (introVT) introVT.skipTransition();
+      setDock(currentDockIndex());
+      d.classList.add('closing');
+      replay($('.dock'), 'intro-dock-in'); replay($('.tb a:last-child img, .tb a:last-child svg'), 'intro-pop');
+      const done = () => { try { d.close(); } catch {} d.remove(); };
+      const t = durMs('--dur-mid'); t ? setTimeout(done, t) : done();
+    });
   }
+  d.addEventListener('intro-drop', () => finish(null, true));
   $('.intro-skip', d).onclick = () => finish(null);
   d.showModal();
   show(Math.min(s.step || 0, 3), 0);

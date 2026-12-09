@@ -9,7 +9,7 @@ exports.musicSource = file => {
 };
 exports.chromium = () => require(require.resolve('playwright', { paths: [process.cwd(), path.join(__dirname, '..', '..')] })).chromium;
 // A blank page with the module and a 🎵 button, served from localhost; nothing else loads.
-exports.page = (src, extra = '') => `<!doctype html><meta charset=utf-8><body style="height:2000px"><button data-music-btn aria-pressed="true">🎵</button><p id=x>text</p>
+exports.page = (src, extra = '') => `<!doctype html><meta charset=utf-8><body style="height:2000px"><button data-music-btn aria-pressed="false">🎵</button><p id=x>text</p>
 <script>${extra}
 ${src}
 window.BIMMusic = BIMMusic; BIMMusic.init();
