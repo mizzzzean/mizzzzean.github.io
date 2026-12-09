@@ -92,23 +92,56 @@ For new CSS, prefer `--fs-6` (12), `--fs-8` (13), `--fs-10` (14), `--fs-12` (15,
 - **Shadows:** `--shadow-accent` (glow under ＋ and the floating button), `--shadow-hairline`, `--shadow-knob`, `--shadow-sheet`.
 - **Durations:** `--dur-fast` .15s (switches, hovers), `--dur-quick` .2s (fades), `--dur-sheet` .22s (bottom sheet slides up) and `--dur-snow` 28s (one Frost snow loop). All are `0s` under reduced motion.
 
-## Components
+## Components (v2, redesign)
 
-| Class | What |
-|---|---|
-| `.band` | the dark top band with the wordmark, EN, ❄ and the avatar |
-| `.si` | the full-page sign-in (on `body.signin`) |
-| `.btn` + `.or` / `.dark` / `.ghost` / `.block` | buttons: accent fill, pine fill, outline, full width |
-| `.go` | the button in a card's stub |
-| `.tk`, `.tk-main`, `.tk-stub` | the gear card with the torn ticket stub on the right |
-| `.badge` (+ `.gd`, `.sz`, `.vb`, `.p`, `.w`) | small labels: gender, size, personality, status |
-| `.tabs`, `.gtabs`, `.stabs` | gear-type tabs, gender chips, size chips (they get `aria-pressed`) |
-| `.pill`, `.opt` | choice chips and options in forms |
-| `.field` | label + input |
-| `.sheet`, `.sheet-bg` | bottom sheet and its backdrop |
-| `.demo` | the dashed preview-mode note |
-| `.fab` | the round ＋ button |
-| `.me` (+ `.lg`, `.th`, `.av`) | round buttons in the band: language, theme, avatar |
+One family, copied from Elsewhere v2 and the CodeSlack board. Each restyle sits in its own `§v2 … (puppy)` block next to the section it replaced, and the old rule was deleted.
+
+| Class | What | Notes |
+|---|---|---|
+| `.btn.or` (+ `.block`) | **the** primary button | `--orange` fill, `--orange-ink` text, `--r-ctl`, 44px (50px block with a trailing arrow); hover `--orange-strong`; press moves 1px |
+| `.btn` | secondary | `--card`, 1px `--line-strong`; hover border `--focus` |
+| `.btn.danger`, `.btn.sm`, `.btn.ghost` | danger / small (36px, 44px on touch) / transparent on the band | `.btn.dark` is retired |
+| `.linkbtn` (+ `.mute`) | text link button | `--accent-text`, soft underline |
+| `.card`, `.sec`, `.wcard` | plain card | `--card`, 1px `--line`, `--r-card`, no shadow |
+| `.gc` | gear card on 找雪具 | `--shadow-2`, hover `--shadow-3`; name and price, weekend price, her description, owner/city/distance, next 5 open days, full-width 预约; guest version hides price, dates and owner |
+| `.grp-h` | group header (就在附近, 等对方回复, …) | `--fs-14` title + `--muted` count |
+| `.pill`, `.gtabs button` | chips | `--r-pill`; selected = `--orange-soft` fill, `--orange-tint` border, `--accent-text` |
+| `.tabs` | gear-type tabs | 2px `--orange` underline on the current one |
+| `.seg` + `.seg-ind` | segmented switch (我租的 / 我借出的) | the indicator slides with `--i` |
+| `.badge`, `.st` | small labels / request status | `.st.pending` (breathing dot), `.booked`, `.gone`, `.past` |
+| `.field` + inputs | form field | 48px inputs, `--line-strong`; focus = `--focus` border + 3px `--focus-halo` |
+| `.opt` | choice card | selected = `--orange-soft` + check mark |
+| `.demo`, `.tip`, `.fun` | callout | 4px `--orange` left edge on `--orange-soft` |
+| `.empty` | empty state | the only dashed line left |
+| `dialog.dlg` (`openDialog`) | every pop-up | native `<dialog>`, blocks the page; centred ≥600px, bottom sheet below; `blocking:true` ignores backdrop clicks (booking, edit gear) |
+| `.dock` (`setDock`) | floating 3-tab bar + ＋ | drawn once; only `--i` and `aria-current` change |
+| `.rq` (+ `.rq-wrap`) | rental card in 我的租赁 | 4px status edge, date block; leaves its group by collapsing |
+| `.toast` | short note | above the dock; shown after a dialog closes |
+| utilities | `.mt-*`, `.mb-*`, `.ta-c`, `.row`, `.grow`, `.sr-only`, `.cp`, `.c-ok`, `.c-acc`, `.bg-or`, … | instead of `style=""` (`check-syntax` allows only a few dynamic ones) |
+
+## Motion (every action)
+
+All durations are tokens, so `prefers-reduced-motion: reduce` turns every one to 0 and removes delays. JS uses `durMs()` and jumps to the end when it is 0.
+
+| Action | Animation | Token |
+|---|---|---|
+| Switch tabs (找雪具 ↔ 我的租赁 ↔ 我的) | page slides in from the right or left; dock indicator slides; icon settles | `--dur-calm`, `--dur-mid` |
+| Other page changes | content rises in | `--dur-brisk` |
+| Open the post form from ＋ | form rises up | `--dur-calm` |
+| Buttons, chips, options | colour and border fade; press moves 1px | `--dur-fast` |
+| Gear cards, groups | rise in, first four staggered 40/80/120ms | `--dur-brisk` |
+| Dialog open / close | ≥600px: fade + lift; phone: slides up / down; backdrop fades | `--dur-mid` / `--dur-calm` |
+| Booking calendar | month slides; picked day fills orange and settles; day pills rise | `--dur-calm`, `--dur-brisk` |
+| Booking sent | dialog closes, toast rises, 我的租赁 icon settles | — |
+| 我租的 ↔ 我借出的 | indicator slides; panel slides | `--dur-mid`, `--dur-calm` |
+| 同意 / 拒绝 / 撤回 / 取消 / 知道了 | card collapses (height → 0, fade), then the moved card settles in its new group | `--dur-mid`, `--dur-calm` |
+| Two-tap confirm | label turns 「再点一次确认」 in danger colours; reverts after 3 s | `--dur-fast` |
+| Pending badge | dot breathes | `--dur-breathe` |
+| Copy a contact | row flashes `--ok-soft`, toast | `--dur-brisk` |
+| Inputs | border + halo fade; errors rise in | `--dur-fast`, `--dur-quick` |
+| Post form calendar | tapped day settles | `--dur-brisk` |
+| After posting | lands on 我借出的, the new card settles | `--dur-calm` |
+| ❄ theme switch | page colours fade | `--dur-mid` |
 
 ## Copy voice
 
@@ -121,6 +154,8 @@ The site is for riders lending gear to riders nearby. Write like a friend who ri
 - The headline and the guest button live in `SITE_COPY` (search for "§site copy"). Change them there. The `<title>`, `description` and `og:*` tags in `<head>` must be changed by hand to match.
 
 ## Undo
+
+- **The redesign screens** (dock, dialogs, `.gc`, 我的租赁, 我的, post form): revert their merge commits on `puppy/dev`. Deleting `§her theme refined` only reverts colours, radii, weights and shadows, not the new markup.
 
 - **Frost:** delete `§frost theme`, `§frost theme toggle`, the two `${themeBtn()}`, the `data-theme-btn` line in `bindTop`, and the `bim_theme` one-liner in `<head>`.
 - **The refinement of her theme:** delete the `§her theme refined` block.
