@@ -85,7 +85,7 @@ function openBrowser(url, list = openers(url)) {
 
 server.on('listening', () => {
   const url = `http://localhost:${port}/`;
-  try { page(); } catch (e) { console.error(e.message); process.exit(1); }
+  try { configJs(); } catch (e) { console.error(e.message); process.exit(1); }
   console.log('');
   if (live) {
     console.log('  ⚠️  LIVE: this page uses her REAL Supabase database (same as beforeitmelts.fyi).');
