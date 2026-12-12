@@ -14,16 +14,16 @@ const root = process.cwd();
 const outDir = join(root, 'test-results', 'page');
 mkdirSync(outDir, { recursive: true });
 
-// The DEMO copy of index.html: same file with SUPABASE_URL set to ''.
-const original = readFileSync(join(root, 'index.html'), 'utf8');
-const demoHtml = original.replace(/^const SUPABASE_URL = '[^']*';/m, "const SUPABASE_URL = '';");
-if (demoHtml === original) { console.log("FAIL  could not find `const SUPABASE_URL = '...';` in index.html"); process.exit(1); }
+// The DEMO copy of src/config.js: same file with SUPABASE_URL set to ''.
+const original = readFileSync(join(root, 'src', 'config.js'), 'utf8');
+const demoConfig = original.replace(/^const SUPABASE_URL = '[^']*';/m, "const SUPABASE_URL = '';");
+if (demoConfig === original) { console.log("FAIL  could not find `const SUPABASE_URL = '...';` in src/config.js"); process.exit(1); }
 
-const types = { '.html': 'text/html; charset=utf-8', '.txt': 'text/plain', '.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json' };
+const types = { '.html': 'text/html; charset=utf-8', '.txt': 'text/plain', '.png': 'image/png', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json' };
 const server = createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
-  if (p === '/index.html') { res.writeHead(200, { 'content-type': types['.html'] }); return res.end(demoHtml); }
+  if (p === '/src/config.js') { res.writeHead(200, { 'content-type': types['.js'] }); return res.end(demoConfig); }
   const f = normalize(join(root, p));
   if (!f.startsWith(root) || !existsSync(f) || !statSync(f).isFile()) { res.writeHead(404); return res.end('not found'); }
   res.writeHead(200, { 'content-type': types[extname(f)] || 'application/octet-stream' });

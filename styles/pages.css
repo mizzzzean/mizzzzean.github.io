@@ -1,0 +1,228 @@
+/* ===== §landing (puppy) ===== 落地页 #/：雪、标题、搜地点。删掉这段和 JS 的 §landing 就回到原来的首页 */
+body.lp{background:var(--band);min-height:100svh}
+body.lp .app{max-width:none;padding:0;min-height:100svh;position:relative;display:flex;flex-direction:column}
+.lp-top{position:relative;z-index:2;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--sp-4) 0;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);color:var(--band-ink);max-width:1120px;margin:0 auto}
+.lp-top .word{color:var(--band-ink)}
+html.vt-route .lp-top{view-transition-name:band}   /* the landing's top bar morphs into the other pages' band, so the word group stays above it */
+.lp-top .me{min-width:40px;height:40px}
+.lp-top .lp-go{font-weight:var(--fw-ui);padding:0 12px;white-space:nowrap}
+.lp-top .top-r{gap:6px;flex:none}
+.lp-top .word{min-width:0;white-space:nowrap}
+@media (max-width:420px){ .lp-top{padding:0 12px} .lp-top .top-r{gap:4px} .lp-top .me{min-width:36px;height:36px;padding:0 8px} .lp-top .word{font-size:var(--fs-10);gap:6px} }
+.si-home{position:absolute;top:0;left:0;color:var(--band-ink)}
+.si-step.si-fwd{animation:bim-from-right var(--dur-calm) var(--ease) both}
+.si-step.si-back{animation:bim-from-left var(--dur-calm) var(--ease) both}
+.si-steps{display:grid}.si-steps>*{grid-area:1/1;min-width:0}
+.si-ghost{visibility:hidden;pointer-events:none}
+.si-ghost.leaving{visibility:visible;animation:si-out-l var(--dur-calm) var(--ease) forwards}
+.si-ghost.leaving.to-r{animation-name:si-out-r}
+@keyframes si-out-l{to{opacity:0;transform:translateX(-32px)}}@keyframes si-out-r{to{opacity:0;transform:translateX(32px)}}
+.lp-card{position:relative;z-index:2;width:min(100% - 32px,440px);margin:0 auto;margin-top:max(96px,30svh);background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-3);transition:margin-top var(--dur-calm) var(--ease)}
+body.lp-focus .lp-card{margin-top:max(72px,18svh)}
+body.lp-dates .lp-card{margin-top:max(40px,9svh)}
+body.lp-find .lp-card{margin-top:max(64px,10svh)}
+.lp-card{margin-bottom:var(--sp-4)}
+.home-fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dur-brisk) var(--ease)}
+.home-fold>div{min-height:0;overflow:hidden}
+.home-fold.open{grid-template-rows:1fr}
+.home-fold.now{transition:none}
+.home-chip{display:inline-flex;align-items:center;gap:6px;margin-top:var(--sp-2);min-height:36px;padding:6px 12px;border:var(--bw) solid var(--orange-tint);border-radius:var(--r-pill);background:var(--orange-soft);color:var(--accent-text);font-size:var(--fs-8);font-weight:var(--fw-ui);cursor:pointer;transition:border-color var(--dur-fast) var(--ease)}
+.home-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold)}
+@media (pointer:coarse){ .home-chip{min-height:44px} }
+.lp-q{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;font-weight:700}
+.lp-title{font-family:var(--display);font-weight:var(--fw-title);font-size:var(--fs-hero);line-height:1.1;letter-spacing:-.015em;color:var(--ink);margin:0 0 var(--sp-4)}
+.lp-card .btn.block{margin-top:var(--sp-3)}
+.lp-card #lpGo{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3}
+/* The dock floats over the landing too: keep the card, its sticky Search button and the footer above it (dock 64 + its 12/24 gap + 12) */
+body.lp .app:not(.nobar){padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+body.lp .app:not(.nobar) .lp-card #lpGo{bottom:calc(88px + env(safe-area-inset-bottom,0px));transition:bottom var(--dur-mid) var(--ease)}
+html.kb body.lp .app:not(.nobar) .lp-card #lpGo{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+@media (min-width:760px){ body.lp .app:not(.nobar){padding-bottom:100px} body.lp .app:not(.nobar) .lp-card #lpGo{bottom:100px} }
+body.lp .app:not(.nobar) .lp-foot{padding-bottom:var(--sp-3) !important}
+.lp-foot{position:relative;z-index:2;margin-top:auto;padding-top:var(--sp-6) !important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px)) !important;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:0 var(--sp-4);text-align:center}
+.lp-foot .demo{margin:0;color:var(--accent-on-band);border-color:var(--accent-on-band);background:transparent}
+.lp-links{display:flex;gap:var(--sp-4);flex-wrap:wrap;justify-content:center}
+.lp-links a{color:var(--band-muted);font-size:var(--fs-6);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+body.lp :focus-visible{outline-color:var(--focus-on-band)}
+body.lp .lp-card :focus-visible{outline-color:var(--focus)}
+@media (min-width:760px){ .lp-top{padding:0 40px} .lp-card{padding:28px} }
+/* ===== end §landing ===== */
+/* ===== §place picker (puppy) ===== 城市/邮编搜索框和下拉列表（落地页、发布表单、我的资料共用） */
+.pk{position:relative}
+.pk input{width:100%;min-height:52px;padding:0 44px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);font-size:var(--fs-13);background:var(--card);color:var(--ink);transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.pk input:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-halo);outline:none}
+.pk-ic{position:absolute;left:12px;top:16px;width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:var(--icon-sw-bold);pointer-events:none}
+.pk-x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:var(--r-ctl);display:flex;align-items:center;justify-content:center}
+.pk-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold)}
+.pk-list{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:5;margin:0;padding:6px;list-style:none;background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-2);max-height:276px;overflow:auto;scroll-padding:6px;animation:bim-rise var(--dur-quick) var(--ease) both}
+.pk-list.pk-closing{opacity:0;transform:translateY(-4px);transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
+.pk-opt{display:flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:10px 12px;border-radius:var(--r-row);border-left:3px solid transparent;font-size:var(--fs-12);color:var(--ink);cursor:pointer;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.pk-opt b{font-weight:600}
+.pk-opt .pk-zip{font-family:var(--mono);font-weight:700}
+.pk-opt .pk-sub{color:var(--muted);font-size:var(--fs-8)}
+.pk-opt svg{width:18px;height:18px;fill:none;stroke:var(--accent-text);stroke-width:var(--icon-sw-bold);flex:none}
+.pk-opt[aria-selected=true]{background:var(--orange-soft);border-left-color:var(--orange);font-weight:600}
+.pk-head{padding:10px 12px 4px;font-size:var(--fs-6);color:var(--muted);font-weight:600}
+.pk-note{padding:10px 12px;font-size:var(--fs-8);color:var(--muted)}
+.pk-rad{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-8);color:var(--muted);font-weight:600}
+.pk-rad-track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:3px;border:var(--bw) solid var(--line);border-radius:var(--r-ctl);background:var(--soft)}
+.pk-rad-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border:var(--bw) solid var(--line);border-radius:calc(var(--r-ctl) - 2px);background:var(--card);box-shadow:var(--shadow-1);transform:translateX(calc(var(--i,1)*100%));transition:transform var(--dur-mid) var(--ease)}
+.pk-rad-track button{position:relative;z-index:1;min-width:40px;min-height:32px;padding:0 8px;border:0;background:transparent;color:var(--muted);font:600 var(--fs-8)/1 var(--mono);cursor:pointer;transition:color var(--dur-fast) var(--ease)}
+.pk-rad-track button[aria-checked=true]{color:var(--ink)}
+.pk-rad-track button:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:-2px;border-radius:calc(var(--r-ctl) - 2px)}
+@media (pointer:coarse){ .pk-rad-track button{min-height:40px} }
+.lp-card .pk-rad{margin-top:var(--sp-3)}
+.near-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+.pk-spin{flex:none;width:18px;height:18px;border-radius:50%;border:var(--bw-bold) solid var(--orange-tint);border-top-color:var(--accent-text);animation:pk-spin var(--dur-spin) linear infinite}
+@keyframes pk-spin{to{transform:rotate(360deg)}}
+.pk-err{margin:var(--sp-2) 0 0;font-size:var(--fs-8);color:var(--danger);animation:bim-rise var(--dur-quick) var(--ease) both}
+/* §resorts picker: chips + field in one box, the place picker's list */
+.rsp{position:relative}   /* not .rp: that name is taken (line ~703) */
+.rp-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:52px;padding:7px 8px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);cursor:text;transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.rp-box:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-halo)}
+.rp-chips{display:contents}
+.rsp .rp-in,.rsp .rp-in:focus{flex:1 1 120px;width:auto;min-width:120px;min-height:36px;margin:0;border:0;border-radius:0;padding:0 4px;background:transparent;box-shadow:none;color:var(--ink);font-size:var(--fs-12);outline:none}   /* the box draws the border, not the field */
+.rsp:has(.rp-list:not([hidden])){z-index:6}
+.rp-chip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 2px 0 12px;border:var(--bw) solid var(--orange-tint);border-radius:var(--r-pill);background:var(--orange-soft);color:var(--accent-text);font-size:var(--fs-8);font-weight:600;white-space:nowrap;max-width:100%}
+.rp-chip.rp-new{animation:rp-in var(--dur-mid) var(--ease) both}
+.rp-chip.rp-out{animation:rp-out var(--dur-mid) var(--ease) both;pointer-events:none}
+@keyframes rp-in{from{opacity:0;transform:scale(.85)}} @keyframes rp-out{to{opacity:0;transform:scale(.85)}}
+.rp-free{font-style:normal;opacity:.7}
+.rp-x{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.rp-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold)}
+.rp-x:hover{background:var(--orange-tint)} .rp-x:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:-2px}
+.rp-list .rp-st{margin-left:auto;white-space:nowrap}
+.rp-list .pk-opt>span:not(.pk-sub){min-width:0}
+@media (pointer:coarse){ .rp-x{width:36px;height:36px} }
+@media (hover:hover) and (pointer:fine){ .pk-opt:hover{background:var(--bg)} .pk-opt[aria-selected=true]:hover{background:var(--orange-soft)} }
+.near-chip{animation:bim-rise var(--dur-brisk) var(--ease) both;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font-size:var(--fs-8);font-weight:var(--fw-ui);text-decoration:none;transition:border-color var(--dur-fast) var(--ease)}
+.near-chip svg{width:16px;height:16px;fill:none;stroke:var(--accent-text);stroke-width:var(--icon-sw-bold)}
+@media (pointer:coarse){ .near-chip{min-height:44px;padding:8px 14px} }
+@media (hover:hover) and (pointer:fine){ .near-chip:hover{border-color:var(--focus)} }
+.pk:has(.pk-list:not([hidden])){position:relative;z-index:6}
+/* ===== end §place picker ===== */
+/* ===== §snow (puppy) ===== 落地页的雪（canvas） */
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
+/* ===== end §snow ===== */
+/* ===== §trip (puppy) ===== 选好地点后的小动画：雪地美国地图、飞过去、雷达扫一圈、淡出到列表。删掉这段和 JS 的 §trip 就直接跳到列表 */
+#trip{position:fixed;inset:0;z-index:40;background:var(--map-sea);overflow:hidden}
+html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ease) both;pointer-events:none}   /* no pop: the dock fades over the map, then bim-dock-in brings it back over the list */
+@keyframes bim-dock-fade{to{opacity:0}}
+#trip.beat1 :is(.trip-cap,.trip-pin,.trip-skip,.trip-ring,.trip-wedge,.trip-dots){opacity:0!important;transition:opacity var(--dur-quick) var(--ease)}
+#trip.out{opacity:0;transition:opacity var(--dur-mid) var(--ease)}
+#trip.out svg.trip-map{transform:scale(1.04)}
+#trip.skip{opacity:0;transition:opacity var(--dur-calm) cubic-bezier(.2,.8,.2,1)}
+#trip svg.trip-over,#trip .trip-sweep{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} #trip .trip-sweep{will-change:transform}
+#trip svg.trip-map{position:absolute;inset:0;width:100%;height:100%;animation:bim-fade var(--dur-slow) var(--ease) both;animation-delay:calc(var(--dur-calm) * .5);transition:opacity var(--dur-mid) var(--ease),transform var(--dur-mid) var(--ease)}
+.trip-land path{fill:var(--map-land);stroke:var(--map-line);stroke-width:var(--bw);vector-effect:non-scaling-stroke}
+.trip-stip{fill:var(--card);opacity:.55}
+.trip-ring{fill:none;stroke:var(--map-ring);stroke-width:var(--bw-key);vector-effect:non-scaling-stroke;transition:stroke-dashoffset var(--dur-slow) var(--ease)}
+.trip-wedge path{fill:var(--radar)}
+/* dots and their rings are small HTML elements over the map, so their scale/opacity animations stay on the compositor */
+.trip-dots{position:absolute;inset:0;pointer-events:none}
+.trip-dots i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%}
+.trip-dot{background:var(--orange);box-shadow:0 0 0 1px var(--map-sea);opacity:0}
+.trip-dot.far{background:var(--map-line)}
+.trip-dot.on{opacity:1;animation:trip-dot-in var(--dur-calm) var(--ease) both}
+@keyframes trip-dot-in{from{opacity:0;transform:scale(.6)}}
+.trip-dot.far.on{opacity:.6}
+.trip-halo{border:2px solid var(--orange);opacity:0}
+.trip-halo.on{animation:bim-ring var(--dur-slow) var(--ease) both}
+.trip-halo.ping{animation:bim-ring var(--dur-slow) var(--ease) both}   /* a later pass of the beam: a soft re-ping */
+.trip-pin{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--mark);outline:var(--focus-w) solid var(--map-sea);transform:rotate(45deg);opacity:0}
+.trip-pin.on{opacity:1;animation:trip-pin var(--dur-slow) var(--ease-back) both}
+@keyframes trip-pin{from{transform:rotate(45deg) scale(.2);opacity:0}}
+.trip-cap{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);padding:4px 10px;border-radius:var(--r-pill);background:var(--band);color:var(--band-ink);font-size:var(--fs-10);font-weight:600;white-space:nowrap;opacity:0;transition:opacity var(--dur-calm) var(--ease)}
+.trip-cap.on{opacity:1}
+.trip-skip{animation:bim-fade var(--dur-mid) var(--ease) both;animation-delay:var(--dur-calm);position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-pill);background:var(--band);color:var(--band-ink);font-size:var(--fs-8);font-weight:600;cursor:pointer}
+#trip .lp-card{position:absolute;left:0;right:0;z-index:2;transition:transform var(--dur-calm) var(--ease-slide,var(--ease)),opacity var(--dur-calm) var(--ease)}
+#trip .lp-card.gone{transform:translateY(-40vh) scale(.92);opacity:0}
+#snow.trip-snow{z-index:41}
+/* ===== end §trip ===== */
+/* ===== §when (puppy) ===== 日历：开始和结束是主题色的圆角块，中间连成一条软色带；周末格子淡一点 */
+:root{--cal-wkend:color-mix(in srgb,var(--soft) 55%,var(--card))}
+.wc{user-select:none}
+.wc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2)}
+.wc-head b{font-family:var(--display);font-weight:var(--fw-title);font-size:var(--fs-12);color:var(--ink)}
+.wc-nav{width:44px;height:44px;border:var(--bw) solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-size:var(--fs-14);cursor:pointer;transition:border-color var(--dur-fast) var(--ease),opacity var(--dur-fast) var(--ease)}
+.wc-nav:disabled{opacity:.35;cursor:default}
+@media (hover:hover) and (pointer:fine){ .wc-nav:not(:disabled):hover{border-color:var(--focus)} }
+.wc-wd{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:var(--fs-6);font-weight:600;color:var(--muted);margin-bottom:4px}
+.wc-wd .we{color:var(--accent-text)}
+.wc-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.wc-vp{position:relative;overflow:hidden}
+.wc-grid.wc-next{animation:wc-in-r var(--dur-calm) var(--ease-slide,var(--ease)) both}
+.wc-grid.wc-prev{animation:wc-in-l var(--dur-calm) var(--ease-slide,var(--ease)) both}
+.wc-old{position:absolute;top:0;left:0;right:0;pointer-events:none}
+.wc-old.out-l{animation:wc-out-l var(--dur-calm) var(--ease-slide,var(--ease)) both}
+.wc-old.out-r{animation:wc-out-r var(--dur-calm) var(--ease-slide,var(--ease)) both}
+@keyframes wc-in-r{from{transform:translateX(100%)}}@keyframes wc-in-l{from{transform:translateX(-100%)}}@keyframes wc-out-l{to{transform:translateX(-100%)}}@keyframes wc-out-r{to{transform:translateX(100%)}}
+.wc-d{position:relative;height:44px;border:0;padding:0;background:transparent;cursor:pointer;display:grid;place-items:center;font:600 var(--fs-10)/1 var(--mono);color:var(--ink)}
+.wc-d.we{background:var(--cal-wkend)}
+.wc-d[aria-disabled]{color:var(--faint);cursor:default;font-weight:400}
+.wc-d::before{content:"";position:absolute;top:4px;bottom:4px;left:0;right:0;background:var(--orange-soft);transform:scaleX(0);transform-origin:left center;opacity:0}
+.wc-d.in::before{opacity:1;transform:none;transition:transform var(--dur-calm) var(--ease),opacity var(--dur-quick) var(--ease);transition-delay:calc(var(--k,0) * 16ms)}
+.wc-d.s::before{left:50%;border-radius:0}.wc-d.e::before{right:50%}
+.wc-n{position:relative;z-index:1;display:grid;place-items:center;width:38px;height:38px;border-radius:var(--r-ctl);transition:background-color var(--dur-brisk) var(--ease),color var(--dur-brisk) var(--ease)}
+.wc-d.s .wc-n,.wc-d.e .wc-n,.wc-d.one .wc-n{background:var(--orange);color:var(--orange-ink);animation:bim-settle var(--dur-brisk) var(--ease) both}
+.wc-d.pv::before{opacity:1;transform:none;background:transparent;border-top:var(--bw-key) dashed var(--orange-tint);border-bottom:var(--bw-key) dashed var(--orange-tint)}
+.wc-d.today .wc-n{color:var(--accent-text)}
+.wc-d.today.s .wc-n,.wc-d.today.e .wc-n,.wc-d.today.one .wc-n{color:var(--orange-ink)}
+.wc-sf{position:absolute;z-index:2;top:2px;left:50%;width:9px;height:9px;margin-left:-4.5px;fill:none;stroke:var(--accent-text);stroke-width:2.4}
+.wc-d.s .wc-sf,.wc-d.one .wc-sf,.wc-d.e .wc-sf{stroke:var(--orange-ink)}
+.wc-d.today.popped .wc-sf{animation:bim-pop var(--dur-slow) var(--ease-back) both}
+.wc-lab{display:block;margin-top:2px;font:600 9px/1 var(--mono);color:var(--muted)}
+.wc-d.s .wc-lab,.wc-d.e .wc-lab,.wc-d.one .wc-lab{color:var(--orange-ink)}
+.wc-n:has(.wc-lab){align-content:center;gap:0}
+.wc-d:has(.wc-lab) .wc-dot{bottom:auto;top:4px;left:auto;right:6px;margin:0}
+.wc-dot{position:absolute;z-index:2;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--gt-ink,var(--accent-text))}
+.wc-d.ring .wc-n::after{content:"";position:absolute;inset:0;border-radius:inherit;border:var(--bw-bold) solid var(--danger);animation:bim-ring var(--dur-slow) var(--ease) forwards;pointer-events:none}
+.wc-d:focus-visible{outline:none}.wc-d:focus-visible .wc-n{outline:var(--focus-w) solid var(--focus);outline-offset:1px}
+.wc-hint{min-height:1.4em;margin:var(--sp-2) 0 0;font-size:var(--fs-8);color:var(--muted)}
+.wc-hint.bad{color:var(--danger)}
+/* the search card: a dates row that opens a folded calendar */
+.wr{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:48px;margin-top:var(--sp-3);padding:0 12px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-size:var(--fs-12);font-weight:600;cursor:pointer;transition:border-color var(--dur-fast) var(--ease)}
+.wr svg{width:20px;height:20px;fill:none;stroke:var(--accent-text);stroke-width:var(--icon-sw-bold);flex:none}
+.wr .wr-v{margin-left:auto;font-family:var(--mono);font-size:var(--fs-8);color:var(--muted);transition:opacity var(--dur-quick) var(--ease)}
+.wr .wr-v.set{color:var(--accent-text);font-weight:600}
+.wr[aria-expanded=true]{border-color:var(--focus)}
+@media (hover:hover) and (pointer:fine){ .wr:hover{border-color:var(--focus)} }
+.wfold{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dur-calm) var(--ease)}
+.wfold>div{min-height:0;overflow:hidden}
+.wfold.open{grid-template-rows:1fr}
+.wfold .wc{padding-top:var(--sp-3);opacity:0;transform:translateY(8px);transition:opacity var(--dur-calm) var(--ease),transform var(--dur-calm) var(--ease)}
+.wfold.open .wc{opacity:1;transform:none}
+.wclear{display:block;margin:0 0 0 auto}
+/* ===== end §when ===== */
+/* §share (puppy)：群分享按钮、分享卡片预览、从分享链接直达时的卡片高亮 */
+.gc-foot{display:flex;align-items:center;gap:8px;margin-top:var(--sp-3)}
+.gc-foot .gc-cta{margin-top:0;flex:1}
+.btn-share{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;white-space:nowrap}
+.btn-share svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round;stroke-linejoin:round}
+.fsum-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fsum-acts .fsum-go{flex:1}
+.mine-acts{display:flex;align-items:center;gap:6px;flex:none}
+.sh-card-wrap{background:var(--bg);border:var(--line) solid var(--bd);border-radius:var(--r-card);padding:8px}
+.sh-card-img{display:block;width:100%;height:auto;border-radius:12px}
+.sh-ta{font-family:inherit;line-height:1.5;resize:vertical;min-height:132px}
+.gc.gc-focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);transition:box-shadow var(--dur-slow) var(--ease)}
+
+/* 一句话介绍 + 先逛逛（登录页） */
+.si-def{text-align:center;margin:2px 0 0;color:var(--band-muted);font-size:var(--fs-8);line-height:1.55}
+.si-def b{display:block;color:var(--band-ink);font-size:var(--fs-14);font-weight:800}
+.si .btn.si-look{margin-top:10px;min-height:44px}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* Frost 主题开关的样子（EN 旁边）；小按钮和页脚链接的点击范围放大到约 44px，样子不变 */
+.si-lang{display:flex;gap:8px}
+.me.th svg{width:16px;height:16px;display:block}
+.me.lg,.me.th,.si-foot a,.si-foot .linkbtn,footer.legal a,.tk .rpt{position:relative}
+.me.lg::after,.me.th::after{content:"";position:absolute;inset:-5px}
+.si-foot a::after,.si-foot .linkbtn::after,footer.legal a::after,.tk .rpt::after{content:"";position:absolute;inset:-14px -4px}
+/* 尺码筛选（有人填了尺码才出现） */
+.stabs{flex-wrap:wrap;align-items:center}
+.stabs-l{font-size:var(--fs-6);font-weight:800;color:var(--muted);margin-right:2px}
+/* 举报链接（预约展开里） */
+.tk .rpt{display:block;margin:10px 0 0 auto;font-size:var(--fs-6);font-weight:600;color:var(--muted)}
+
+/* ===== end §site copy, a11y, report ===== */
+

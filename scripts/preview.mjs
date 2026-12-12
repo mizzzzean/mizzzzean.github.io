@@ -24,25 +24,25 @@ const firstPort = portArg >= 0 ? Number(args[portArg + 1]) : 8080;
 const TRIES = 20;
 let port = firstPort;
 
-function page() {
-  // Read on every request, so edits to index.html show after a refresh.
-  const html = readFileSync(join(root, 'index.html'), 'utf8');
-  if (live) return html;
-  const demo = html.replace(/^const SUPABASE_URL = '[^']*';/m, "const SUPABASE_URL = '';");
-  if (demo === html) throw new Error("could not find `const SUPABASE_URL = '...';` in index.html, so DEMO mode cannot be forced");
+function configJs() {
+  // Read on every request, so edits to src/config.js show after a refresh.
+  const src = readFileSync(join(root, 'src', 'config.js'), 'utf8');
+  if (live) return src;
+  const demo = src.replace(/^const SUPABASE_URL = '[^']*';/m, "const SUPABASE_URL = '';");
+  if (demo === src) throw new Error("could not find `const SUPABASE_URL = '...';` in src/config.js, so DEMO mode cannot be forced");
   return demo;
 }
 
 const types = { '.html': 'text/html; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg',
-  '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.mp4': 'video/mp4' };
+  '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.mp4': 'video/mp4' };
 
 const server = createServer((req, res) => {
   try {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
-    if (p === '/index.html') {
-      res.writeHead(200, { 'content-type': types['.html'], 'cache-control': 'no-store' });
-      return res.end(page());
+    if (p === '/src/config.js') {
+      res.writeHead(200, { 'content-type': types['.js'], 'cache-control': 'no-store' });
+      return res.end(configJs());
     }
     const f = normalize(join(root, p));
     // Only files inside the repo; no hidden files (.git, .github) and no node_modules.

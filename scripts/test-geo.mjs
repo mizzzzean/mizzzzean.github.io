@@ -31,10 +31,15 @@ const us48 = JSON.parse(geo('us48.json'));
 ok(us48.length === 49 && us48.every(s => /^[A-Z]{2}$/.test(s.c) && /^M[-\d. LMZ]+Z$/.test(s.d)), 'us48.json has 49 outlines (48 states + DC) as path data');
 ok(!us48.some(s => s.c === 'AK' || s.c === 'HI'), 'us48.json leaves out Alaska and Hawaii');
 
-// ---- §places code, run as the page would run it
-const html = readFileSync(join(root, 'index.html'), 'utf8');
+// ---- §places & §resorts code, run as the page would run it
 const codeArg = process.argv.indexOf('--code');
-const src = codeArg > 0 ? readFileSync(process.argv[codeArg + 1], 'utf8') : html;
+const src = codeArg > 0
+  ? readFileSync(process.argv[codeArg + 1], 'utf8')
+  : ['src/data/places.js', 'src/data/resorts.js', 'index.html']
+      .map(f => join(root, f))
+      .filter(f => existsSync(f))
+      .map(f => readFileSync(f, 'utf8'))
+      .join('\n');
 const m = src.match(/\/\* ===== §places \(puppy\) =====[\s\S]*?\/\* ===== end §places ===== \*\//);
 if (!m) {
   console.log('note  no §places block in index.html yet: search cases skipped');

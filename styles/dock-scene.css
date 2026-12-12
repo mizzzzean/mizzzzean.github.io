@@ -1,0 +1,275 @@
+/* ===== §frost theme (puppy) ===== Frost 主题（可选，默认关）
+   只是一组 token：深海军蓝的登录页 + 冰蓝山脊线，霜白的列表页，冰川蓝按钮配白字，她的橙色 ◆ 留着当小标记。
+   所有文字对比度 ≥ 4.5:1（WCAG AA），表见 docs/DESIGN-SYSTEM.md。
+   撤销：删掉这一段、<head> 里 bim_theme 那行小脚本、JS 里的 §frost theme toggle 段和两处 ${themeBtn()}，网站和原来一模一样。 */
+:root[data-theme="frost"]{
+  --bg:#DCEAF6; --card:#FBFDFF; --ink:#0B2340; --muted:#43566C; --faint:#50647A;
+  --line:#CFDFEC; --soft:#DDEAF5;
+  --band:#0B2340; --band-ink:#F1F7FC; --band-muted:#AFC4D8; --band-tile:rgba(241,247,252,.08);
+  --orange:#1D5FA6; --orange-ink:#FFFFFF; --orange-soft:#D6E7F7;
+  --accent-text:#1D5FA6; --accent-on-band:#8FD0F5; --mark:#FF5A1F; --ridge:#8FD0F5; --flake:rgba(255,255,255,.8);
+  --ok:#18703F; --ok-soft:#DCF0E4; --danger:#B0231A;
+  --vibe:#1D5FA6; --vibe-soft:#D6E7F7;
+  --backdrop:rgba(11,35,64,.45);
+  --shadow-accent:0 6px 16px rgba(29,95,166,.35); --shadow-sheet:0 18px 50px rgba(11,35,64,.35);
+  /* redesign v2 (M0) */
+  --line-strong:#6F88A0; --orange-strong:#174E8A; --orange-tint:#A9C6E2; --focus:#1D5FA6; --focus-halo:rgba(29,95,166,.08);
+  --shadow-1:0 1px 3px rgba(11,35,64,.06); --shadow-2:0 1px 2px rgba(11,35,64,.06), 0 8px 24px rgba(11,35,64,.06); --shadow-3:0 12px 40px rgba(11,35,64,.18);
+  --shadow-sheet:0 24px 80px rgba(11,35,64,.15), 0 4px 16px rgba(11,35,64,.08);
+  --snow:var(--flake); --map-sea:var(--band); --map-land:#E6F0F8; --map-line:#B5CADC; --map-ring:#1D5FA6; --radar:rgba(29,95,166,.30);
+}
+:root[data-theme="frost"] .me.th{border-color:var(--accent-on-band);color:var(--accent-on-band)}
+/* 登录页的小雪：一层贴图往下平移（只动 transform，手机上很省）；「减少动态效果」时 --dur-snow 是 0，雪停住 */
+:root[data-theme="frost"] body.signin .app{position:relative}
+:root[data-theme="frost"] body.signin::before{content:"";position:fixed;left:0;right:0;top:-400px;height:calc(100% + 400px);pointer-events:none;z-index:0;
+  background-image:radial-gradient(circle at 20% 30%,var(--flake) 0 1.6px,transparent 2.4px),radial-gradient(circle at 70% 60%,var(--flake) 0 1.2px,transparent 2px),radial-gradient(circle at 45% 85%,var(--flake) 0 2px,transparent 3px),radial-gradient(circle at 85% 15%,var(--flake) 0 1px,transparent 1.8px);
+  background-size:200px 200px,400px 400px,400px 400px,200px 200px;animation:bim-snow var(--dur-snow) linear infinite;will-change:transform}
+@keyframes bim-snow{to{transform:translateY(400px)}}
+/* ===== end §frost theme ===== */
+/* ===== §v2 motion (puppy) ===== 共用的动画（时长都是 token，「减少动态效果」时为 0） */
+@keyframes bim-rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes bim-fade{from{opacity:0}}
+@keyframes bim-from-right{from{opacity:0;transform:translateX(32px)}}
+@keyframes bim-from-left{from{opacity:0;transform:translateX(-32px)}}
+@keyframes bim-settle{40%{transform:scale(1.05)}}
+@keyframes bim-pop{from{transform:scale(.2);opacity:0}}
+@keyframes bim-breathe{50%{box-shadow:0 0 0 5px transparent;opacity:.55}}
+@keyframes bim-bar{from{transform:scaleX(0)}}
+@keyframes bim-ring{from{transform:scale(1);opacity:.55}to{transform:scale(2.5);opacity:0}}
+/* ===== end §v2 motion ===== */
+/* ===== §utilities (puppy) ===== */
+.mt-1{margin-top:var(--sp-1)}.mt-2{margin-top:var(--sp-2)}.mt-3{margin-top:var(--sp-3)}.mt-4{margin-top:var(--sp-4)}
+.mb-1{margin-bottom:var(--sp-1)}.mb-2{margin-bottom:var(--sp-2)}.mb-3{margin-bottom:var(--sp-3)}.mb-4{margin-bottom:var(--sp-4)}
+.ta-c{text-align:center}.row{display:flex;gap:var(--sp-2);align-items:center}.grow{flex:1;min-width:0}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.mt-0{margin-top:0}.mt-5{margin-top:var(--sp-5)}.mb-0{margin-bottom:0}.m-0{margin:0}.m-64{margin:6px 4px}
+.cp{cursor:pointer}.bg-or{background:var(--orange)}.c-acc{color:var(--accent-text)}.c-ok{color:var(--ok)}.bg-ok-soft{background:var(--ok-soft)}.bg-ink{background:var(--ink)}.wb{word-break:break-all}.min0{min-width:0}.cols-3{grid-template-columns:repeat(3,1fr)}.db-nd{display:block;text-decoration:none}
+/* ===== end §utilities ===== */
+/* ===== §v2 seg + rise (puppy) ===== 分段切换（我的租赁）和进场动画 */
+.seg{position:relative;display:grid;grid-auto-columns:1fr;grid-auto-flow:column;padding:4px;background:var(--soft);border:var(--bw) solid var(--line);border-radius:var(--r-ctl)}
+.seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n,2));background:var(--card);border:var(--bw) solid var(--line);border-radius:calc(var(--r-ctl) - 3px);box-shadow:var(--shadow-1);transform:translateX(calc(var(--i,0) * 100%));transition:transform var(--dur-mid) var(--ease)}
+.seg button{position:relative;z-index:1;min-height:40px;border:0;background:none;font:var(--fw-ui) var(--fs-10)/1.2 var(--display);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:color var(--dur-fast)}
+.seg button[aria-selected=true]{color:var(--ink)}
+.seg .n{font-family:var(--mono);font-size:var(--fs-6)}
+.rise{animation:bim-rise var(--dur-brisk) var(--ease) both}
+.rise:nth-child(2){animation-delay:40ms}.rise:nth-child(3){animation-delay:80ms}.rise:nth-child(4){animation-delay:120ms}
+/* ===== end §v2 seg + rise ===== */
+/* ===== §dialog (puppy) ===== 抄 Elsewhere 对话框；手机上是从下面滑上来的底板 */
+dialog.dlg{padding:0;border:var(--bw) solid var(--line);border-radius:var(--r-sheet);background:var(--bg);color:var(--ink);width:min(100% - 32px,540px);max-width:none;max-height:min(88dvh,760px);box-shadow:var(--shadow-sheet);overflow:hidden}
+dialog.dlg.wide{width:min(100% - 32px,620px)}
+dialog.dlg[open]{display:flex;flex-direction:column;animation:bim-dlg-in var(--dur-mid) var(--ease) both}
+dialog.dlg::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+dialog.dlg[open]::backdrop{animation:bim-fade var(--dur-mid) var(--ease) both}
+dialog.dlg.closing{animation:bim-dlg-out var(--dur-quick) ease-in both} dialog.dlg.closing::backdrop{animation:bim-fade var(--dur-quick) ease-in reverse both}
+.dlg-head{display:flex;gap:12px;align-items:flex-start;padding:20px 20px 12px;border-bottom:var(--bw) solid var(--line)}
+.dlg-head h2{margin:0;font:var(--fw-title) var(--fs-17)/1.3 var(--display);outline:none}
+.dlg-x{flex:none;width:44px;height:44px;margin:-10px -12px -6px 0;border:0;border-radius:var(--r-ctl);background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background-color var(--dur-fast),color var(--dur-fast)}
+@media (hover:hover) and (pointer:fine){.dlg-x:hover{background:var(--soft);color:var(--ink)}}
+.dlg-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:16px 20px}
+.dlg-body .field label{color:var(--muted)}
+.dlg-foot{display:flex;gap:10px;align-items:center;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:var(--bw) solid var(--line);background:var(--card)}
+.dlg-foot .btn.or{flex:1}
+@media (max-width:599px){dialog.dlg.closing::backdrop{animation:bim-fade var(--dur-mid) ease-in reverse both} dialog.dlg,dialog.dlg.wide{width:100%;margin:auto 0 0;border-bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;max-height:92dvh} dialog.dlg[open]{animation:bim-sheet-in var(--dur-calm) var(--ease) both} dialog.dlg.closing{animation:bim-sheet-out var(--dur-mid) ease-in both} .dlg-foot .btn{flex:1}}
+html:has(dialog[open]){overflow:hidden}
+@keyframes bim-dlg-in{from{opacity:0;transform:translateY(16px)}} @keyframes bim-dlg-out{to{opacity:0;transform:translateY(12px)}}
+@keyframes bim-sheet-in{from{transform:translateY(100%)}} @keyframes bim-sheet-out{to{transform:translateY(100%)}}
+/* ===== end §dialog ===== */
+/* ===== §dock (puppy) ===== 浮动的三格导航 + 单独的 ＋；指示块靠 --i 滑动，不用量尺寸 */
+.dock{position:fixed;z-index:30;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),480px);display:flex;align-items:center;gap:8px;animation:bim-dock-in var(--dur-calm) var(--ease) both}
+.tb{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);height:64px;padding:6px;border-radius:var(--r-10);background:var(--card);border:var(--bw) solid var(--line);box-shadow:var(--shadow-3)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tb{background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}}
+.tb-ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:var(--r-7);background:var(--orange-soft);box-shadow:inset 0 0 0 var(--bw) var(--orange-tint);transform:translateX(calc(var(--i,0)*100%));transition:transform var(--dur-mid) var(--ease)}
+.tb a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:var(--r-7);text-decoration:none;color:var(--muted);font:var(--fw-ui) var(--fs-6)/1.2 var(--display);transition:color var(--dur-fast) var(--ease)}
+.tb a svg,.tb a img{width:22px;height:22px} .tb a svg{fill:none;stroke:currentColor;stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round} .tb a img{border-radius:50%;object-fit:cover}
+.tb a[aria-current=page]{color:var(--accent-text)}
+.tb a[aria-current=page] :is(svg,img){animation:bim-settle var(--dur-calm) ease-out}
+.tb a:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.tb a:not([aria-current]):hover{color:var(--ink);background:var(--soft)}}
+.tb .dot{position:absolute;top:8px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 2px var(--card)}
+.tb .dot.settle{animation:bim-settle var(--dur-calm) ease-out}
+.tb .dot:not([hidden]){animation:bim-fade var(--dur-mid) var(--ease)}
+.dock .fab{flex:none;width:56px;height:56px;border-radius:50%;background:var(--orange);color:var(--orange-ink);box-shadow:var(--shadow-accent);display:grid;place-items:center;transition:transform var(--dur-fast) var(--ease)} .dock .fab:active{transform:scale(.94)}
+.dock .fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round}
+@media (min-width:760px){.dock{bottom:24px}}
+@keyframes bim-dock-in{from{opacity:0;transform:translate(-50%,16px)}}
+/* 换页的动画：往右的 tab 从右边滑进来，往左从左边，其他页面轻轻浮上来 */
+:root[data-nav=fwd] #app > :not(.band){animation:bim-from-right var(--dur-calm) var(--ease-slide) both}
+:root[data-nav=back] #app > :not(.band){animation:bim-from-left var(--dur-calm) var(--ease-slide) both}
+/* View Transitions：整页左右滑，顶栏和 dock 留在原地；有名字的元素彼此变形 */
+html.vt-route .band{view-transition-name:band} html.vt-route .dock{view-transition-name:dock} html.vt-route .tb-ind{view-transition-name:dock-ind}
+html.vt-route .tb > a:nth-of-type(1){view-transition-name:tb1} html.vt-route .tb > a:nth-of-type(2){view-transition-name:tb2} html.vt-route .tb > a:nth-of-type(3){view-transition-name:tb3}   /* tab 的图标和字在滑动的橙色块上面，不被盖住 */
+html.vt-route .band .word,html.vt-route .lp-top .word{view-transition-name:word}
+html.vt-place .near-chip,html.vt-place .fsum,html.vt-place .lp-card{view-transition-name:place}
+::view-transition-group(place){animation-duration:var(--dur-calm);animation-timing-function:var(--ease-slide)}
+::view-transition-old(dock){display:none} ::view-transition-new(dock){animation:none}   /* 旧的 dock 不画，新的也不淡入：滑动时 dock 一直是实的，后面的页面不会透出来 */ html.vt .tb-ind{transition:none}
+::view-transition-old(place),::view-transition-new(place){height:100%;object-fit:none;object-position:top left}
+::view-transition-old(place){animation:vt-fade-out var(--dur-quick) var(--ease) both} ::view-transition-new(place){animation:bim-fade var(--dur-mid) var(--ease) both}   /* 摘要卡 → 搜索卡片：旧字很快淡掉，新字随后淡进来，不叠在一起 */
+/* 卡片长成对话框：对话框整块在最上面；旧的卡片很快淡掉，新的对话框稍后淡进来，字不会被拉长 */
+::view-transition-group(bkm),::view-transition-group(rq-open){z-index:100}
+::view-transition-old(bkm),::view-transition-old(rq-open){object-fit:none;object-position:top;animation:vt-fade-out var(--dur-quick) var(--ease) both}
+::view-transition-new(bkm),::view-transition-new(rq-open){object-fit:none;object-position:top;animation:bim-fade var(--dur-mid) var(--ease) both}
+@keyframes vt-fade-out{to{opacity:0}}
+.rq-mover{view-transition-class:rqm} ::view-transition-group(*.rqm){z-index:50} ::view-transition-old(*.rqm){display:none} ::view-transition-new(*.rqm){animation:none}
+html.vt #app > *,html.vt dialog.dlg[open],html.vt dialog.dlg[open]::backdrop{animation:none!important}
+:root[data-nav=still] #app .rise,#app .rise.seen,dialog.dlg.no-enter[open]:not(.closing),dialog.dlg.no-enter[open]:not(.closing)::backdrop{animation:none}
+/* 有对话框开着时 dock 让开 */
+.dock{transition:opacity var(--dur-mid) var(--ease),transform var(--dur-mid) var(--ease)}
+html:has(dialog.dlg[open]) .dock{animation:bim-dock-away var(--dur-mid) var(--ease) both;pointer-events:none}   /* 动画，不是 transition：bim-dock-in 的 both 会让 transition 不跑 */
+/* phone keyboard open (html.kb from §landing's visualViewport watcher): an animation, since bim-dock-in's fill would skip a transition; closing it replays bim-dock-in */
+html.kb .dock{animation:bim-dock-away var(--dur-mid) var(--ease) both;pointer-events:none}
+@keyframes bim-dock-away{to{opacity:0;transform:translate(-50%,24px)}}
+::view-transition-group(*){animation-duration:var(--dur-calm);animation-timing-function:var(--ease-slide)}
+html[data-vt=fwd]::view-transition-old(root){animation:vt-out-l var(--dur-calm) var(--ease-slide) both}
+html[data-vt=fwd]::view-transition-new(root){animation:vt-in-r var(--dur-calm) var(--ease-slide) both}
+html[data-vt=back]::view-transition-old(root){animation:vt-out-r var(--dur-calm) var(--ease-slide) both}
+html[data-vt=back]::view-transition-new(root){animation:vt-in-l var(--dur-calm) var(--ease-slide) both}
+@keyframes vt-out-l{to{transform:translateX(max(-100%,-560px))}} @keyframes vt-in-r{from{transform:translateX(min(100%,560px))}}
+@keyframes vt-out-r{to{transform:translateX(min(100%,560px))}} @keyframes vt-in-l{from{transform:translateX(max(-100%,-560px))}}
+/* 我租的 ↔ 我借出的：只滑下面那一块 */
+html[data-seg=fwd]::view-transition-old(rpanel){animation:vt-out-l var(--dur-calm) var(--ease-slide) both} html[data-seg=fwd]::view-transition-new(rpanel){animation:vt-in-r var(--dur-calm) var(--ease-slide) both}
+html[data-seg=back]::view-transition-old(rpanel){animation:vt-out-r var(--dur-calm) var(--ease-slide) both} html[data-seg=back]::view-transition-new(rpanel){animation:vt-in-l var(--dur-calm) var(--ease-slide) both}
+::view-transition-group(rpanel){overflow:clip}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+:root[data-nav=rise] #app > :not(.band){animation:bim-fade var(--dur-brisk) var(--ease) both}
+:root[data-nav=fwd] #app .rise,:root[data-nav=back] #app .rise,html.vt #app .rise{animation:none}
+:root[data-nav=up] #app > *{animation:bim-up var(--dur-calm) var(--ease) both;transform-origin:100% 100%}
+.savebar{animation:bim-sheet-in var(--dur-calm) var(--ease) both}
+@keyframes bim-up{from{opacity:0;transform:translateY(48px) scale(.98)}}
+#myGear .card.settle,a.card.settle{animation:bim-settle-soft var(--dur-calm) ease-out}
+.pcard.settle{animation:bim-settle-soft var(--dur-calm) ease-out}
+@keyframes bim-settle-soft{40%{transform:scale(1.02)}}
+.bkrow.leaving,.pill.leaving{opacity:0;transform:scale(.96);transition:opacity var(--dur-quick),transform var(--dur-quick)}
+.cal .d{transition:background-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
+/* ===== end §dock ===== */
+/* ===== §intro and §music (puppy) ===== */
+[data-music-btn] svg{transition:transform var(--dur-brisk) var(--ease-back)}
+[data-music-btn]:active svg{transform:scale(.86)}
+[data-music-btn] .m-off{stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset var(--dur-mid) var(--ease)}
+[data-music-btn][aria-pressed="false"] .m-off{stroke-dashoffset:0}
+[data-music-btn]::before{content:attr(data-hint);position:absolute;top:calc(100% + 8px);right:-4px;z-index:5;white-space:nowrap;padding:5px 10px;border-radius:var(--r-pill);background:var(--card);color:var(--ink);font:var(--fw-ui) var(--fs-6)/1.2 var(--display);box-shadow:var(--shadow-2);pointer-events:none;opacity:0;transform:translateY(-4px);transition:opacity var(--dur-mid) var(--ease),transform var(--dur-mid) var(--ease)}
+.mus-hint [data-music-btn]::before{opacity:1;transform:none}
+.mus-wait [data-music-btn] svg{animation:mus-pulse var(--dur-breathe) var(--ease) infinite}
+@keyframes mus-pulse{50%{transform:scale(1.14);opacity:.75}}
+dialog.intro{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog.intro[open]{display:grid;grid-template-rows:56px minmax(0,1fr);grid-template-columns:minmax(0,1fr);animation:bim-fade var(--dur-mid) var(--ease) both}
+dialog.intro::backdrop{background:var(--bg)}
+dialog.intro[open]::backdrop{animation:bim-fade var(--dur-mid) var(--ease) both}
+dialog.intro.now,dialog.intro.now::backdrop{animation:none}
+dialog.intro.closing{animation:intro-out var(--dur-mid) var(--ease) both}
+dialog.intro.closing::backdrop{animation:intro-bd-out var(--dur-mid) var(--ease) both}
+@keyframes intro-bd-out{to{opacity:0}}
+:root[data-theme="frost"] dialog.intro,:root[data-theme="frost"] dialog.intro::backdrop{background:color-mix(in srgb,var(--band) 8%,var(--bg))}
+.intro-stage{position:relative}
+.intro-out{position:absolute;inset:0 0 auto 0;pointer-events:none}
+.intro-out .rise{animation:none}
+.intro-out.to-l{animation:intro-to-l var(--dur-mid) var(--ease-io) both}
+.intro-out.to-r{animation:intro-to-r var(--dur-mid) var(--ease-io) both}
+@keyframes intro-to-l{to{opacity:0;transform:translateX(-32px)}}
+@keyframes intro-to-r{to{opacity:0;transform:translateX(32px)}}
+.intro-step .rise{animation-fill-mode:backwards}
+.intro-step > :has(.pk-list:not([hidden])){position:relative;z-index:6}
+dialog.intro .pill.on{background:var(--orange-soft);border-color:var(--orange);color:var(--accent-text)}
+@keyframes intro-out{to{opacity:0;transform:scale(.98)}}
+.intro-band{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:0 20px;height:56px;background:var(--band);color:var(--band-ink)}
+.intro-band :focus-visible{outline-color:var(--focus-on-band)}
+.intro-band .linkbtn{color:var(--band-ink);text-decoration-color:var(--band-muted)}
+.intro-word{display:inline-flex;align-items:center;gap:8px;font:900 var(--fs-12) var(--display);font-stretch:125%;letter-spacing:.02em}
+.intro-word b{color:var(--accent-on-band)}
+.intro-main{display:grid;min-height:0;grid-template-rows:auto minmax(0,1fr)}
+.intro-story{position:relative;overflow:hidden;height:clamp(96px,14vh,140px);background:var(--sc-sky1);color:var(--band-ink)}
+.intro-story > .intro-word{display:none}
+@media (max-height:620px){.intro-story{display:none}}
+.intro-col{overflow:auto;overflow-x:hidden;scrollbar-gutter:stable;align-self:stretch;min-height:0;overscroll-behavior:contain;width:100%;margin:0;padding:var(--sp-5) max(20px,calc((100% - 460px) / 2)) calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:var(--sp-4)}
+@media (min-width:900px){
+.intro-main{grid-template-columns:minmax(300px,38%) 1fr;grid-template-rows:minmax(0,1fr)}
+.intro-band .intro-word{visibility:hidden}
+.intro-story{display:block;height:auto;padding:48px}
+.intro-story > .intro-word{display:inline-flex;position:relative;font-size:var(--fs-21)}
+.intro-col{padding-inline:max(32px,calc((100% - 460px) / 2));padding-top:clamp(24px,9vh,96px);justify-content:flex-start}
+}
+.intro-of{margin:0 0 8px;color:var(--muted);font-size:var(--fs-8)}
+.intro-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.intro-bars i{position:relative;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.intro-bars i.on::after{content:"";position:absolute;inset:0;background:var(--orange);transform-origin:left;animation:bim-bar var(--dur-calm) var(--ease) both}
+.intro-step{display:flex;flex-direction:column;gap:var(--sp-4)}
+.intro-step h1{margin:0;font:var(--fw-title) var(--fs-21)/1.2 var(--display);outline:none}
+.intro-in-r{animation:bim-from-right var(--dur-calm) var(--ease)}
+.intro-in-l{animation:bim-from-left var(--dur-calm) var(--ease)}
+.intro-who{display:flex;gap:var(--sp-4);align-items:flex-end}
+.intro-av{width:76px;height:76px;font-size:var(--fs-21)}
+.avc-box{margin:var(--sp-4) 0;display:grid;gap:var(--sp-3)}
+.avc{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:12px}
+.avc-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.avc-tabs .pill{transition:background-color var(--dur-brisk) var(--ease),border-color var(--dur-brisk) var(--ease),color var(--dur-brisk) var(--ease)}
+.avc-scroll{position:relative;height:252px;scrollbar-gutter:stable;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding:10px 6px 16px;margin:0 -6px;-webkit-mask-image:linear-gradient(transparent,#000 10px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(transparent,#000 10px,#000 calc(100% - 16px),transparent)}
+.avc-h{margin:10px 0 8px;color:var(--muted);font:var(--fw-ui) var(--fs-6)/1.2 var(--display)}
+.avc-h:first-child{margin-top:4px}
+.av-layer{position:fixed;inset:0;z-index:1000;pointer-events:none;overflow:visible;contain:layout size style}
+.av-layer .av-ghost{position:fixed;margin:0;transform-origin:0 0;pointer-events:none;box-shadow:var(--shadow-3)!important}
+@media (prefers-reduced-motion:reduce){.avc-scroll{scroll-behavior:auto}}
+.avc-t{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line);transition:box-shadow var(--dur-fast) var(--ease),transform var(--dur-brisk) var(--ease-back)}
+.avc-t img{display:block;width:100%;height:100%;border-radius:50%}
+.avc-t[aria-pressed="true"],.avc-up.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--orange)}
+.avc-t:active,dialog.intro .opt:active,dialog.intro .pill:active{transform:scale(.92)}
+.avc-up{grid-column:span 2;aspect-ratio:auto;min-height:52px;border-radius:var(--r-card);display:flex;justify-content:center;align-items:center;gap:8px;padding:0 12px;background:var(--card);border:var(--bw-key) dashed var(--line-strong);box-shadow:none;font:var(--fw-ui) var(--fs-8)/1.2 var(--display)}
+.avc-up:focus-within{outline:var(--focus-w) solid var(--focus);outline-offset:2px}
+.avc-up svg{width:22px;height:22px}
+.avc-ini b{font:var(--fw-title) var(--fs-17) var(--display)}
+dialog.intro .opt,dialog.intro .pill{transition:background-color var(--dur-brisk) var(--ease),border-color var(--dur-brisk) var(--ease),color var(--dur-brisk) var(--ease),transform var(--dur-brisk) var(--ease-back)}
+.intro-pop{animation:bim-settle var(--dur-calm) var(--ease)}
+.intro-act{display:flex;align-items:center;gap:var(--sp-4);margin-top:var(--sp-2)}
+.intro-act .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0}
+.intro-gem{font-size:40px;line-height:1;color:var(--accent-text);animation:bim-pop var(--dur-slow) var(--ease-back) both}
+.intro-recap{margin:0;display:grid;gap:var(--sp-2)}
+.intro-recap div{display:flex;justify-content:space-between;gap:var(--sp-4);padding:12px 14px;border:var(--bw) solid var(--line);border-radius:var(--r-card);background:var(--card)}
+.intro-recap dt,.intro-recap .no{color:var(--muted);font-weight:400}.intro-recap dd{margin:0;font-weight:var(--fw-ui);text-align:right}
+.dock.intro-dock-in{animation:bim-dock-in var(--dur-calm) var(--ease) both}
+.tb a img.intro-pop,.tb a svg.intro-pop{animation:bim-settle var(--dur-calm) var(--ease)}
+/* 介绍页的雪山（§intro）：颜色是 token，两套主题各一组；漂移、缆车和下雪只动 transform，「减少动态效果」时全停 */
+:root{--sc-sky1:#0F2A20;--sc-sky2:#2E5038;--sc-sky3:#D99A68;--sc-sun:#FFC08A;--sc-far:#6E8A6E;--sc-far-sh:#5D785E;--sc-cap-far:#E9DCC0;--sc-cap-far-sh:#CFC1A3;--sc-mid:#3B5E45;--sc-mid-sh:#2F4F39;--sc-snow:#FAF0DA;--sc-snow-sh:#E6D6B4;--sc-pine:#0F2A20;--sc-pine2:#173525;--sc-line:#7E6A4C;--sc-rider:#FF5A1F;--sc-coat:#0F2A20;--sc-skin:#F3C9A2;--sc-flake:rgba(250,240,218,.85);--dur-drift:44s;--dur-lift:26s;--dur-drift:44s;--dur-lift:26s}
+:root[data-theme="frost"]{--sc-sky1:#0B2340;--sc-sky2:#24507E;--sc-sky3:#9CC3E2;--sc-sun:#F1F7FC;--sc-far:#7395B8;--sc-far-sh:#6587AB;--sc-cap-far:#E4EFF8;--sc-cap-far-sh:#C4D6E7;--sc-mid:#3A6491;--sc-mid-sh:#30567F;--sc-snow:#FBFDFF;--sc-snow-sh:#D3E3F1;--sc-pine:#0B2340;--sc-pine2:#163A60;--sc-line:#5A7896;--sc-rider:#FF5A1F;--sc-coat:#1D5FA6;--sc-skin:#F3C9A2;--sc-flake:rgba(255,255,255,.9)}
+@media (prefers-reduced-motion:reduce){:root,:root[data-theme]{--dur-drift:0s;--dur-lift:0s}}
+:root{--scene-strip:clamp(56px,8vw,104px);--sc-foot:color-mix(in srgb,var(--band) 10%,var(--bg))}
+.scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--sc-sky1);contain:strict}
+.scene .sc-l{position:absolute;top:0;left:-24px;width:calc(100% + 48px);height:100%;display:block}
+.scene .sc-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sc-far,.sc-mid,.sc-near{animation:sc-drift var(--dur-drift) var(--ease-io) var(--sc-t,0s) infinite alternate;will-change:transform}
+.sc-far{--d:-6px} .sc-mid{--d:-12px} .sc-near{--d:-20px}
+@keyframes sc-drift{to{transform:translateX(var(--d))}}
+.sc-chairs{animation:sc-lift var(--dur-lift) linear var(--sc-t,0s) infinite}
+@keyframes sc-lift{to{transform:translate(68.6px,-27.7px)}}
+.scene .g1{stop-color:var(--sc-sky1)} .scene .g2{stop-color:var(--sc-sky2)} .scene .g3{stop-color:var(--sc-sky3)}
+.scene .g4{stop-color:var(--sc-sun);stop-opacity:.55} .scene .g5{stop-color:var(--sc-sun);stop-opacity:0}
+.scene .s-sun{fill:var(--sc-sun)} .scene .s-far{fill:var(--sc-far)} .scene .s-far-sh{fill:var(--sc-far-sh)} .scene .s-cap-far{fill:var(--sc-cap-far)} .scene .s-cap-far-sh{fill:var(--sc-cap-far-sh)}
+.scene .s-mid{fill:var(--sc-mid)} .scene .s-mid-sh{fill:var(--sc-mid-sh)} .scene .s-snow{fill:var(--sc-snow)} .scene .s-snow-sh{fill:var(--sc-snow-sh)}
+.scene .s-pine{fill:var(--sc-pine)} .scene .s-pine2{fill:var(--sc-pine2)} .scene .s-line{fill:var(--sc-line)} .scene .s-cable{stroke:var(--sc-line);stroke-width:1.4}
+.scene .s-wire{fill:none;stroke:var(--sc-line);stroke-width:1.6;stroke-linecap:round} .scene .s-skin{fill:var(--sc-skin)} .scene .s-rider{fill:var(--sc-rider)} .scene .s-coat{fill:var(--sc-coat)}
+.scene .s-ski,.scene .s-arm{stroke:var(--sc-rider);stroke-width:2.4;stroke-linecap:round} .scene .s-board{stroke:var(--sc-line);stroke-width:3;stroke-linecap:round}
+.scene .s-trail{fill:none;stroke:var(--sc-snow-sh);stroke-width:2.2;stroke-linecap:round}
+/* full：落地页和搜索卡片后面，铺满屏幕，卡片浮在上面 */
+.scene[data-scene=full]{position:fixed;z-index:0}
+html.vt-route .scene[data-scene=full]{view-transition-name:scene}
+.lp-foot{background:linear-gradient(to top,var(--band) 60%,transparent)}
+/* band：顶栏下面一条山；字都在上面的天空里，往下滚时山比内容慢一点 */
+.band:has(> .scene){position:relative;overflow:hidden;background:var(--sc-sky1);padding-bottom:var(--scene-strip)}
+.band > .scene ~ *{position:relative;z-index:1}
+.scene[data-scene=band] .sc-l:not(.sc-sky){translate:0 var(--sc-py,0px)}
+/* 页脚：长页面最下面、dock 后面一道很淡的山影 */
+.app:has(> .band){position:relative;isolation:isolate;min-height:100svh}
+.app:has(> .band)::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% - 50vw);bottom:0;height:clamp(64px,11vw,132px);z-index:-1;pointer-events:none;background:var(--sc-foot);-webkit-mask:var(--scene-foot) repeat-x left bottom/auto 100%,linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask:var(--scene-foot) repeat-x left bottom/auto 100%,linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
+/* strip：登录页上的一条（原来那根山脊线的位置） */
+/* dock 里「我的」的头像：大一点、带一圈细边，32 像素那张图在小屏和 1x 大屏上都看得清；dock 高度不变 */
+.dock .tb a img{width:28px;height:28px;margin:-3px 0;box-shadow:0 0 0 1.5px var(--card),0 0 0 2.5px var(--line)}
+.dock .tb a[aria-current=page] img{box-shadow:0 0 0 1.5px var(--orange),0 0 0 2.5px var(--orange-ink)}
+/* §item icons：彩色圆底小图标放进 .gi 时铺满、不描边；选择网格和头像选择一样的手感 */
+.gi.gi.gi:has(> svg.iic){background:transparent;border-radius:50%;padding:0} .gi svg.iic,.iip svg.iic{width:100%;height:100%;fill:initial;stroke:none;display:block}
+.iip{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:var(--sp-2)}
+.iip-t{display:grid;justify-items:center;gap:4px;padding:8px 2px;border:0;border-radius:var(--r-card);background:transparent;color:var(--ink);cursor:pointer;font:inherit;transition:background-color var(--dur-fast) var(--ease),transform var(--dur-brisk) var(--ease-back)}
+.iip-i{width:48px;height:48px;border-radius:50%;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line);transition:box-shadow var(--dur-fast) var(--ease)}
+.iip-t small{font-size:var(--fs-4);color:var(--muted);text-align:center;line-height:1.2}
+.iip-t[aria-checked=true] .iip-i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--orange)} .iip-t[aria-checked=true] small{color:var(--accent-text);font-weight:var(--fw-ui)}
+.iip-t:active{transform:scale(.92)} .iip-t:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.si .scene{position:relative;inset:auto;height:72px;margin:20px -4px 4px;border-radius:var(--r-6)}
+@media (max-height:760px){.si .scene{height:44px;margin:10px -4px 0}}
+@media (max-height:620px){.si .scene{display:none}}
+/* ===== end §intro and §music ===== */

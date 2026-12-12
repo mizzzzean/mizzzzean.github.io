@@ -96,7 +96,11 @@ BeforeItMelts（https://beforeitmelts.fyi）是附近雪友按天互租雪具的
 
 - ✅ **自动检查：** 推送到 `puppy/*` 时自动检查脚本语法、数据库函数、手机与电脑端打开是否报错。
 
-- 🔖 **代码目录：** `index.html` 加了目录和分节注释，代码本身没动。
+- 📤 **分享到群：** 每张雪具卡片、搜索摘要卡（「分享清单」）和「我的雪具」都加了「分享」按钮：弹出前端生成的精美卡片图（手机可长按存图发群）和一眼看懂的微信群文案（含规格、地点/雪场、价格、近期可租日期，末尾自带直达链接）；点「复制群文案」一键复制（手机端同时支持系统原生分享），群友点链接进来会自动滚动并高亮定位到那件雪具。
+
+- 🧩 **模块化拆分：** 原来的单文件 `index.html`（4,600+ 行）已拆成 55 行外壳 + `styles/`（4 份样式表）+ `src/`（按功能拆分的 20 个 JS 模块），零构建步骤，直接静态部署和本地预览，改一个功能不用再翻几千行代码。
+
+- 🔖 **代码目录：** 保留清晰的 `§` 分节注释，每个模块职责独立。
 
 - 📝 **说明：** 这份 README，加上给你的 Claude 看的 `CLAUDE.md`；`main` 和 `claude/schema-transfer` 只加了 README，其余未动。
 
@@ -432,6 +436,7 @@ supabase/migrations 里开头写着 "reconstructed" 或 "Known gap" 的文件不
 | `og.png` | 链接分享预览图（1200×630） |
 | `next/index.html` | 将旧 `/next` 链接跳转到 `/` |
 | `geo/` | 懒加载的美国城市/邮编索引与 236 家美国雪场列表（`resorts.json`） |
+| `index.html`、`styles/`、`src/` | 网站主体：`index.html` 为极简外壳，`styles/` 放 4 份样式表，`src/` 按配置、工具、接口、数据、组件、页面拆分（零构建） |
 | `supabase/migrations/` | 按执行顺序排列的数据库 SQL，历史由 `claude/schema-transfer` 整理而来（已知缺口见目录内 README） |
 | `supabase/tests/` | 由 `scripts/test-migrations.mjs` 运行的 SQL 测试 |
 | `CLAUDE.md` | 引导 agent 阅读「给 Claude 的详细步骤」与下方约定 |
@@ -469,8 +474,8 @@ python3 -m http.server 8000      # 然后打开 http://localhost:8000
 **预览模式（DEMO mode）**（不连数据库，数据保存在浏览器本地）：把 `SUPABASE_URL` 设为空即可启用内置示例后端，管理员密码为 `demo1234`。
 
 ```sh
-mkdir -p /tmp/bim-demo && cp -r og.png version.txt next geo /tmp/bim-demo/
-sed "s|^const SUPABASE_URL = '.*';|const SUPABASE_URL = '';|" index.html > /tmp/bim-demo/index.html
+mkdir -p /tmp/bim-demo && cp -r index.html styles src og.png version.txt next geo /tmp/bim-demo/
+sed "s|^const SUPABASE_URL = '.*';|const SUPABASE_URL = '';|" src/config.js > /tmp/bim-demo/src/config.js
 cd /tmp/bim-demo && python3 -m http.server 8001   # http://localhost:8001
 ```
 
@@ -498,7 +503,7 @@ npm run check
 
 | 检查项 | 脚本 | 拦截问题 |
 |---|---|---|
-| 内联脚本语法 | `scripts/check-syntax.mjs` | 防止语法错误导致整页空白 |
+| 脚本语法 | `scripts/check-syntax.mjs` | 校验内联脚本与 `src/**/*.js` 语法，防止整页空白 |
 | RPC 名称 | `scripts/check-rpcs.mjs` | 页面调用的 `rpc('name')` 在 `supabase/migrations` 中找不到对应 `create function`（已知缺口已在脚本内放行） |
 | 迁移与测试 | `scripts/test-migrations.mjs` | SQL 无法执行或 `supabase/tests/*.sql` 断言失败 |
 | 地点与雪场数据 | `scripts/test-geo.mjs` | 校验 `geo/` 与 `geo/resorts.json`（236 家美国雪场，可用 `node scripts/build-resorts.mjs` 重建）的 86 项检查 |

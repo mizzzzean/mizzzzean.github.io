@@ -19,14 +19,14 @@ import { join, extname, normalize, sep } from 'node:path';
 const root = process.cwd();
 const out = join(root, 'docs', 'preview');
 mkdirSync(out, { recursive: true });
-const html = readFileSync(join(root, 'index.html'), 'utf8');
-const demo = html.replace(/^const SUPABASE_URL = '[^']*';/m, "const SUPABASE_URL = '';");
-if (demo === html) throw new Error('SUPABASE_URL line not found; refusing to capture outside DEMO mode');
-const types = { '.png': 'image/png', '.txt': 'text/plain', '.json': 'application/json' };
+const cfg = readFileSync(join(root, 'src', 'config.js'), 'utf8');
+const demo = cfg.replace(/^const SUPABASE_URL = '[^']*';/m, "const SUPABASE_URL = '';");
+if (demo === cfg) throw new Error('SUPABASE_URL line not found in src/config.js; refusing to capture outside DEMO mode');
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.txt': 'text/plain', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const server = createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
-  if (p === '/index.html') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(demo); }
+  if (p === '/src/config.js') { res.writeHead(200, { 'content-type': types['.js'] }); return res.end(demo); }
   const f = normalize(join(root, p));
   if (!f.startsWith(root + sep) || !existsSync(f) || !statSync(f).isFile()) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'content-type': types[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f));
