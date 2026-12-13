@@ -17,7 +17,11 @@ select set_listing_trip(current_setting('t.l')::uuid, array[]::text[], null, '',
 select tests.ok((select return_city is null and deposit is null and rules = '{}' from public_listings where id = current_setting('t.l')::uuid), 'clearing works');
 
 -- Refusals.
-select tests.throws($$select set_listing_trip(current_setting('t.l')::uuid, array['bogus'], null, '', '', '')$$, 'listings_rules_codes', 'unknown rule code refused');
+select set_listing_trip(current_setting('t.l')::uuid, array['  还之前擦干就行，晚还先说一声  '], null, '', '', '');
+select tests.ok((select rules from public_listings where id = current_setting('t.l')::uuid) = array['还之前擦干就行，晚还先说一声'], 'free-text rules saved (trimmed)');
+select set_listing_trip(current_setting('t.l')::uuid, array['   '], null, '', '', '');
+select tests.ok((select rules from public_listings where id = current_setting('t.l')::uuid) = '{}', 'blank rules saved as empty');
+select tests.throws($$select set_listing_trip(current_setting('t.l')::uuid, array[repeat('x', 601)], null, '', '', '')$$, 'listings_rules_text', 'rules over 600 characters refused');
 select tests.throws($$select set_listing_trip(current_setting('t.l')::uuid, array[]::text[], 5000, '', '', '')$$, 'listings_deposit_range', 'deposit over 2000 refused');
 select tests.throws($$select set_listing_trip(current_setting('t.l')::uuid, array[]::text[], null, '', 'noon', '')$$, 'listings_slots', 'bad slot refused');
 select tests.as_user(current_setting('t.x')::uuid);

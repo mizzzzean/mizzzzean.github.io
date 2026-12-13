@@ -1,0 +1,78 @@
+Fremont|弗里蒙特|Seattle|WA|47.651|-122.350|n
+Ballard|巴拉德|Seattle|WA|47.668|-122.385|n
+Capitol Hill|国会山|Seattle|WA|47.625|-122.322|n
+U District|大学区|Seattle|WA|47.661|-122.313|n
+Wallingford||Seattle|WA|47.661|-122.334|n
+Queen Anne|安妮女王山|Seattle|WA|47.637|-122.357|n
+South Lake Union|南联合湖|Seattle|WA|47.627|-122.337|n
+Downtown Seattle|西雅图市中心|Seattle|WA|47.606|-122.335|n
+Belltown||Seattle|WA|47.614|-122.346|n
+Green Lake|绿湖|Seattle|WA|47.680|-122.329|n
+Ravenna||Seattle|WA|47.675|-122.303|n
+Greenwood||Seattle|WA|47.690|-122.355|n
+West Seattle|西西雅图|Seattle|WA|47.567|-122.387|n
+Beacon Hill||Seattle|WA|47.567|-122.311|n
+Columbia City||Seattle|WA|47.559|-122.286|n
+Chinatown-International District|西雅图中国城|Seattle|WA|47.598|-122.324|n
+Northgate||Seattle|WA|47.706|-122.326|n
+Lake City||Seattle|WA|47.719|-122.296|n
+Magnolia||Seattle|WA|47.650|-122.400|n
+Eastlake||Seattle|WA|47.640|-122.326|n
+Montlake||Seattle|WA|47.640|-122.304|n
+Georgetown||Seattle|WA|47.548|-122.322|n
+University Village|大学村|Seattle|WA|47.663|-122.299|s
+University of Washington|华大|Seattle|WA|47.655|-122.308|s
+Northgate Station|Northgate 轻轨站|Seattle|WA|47.703|-122.328|s
+Pike Place Market|派克市场|Seattle|WA|47.609|-122.342|s
+Seattle Center|西雅图中心|Seattle|WA|47.621|-122.351|s
+Capitol Hill Station|国会山轻轨站|Seattle|WA|47.619|-122.320|s
+Westlake Center||Seattle|WA|47.612|-122.337|s
+REI Seattle||Seattle|WA|47.619|-122.329|s
+Uwajimaya Seattle||Seattle|WA|47.597|-122.327|s
+Downtown Bellevue|贝尔维尤市中心|Bellevue|WA|47.615|-122.200|n
+Crossroads|十字路口|Bellevue|WA|47.618|-122.130|n
+Factoria||Bellevue|WA|47.577|-122.170|n
+Bellevue Square|贝尔维尤广场|Bellevue|WA|47.616|-122.204|s
+Bellevue College||Bellevue|WA|47.585|-122.148|s
+Totem Lake||Kirkland|WA|47.715|-122.180|n
+Downtown Kirkland|柯克兰市中心|Kirkland|WA|47.676|-122.206|n
+Overlake||Redmond|WA|47.630|-122.140|n
+Microsoft Campus|微软园区|Redmond|WA|47.640|-122.130|s
+Redmond Town Center||Redmond|WA|47.670|-122.120|s
+Issaquah Highlands||Issaquah|WA|47.545|-122.010|n
+Southcenter Mall||Tukwila|WA|47.459|-122.258|s
+Alderwood Mall||Lynnwood|WA|47.829|-122.270|s
+Sea-Tac Airport|西雅图机场|SeaTac|WA|47.449|-122.309|s
+LoDo||Denver|CO|39.753|-104.999|n
+RiNo||Denver|CO|39.769|-104.981|n
+Capitol Hill|国会山|Denver|CO|39.731|-104.979|n
+Highlands||Denver|CO|39.762|-105.011|n
+Cherry Creek||Denver|CO|39.718|-104.953|n
+Washington Park||Denver|CO|39.700|-104.970|n
+Union Station|丹佛联合车站|Denver|CO|39.753|-105.000|s
+Denver Airport|丹佛机场|Denver|CO|39.856|-104.674|s
+Pearl Street||Boulder|CO|40.018|-105.279|n
+CU Boulder|科罗拉多大学博尔德|Boulder|CO|40.007|-105.266|s
+Sugar House||Salt Lake City|UT|40.723|-111.858|n
+Downtown Salt Lake City|盐湖城市中心|Salt Lake City|UT|40.761|-111.891|n
+The Avenues||Salt Lake City|UT|40.775|-111.870|n
+University of Utah|犹他大学|Salt Lake City|UT|40.764|-111.842|s
+Salt Lake City Airport|盐湖城机场|Salt Lake City|UT|40.790|-111.979|s
+Mission District||San Francisco|CA|37.760|-122.415|n
+SoMa||San Francisco|CA|37.778|-122.405|n
+Sunset District||San Francisco|CA|37.753|-122.495|n
+Richmond District||San Francisco|CA|37.780|-122.483|n
+Noe Valley||San Francisco|CA|37.750|-122.433|n
+Marina District||San Francisco|CA|37.803|-122.437|n
+Chinatown|旧金山中国城|San Francisco|CA|37.794|-122.407|n
+SFO Airport|旧金山机场|San Francisco|CA|37.621|-122.379|s
+Stanford University|斯坦福|Palo Alto|CA|37.427|-122.170|s
+UC Berkeley|伯克利|Berkeley|CA|37.872|-122.259|s
+Koreatown|韩国城|Los Angeles|CA|34.058|-118.301|n
+Silver Lake||Los Angeles|CA|34.087|-118.270|n
+Downtown LA|洛杉矶市中心|Los Angeles|CA|34.040|-118.247|n
+Westwood||Los Angeles|CA|34.063|-118.445|n
+Echo Park||Los Angeles|CA|34.078|-118.261|n
+Sawtelle||Los Angeles|CA|34.035|-118.444|n
+UCLA||Los Angeles|CA|34.069|-118.445|s
+LAX Airport|洛杉矶机场|Los Angeles|CA|33.942|-118.408|s

@@ -116,7 +116,7 @@ details.rq-g.closing[open] summary::after{transform:rotate(45deg)}
 .rq .rq-b h3{display:flex;align-items:center;gap:8px} .rq .gi{width:28px;height:28px} .rq .gi svg{width:18px;height:18px}
 .rq.s-pending .rq-c,.rq.s-booked .rq-c{background:var(--card)}
 .empty .gi{width:56px;height:56px;margin:0 auto var(--sp-3);border-radius:50%} .empty .gi svg{width:30px;height:30px}
-dialog.bkd .dlg-head,dialog.trip-d .dlg-head,dialog.lf-dlg .dlg-head{background:var(--gt);border-bottom-color:transparent} dialog.bkd .dlg-head h2,dialog.trip-d .dlg-head h2,dialog.lf-dlg .dlg-head h2{color:var(--gt-ink)}
+dialog.bkd .dlg-head,dialog.trip-d .dlg-head{background:var(--gt);border-bottom-color:transparent} dialog.bkd .dlg-head h2,dialog.trip-d .dlg-head h2,dialog.lf-dlg .dlg-head h2{color:var(--gt-ink)}
 /* 卡片顶上一条雪具颜色；当前 tab 和分段用实心橙色；顶栏和资料卡底部一点暖光 */
 /* 雪具颜色只在名字和小头像上，不铺满卡片顶上（Ian 2026-12-12） */
 html .dock .tb-ind{background:var(--orange);box-shadow:none} html .dock .tb a[aria-current=page]{color:var(--orange-ink)}
@@ -194,7 +194,7 @@ html .bkd-cal .cal .d.av.end{background:var(--orange);border-color:var(--orange)
 .sec h3{display:flex;align-items:center;gap:8px} .sec h3::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
 .sec[data-g]{border-color:var(--gt);box-shadow:inset 4px 0 0 var(--gt)} .sec[data-g] #gearSel{border-color:var(--gt-ink);color:var(--gt-ink);font-weight:var(--fw-ui)}
 #editCal .cal .d.av{background:var(--orange-soft);color:var(--ink);box-shadow:inset 0 0 0 var(--bw-key) var(--orange)}
-dialog.dlg:not(.bkd):not(.trip-d):not(.intro):not(.lf-dlg) .dlg-head{background:var(--soft)}
+dialog.dlg:not(.bkd):not(.trip-d):not(.intro) .dlg-head{background:var(--soft)}
 .toast{background:var(--band);color:var(--band-ink)}
 .policy h2{display:flex;align-items:center;gap:8px} .policy h2::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
 .bkd-rows{background:var(--soft);border-radius:var(--r-row);padding:4px 8px}
@@ -293,23 +293,89 @@ svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-
 .ico small{font-size:var(--fs-6);color:var(--muted)} .ico:active{transform:scale(.95)}
 .ico.on{border-color:var(--accent-text);background:var(--orange-soft)} .ico.on small{color:var(--accent-text);font-weight:var(--fw-ui)}
 .ico.on .gi{animation:bim-settle var(--dur-brisk) var(--ease)}
-/* §post layout (puppy)：发布 / 编辑和预约对话框一个样子：彩色头、平的分节、同一个日历、底部左边小结右边按钮 */
-.lf-page{background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r-sheet);box-shadow:var(--shadow-3);overflow:clip;margin:var(--sp-3) 0 var(--sp-4)}
-.lf-head{display:flex;gap:12px;align-items:center;padding:20px 20px 14px;background:var(--gt);color:var(--gt-ink);transition:background-color var(--dur-mid) var(--ease),color var(--dur-mid) var(--ease)}
-.lf-head h2{margin:0;font:var(--fw-title) var(--fs-17)/1.3 var(--display);color:var(--gt-ink)}
+/* §post form (puppy, 2026-12-12 rebuild)：发布 / 编辑。和预约对话框一家（彩色头、平的分节、同一个日历、底部左边小结右边按钮）；
+   一套控件：分段选择（白块滑过去）、色块选物品、一行一个的联系方式框、价格一个大数字。大屏右边是实时卡片预览 */
+.pf-shell-page{margin:var(--sp-3) 0 var(--sp-4)}
+@media (min-width:1080px){ .pf-shell-page{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:var(--sp-5);align-items:start} }
+.pf-preview{display:none}
+@media (min-width:1080px){ .pf-preview{display:block;position:sticky;top:var(--sp-5)} }
+.pf-preview-h{margin:0 0 var(--sp-2);font:var(--fw-ui) var(--fs-8)/1.3 var(--display);color:var(--muted)}
+#pfPrev .gc{margin:0}
+.lf-page{background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r-sheet);box-shadow:var(--shadow-3);overflow:clip;padding-bottom:var(--sp-5)}
+/* 雪具颜色只在名字和小头像上（Ian 2026-12-12）：头是平的底色 */
+.lf-head{display:flex;gap:12px;align-items:center;padding:20px 20px 16px;background:var(--card);border-bottom:var(--bw) solid var(--line);color:var(--ink)}
+.lf-head h2{margin:0;font:var(--fw-title) var(--fs-17)/1.3 var(--display);color:var(--gt-ink);transition:color var(--dur-mid) var(--ease)}
+.lf-sub{margin:2px 0 0;font-size:var(--fs-8);color:var(--muted)}
 .lf-dlg .lf-head{display:none}
-dialog.lf-dlg .dlg-head{transition:background-color var(--dur-mid) var(--ease)} dialog.lf-dlg .dlg-head h2{transition:color var(--dur-mid) var(--ease)}
+dialog.lf-dlg .dlg-head h2{transition:color var(--dur-mid) var(--ease)}
 .lf-s{margin:0;padding:var(--sp-5) 20px 0}
 .lf-s[hidden]{display:none}
 .lf-dlg .lf-s{padding:var(--sp-5) 0 0} .lf-dlg .lf-s:first-of-type{padding-top:0}
 .lf-s + .lf-s:not(.lf-panel){border-top:var(--bw) solid var(--line);margin-top:var(--sp-5)}
-.lf-s > h3{display:block;margin:0 0 var(--sp-2);font:var(--fw-title) var(--fs-12)/1.3 var(--display);color:var(--ink)}
+.lf-s > h3{display:block;margin:0 0 var(--sp-3);font:var(--fw-title) var(--fs-12)/1.3 var(--display);color:var(--ink)}
 .lf-s > h3::before{content:none}
 .lf-panel{margin:var(--sp-5) 20px 0;padding:var(--sp-4);border-radius:var(--r-card);background:color-mix(in srgb,var(--soft) 70%,var(--card));border:var(--bw) solid var(--line)}
 .lf-dlg .lf-panel{margin-inline:0}
-.lf-page > .lf-s:last-of-type{padding-bottom:var(--sp-5)}
-.lf-page > .err,.lf-page > .check,.lf-page > .chips{margin-inline:20px}
-.lf-s[data-g] #gearSel{border-color:var(--gt-ink);color:var(--gt-ink);font-weight:var(--fw-ui)}
+.pform .field:last-child{margin-bottom:0}
+/* 物品类型：五个色块 */
+.pf-types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2);margin-bottom:var(--sp-4)}
+.pf-type{display:grid;justify-items:center;align-content:center;gap:6px;min-height:78px;padding:10px 2px 8px;border:var(--bw-key) solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:var(--fw-ui) var(--fs-8)/1.2 var(--display);cursor:pointer;transition:background-color var(--dur-brisk) var(--ease),border-color var(--dur-brisk) var(--ease),color var(--dur-brisk) var(--ease),transform var(--dur-fast) var(--ease)}
+.pf-type .gi{width:32px;height:32px;transition:background-color var(--dur-brisk) var(--ease)}
+.pf-type.on{background:var(--card);border-color:var(--gt-ink);color:var(--gt-ink);box-shadow:var(--shadow-1)}
+.pf-type.on .gi{animation:bim-settle var(--dur-brisk) var(--ease)}
+@media (hover:hover) and (pointer:fine){ .pf-type:not(.on):hover{border-color:var(--line-strong);transform:translateY(-1px)} }
+.pf-type:active{transform:scale(.97)}
+/* 分段选择：一个白块滑到选中的那格 */
+.pf-seg{position:relative;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));padding:3px;border-radius:var(--r-ctl);background:var(--soft);border:var(--bw) solid var(--line)}
+.pf-seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n,3));border-radius:calc(var(--r-ctl) - 3px);background:var(--card);box-shadow:var(--shadow-1),0 0 0 var(--bw) var(--line-strong);transform:translateX(calc(var(--i,0) * 100%));opacity:0}
+.pf-seg.has::before{opacity:1}
+.pf-seg.ready::before{transition:transform var(--dur-mid) var(--ease-slide),opacity var(--dur-fast) var(--ease)}
+.pf-seg button{position:relative;z-index:1;min-height:44px;padding:0 6px;border:0;background:transparent;border-radius:calc(var(--r-ctl) - 3px);font:var(--fw-ui) var(--fs-10)/1.2 var(--display);color:var(--muted);cursor:pointer;transition:color var(--dur-fast) var(--ease)}
+.pf-seg button.on{color:var(--ink)}
+.pf-seg button:focus-visible{outline-offset:-3px}
+/* 价格：币种 + 一个大数字 + /天 */
+.pf-price{display:flex;align-items:center;gap:var(--sp-2);padding:4px 16px 4px 4px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.pf-price:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-halo)}
+.pf-cur{flex:none;width:104px;border:0}
+.pf-price input[type=number]{flex:1;min-width:0;min-height:52px;border:0;background:transparent;box-shadow:none;padding:6px 4px;font:500 var(--fs-21)/1 var(--mono);color:var(--ink)}
+.pf-price input[type=number]:focus{box-shadow:none}
+.pf-unit{flex:none;color:var(--muted);font-weight:var(--fw-ui)}
+.pf-price + .hint{margin-top:6px}
+/* 规格里的「选一个」（尺码、固定器、脚向）也是分段的样子；再点一下能取消，所以没有滑块，选中的那格变白 */
+.pform .chips[data-pk]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:3px;border-radius:var(--r-ctl);background:var(--soft);border:var(--bw) solid var(--line)}
+.pform .chips[data-pk] .pill{justify-content:center;min-height:44px;border:0;border-radius:calc(var(--r-ctl) - 3px);background:transparent;color:var(--muted);font-size:var(--fs-10);transition:background-color var(--dur-brisk) var(--ease),color var(--dur-fast) var(--ease),box-shadow var(--dur-brisk) var(--ease)}
+.pform .chips[data-pk] .pill.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow-1),0 0 0 var(--bw) var(--line-strong)}
+.pform .sz-cm [data-din-unknown]{min-height:44px}
+.pform .chips[data-pk] .pill,.pf-seg button{white-space:normal;text-align:center;line-height:1.25;padding-block:6px}   /* 320 宽的手机上长的选项（Regular 左脚在前）折行，不叠在一起 */
+/* 收起来的那块（按哪个城市算远近、还的地方）里的栏位 Tab 不到；收的时候等动画走完再藏 */
+.fold:not(.open) .fold-in{visibility:hidden;transition:visibility 0s linear var(--dur-calm)}
+.sp-ang label{display:inline-flex;align-items:center;gap:6px}
+html:has(.lf-page){scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}   /* Tab 到下面的栏位时停在底部按钮条上面，不被它盖住 */
+dialog.lf-dlg .dlg-body{scroll-padding-bottom:var(--sp-5)}
+/* 联系方式：一个框，一行一个 */
+.pf-rows{border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);overflow:hidden}
+.pf-row{display:flex;align-items:center;gap:var(--sp-3);min-height:52px;padding-left:16px;cursor:text;transition:background-color var(--dur-fast) var(--ease)}
+.pf-row + .pf-row{border-top:var(--bw) solid var(--line)}
+.pf-row span{flex:none;width:88px;font-weight:var(--fw-ui);font-size:var(--fs-10)}
+.pf-row input[type=text]{flex:1;min-width:0;min-height:50px;border:0;border-radius:0;background:transparent;box-shadow:none;padding:12px 16px 12px 0}
+.pf-row input[type=text]:focus{box-shadow:none}
+.pf-row:focus-within{background:color-mix(in srgb,var(--orange-soft) 40%,var(--card))}
+.pf-rows + .hint{margin-top:6px}
+/* 交接地点：下面一行说清楚找雪具能不能按这里算远近 */
+.pf-place-st{margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:1.5em;font-size:var(--fs-8)}
+.pf-place-st:empty{display:none}
+.pf-ok{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font-weight:var(--fw-ui)}
+.pf-place-st.fresh > *{animation:bim-fade var(--dur-brisk) var(--ease)}
+.pf-ok svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round;stroke-linejoin:round}
+.pf-soft{color:var(--muted)}
+.pf-near{padding-top:var(--sp-3)}
+.pk-free b{font-weight:var(--fw-ui)}
+.pf-two{display:grid;gap:var(--sp-4);margin-top:var(--sp-4)}
+@media (min-width:560px){ .pf-two{grid-template-columns:1fr 1fr} .lf-dlg .pf-two{grid-template-columns:1fr} }
+.pf-agree{display:flex;gap:10px;align-items:flex-start;margin:var(--sp-5) 20px 0;font-size:var(--fs-8)}
+.pf-err:not(:empty){margin:var(--sp-3) 20px 0}
+.pf-manage{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin:var(--sp-5) 20px 0}
+.lf-dlg .pf-agree,.lf-dlg .pf-err:not(:empty),.lf-dlg .pf-manage{margin-inline:0}
 .lf-cal .wc-d.one.no-pop .wc-n{animation:none}
 .wc-d.bk .wc-n{background:var(--ink);color:var(--bg)} .wc-d.bk .wc-lab{color:var(--bg)} .wc-d.bk .wc-sf{stroke:var(--bg)}
 .lf .legend{margin-top:var(--sp-2)} .lf .lg-open{background:var(--orange);box-shadow:none}
@@ -317,6 +383,7 @@ dialog.lf-dlg .dlg-head{transition:background-color var(--dur-mid) var(--ease)} 
 .lf-sep{color:var(--faint);margin:0 2px}
 #lfSum{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2px;font-size:var(--fs-10)}
 .lf-dlg .savebar{display:none}
+.td-rules-own span{display:block;white-space:pre-line}
 /* §wide (puppy, OWNER-ASKS 50)：大屏上顶栏（连山）铺满整个宽度，内容还是居中 820px；两边不是一片平的底色，是天空颜色淡淡地往下褪 */
 @media (min-width:760px){
   html{overflow-x:clip}

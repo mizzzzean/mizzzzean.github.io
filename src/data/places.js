@@ -37,6 +37,10 @@ const Places = (() => {
     ['Wasatch', '瓦萨奇', 'Salt Lake City|UT', 40], ['Bay Area', '湾区', 'San Francisco|CA', 50],
     ['Puget Sound', '西雅图一带', 'Seattle|WA', 40], ['Front Range', '', 'Denver|CO', 50]];
 
+  // §spots (helper 3)：街区和常见地点（Fremont, Ballard, University Village…），只给发布页的交接地点用；每个都有经纬度，算远近照样准
+  let spots = [];
+  function parseSpots(txt) { spots = String(txt || '').trim().split('\n').filter(Boolean).map(l => { const [n, zh, c, s, a, o, t] = l.split('|'); return { n, zh, c, s, a: +a, o: +o, t, k: norm(n), ck: norm(c) }; }); }
+  const spotHit = r => ({ kind: 'spot', q: 'spot-' + slug(`${r.n} ${r.c} ${r.s}`), label: r.n, sub: r.c, st: r.s, lat: r.a, lng: r.o, approx: false });
   function parse(placesTxt, zip3Txt, us48Json) {
     rows = placesTxt.trim().split('\n').map(l => { const [n, s, a, o, p, k] = l.split('|'); return { n, s, a: +a, o: +o, p: +p, ski: k === '1', k: norm(n) }; });
     byKey = new Map(rows.map(r => [`${r.n}|${r.s}`, r]));
@@ -47,7 +51,7 @@ const Places = (() => {
     if (rows) return Promise.resolve();
     if (!loading) {
       const get = f => fetch(`geo/${f}?v=${BUILD}`).then(r => { if (!r.ok) throw new Error(`geo/${f} ${r.status}`); return f.endsWith('.json') ? r.json() : r.text(); });
-      loading = Promise.all([get('places.txt'), get('zip3.txt'), get('us48.json')]).then(([p, z, u]) => parse(p, z, u))
+      loading = Promise.all([get('places.txt'), get('zip3.txt'), get('us48.json'), get('spots.txt').catch(() => '')]).then(([p, z, u, sp]) => { parse(p, z, u); parseSpots(sp); })
         .catch(e => { loading = null; throw e; });
     }
     return loading;
@@ -63,7 +67,7 @@ const Places = (() => {
   const cjkHit = (name, q) => name === q ? 3 : name.startsWith(q) ? 2 : name.includes(q) ? 1 : 0;
   const searchable = q => { const t = q.trim(); return hasCJK(t) || /^\d{3,5}$/.test(t.replace(/\s/g, '')) || norm(t).replace(/[^a-z]/g, '').length >= 2; };
 
-  function search(q, { limit = 6 } = {}) {
+  function search(q, { limit = 6, spots: withSpots = false } = {}) {
     if (!rows) return [];
     const raw = String(q ?? '').normalize('NFKC').trim();
     if (/^(@|[a-z0-9]+(-[a-z0-9]+)+$)/.test(raw)) { const h = fromQ(raw); if (h) return [h]; }   // a #/find?near= value
@@ -81,6 +85,7 @@ const Places = (() => {
       if (ALIAS[nq] && byKey.has(ALIAS[nq])) named.push([3, 1, placeHit(byKey.get(ALIAS[nq]))]);
       if (nq.length >= 3) for (const g of REGIONS) { const e = norm(g[0]); const s = e === nq ? 3 : e.startsWith(nq) ? 2 : 0; if (s) named.push([s, 0, regionHit(g)]); }
     }
+    if (withSpots && hasCJK(raw)) for (const r of spots) { const sc = r.zh ? cjkHit(r.zh, raw) : 0; if (sc) named.push([sc, 2, spotHit(r)]); }
     named.sort((x, y) => y[0] - x[0] || y[1] - x[1]).forEach(([, , h]) => add(h));
     if (hasCJK(raw)) return out;
     // Place names. A trailing state ("boulder co", "bellevue, washington") narrows the list.
@@ -88,13 +93,18 @@ const Places = (() => {
     for (const [full, code] of Object.entries(ST)) if (name.endsWith(' ' + full) && name.length > full.length + 2) { name = name.slice(0, -full.length - 1); st = code; break; }
     if (!st) { const m = name.match(/^(.*\S)\s+([a-z]{2})$/); if (m && STATES.has(m[2].toUpperCase()) && m[1].length >= 2) { name = m[1]; st = m[2].toUpperCase(); } }
     const scored = [];
+    if (withSpots) for (const r of spots) {   // 街区 / 地点排在同名的小镇前面（Fremont 先出西雅图的那个）
+      if (st && r.s !== st) continue;
+      const s = r.k === name ? 300 : r.k.startsWith(name) ? 200 : r.k.includes(' ' + name) ? 100 : -1;
+      if (s >= 0) scored.push([s + 90 - 0.1 * r.k.length, null, r]);
+    }
     for (const r of rows) {
       if (st && r.s !== st) continue;
       const s = r.k === name ? 300 : r.k.startsWith(name) ? 200 : r.k.includes(' ' + name) ? 100 : -1;
       if (s >= 0) scored.push([s + 10 * r.p + (r.ski ? 60 : 0) - 0.1 * r.k.length, r]);
     }
     scored.sort((x, y) => y[0] - x[0]);
-    for (const [, r] of scored) { if (out.length >= limit) break; add(placeHit(r)); }
+    for (const [, r, sp] of scored) { if (out.length >= limit) break; add(sp ? spotHit(sp) : placeHit(r)); }
     return out;
   }
 
@@ -118,6 +128,12 @@ const Places = (() => {
         if (best) hit = { lat: best.a, lng: best.o, approx: false };
       }
     }
+    if (!hit && spots.length) {   // §spots (helper 3)：「Fremont · Seattle, WA」或者只写「University Village」
+      const i = key.lastIndexOf(' · '), name = norm(i > 0 ? key.slice(0, i) : key), city = i > 0 ? norm(key.slice(i + 3)) : '';
+      const m = spots.filter(r => r.k === name && (!city || city.startsWith(r.ck)));
+      if (m.length === 1 || (m.length && city)) hit = { lat: m[0].a, lng: m[0].o, approx: false };
+    }
+    if (!hit) { const m = key.match(/[（(]([^（）()]+)[）)]\s*$/); if (m && m.index > 0) hit = locate(m[1]); }   // §post form (helper 3)：自己写的地点（附近的城市）
     located.set(key, hit); return hit;
   }
   // A #/find?near= value → the same object search() returns, or null.
@@ -130,10 +146,13 @@ const Places = (() => {
     const r = rows.find(r => slug(`${r.n} ${r.s}`) === q); return r ? placeHit(r) : null;
   }
   // The biggest town within 10 miles of a position (else the nearest town), for 「Denver 附近」
-  const nearestName = (lat, lng) => { let b = null, bd = 1e9, big = null; for (const r of rows || []) { if (r.p < 6) continue; const d = miles(lat, lng, r.a, r.o); if (d < bd) { bd = d; b = r; } if (d <= 10 && (!big || r.p > big.p)) big = r; } return (big || b) ? (big || b).n : ''; };
+  const nearestRow = (lat, lng) => { let b = null, bd = 1e9, big = null; for (const r of rows || []) { if (r.p < 6) continue; const d = miles(lat, lng, r.a, r.o); if (d < bd) { bd = d; b = r; } if (d <= 10 && (!big || r.p > big.p)) big = r; } return big || b; };
+  const nearestName = (lat, lng) => { const r = nearestRow(lat, lng); return r ? r.n : ''; };
+  const nearestHit = (lat, lng) => { const r = nearestRow(lat, lng); return r ? placeHit(r) : null; };
+  const nearestSpot = (lat, lng, max = 1.5) => { let b = null, bd = max; for (const r of spots) { if (r.t !== 'n') continue; const d = miles(lat, lng, r.a, r.o); if (d < bd) { bd = d; b = r; } } return b ? spotHit(b) : null; };   // §spots：离你 1.5 英里内的街区   // §post form (helper 3): the town a position belongs to, as a pickable place
   // Chinese name for a place when there is an alias (西雅图 for Seattle, WA), else ''
   const zhName = (name, st) => { for (const [k, v] of Object.entries(ALIAS)) if (hasCJK(k) && v === `${name}|${st}`) return k; return ''; };
-  return { ready, isReady: () => !!rows, search, locate, fromQ, zhName, zip3: z => zip3 && zip3.get(String(z)) || null, us48: () => us48, nearestName, _parse: parse };
+  return { ready, isReady: () => !!rows, search, locate, spotCount: () => spots.length, fromQ, zhName, zip3: z => zip3 && zip3.get(String(z)) || null, us48: () => us48, nearestName, nearestHit, nearestSpot, _parse: parse };
 })();
 
 const miles = (a1, o1, a2, o2) => { const r = Math.PI / 180, x = (o2 - o1) * r * Math.cos((a1 + a2) / 2 * r), y = (a2 - a1) * r; return 3958.8 * Math.hypot(x, y); };
@@ -178,6 +197,7 @@ function placeText(h){
   if (h.kind === 'zip') return h.sub ? `${h.label} ${h.sub}` : h.label;
   if (h.kind === 'here') return L(`${cityName(h) || '我'} 附近`, `Near ${h.label || 'me'}`);
   if (h.kind === 'region') return lang === 'zh' && h.sub ? h.sub : h.label;
+  if (h.kind === 'spot') return `${h.label} · ${h.sub}, ${h.st}`;   // §spots：存成「Fremont · Seattle, WA」，locate() 认得
   return h.sub ? `${h.label}, ${h.sub}` : h.label;
 }
 function pickerHTML({ id, value = '', placeholder = '', labelledby = '', label = '', name = '' }){
@@ -186,7 +206,7 @@ function pickerHTML({ id, value = '', placeholder = '', labelledby = '', label =
     placeholder="${esc(placeholder)}" value="${esc(value)}"><button type="button" class="pk-x" ${value ? '' : 'hidden'} aria-label="${L('清除', 'Clear')}">${PK_X}</button>
     <ul id="${id}List" class="pk-list" role="listbox" hidden></ul></div><p id="${id}Status" class="sr-only" aria-live="polite"></p><p class="pk-err" id="${id}Err" hidden></p>`;
 }
-function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = false, featured = false } = {}){
+function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = false, featured = false, free = false } = {}){   // free (helper 3, post form): typed text is a valid answer, Enter keeps it
   const box = input.closest('.pk'), list = box.querySelector('.pk-list'), clear = box.querySelector('.pk-x');
   const status = document.getElementById(input.id + 'Status'), err = document.getElementById(input.id + 'Err');
   let rows = [], active = -1, lastLabel = input.value, composing = false, picking = false;
@@ -207,8 +227,10 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
     if (el) el.scrollIntoView({ block: 'nearest' });
   };
   const optHTML = (h, i) => {
+    if (h.kind === 'free') return `<li class="pk-opt pk-free" role="option" id="${input.id}-o${i}" aria-selected="false" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>${L('就写', 'Use')} <b>「${esc(h.label)}」</b></span></li>`;
     const inner = h.row ? (locating ? `<i class="pk-spin" aria-hidden="true"></i><span>${L('正在找你的位置…', 'Finding where you are…')}</span>` : `${PK_HERE}<span>${L('用我现在的位置', 'Use where I am')}</span>`)
       : h.kind === 'zip' ? `<span><span class="pk-zip">${esc(h.label)}</span> <span class="pk-sub">${esc(h.sub)}</span></span>`
+      : h.kind === 'spot' ? `<span><b>${esc(h.label)}</b> <span class="pk-sub">· ${esc(h.sub)}</span></span>`
       : h.kind === 'region' ? `<span><b>${esc(lang === 'zh' && h.sub ? h.sub : h.label)}</b> <span class="pk-sub">${L(`方圆 ${h.r} 英里内`, `within ${h.r} mi`)}</span></span>`
       : `<span><b>${esc(h.label)}</b> <span class="pk-sub">${esc(h.sub)}</span></span>`;
     return `<li class="pk-opt" role="option" id="${input.id}-o${i}" aria-selected="false" data-i="${i}">${inner}</li>`;
@@ -222,7 +244,8 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
       html = rows.map(optHTML).join('');
       if (feat.length) { html += `<li class="pk-head" role="presentation">${L('常去的地方', 'Popular spots')}</li>`; feat.forEach(h => { html += optHTML(h, rows.length); rows.push(h); }); }
     } else {
-      rows = Places.search(q, { limit: 6 });
+      rows = Places.search(q, { limit: free ? 5 : 6, spots: free });
+      if (free && !rows.some(h => placeText(h) === q)) rows.push({ kind: 'free', label: q });
       html = rows.length ? rows.map(optHTML).join('') : `<li class="pk-note" role="presentation">${L('没找到这个地方，换个城市名或邮编试试。', 'No place by that name. Try a city or a ZIP.')}</li>`;
       say(rows.length ? L(`${rows.length} 个结果，上下键选择`, `${rows.length} results. Use the arrow keys.`) : '');
     }
@@ -234,6 +257,7 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
   const pick = h => {
     if (!h) return;
     if (h.row) return locateMe();   // the 「用我现在的位置」 row, not a found position
+    if (h.kind === 'free') { lastLabel = input.value; close(); return onPick(h); }   // keep what was typed
     input.value = placeText(h); lastLabel = input.value; clear.hidden = false; showErr(''); close();
     picking = true; input.dispatchEvent(new Event('input', { bubbles: true })); picking = false;   // forms listening for input see the new value
     onPick(h);
@@ -272,6 +296,7 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
       if (e.isComposing) return; e.preventDefault();
       if (active >= 0 && rows[active]) return pick(rows[active]);
       const q = input.value.trim();
+      if (free) { close(); return onPick(q ? { kind: 'free', label: q } : null); }   // typed text stays as it is
       if (/^\d{5}$/.test(q)) return void Places.ready().then(() => pick(Places.search(q)[0])).catch(() => {});
       if (q && rows.length) return pick(rows[0]);   // nothing highlighted: the top row, as on Elsewhere
       if (q) say(L('没找到这个地方，换个城市名或邮编试试。', 'No place by that name. Try a city or a ZIP.'));
