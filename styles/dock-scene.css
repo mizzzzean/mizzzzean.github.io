@@ -18,6 +18,7 @@
   --shadow-sheet:0 24px 80px rgba(11,35,64,.15), 0 4px 16px rgba(11,35,64,.08);
   --snow:var(--flake); --map-sea:var(--band); --map-land:#E6F0F8; --map-line:#B5CADC; --map-ring:#1D5FA6; --radar:rgba(29,95,166,.30);
 }
+:root[data-theme="frost"] .me.th{border-color:var(--accent-on-band);color:var(--accent-on-band)}
 /* 登录页的小雪：一层贴图往下平移（只动 transform，手机上很省）；「减少动态效果」时 --dur-snow 是 0，雪停住 */
 :root[data-theme="frost"] body.signin .app{position:relative}
 :root[data-theme="frost"] body.signin::before{content:"";position:fixed;left:0;right:0;top:-400px;height:calc(100% + 400px);pointer-events:none;z-index:0;

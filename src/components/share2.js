@@ -252,7 +252,7 @@ function shareSheet({ canvas, text, url, name, title }){
   const body = `<p class="shs-hint" aria-live="polite">${hint0}</p>
     <textarea class="shs-text" rows="${Math.min(7, text.split('\n').length + 1)}" spellcheck="false" aria-label="${L('要发的文字（可以改）', 'Text to send (you can edit it)')}">${esc(text)}</textarea>
     <div class="shs-pic"><img class="shs-img" src="${png}" alt="${L('分享图片，带二维码', 'Share picture with a QR code')}">
-      <div class="shs-pic-r">${wx ? `<p>${L('想连图一起发：长按图片，选「发送给朋友」', 'To send the picture too, press and hold it')}</p>` : ''}
+      <div class="shs-pic-r"><p>${wx ? L('想连图一起发：长按图片，选「发送给朋友」', 'To send the picture too, press and hold it') : L('想连图一起发，先存下来', 'Want the picture too? Save it first')}</p>
       <button type="button" class="btn shs-save">${L('存图片', 'Save picture')}</button></div></div>`;
   const foot = `${canSend ? `<button type="button" class="btn btn-share shs-send">${SHARE_IC}<span>${L('发给朋友', 'Send')}</span></button>` : ''}
     <button type="button" class="btn or shs-copy"><span class="shs-l shs-l1">${L('复制文字', 'Copy text')}</span><span class="shs-l shs-l2" aria-hidden="true">${SH2_TICK}${L('复制好了', 'Copied')}</span></button>`;
@@ -329,7 +329,7 @@ function openItemSheet(l, code){
   const rs = resortsOf(l).map(rsLabel), where = l.city || l.area || '';
   const price = priceKnown(l) ? `<p class="shi-price"><b>${money(l, l.price)}</b>${L('/天', '/day')}${hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price) ? `<span class="badge gd">${L(`周末 ${money(l, l.price_weekend)}/天`, `Weekends ${money(l, l.price_weekend)}/day`)}</span>` : ''}</p>` : '';
   const days = daysKnown(l) && !guest ? `<h4 class="shi-h">${L('接下来两周，有颜色的是有空的', 'Next two weeks; the coloured days are free')}</h4>${sheetDays(l)}` : '';
-  const body = `<div class="shi-top">${iconOf(l)}<div class="grow"><p class="shi-spec">${spec.map(esc).join(' ｜ ') || esc(gearName(gKey(l.pass_brand)))}</p>${l.nickname ? `<p class="hint">${esc(l.nickname)}${VIBE(l.vibe) ? ` <span class="badge gd vb">${VIBE(l.vibe)}</span>` : ''}</p>` : ''}</div></div>
+  const body = `<div class="shi-top">${iconOf(l)}<div class="grow"><p class="shi-spec">${spec.map(esc).join(' ｜ ') || esc(gearName(gKey(l.pass_brand)))}</p>${l.nickname ? `<p class="hint">${esc(l.nickname)}</p>` : ''}</div></div>
     ${price}${guest ? `<p class="demo shi-guest">${L('登录后能看到价格和哪天有空', 'Sign in to see the price and open days')}</p>` : ''}${days}
     ${where || rs.length ? `<div class="shi-where">${where ? `<p><b>${esc(where)}</b></p>` : ''}${rs.length ? `<p class="hint">${esc(L(`能在 ${rs.join('、')} 用`, `Usable at ${rs.join(', ')}`))}</p>` : ''}</div>` : ''}
     ${l.notes ? `<p class="shi-notes">${esc(l.notes)}</p>` : ''}`;

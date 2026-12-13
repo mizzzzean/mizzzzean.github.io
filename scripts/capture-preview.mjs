@@ -69,7 +69,7 @@ for (const theme of ['her', 'frost']) for (const size of Object.keys(SIZES)) {
   await w(700); await shot('3-booking');   // the dialog opens with the searched days already picked
   await page.keyboard.press('Escape'); await w(600);
   await page.goto(base + '#/rentals'); await w(1200); await shot('6-rentals');
-  await page.locator('[data-side="r"]').click(); await w(900); await page.locator('#app .rq').first().click(); await w(2600); await shot('10-details');   // its little map loads the outlines first
+  await page.locator('[data-side="r"]').click(); await w(900); await page.locator('#app .rq .rq-more').first().click(); await w(2600); await shot('10-details');   // its little map loads the outlines first
   await page.keyboard.press('Escape'); await w(600);
   await page.goto(base + '#/me'); await w(1000); await shot('7-me');
   await page.goto(base + '#/new'); await w(1000); await shot('4-post');

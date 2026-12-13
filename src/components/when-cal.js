@@ -31,7 +31,7 @@ function findHref(where, when, gear){
   return h;
 }
 // WhenCal: one calendar for the search card, the dates sheet and booking. Tap a start, tap an end.
-// opts: {from, to, open: Set|null (null = every future day), counts: Map|null, dot: 'count'|'open', label(day) → short text under the date (e.g. a price) | '', rangeText: false → no 「12/14–15，2 天」 line (the caller shows it), onChange(w), onEsc()}
+// opts: {from, to, open: Set|null (null = every future day), counts: Map|null, dot: 'count'|'open', label(day) → short text under the date (e.g. a price) | '', onChange(w), onEsc()}
 const SNOWF = '<svg class="wc-sf" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg>';
 const WhenCal = {
   mount(el, opts = {}){
@@ -79,7 +79,7 @@ const WhenCal = {
       if (!grid.querySelector('.wc-d[tabindex="0"]')) { const f = grid.querySelector('.wc-d:not([aria-disabled])') || grid.querySelector('.wc-d'); if (f) f.tabIndex = 0; }
       hintEl.textContent = msg; hintEl.classList.toggle('bad', msgBad);
     }
-    const change = () => { msg = from && opts.rangeText !== false ? whenText({ from, to }) : ''; msgBad = false; paint(); opts.onChange && opts.onChange(from ? { from, to } : null); };
+    const change = () => { msg = from ? whenText({ from, to }) : ''; msgBad = false; paint(); opts.onChange && opts.onChange(from ? { from, to } : null); };
     function pick(s){
       if (!isOpen(s)) return;
       focusDay = s; hover = null;

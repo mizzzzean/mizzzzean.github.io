@@ -20,9 +20,8 @@ const footerHTML = () => `<footer class="legal">
   <p><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a>${adminLinkHTML()}</p>
   <p class="copy">${COPY()}</p>
 </footer>`;
-// declutter P1-5: the full demo sentence only on the sign-in page; elsewhere a small 「预览」 tag after the wordmark (wordHTML)
-const demoNote = (keep = false) => DEMO && keep ? `<div class="demo">${L('预览模式：数据只存在你自己的浏览器里，随便点。', 'Preview mode: data stays in your own browser, so tap around freely.')}</div>` : '';
-const langBtn = () => session ? '' : `<button class="me lg" data-lang aria-label="${L('Switch to English', '切换到中文')}">${L('EN', '中文')}</button>`;
+const demoNote = () => DEMO ? `<div class="demo">${L('预览模式：数据只存在你自己的浏览器里，随便点。', 'Preview mode: data stays in your own browser, so tap around freely.')}</div>` : '';
+const langBtn = () => `<button class="me lg" data-lang aria-label="${L('Switch to English', '切换到中文')}">${L('EN', '中文')}</button>`;
 /* ===== §frost theme toggle (puppy) ===== */
 // Frost 主题开关：EN 旁边一颗雪花按钮，选择记在 localStorage（bim_theme）。删掉这三行 + 下面 topHTML/si-lang 里的 ${themeBtn()} + bindTop 里那一行即可撤销
 const SNOWFLAKE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>`;
@@ -188,8 +187,7 @@ const BIMMusic = (() => {
 const NOTE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="m-off" d="M3 3l18 18"/></svg>`;
 const musicBtn = () => `<button class="me th" data-music-btn aria-pressed="${BIMMusic.isPlaying()}" aria-label="${L('背景音乐', 'Background music')}" title="${L('背景音乐', 'Background music')}" data-hint="${L('点一下就有音乐', 'Tap for music')}">${NOTE_ICON}</button>`;
 const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
-const wordHTML = () => `<span class="word-w"><a class="word" href="#/">BeforeItMelts</a>${DEMO ? `<span class="demo-tag" title="${L('预览模式，数据只在你的浏览器里', 'Preview mode: data stays in your browser')}">${L('预览', 'Preview')}</span>` : ''}</span>`;
-const topHTML = () => `<div class="top">${wordHTML()}<div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session ? '' : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
+const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session ? '' : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
 const band = inner => `<header class="band">${sceneHTML('band')}${topHTML()}${inner || ''}</header>`;
 const RIDGE = `<svg class="ridge" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 L46 30 L70 38 L118 8 L150 26 L176 18 L214 44 L250 22 L282 32 L318 4 L352 28 L376 20 L400 34" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M118 8 L106 14 L118 13 L128 17 Z M318 4 L306 11 L318 10 L329 13 Z" fill="currentColor"/></svg>`;
 function bindTop(){
