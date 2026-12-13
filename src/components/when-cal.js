@@ -129,7 +129,7 @@ function whenSheet({ from, to, counts } = {}){
     let picked = from ? { from, to: to || from } : null, settled = false;
     const finish = v => { if (settled) return; settled = true; resolve(v); };
     const label = () => picked ? L('确定', 'Done') : L('不限日子', 'Any day');
-    const dlg = openDialog({ title: L('哪几天', 'Which days'), cls: 'when-dlg', body: '<div class="ws-cal"></div>',
+    const dlg = openDialog({ title: L('哪几天要租', 'Which days you need it'), cls: 'when-dlg', body: '<div class="ws-cal"></div>',
       foot: `<button type="button" class="btn or block ws-ok">${label()}</button>`, onClose: () => finish(undefined) });
     const ok = dlg.el.querySelector('.ws-ok');
     const cal = WhenCal.mount(dlg.el.querySelector('.ws-cal'), { from, to, counts: counts || null, dot: 'count',
