@@ -100,7 +100,9 @@ BeforeItMelts（https://beforeitmelts.fyi）是附近雪友按天互租雪具的
 
 - 🚧 **分享（施工中）：** 游客点链接进来目前还看不到价格和可租日期（沿用现有游客数据库视图），微信里打开 `pages.dev` 链接的效果也还没在手机上真机测过。
 
-- 🧩 **模块化拆分：** 原来的单文件 `index.html`（4,600+ 行）已拆成精简外壳 + `styles/`（5 份样式表）+ `src/`（按功能拆分的 JS 模块，含 MIT 协议的 `src/vendor/qrcodegen.js`），零构建步骤，直接静态部署和本地预览，改一个功能不用再翻几千行代码。
+- 📱 **装到主屏幕（像 App 一样打开）：** 新增 `manifest.webmanifest`、橙色 `◆` 图标（`icons/`，可用 `node scripts/build-icons.mjs` 重新生成）和轻量 `sw.js`，弱网下也能快速打开；Service Worker 不缓存 Supabase、登录或任何外部请求，联网时页面与脚本永远拉取最新，Cloudflare 无需额外配置。发完预约、发完雪具或二次访问搜完雪具后（首访前 1 分钟和弹窗开启时不打扰），底栏上方会弹出「装到主屏幕」小卡片：Android/Chrome 点「装到手机上」直装、iPhone 给两步提示（点浏览器分享 → 添加到主屏幕）、微信里提示「点右上角 `···` 选「在浏览器打开」」，已安装不显示；点「以后再说」藏 7 天，点两次永久收起。
+
+- 🧩 **模块化拆分：** 原来的单文件 `index.html`（4,600+ 行）已拆成精简外壳 + `styles/`（6 份样式表）+ `src/`（按功能拆分的 JS 模块，含 MIT 协议的 `src/vendor/qrcodegen.js`），零构建步骤，直接静态部署和本地预览，改一个功能不用再翻几千行代码。
 
 - 🔖 **代码目录：** 保留清晰的 `§` 分节注释，每个模块职责独立。
 
@@ -456,7 +458,8 @@ supabase/migrations 里开头写着 "reconstructed" 或 "Known gap" 的文件不
 | `og.png` | 链接分享预览图（1200×630） |
 | `next/index.html` | 将旧 `/next` 链接跳转到 `/` |
 | `geo/` | 懒加载的美国城市/邮编索引与 236 家美国雪场列表（`resorts.json`） |
-| `index.html`、`styles/`、`src/` | 网站主体：`index.html` 为极简外壳，`styles/` 放 5 份样式表，`src/` 按配置、工具、接口、数据、组件、页面拆分（零构建） |
+| `index.html`、`styles/`、`src/` | 网站主体：`index.html` 为极简外壳，`styles/` 放 6 份样式表，`src/` 按配置、工具、接口、数据、组件、页面拆分（零构建） |
+| `manifest.webmanifest`、`sw.js`、`icons/` | 装到主屏幕（PWA）清单、Service Worker 与应用图标 |
 | `supabase/migrations/` | 按执行顺序排列的数据库 SQL，历史由 `claude/schema-transfer` 整理而来（已知缺口见目录内 README） |
 | `supabase/tests/` | 由 `scripts/test-migrations.mjs` 运行的 SQL 测试 |
 | `CLAUDE.md` | 引导 agent 阅读「给 Claude 的详细步骤」与下方约定 |
@@ -528,6 +531,7 @@ npm run check
 | 迁移与测试 | `scripts/test-migrations.mjs` | SQL 无法执行或 `supabase/tests/*.sql` 断言失败 |
 | 地点与雪场数据 | `scripts/test-geo.mjs` | 校验 `geo/` 与 `geo/resorts.json`（236 家美国雪场，可用 `node scripts/build-resorts.mjs` 重建）的 86 项检查 |
 | 分享海报与二维码 | `scripts/test-share.mjs` | 校验单品/清单分享海报、二维码解码与 `/#/i/<id>` 短链接 |
+| 装到主屏幕（PWA） | `scripts/test-pwa.mjs` | 校验 `manifest.webmanifest`、图标、`sw.js` 与「装到主屏幕」小卡片行为 |
 | 页面加载 | `scripts/check-page.mjs` | 预览模式下 390×844 与 1440×900 页面/控制台报错（首页、游客态、隐私页）；阻断所有外部请求；截图存于 `test-results/page/` |
 
 ---
