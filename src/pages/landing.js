@@ -111,13 +111,16 @@ function trip(h){
     const us = Places.us48(); if (!us) { resolve(); return; }
     const k = Math.cos(h.lat * Math.PI / 180), cx = h.lng * k, cy = -h.lat;
     const W = innerWidth, H = innerHeight, aspect = W / H;
-    const R = radiusOf(h) / 69.05;              // ring = the chosen radius, in map units (1 unit = 1° of latitude)
+    const R = radiusOf(h) / 69.05;              // the chosen radius, in map units (1 unit = 1° of latitude): near / far dots use this
     const fit = (x, y, w, h0) => { const hh = Math.max(h0, w / aspect); return [x + w / 2 - hh * aspect / 2, y + h0 / 2 - hh / 2, hh * aspect, hh]; };
     const from = fit(TRIP_US[0] * k, TRIP_US[1], TRIP_US[2] * k, TRIP_US[3]);
-    const tall = Math.max(1.6, 2 * R / .75 / Math.min(1, aspect));   // the ring fills about 3/4 of the narrow side
+    // The national outline is coarse (≈0.7 mi steps): never zoom closer than ~120 mi across the narrow side, so coasts stay clean.
+    // The ring is drawn to scale (3/4 of the narrow side at most); 1 / 5 mi get a minimum size so the ring stays visible.
+    const narrow = Math.max(2 * R / .75, 120 / 69.05), Rd = Math.max(R, narrow * .12);
+    const tall = narrow / Math.min(1, aspect);
     const to = fit(cx - tall / 2 * aspect, cy - tall / 2, tall * aspect, tall);
     const px = to[3] / H;                       // map units per screen pixel at the end
-    const sector = (a0, a1) => { const p = a => [cx + R * Math.sin(a * Math.PI / 180), cy - R * Math.cos(a * Math.PI / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${cx} ${cy}L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z`; };
+    const sector = (a0, a1) => { const p = a => [cx + Rd * Math.sin(a * Math.PI / 180), cy - Rd * Math.cos(a * Math.PI / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${cx} ${cy}L${x0} ${y0}A${Rd} ${Rd} 0 0 1 ${x1} ${y1}Z`; };
     const wedge = Array.from({ length: 7 }, (_, i) => `<path d="${sector(-10 * (i + 1), -10 * i)}" style="opacity:${(1 - i / 6) * .86 + .14}"/>`).join('');
     const el = document.createElement('div'); el.id = 'trip'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = `<svg class="trip-map" viewBox="${from.join(' ')}" preserveAspectRatio="xMidYMid slice">
@@ -125,7 +128,7 @@ function trip(h){
         <g class="trip-land" transform="scale(${k} 1)">${us.map(s => `<path d="${s.d}"/>`).join('')}<path d="${us.map(s => s.d).join('')}" style="fill:url(#tripStip);stroke:none"/></g>
 </svg>
       <div class="trip-sweep"><svg class="trip-over" viewBox="${to.join(' ')}" preserveAspectRatio="xMidYMid slice"><g class="trip-wedge" style="opacity:0">${wedge}</g></svg></div>
-      <svg class="trip-over" viewBox="${to.join(' ')}" preserveAspectRatio="xMidYMid slice"><circle class="trip-ring" cx="${cx}" cy="${cy}" r="${R}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+      <svg class="trip-over" viewBox="${to.join(' ')}" preserveAspectRatio="xMidYMid slice"><circle class="trip-guide" cx="${cx}" cy="${cy}" r="${Rd / 2}"/><circle class="trip-ring" cx="${cx}" cy="${cy}" r="${Rd}"/></svg>
       <div class="trip-dots"></div>
       <div class="trip-pin"></div><div class="trip-cap"></div>
       <button type="button" class="trip-skip">${L('跳过', 'Skip')}</button>`;
@@ -139,6 +142,9 @@ function trip(h){
     // The list renders underneath right away and loads while the map plays
     cache = null; lpKeepSnow = true;
     history.pushState(null, '', findHref(h, getWhen(), filters.brand)); route();
+    const stip = el.querySelector('#tripStip'), stipC = stip && stip.firstElementChild;
+    const stipAt = hh => { if (!stip) return; const q = hh / H; stip.setAttribute('width', 6 * q); stip.setAttribute('height', 6 * q); stipC.setAttribute('cx', 3 * q); stipC.setAttribute('cy', 3 * q); stipC.setAttribute('r', .6 * q); };   // snow stipple: same size on screen at every zoom
+    stipAt(from[3]);
     const svg = el.querySelector('svg'), sweep = el.querySelector('.trip-sweep'), ring = el.querySelector('.trip-ring'), wedgeG = el.querySelector('.trip-wedge'), dotsG = el.querySelector('.trip-dots');
     const cap = el.querySelector('.trip-cap'), pin = el.querySelector('.trip-pin');
     const timers = [], tweens = []; const later = (ms, f) => timers.push(setTimeout(f, ms));
@@ -176,19 +182,22 @@ function trip(h){
       if (t <= SPIN - RAMP) return WS * (t - RAMP / 2);
       const d = SPIN - t; return TURNS * 360 - WS * d * d / (2 * RAMP); };
     const timeAt = a => { let lo = 0, hi = SPIN; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; angle(m) < a ? lo = m : hi = m; } return hi; };   // angle is increasing
-    later(t0, () => tweens.push(tween(fly, e => {
-      const c = [lerp(from[0] + from[2] / 2, to[0] + to[2] / 2, e), lerp(from[1] + from[3] / 2, to[1] + to[3] / 2, e)];
-      const hh = Math.exp(lerp(Math.log(from[3]), Math.log(to[3]), e)) * (1 + bump * Math.sin(Math.PI * e)), ww = hh * aspect;
-      svg.setAttribute('viewBox', `${c[0] - ww / 2} ${c[1] - hh / 2} ${ww} ${hh}`);
-    }, { ease: easeInOut })));
+    later(t0, () => { el.classList.add('flying'); el.style.setProperty('--trip-fly', fly + 'ms'); tweens.push(tween(fly, e => {
+      // zoom on a log scale; the centre moves by how much of the zoom is done, so the place is on screen from the start
+      // (a straight lerp left the view over empty land mid-way: a blank cream frame, then the coast popping in)
+      const h0 = Math.exp(lerp(Math.log(from[3]), Math.log(to[3]), e)), s = (from[3] - h0) / (from[3] - to[3]);
+      const c = [lerp(from[0] + from[2] / 2, to[0] + to[2] / 2, s), lerp(from[1] + from[3] / 2, to[1] + to[3] / 2, s)];
+      const hh = h0 * (1 + bump * Math.sin(Math.PI * e)), ww = hh * aspect;
+      svg.setAttribute('viewBox', `${c[0] - ww / 2} ${c[1] - hh / 2} ${ww} ${hh}`); stipAt(hh);
+    }, { ease: easeInOut })); });
     later(t0 + fly - 100 * u, () => pin.classList.add('on'));
     // beat 3: ring draws, the radar turns 2.5 times; a dot appears the first time the beam passes it and re-pings on later passes
     later(tSweep, () => {
-      ring.style.strokeDashoffset = '0';
+      ring.parentElement.classList.add('on');   // ring and its half-radius guide fade in as the beam starts (no dash trick: WebKit draws pathLength dashes unevenly)
       const t1 = performance.now();
       const at = (x, y) => `left:${((x - to[0]) / to[2] * W).toFixed(1)}px;top:${((y - to[1]) / to[3] * H).toFixed(1)}px`;   // map point → screen pixel (the map has landed on to)
       const put = (cls, x, y) => { const e = document.createElement('i'); e.className = cls; e.style.cssText = at(x, y); dotsG.appendChild(e); return e; };
-      cap.classList.add('on');
+      cap.style.top = `calc(50% + ${Math.round(Rd / to[3] * H) + 14}px)`; cap.classList.add('on');   // just under the ring, away from the sweep centre
       const ping = (x, y) => { if (!dotsG.isConnected) return; const c = put('trip-halo ping', x, y); dotsG.insertBefore(c, dotsG.firstChild); c.addEventListener('animationend', () => c.remove(), { once: true }); };
       // listings still loading are added when they arrive (passes already gone are skipped)
       const place = pts => {

@@ -113,10 +113,11 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 #snow{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
 /* ===== end §snow ===== */
 /* ===== §trip (puppy) ===== 选好地点后的小动画：雪地美国地图、飞过去、雷达扫一圈、淡出到列表。删掉这段和 JS 的 §trip 就直接跳到列表 */
-#trip{position:fixed;inset:0;z-index:40;background:var(--map-sea);overflow:hidden}
+#trip{position:fixed;inset:0;z-index:40;background:var(--map-sea);overflow:hidden;--trip-sea-near:color-mix(in srgb,var(--map-land) 70%,var(--map-sea))}
+#trip.flying{background:var(--trip-sea-near);transition:background-color var(--trip-fly,.8s) var(--ease)}   /* close up the water turns light: the coarse coast reads as soft shapes, not dark blobs */
 html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ease) both;pointer-events:none}   /* no pop: the dock fades over the map, then bim-dock-in brings it back over the list */
 @keyframes bim-dock-fade{to{opacity:0}}
-#trip.beat1 :is(.trip-cap,.trip-pin,.trip-skip,.trip-ring,.trip-wedge,.trip-dots){opacity:0!important;transition:opacity var(--dur-quick) var(--ease)}
+#trip.beat1 :is(.trip-cap,.trip-pin,.trip-skip,.trip-ring,.trip-guide,.trip-wedge,.trip-dots){opacity:0!important;transition:opacity var(--dur-quick) var(--ease)}
 #trip.out{opacity:0;transition:opacity var(--dur-mid) var(--ease)}
 #trip.out svg.trip-map{transform:scale(1.04)}
 #trip.skip{opacity:0;transition:opacity var(--dur-calm) cubic-bezier(.2,.8,.2,1)}
@@ -124,7 +125,9 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 #trip svg.trip-map{position:absolute;inset:0;width:100%;height:100%;animation:bim-fade var(--dur-slow) var(--ease) both;animation-delay:calc(var(--dur-calm) * .5);transition:opacity var(--dur-mid) var(--ease),transform var(--dur-mid) var(--ease)}
 .trip-land path{fill:var(--map-land);stroke:var(--map-line);stroke-width:var(--bw);vector-effect:non-scaling-stroke}
 .trip-stip{fill:var(--card);opacity:.55}
-.trip-ring{fill:none;stroke:var(--map-ring);stroke-width:var(--bw-key);vector-effect:non-scaling-stroke;transition:stroke-dashoffset var(--dur-slow) var(--ease)}
+.trip-ring,.trip-guide{fill:none;stroke:var(--map-ring);stroke-width:var(--bw-key);vector-effect:non-scaling-stroke;opacity:0;transition:opacity var(--dur-calm) var(--ease)}
+.trip-guide{stroke-width:var(--bw);stroke-dasharray:2 6;stroke-linecap:round}
+.on > .trip-ring{opacity:1} .on > .trip-guide{opacity:.45}
 .trip-wedge path{fill:var(--radar)}
 /* dots and their rings are small HTML elements over the map, so their scale/opacity animations stay on the compositor */
 .trip-dots{position:absolute;inset:0;pointer-events:none}
