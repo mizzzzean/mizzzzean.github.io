@@ -211,10 +211,13 @@ function drawWhen(base1, dir){
   const t = todayStr(), m = monday(stripWk), days = Array.from({ length:7 }, (_, i) => addDays(m, i));
   const count = d => base1.reduce((n, l) => n + (hasDay(l, d) ? 1 : 0), 0);
   const sel = when ? days.indexOf(when.from) : -1;
-  const label = stripWk === 0 ? L('本周', 'This week') : stripWk === 1 ? L('下周', 'Next week') : `${md(days[0])}–${parseYmd(days[6]).getMonth() === parseYmd(days[0]).getMonth() ? parseYmd(days[6]).getDate() : md(days[6])}`;
+  // 月份只在最上面写一次（跨月写「12 月 – 1 月」），下面每格只写几号（Ian 2026-12-12）
+  const m0 = parseYmd(days[0]).getMonth(), m6 = parseYmd(days[6]).getMonth(), mName = m => L(`${m + 1} 月`, MONTHS[m].slice(0, 3));
+  const mon = m0 === m6 ? mName(m0) : `${mName(m0)} – ${mName(m6)}`;
+  const label = (stripWk === 0 ? L('本周', 'This week') + ' · ' : stripWk === 1 ? L('下周', 'Next week') + ' · ' : '') + mon;
   const tiles = days.map(d => { const past = d < t, n = past ? 0 : count(d), dd = parseYmd(d).getDay(), we = dd === 0 || dd === 6;
     return `<button type="button" class="dt${past ? ' past' : ''}${!past && !n ? ' zero' : ''}${we ? ' we' : ''}" data-day="${d}" ${past ? 'disabled' : ''} aria-pressed="${when && when.from === d}" aria-label="${md(d)} ${wd(d)}${d === t ? L('，今天', ', today') : ''}${past ? '' : L(`，${n} 件`, `, ${n} available`)}">
-      <small>${d === t ? `<span class="snow">${SNOWFLAKE}</span>${L('今天', 'Today')}` : wd(d)}</small><b class="mono">${md(d)}</b><i>${past ? '' : n ? L(`${n} 件`, `${n}`) : '—'}</i></button>`; }).join('');
+      <small>${d === t ? `<span class="snow">${SNOWFLAKE}</span>${L('今天', 'Today')}` : wd(d)}</small><b class="mono">${parseYmd(d).getDate()}</b><i>${past ? '' : n ? L(`${n} 件`, `${n}`) : '—'}</i></button>`; }).join('');
   let strip = $('.wstrip', slot);
   if (!strip) {
     slot.innerHTML = `<div class="wstrip"><div class="wk"><button type="button" class="wk-b" data-wk="-1" aria-label="${L('上一周', 'Previous week')}">‹</button><b class="wk-l"></b>${W.hasSheet() ? `<button type="button" class="linkbtn wk-pick">${L('选几天', 'Pick days')}</button>` : ''}<button type="button" class="wk-b" data-wk="1" aria-label="${L('下一周', 'Next week')}">›</button></div>
