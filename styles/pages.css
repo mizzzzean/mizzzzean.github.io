@@ -264,7 +264,7 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .lend-cta:hover .lend-go{transform:translateX(3px)}
 
 /* 找雪具：往下滑以后顶上的小胶囊（回搜索卡片的第三条路）；只动 transform 和 opacity */
-.fsum-mini{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;display:flex;align-items:center;gap:8px;max-width:min(92vw,520px);padding:8px 8px 8px 14px;border:var(--bw-key) solid var(--orange-tint);border-radius:999px;background:var(--card);box-shadow:var(--shadow-2);color:var(--ink);font:var(--fw-ui) var(--fs-8)/1.2 var(--body,inherit);cursor:pointer;opacity:0;pointer-events:none;transform:translate(-50%,-140%);transition:transform var(--dur-mid) var(--ease-slide),opacity var(--dur-mid) var(--ease)}
+.fsum-mini{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;display:flex;align-items:center;gap:8px;max-width:min(92vw,520px);padding:8px 8px 8px 14px;border:var(--bw-key) solid var(--fs-tint);border-radius:999px;background:var(--card);box-shadow:var(--shadow-2);color:var(--ink);font:var(--fw-ui) var(--fs-8)/1.2 var(--body,inherit);cursor:pointer;opacity:0;pointer-events:none;transform:translate(-50%,-140%);transition:transform var(--dur-mid) var(--ease-slide),opacity var(--dur-mid) var(--ease)}
 .fsum-mini.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .fsum-mini>svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--accent-text);stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round}
 .fsum-mini .fm-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

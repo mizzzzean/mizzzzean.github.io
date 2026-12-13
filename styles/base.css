@@ -107,7 +107,7 @@ details.rq-g.closing[open] summary::after{transform:rotate(45deg)}
 .gi{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:var(--r-ctl);background:var(--gt);color:var(--gt-ink)}
 .gi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round}
 .gc .gc-top{align-items:center}
-.gc[data-g] .chip.day{background:var(--gt);color:var(--gt-ink)}
+.gc[data-g] .chip.day{background:var(--soft);color:var(--ink)}
 .gc[data-g] .gc-name{color:var(--gt-ink)}
 .tabs button[data-g].on{color:var(--gt-ink);border-color:var(--gt-ink)}
 .grp-h::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg) translateY(-1px);margin-right:2px}
@@ -118,8 +118,7 @@ details.rq-g.closing[open] summary::after{transform:rotate(45deg)}
 .empty .gi{width:56px;height:56px;margin:0 auto var(--sp-3);border-radius:50%} .empty .gi svg{width:30px;height:30px}
 dialog.bkd .dlg-head,dialog.trip-d .dlg-head,dialog.lf-dlg .dlg-head{background:var(--gt);border-bottom-color:transparent} dialog.bkd .dlg-head h2,dialog.trip-d .dlg-head h2,dialog.lf-dlg .dlg-head h2{color:var(--gt-ink)}
 /* 卡片顶上一条雪具颜色；当前 tab 和分段用实心橙色；顶栏和资料卡底部一点暖光 */
-.gc[data-g] .gc-top{margin:calc(-1 * var(--sp-4)) -18px 0;padding:var(--sp-3) 18px;background:var(--gt);border-radius:var(--r-card) var(--r-card) 0 0}
-.gc[data-g] .gi{background:var(--card)}
+/* 雪具颜色只在名字和小头像上，不铺满卡片顶上（Ian 2026-12-12） */
 html .dock .tb-ind{background:var(--orange);box-shadow:none} html .dock .tb a[aria-current=page]{color:var(--orange-ink)}
 html .seg .seg-ind{background:var(--orange);border-color:var(--orange)} html .seg button[aria-selected=true]{color:var(--orange-ink)}
 .band{background:linear-gradient(180deg,var(--band) 0%,var(--band) 70%,color-mix(in srgb,var(--band) 86%,var(--band-ink)) 100%)}
@@ -232,12 +231,14 @@ svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-
 .fsel select:focus-visible{outline:none} .fsel:focus-within{outline:var(--focus-w) solid var(--focus);outline-offset:2px}
 .fsel.on{border-color:var(--accent-text);background:var(--orange-soft);color:var(--accent-text)}
 /* §find summary (puppy)：现在的搜索 + 换地方 / 换日子 */
-.fsum{display:grid;gap:var(--sp-3);margin:var(--sp-2) 0 0;padding:var(--sp-4);border:var(--bw-key) solid var(--orange-tint);border-radius:var(--r-card);background:linear-gradient(135deg,var(--orange-soft),color-mix(in srgb,var(--orange-soft) 40%,var(--card)));box-shadow:var(--shadow-2)}
+.fsum{display:grid;gap:var(--sp-3);margin:var(--sp-2) 0 0;padding:var(--sp-4);border:var(--bw-key) solid var(--fs-tint);border-radius:var(--r-card);background:linear-gradient(160deg,color-mix(in srgb,var(--band) 10%,var(--card)),var(--card) 75%);box-shadow:var(--shadow-2)}
+/* 摘要卡跟着雪山的颜色走（她的主题是松林绿，Frost 是夜蓝），不再用粉橙（Ian 2026-12-12）；按钮还是橙色 */
+.fsum,.fsum-mini{--fs-tint:color-mix(in srgb,var(--band) 24%,var(--line))}
 .fsum-rows{display:grid;gap:var(--sp-2)}
 .fsum-r{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:6px;border:var(--bw) solid transparent;border-radius:var(--r-ctl);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
 .fsum-r p{flex:1}
 .fsum-r:active{transform:scale(.985)}
-@media (hover:hover) and (pointer:fine){.fsum-r:hover{background:color-mix(in srgb,var(--card) 70%,transparent);border-color:var(--orange-tint)}}
+@media (hover:hover) and (pointer:fine){.fsum-r:hover{background:color-mix(in srgb,var(--card) 70%,transparent);border-color:var(--fs-tint)}}
 .fsum-r:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:1px}
 .fsum-ed{flex:none;padding:3px 10px;border:var(--bw) solid var(--accent-text);border-radius:999px;background:var(--card);color:var(--accent-text);font-size:var(--fs-8);font-weight:var(--fw-ui)} .fsum-r p{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
 .fsum-r b{font:var(--fw-title) var(--fs-12)/1.25 var(--display);color:var(--ink)} .fsum-r span{font-size:var(--fs-8);color:var(--muted)}
@@ -249,14 +250,14 @@ svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-
 .fsum-go:active{transform:scale(.98)}
 @media (min-width:760px){.fsum{grid-template-columns:1fr auto;align-items:center}.fsum-go{width:auto;min-width:220px}}
 /* the filters live in the card too: radius, gear type, and 更多筛选 (男女 / 尺码 / 雪场) folding open below */
-.fsum-f{display:grid;gap:var(--sp-2);padding-top:var(--sp-3);border-top:var(--bw) dashed var(--orange-tint);min-width:0}
+.fsum-f{display:grid;gap:var(--sp-2);padding-top:var(--sp-3);border-top:var(--bw) dashed var(--fs-tint);min-width:0}
 @media (min-width:760px){.fsum-f{grid-column:1/-1}}
 .fsum-fr{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
 .fsum-fl{flex:none;min-width:2.6em;font-size:var(--fs-8);font-weight:var(--fw-ui);color:var(--muted)}
 .fsum-rad #radSlot{flex:1;min-width:0;max-width:340px}
-.fsum-rad .pk-rad-track{background:color-mix(in srgb,var(--card) 55%,transparent);border-color:var(--orange-tint)}
+.fsum-rad .pk-rad-track{background:color-mix(in srgb,var(--card) 55%,transparent);border-color:var(--fs-tint)}
 .fsum .fsum-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);margin:0;gap:6px;border:0;padding:2px 0}
-.fsum .fsum-tabs button{min-height:36px;margin:0;padding:6px 10px;border:var(--bw) solid var(--orange-tint);border-radius:var(--r-pill);background:var(--card);color:var(--ink);
+.fsum .fsum-tabs button{min-height:36px;margin:0;padding:6px 10px;border:var(--bw) solid var(--fs-tint);border-radius:var(--r-pill);background:var(--card);color:var(--ink);
   transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
 .fsum .fsum-tabs button.on,.fsum .fsum-tabs button[data-g].on{background:var(--ink);border-color:var(--ink);color:var(--card)}
 @media (pointer:coarse){.fsum .fsum-tabs button{min-height:40px}}
@@ -273,10 +274,10 @@ svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-
 .fsum-mp.open{grid-template-rows:1fr;margin-top:0;opacity:1}
 .fsum-mp-in{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);min-height:0;overflow:hidden;padding:0 2px}
 .fsum-mp .gtabs{margin:0}
-.fsum-mp .gtabs button{border-width:var(--bw);border-color:var(--orange-tint)} .fsum-mp .gtabs button.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.fsum-mp .gtabs button{border-width:var(--bw);border-color:var(--fs-tint)} .fsum-mp .gtabs button.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
 .fsum-mp .stabs{display:flex;gap:var(--sp-2);margin:0}
 .fsum-mp .stabs[hidden]{display:none}
-.fsum-mp .fsel{border-width:var(--bw);border-color:var(--orange-tint)} .fsum-mp .fsel select{max-width:min(170px,44vw)}
+.fsum-mp .fsel{border-width:var(--bw);border-color:var(--fs-tint)} .fsum-mp .fsel select{max-width:min(170px,44vw)}
 @media (max-width:400px){.fsum{padding:var(--sp-3)}.fsum-go{padding-inline:16px;white-space:nowrap}.fsum-acts .btn-share{padding-inline:12px}.fsum .fsum-tabs{gap:4px}.fsum .fsum-tabs button{padding-inline:4px}}
 .fsum.hint .fsum-go{animation:fsum-hint var(--dur-slow) var(--ease) 2;animation-delay:var(--dur-mid)}
 @keyframes fsum-hint{0%,100%{box-shadow:0 0 0 0 rgba(255,90,31,0)}40%{box-shadow:0 0 0 6px rgba(255,90,31,.22)}}
