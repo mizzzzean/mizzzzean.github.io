@@ -39,7 +39,7 @@ async function viewRentals(settleKey){
   if (!settleKey && !document.querySelector('#rPanel')) rFirst = true;
   setDock(1);
   const app = $('#app');
-  app.innerHTML = band(`<h1>${L('我的租赁', 'My rentals')}</h1>`) + `${demoNote()}<div class="seg mt-3 seg-wait" id="rSeg" role="tablist"></div><div id="rPanel">${skelCards(2)}</div>`;
+  app.innerHTML = band(`<h1>${L('我的租赁', 'My rentals')}</h1>`) + `${demoNote()}<a class="lend-cta rise" href="#/new"><span class="lend-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="lend-tx"><b>${L('把我的雪具借出去', 'Lend out my gear')}</b><span>${L('发一件，挂出你用不上的日子', 'Post it and mark the days you are not using it')}</span></span><svg class="lend-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5"/></svg></a><div class="seg mt-3 seg-wait" id="rSeg" role="tablist"></div><div id="rPanel">${skelCards(2)}</div>`;
   bindTop();
   if (DEMO) await api.seedRentals().catch(() => {});
   const [bs, mine] = await Promise.all([api.myBookings().catch(() => []), api.myListings().catch(() => [])]);
@@ -82,7 +82,7 @@ async function viewRentals(settleKey){
   seg.style.setProperty('--i', rSide === 'o' ? 1 : 0);
   const panel = () => rSide === 'r'
     ? (all.r.length ? grp(L('等对方回复', 'Waiting for reply'), R.wait) + grp(L('已同意', 'Accepted'), R.ok) + grp(L('没约成', "Didn't work out"), R.gone) + grp(L('以前的', 'Earlier'), R.past, false)
-      : `<div class="empty mt-4 rise">${gIcon('snowboard')}<h3>${L('还没有预约', 'No requests yet')}</h3><a class="btn or mt-3" href="#/find">${L('去找雪具', 'Find gear')}</a><p class="mt-3 mb-0"><a class="linkbtn" href="#/new">${L('有闲着的雪具？也可以借出去', 'Got gear sitting idle? Lend it out')}</a></p></div>`)
+      : `<div class="empty mt-4 rise">${gIcon('snowboard')}<h3>${L('还没有预约', 'No requests yet')}</h3><a class="btn or mt-3" href="#/find">${L('去找雪具', 'Find gear')}</a></div>`)
     : grp(L('等你回复', 'Waiting for you'), O.wait) + grp(L('已借出', 'Lent out'), O.ok) + grp(L('没约成', "Didn't work out"), O.gone) + grp(L('以前的', 'Earlier'), O.past, false)
       + `<section class="rq-g rise"><h2 class="grp-h">${L('我的雪具', 'My gear')}<span class="n">${mine.length}</span></h2><div id="myGear">${mineListHTML(mine)}</div></section><section class="rq-g" id="wishSec" hidden><h2 class="grp-h">${L('想租的人', 'People looking')}</h2><p class="hint">${L('这些人设了提醒，想租你这类雪具。把那天挂成可租，他们就会收到邮件。', 'These people set an alert for gear like yours. Mark that day open and they get an email.')}</p><div id="wishList"></div></section>`;
   const items = [...all.r, ...all.o];
