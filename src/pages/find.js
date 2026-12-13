@@ -99,8 +99,10 @@ function renderFind(){
   if (!rsOpts.includes(filters.resort)) filters.resort = '';
   // 日子之外的筛选（雪具、男女、尺码）先做；日子条上的数字就从这里数，点哪天看到的件数和数字一样
   const base1 = base0.filter(l => (filters.size === 'all' || mainSpec(l) === filters.size) && (!filters.resort || !resortsOf(l).length || resortsOf(l).includes(filters.resort)) && (guest || (l.available_days || []).some(d => d >= t)));
-  // 再按日子：一天 = 那天有空；几天 = 每一天都有空；游客看不到日期，全部列出
-  const base = guest || !span ? base1 : base1.filter(l => span.every(d => hasDay(l, d)));
+  // 再按日子：一天 = 那天有空；几天 = 每一天都有空（中间断开的不算）。
+  // 游客拿不到日期，没法核对：选了日子就不列东西（Ian 2026-12-12：断开的不能被看成能借），请他登录或先不限日子
+  const guestDates = guest && !!span;
+  const base = guestDates ? [] : guest || !span ? base1 : base1.filter(l => span.every(d => hasDay(l, d)));
   lastFindBase = base;
   $('#tabs').innerHTML = [['all', L('全部', 'All')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}" ${v === 'all' ? '' : `data-g="${v}"`}>${n}</button>`).join('');
   $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
@@ -113,12 +115,17 @@ function renderFind(){
   if (szS) szS.onchange = () => { filters.size = szS.value; renderFind(); };
   if (rsS) rsS.onchange = () => { filters.resort = rsS.value; renderFind(); };
   lastBase1 = base1; drawWhen(base1, drawWhenDir); drawFindSum.paint?.();
-  $('#lh').innerHTML = L(`<b>${base.length}</b> 件可租`, `<b>${base.length}</b> available`);
+  $('#lh').innerHTML = guestDates ? L('登录后看这几天哪些能借', 'Sign in to see what is free on these days') : L(`<b>${base.length}</b> 件可租`, `<b>${base.length}</b> available`);
+  const shB = $('#fsumShare'); if (shB) shB.hidden = guestDates;   // 游客选了日子：清单没核对过日子，不给分享
   const groups = groupNear(base, getWhere());
   const grouped = groups.some(g => g.key !== 'all');
-  $('#guestNote').innerHTML = guest && when ? `<div class="demo">${L('登录后才能按日子看哪件有空', 'Sign in to see what is free on your days')} <button type="button" class="linkbtn" data-login>${L('登录', 'Sign in')}</button></div>`
+  $('#guestNote').innerHTML = guestDates ? ''
     : guest && !grouped ? `<div class="demo">${L('登录后能看到哪些离你近', 'Sign in to see which ones are near you')} <button type="button" class="linkbtn" data-login>${L('登录', 'Sign in')}</button></div>` : '';
-  $('#list').innerHTML = base.length ? renderGroups(groups) : emptyFind(when, base1, span);
+  $('#list').innerHTML = guestDates ? `<div class="empty rise">${gIcon(filters.brand === 'all' ? 'snowboard' : filters.brand)}<h3>${L(`${esc(W.text(when))} 哪些能借，登录后才看得到`, `Sign in to see what is free on ${esc(W.text(when))}`)}</h3>
+      <p class="mt-1 mb-0 sub">${L('登录以后，只列出这几天每一天都能借的。', 'Once you sign in, only gear that is free on every one of these days is listed.')}</p>
+      <div class="row mt-3"><button type="button" class="btn or" data-login>${L('登录看这几天', 'Sign in')}</button><button type="button" class="btn" data-anyday>${L('先不限日子看看', 'Browse without dates')}</button></div></div>`
+    : base.length ? renderGroups(groups) : emptyFind(when, base1, span);
+  const anyB = $('#list [data-anyday]'); if (anyB) anyB.onclick = () => setDates(null);
   $('#app').querySelectorAll('[data-login]').forEach(b => b.onclick = toSignIn);
   $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => bookDialog(cache.find(x => x.id === b.dataset.book), b.closest('.gc'), curWhen()));
   $('#list').querySelectorAll('[data-share]').forEach(b => b.onclick = () => shareItem(cache.find(x => x.id === b.dataset.share)));

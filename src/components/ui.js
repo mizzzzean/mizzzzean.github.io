@@ -8,7 +8,7 @@ const ERR_EN = {
   '金额请填数字':'Price must be a number', '日期太多了':'Too many dates', '今天发布太多了，明天再来吧':'Too many posts today. Try again tomorrow',
   '系统繁忙，请稍后再试':'Busy right now. Try again later', '一次最多预约 31 天':'Up to 31 days per request', '你预约的天数太多了，先取消一些再约':'You have too many days booked. Cancel some first',
   '一小时内预约太多次了，过一会儿再试':'Too many requests in the last hour. Try again a bit later', '这个预约已经过期或被取消了':'That request has expired or was cancelled',
-  '只有管理员账号能进后台':'Only admin accounts can open this page', '试错次数太多，请 15 分钟后再试':'Too many wrong tries. Try again in 15 minutes', '雪卡已经不能出租了':'Ski passes can no longer be rented',
+  '只有管理员账号能进后台':'Only admin accounts can open this page', '要选连着的日子，中间不能断开':'Pick days in a row, with no gap in the middle', '试错次数太多，请 15 分钟后再试':'Too many wrong tries. Try again in 15 minutes', '雪卡已经不能出租了':'Ski passes can no longer be rented',
   '名字太长了':'That name is too long', '请选明天或以后的日期':'Pick tomorrow or a later day', '这个提醒已经有了':'You already have this alert', '提醒太多了，先删掉几个':'Too many alerts. Remove a few first', '今天举报太多了，明天再来吧':'Too many reports today. Try again tomorrow', '写一句原因吧':'Please add a short reason', '头像图片有问题，换一张试试':'That picture did not work. Try another one',
 };
 const emsg = m => (lang === 'en' && ERR_EN[m]) || m || L('出错了，请稍后再试', 'Something went wrong. Try again later');
