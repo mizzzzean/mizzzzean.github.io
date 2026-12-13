@@ -51,9 +51,13 @@ html .dock .tb-ind{background:var(--ink);box-shadow:none} html .dock .tb a[aria-
 
 /* ---- P1-8 / P1-11 radius chip 「25 英里」 → unfolds the track ---- */
 .rad-c{display:grid;justify-items:start;min-width:0}
-.rad-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 14px;border:var(--bw-key) solid var(--ink);border-radius:var(--r-pill);background:var(--card);color:var(--ink);
+.rad-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:40px;padding:0 12px 0 14px;border:var(--bw-key) solid var(--ink);border-radius:var(--r-pill);background:var(--card);color:var(--ink);
   font:var(--fw-ui) var(--fs-10)/1 var(--display);cursor:pointer;transition:background var(--dur-fast) var(--ease)}
 .rad-chip .rad-n{font:var(--fw-title) var(--fs-12)/1 var(--mono)}
+.rad-chip .rad-v{display:inline-flex;align-items:baseline;gap:0;min-width:0;white-space:pre}
+.rad-chip .rad-pw{display:inline-flex;min-width:0;white-space:pre} .rad-chip .rad-pw[hidden]{display:none}
+.rad-chip .rad-pl{min-width:0;max-width:9em;margin-right:.3em;overflow:hidden;text-overflow:ellipsis;font-weight:var(--fw-title)}
+.rad-chip svg{flex:none}
 .rad-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur-mid) var(--ease)}
 .rad-chip[aria-expanded=true] svg{transform:rotate(180deg)}
 .rad-chip:active{transform:scale(.97)}
