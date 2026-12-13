@@ -96,9 +96,11 @@ BeforeItMelts（https://beforeitmelts.fyi）是附近雪友按天互租雪具的
 
 - ✅ **自动检查：** 推送到 `puppy/*` 时自动检查脚本语法、数据库函数、手机与电脑端打开是否报错。
 
-- 📤 **分享到群：** 每张雪具卡片、搜索摘要卡（「分享清单」）和「我的雪具」都加了「分享」按钮：弹出前端生成的精美卡片图（手机可长按存图发群）和一眼看懂的微信群文案（含规格、地点/雪场、价格、近期可租日期，末尾自带直达链接）；点「复制群文案」一键复制（手机端同时支持系统原生分享），群友点链接进来会自动滚动并高亮定位到那件雪具。
+- 📤 **分享：** 点一下「分享」直接生成一张带二维码的海报图（单件雪具海报，或「分享清单」里最多 6 件的清单海报），同时自动把文字版复制到剪贴板作备用；手机上调起系统分享，微信里全屏弹出海报可直接「长按图片 → 发送给朋友」，电脑上直接下载；短链接 `/#/i/<id>` 可直接打开该雪具的详情弹窗。
 
-- 🧩 **模块化拆分：** 原来的单文件 `index.html`（4,600+ 行）已拆成 55 行外壳 + `styles/`（4 份样式表）+ `src/`（按功能拆分的 20 个 JS 模块），零构建步骤，直接静态部署和本地预览，改一个功能不用再翻几千行代码。
+- 🚧 **分享（施工中）：** 游客点链接进来目前还看不到价格和可租日期（沿用现有游客数据库视图），微信里打开 `pages.dev` 链接的效果也还没在手机上真机测过。
+
+- 🧩 **模块化拆分：** 原来的单文件 `index.html`（4,600+ 行）已拆成精简外壳 + `styles/`（5 份样式表）+ `src/`（按功能拆分的 JS 模块，含 MIT 协议的 `src/vendor/qrcodegen.js`），零构建步骤，直接静态部署和本地预览，改一个功能不用再翻几千行代码。
 
 - 🔖 **代码目录：** 保留清晰的 `§` 分节注释，每个模块职责独立。
 
@@ -436,7 +438,7 @@ supabase/migrations 里开头写着 "reconstructed" 或 "Known gap" 的文件不
 | `og.png` | 链接分享预览图（1200×630） |
 | `next/index.html` | 将旧 `/next` 链接跳转到 `/` |
 | `geo/` | 懒加载的美国城市/邮编索引与 236 家美国雪场列表（`resorts.json`） |
-| `index.html`、`styles/`、`src/` | 网站主体：`index.html` 为极简外壳，`styles/` 放 4 份样式表，`src/` 按配置、工具、接口、数据、组件、页面拆分（零构建） |
+| `index.html`、`styles/`、`src/` | 网站主体：`index.html` 为极简外壳，`styles/` 放 5 份样式表，`src/` 按配置、工具、接口、数据、组件、页面拆分（零构建） |
 | `supabase/migrations/` | 按执行顺序排列的数据库 SQL，历史由 `claude/schema-transfer` 整理而来（已知缺口见目录内 README） |
 | `supabase/tests/` | 由 `scripts/test-migrations.mjs` 运行的 SQL 测试 |
 | `CLAUDE.md` | 引导 agent 阅读「给 Claude 的详细步骤」与下方约定 |
@@ -507,6 +509,7 @@ npm run check
 | RPC 名称 | `scripts/check-rpcs.mjs` | 页面调用的 `rpc('name')` 在 `supabase/migrations` 中找不到对应 `create function`（已知缺口已在脚本内放行） |
 | 迁移与测试 | `scripts/test-migrations.mjs` | SQL 无法执行或 `supabase/tests/*.sql` 断言失败 |
 | 地点与雪场数据 | `scripts/test-geo.mjs` | 校验 `geo/` 与 `geo/resorts.json`（236 家美国雪场，可用 `node scripts/build-resorts.mjs` 重建）的 86 项检查 |
+| 分享海报与二维码 | `scripts/test-share.mjs` | 校验单品/清单分享海报、二维码解码与 `/#/i/<id>` 短链接 |
 | 页面加载 | `scripts/check-page.mjs` | 预览模式下 390×844 与 1440×900 页面/控制台报错（首页、游客态、隐私页）；阻断所有外部请求；截图存于 `test-results/page/` |
 
 ---
