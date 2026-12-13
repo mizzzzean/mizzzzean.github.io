@@ -26,9 +26,9 @@ function formHTML(l, mode){
       <div class="field mb-0"><label for="notes">${L('说两句', 'A few words')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></label><textarea id="notes" name="notes" rows="3" maxlength="500" placeholder="${L('品牌、新旧，用的时候要注意什么', 'Brand, condition, anything to watch out for')}">${esc(l.notes)}</textarea></div>
     </section>
     <section class="lf-s lf-panel" id="specSec" hidden><h3>${L('规格', 'Specs')}</h3><p class="hint mt-0">${L('带 * 的要填，别人靠这些判断合不合适', 'Fields with * are needed; renters use them to check the fit')}</p><div id="specBox">${specFieldsHTML(specKind(l.pass_brand, l.item_icon), specsOf(l))}</div></section>
-    <section class="lf-s"><h3>${L('价格', 'Price')}</h3>
+    <section class="lf-s"><h3><label for="price">${L('价格', 'Price')}</label></h3>
       <select name="currency" id="currency" class="sr-only" tabindex="-1" aria-hidden="true"><option ${l.currency !== 'RMB' ? 'selected' : ''}>USD</option><option ${l.currency === 'RMB' ? 'selected' : ''}>RMB</option></select>
-      <div class="pf-price">${pfSeg('data-cur', [['USD', '$'], ['RMB', '¥']], l.currency === 'RMB' ? 'RMB' : 'USD', L('币种', 'Currency'), 'pf-cur')}<label class="sr-only" for="price">${L('每天多少钱', 'Price per day')}</label><input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="25" value="${l.price ?? ''}"><span class="pf-unit">${L('/天', '/day')}</span></div>
+      <div class="pf-price">${pfSeg('data-cur', [['USD', '$'], ['RMB', '¥']], l.currency === 'RMB' ? 'RMB' : 'USD', L('币种', 'Currency'), 'pf-cur')}<input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="25" value="${l.price ?? ''}"><span class="pf-unit">${L('/天', '/day')}</span></div>
       <p class="hint mb-0">${L('不填就是价格私聊', 'Leave it empty to agree on a price in chat')}</p>
     </section>
     <section class="lf-s"><h3>${L('在哪交接', 'Where to hand it off')}</h3>
@@ -67,14 +67,16 @@ function DaysCal(el, { start, isOn, booked, onTap }){
     <div class="wc-vp"><div class="wc-grid" role="group" aria-label="${L('可租的日子', 'Open days')}"></div></div></div>`;
   const grid = el.querySelector('.wc-grid'), head = el.querySelector('.wc-month'), k = o => o.y * 12 + o.m, t0 = fm(today), mx = fm(maxDay);
   const label = s => { const d = parseYmd(s), b = booked(s); return L(`${d.getMonth() + 1}月${d.getDate()}日 ${wd(s)}`, `${WD()[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`) + (b ? (b.status === 'pending' ? L('，有人在等你同意', ', someone is waiting for you') : L('，已经约出去了', ', booked')) : isOn(s) ? L('，可租', ', open') : ''); };
-  function paint(){ grid.querySelectorAll('.wc-d').forEach(b => { const s = b.dataset.day, on = isOn(s) && !booked(s); if (b.classList.contains('one') !== on) b.classList.toggle('one', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label(s)); }); }
+  let focusDay = null;
+  function paint(){ const days = [...grid.querySelectorAll('.wc-d:not([aria-disabled])')], fd = days.find(b => b.dataset.day === focusDay) || days.find(b => b.classList.contains('today')) || days[0];
+    grid.querySelectorAll('.wc-d').forEach(b => { b.tabIndex = b === fd ? 0 : -1; const s = b.dataset.day, on = isOn(s) && !booked(s); if (b.classList.contains('one') !== on) b.classList.toggle('one', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label(s)); }); }
   function draw(slide){
     head.textContent = L(`${month.y}年${month.m + 1}月`, `${MONTHS[month.m]} ${month.y}`);
     el.querySelector('[data-nav="-1"]').disabled = k(month) <= k(t0); el.querySelector('[data-nav="1"]').disabled = k(month) >= k(mx);
     const first = new Date(month.y, month.m, 1), n = new Date(month.y, month.m + 1, 0).getDate();
     let h = ''; for (let i = 0; i < (first.getDay() + 6) % 7; i++) h += '<span class="wc-e"></span>';
     for (let d = 1; d <= n; d++) { const s = ymd(new Date(month.y, month.m, d)), dow = new Date(month.y, month.m, d).getDay(), b = booked(s), off = s < today || s > maxDay;
-      h += `<button type="button" class="wc-d${dow === 0 || dow === 6 ? ' we' : ''}${s === today ? ' today' : ''}${b ? ' bk' : ''}" data-day="${s}" ${off ? 'aria-disabled="true"' : ''}>${s === today ? SNOWF : ''}<span class="wc-n">${d}${b ? `<small class="wc-lab">${b.status === 'pending' ? L('待同意', 'Asked') : L('已约', 'Booked')}</small>` : ''}</span></button>`; }
+      h += `<button type="button" class="wc-d${dow === 0 || dow === 6 ? ' we' : ''}${s === today ? ' today' : ''}${b ? ' bk' : ''}" data-day="${s}" tabindex="-1" ${off ? 'aria-disabled="true"' : ''}>${s === today ? SNOWF : ''}<span class="wc-n">${d}${b ? `<small class="wc-lab">${b.status === 'pending' ? L('待同意', 'Asked') : L('已约', 'Booked')}</small>` : ''}</span></button>`; }
     if (slide && grid.children.length && durMs('--dur-calm')) {
       const old = grid.cloneNode(true); old.className = 'wc-grid wc-old ' + (slide === 'wc-next' ? 'out-l' : 'out-r'); old.setAttribute('aria-hidden', 'true');
       grid.parentElement.querySelectorAll('.wc-old').forEach(o => o.remove()); grid.parentElement.appendChild(old);
@@ -83,7 +85,13 @@ function DaysCal(el, { start, isOn, booked, onTap }){
     grid.querySelectorAll('.wc-d.one').forEach(x => x.classList.remove('one')); grid.querySelectorAll('.wc-d').forEach(b => { if (isOn(b.dataset.day) && !booked(b.dataset.day)) b.classList.add('one', 'no-pop'); });
     paint();
   }
-  grid.onclick = e => { const b = e.target.closest('.wc-d'); if (!b || b.hasAttribute('aria-disabled')) return; b.classList.remove('no-pop'); onTap(b.dataset.day); paint(); };
+  grid.onclick = e => { const b = e.target.closest('.wc-d'); if (!b || b.hasAttribute('aria-disabled')) return; b.classList.remove('no-pop'); focusDay = b.dataset.day; onTap(b.dataset.day); paint(); };
+  // 键盘：整个日历只占一个 Tab；方向键在日子之间走，翻到别的月份也跟着翻；空格 / 回车 = 点一下
+  grid.onkeydown = e => { const cur = document.activeElement?.dataset?.day; if (!cur) return;
+    const step = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7 }[e.key]; if (step === undefined) return; e.preventDefault();
+    const nx = addDays(cur, step); if (nx < today || nx > maxDay) return; focusDay = nx; const o = fm(nx);
+    if (k(o) !== k(month)) { const dir = k(o) > k(month) ? 'wc-next' : 'wc-prev'; month = o; draw(dir); }
+    else paint(); grid.querySelector(`[data-day="${nx}"]`)?.focus(); };
   el.querySelectorAll('.wc-nav').forEach(b => b.onclick = () => { const d = +b.dataset.nav, nx = new Date(month.y, month.m + d, 1), o = { y:nx.getFullYear(), m:nx.getMonth() };
     if (k(o) < k(t0) || k(o) > k(mx)) return; month = o; draw(d > 0 ? 'wc-next' : 'wc-prev'); });
   draw();
@@ -158,14 +166,16 @@ function bindForm(root, l, mode, onSubmit){
   // §post form：交接地点——「用我现在的位置」/ 从列表里选 / 直接写。直接写的照原样存；找雪具算不了远近就轻轻说一句，可以再选个附近的城市
   const cityIn = $('#city', root), nearIn = $('#cityNear', root), stEl = $('#cityState', root), nearF = $('#nearF', root); let evalT = 0;
   const located = t => !!(t && Places.isReady() && Places.locate(t));
+  stEl?.addEventListener('animationend', () => stEl.classList.remove('fresh'));
+  const putSt = (kind, html) => { if (stEl.dataset.kind !== kind) { stEl.dataset.kind = kind; stEl.classList.remove('fresh'); void stEl.offsetWidth; stEl.classList.add('fresh'); } if (stEl.innerHTML !== html) stEl.innerHTML = html; };   // 只有状态变了才淡入一次
   const evalPlace = () => { if (!cityIn || !stEl) return; const t = cityIn.value.trim();
-    if (!Places.isReady()) { stEl.innerHTML = ''; if (t) Places.ready().then(evalPlace).catch(() => {}); return; }
-    if (!t) { stEl.innerHTML = `<span class="hint">${L('点一下输入框，可以直接用你现在的位置', 'Tap the field to use where you are now')}</span>`; nearF.classList.remove('open'); return; }
-    if (located(t)) { stEl.innerHTML = `<span class="pf-ok">${PF_CHECK}${L('找雪具会按这里算远近', 'Find sorts by distance from here')}</span>`; nearF.classList.remove('open'); return; }
+    if (!Places.isReady()) { putSt('', ''); if (t) Places.ready().then(evalPlace).catch(() => {}); return; }
+    if (!t) { putSt('empty', `<span class="hint">${L('点一下输入框，可以直接用你现在的位置', 'Tap the field to use where you are now')}</span>`); nearF.classList.remove('open'); return; }
+    if (located(t)) { putSt('ok', `<span class="pf-ok">${PF_CHECK}${L('找雪具会按这里算远近', 'Find sorts by distance from here')}</span>`); nearF.classList.remove('open'); return; }
     const n = nearIn.value.trim(), open = nearF.classList.contains('open');
-    stEl.innerHTML = n && located(n) ? `<span class="pf-ok">${PF_CHECK}${L(`照你写的存，按 ${esc(n)} 算远近`, `Saved as you wrote it; distance from ${esc(n)}`)}</span>`
-      : `<span class="pf-soft">${L('照你写的存。找雪具算不出这里有多远', "Saved as you wrote it. Find can't tell how far it is")}</span>${open ? '' : `<button type="button" class="linkbtn pf-near-go">${L('再选个附近的城市', 'Add a nearby city')}</button>`}`;
-    $('.pf-near-go', stEl)?.addEventListener('click', () => { nearF.classList.add('open'); evalPlace(); setTimeout(() => nearIn.focus({ preventScroll:true }), durMs('--dur-calm')); });
+    const nOk = n && located(n); putSt(nOk ? 'near' : 'free', nOk ? `<span class="pf-ok">${PF_CHECK}${L(`照你写的存，按 ${esc(n)} 算远近`, `Saved as you wrote it; distance from ${esc(n)}`)}</span>`
+      : `<span class="pf-soft">${L('照你写的存。找雪具算不出这里有多远', "Saved as you wrote it. Find can't tell how far it is")}</span><button type="button" class="linkbtn pf-near-go" aria-expanded="${open}" aria-controls="nearF">${open ? L('不用了', 'Never mind') : L('再选个附近的城市', 'Add a nearby city')}</button>`);
+    const go = $('.pf-near-go', stEl); if (go) go.onclick = () => { const op = !nearF.classList.contains('open'); nearF.classList.toggle('open', op); if (!op) nearIn.value = ''; evalPlace(); if (op) setTimeout(() => nearIn.focus({ preventScroll:true }), durMs('--dur-calm')); };
   };
   const cityValue = () => { const t = cityIn ? cityIn.value.trim() : '', n = nearIn ? nearIn.value.trim() : ''; return t && n && !located(t) && located(n) ? `${t}（${n}）` : t; };
   const later = () => { clearTimeout(evalT); evalT = setTimeout(evalPlace, 450); };

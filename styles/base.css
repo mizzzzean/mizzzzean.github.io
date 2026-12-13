@@ -319,6 +319,12 @@ dialog.lf-dlg .dlg-head{transition:background-color var(--dur-mid) var(--ease)} 
 .pform .chips[data-pk] .pill{justify-content:center;min-height:44px;border:0;border-radius:calc(var(--r-ctl) - 3px);background:transparent;color:var(--muted);font-size:var(--fs-10);transition:background-color var(--dur-brisk) var(--ease),color var(--dur-fast) var(--ease),box-shadow var(--dur-brisk) var(--ease)}
 .pform .chips[data-pk] .pill.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow-1),0 0 0 var(--bw) var(--line-strong)}
 .pform .sz-cm [data-din-unknown]{min-height:44px}
+.pform .chips[data-pk] .pill,.pf-seg button{white-space:normal;text-align:center;line-height:1.25;padding-block:6px}   /* 320 宽的手机上长的选项（Regular 左脚在前）折行，不叠在一起 */
+/* 收起来的那块（按哪个城市算远近、还的地方）里的栏位 Tab 不到；收的时候等动画走完再藏 */
+.fold:not(.open) .fold-in{visibility:hidden;transition:visibility 0s linear var(--dur-calm)}
+.sp-ang label{display:inline-flex;align-items:center;gap:6px}
+html:has(.lf-page){scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}   /* Tab 到下面的栏位时停在底部按钮条上面，不被它盖住 */
+dialog.lf-dlg .dlg-body{scroll-padding-bottom:var(--sp-5)}
 /* 联系方式：一个框，一行一个 */
 .pf-rows{border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-ctl);background:var(--card);overflow:hidden}
 .pf-row{display:flex;align-items:center;gap:var(--sp-3);min-height:52px;padding-left:16px;cursor:text;transition:background-color var(--dur-fast) var(--ease)}
@@ -331,9 +337,10 @@ dialog.lf-dlg .dlg-head{transition:background-color var(--dur-mid) var(--ease)} 
 /* 交接地点：下面一行说清楚找雪具能不能按这里算远近 */
 .pf-place-st{margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:1.5em;font-size:var(--fs-8)}
 .pf-place-st:empty{display:none}
-.pf-ok{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font-weight:var(--fw-ui);animation:bim-fade var(--dur-brisk) var(--ease)}
+.pf-ok{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font-weight:var(--fw-ui)}
+.pf-place-st.fresh > *{animation:bim-fade var(--dur-brisk) var(--ease)}
 .pf-ok svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round;stroke-linejoin:round}
-.pf-soft{color:var(--muted);animation:bim-fade var(--dur-brisk) var(--ease)}
+.pf-soft{color:var(--muted)}
 .pf-near{padding-top:var(--sp-3)}
 .pk-free b{font-weight:var(--fw-ui)}
 .pf-two{display:grid;gap:var(--sp-4);margin-top:var(--sp-4)}
