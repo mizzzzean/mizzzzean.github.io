@@ -13,21 +13,21 @@ function findSumHTML(){
   const place = w ? `<b>${esc(L(`在 ${n} 方圆 ${radiusOf(w)} 英里内取`, `Pick up within ${radiusOf(w)} miles of ${n}`))}</b>` : `<b>${L('还没选地方', 'No place yet')}</b><span>${L('按远近排要先选个地方', 'Pick one to sort by distance')}</span>`;
   const days = when ? `<b>${esc(W.text(when))}</b>` : `<b>${L('还没定哪几天租', 'Any day')}</b><span>${L('哪天都看', 'Showing all days')}</span>`;
   return `<section class="fsum${fsumHint ? ' hint' : ''}" aria-label="${L('现在的搜索', 'Current search')}"><div class="fsum-rows">${fsumRows(place, days)}</div>
-    <div class="fsum-acts"><a class="btn or fsum-go" href="#/find" id="fsumGo"><span>${L('换地方 / 换日子', 'Change place or dates')}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5"/></svg></a><button type="button" class="btn btn-share" id="fsumShare">${SHARE_IC}<span>${L('分享清单', 'Share list')}</span></button></div>
+    <div class="fsum-rad"${w ? '' : ' hidden'}>${radChipHTML(radiusOf(w), '<div id="radSlot"></div>', 'fsumRadF')}</div>
+    <div class="fsum-acts"><a class="btn or fsum-go" href="#/find" id="fsumGo"><span>${L('换地方 / 换日子', 'Change place or dates')}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5"/></svg></a><button type="button" class="ic-btn" id="fsumShare" aria-label="${L('分享清单', 'Share list')}" title="${L('分享清单', 'Share list')}">${SHARE_IC}</button></div>
     ${fsumFiltersHTML()}</section>`;
 }
 // 筛选也在这张卡片里（Ian：不要卡片下面再三行筛选）：范围、雪具种类一行一个；男女 / 尺码 / 雪场收在「更多筛选」里，点开往下展开
 let fsumMoreOpen = false;
 function fsumFiltersHTML(){
-  return `<div class="fsum-f"><div class="fsum-fr fsum-rad"><span class="fsum-fl" aria-hidden="true">${L('范围', 'Radius')}</span><div id="radSlot"></div></div>
-    <div class="tabs fsum-tabs" id="tabs" aria-label="${L('雪具种类', 'Gear type')}"></div>
+  return `<div class="fsum-f"><div class="tabs fsum-tabs" id="tabs" aria-label="${L('雪具种类', 'Gear type')}"></div>
     <div class="fsum-mr"><button type="button" class="fsum-more" id="fsumMore" aria-expanded="${fsumMoreOpen}" aria-controls="fsumMoreP"><span>${L('更多筛选', 'More filters')}</span><b class="fsum-mn" id="fsumMn" hidden></b><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button><span class="near-n" id="lh"></span></div>
     <div class="fsum-mp${fsumMoreOpen ? ' open' : ''}" id="fsumMoreP"${fsumMoreOpen ? '' : ' inert'}><div class="fsum-mp-in"><div class="fsum-fr"><span class="fsum-fl">${L('男 / 女', 'Fit')}</span><div class="gtabs" id="gtabs"></div></div><div class="gtabs stabs" id="stabs" hidden></div></div></div></div>`;
 }
 // 两行本身也能点：点地方 → 搜索卡片的地点框；点日子 → 搜索卡片的日历（「不止一种办法回去」）
 const FSUM_ED = () => `<span class="fsum-ed" aria-hidden="true">${L('改', 'Edit')}</span>`;
-const fsumRows = (place, days) => `<button type="button" class="fsum-r" data-edit="place" aria-label="${L('换地方', 'Change place')}"><i class="fsum-ic">${PIN}</i><p>${place}</p>${FSUM_ED()}</button>
-      <button type="button" class="fsum-r" data-edit="dates" aria-label="${L('换日子', 'Change dates')}"><i class="fsum-ic">${CAL_IC}</i><p>${days}</p>${FSUM_ED()}</button>`;
+const fsumRows = (place, days) => `<button type="button" class="fsum-r" data-edit="place" aria-label="${L('换地方', 'Change place')}"><p>${place}</p>${FSUM_ED()}</button>
+      <button type="button" class="fsum-r" data-edit="dates" aria-label="${L('换日子', 'Change dates')}"><p>${days}</p>${FSUM_ED()}</button>`;
 // 往下滑、摘要卡看不见时，顶上滑下来一条小胶囊：现在搜的地方和日子 +「换」，点了回搜索卡片
 function fsumMiniText(){ const w = getWhere(), when = curWhen();
   return `${PIN}<span class="fm-t">${esc(w ? cityName(w) : L('还没选地方', 'No place yet'))}<i>·</i>${esc(when ? W.text(when) : L('哪天都看', 'Any day'))}</span><b>${L('换', 'Change')}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></b>`; }
@@ -44,9 +44,10 @@ function drawFindSum(params){
   const paint = () => { const w = getWhere();
     if ($('.fsum', slot)) drawFindSum.paint(); else { slot.innerHTML = findSumHTML(); $('#fsumGo', slot).onclick = e => { e.preventDefault(); toSearchCard(); };
       $('.fsum-rows', slot).onclick = e => { const b = e.target.closest('[data-edit]'); if (b) toSearchCard(b.dataset.edit); }; const sh = $('#fsumShare', slot); if (sh) sh.onclick = () => shareCurrentList(lastFindBase);
+      bindRadChip(slot);
       $('#fsumMore', slot).onclick = () => { fsumMoreOpen = !fsumMoreOpen; const p = $('#fsumMoreP', slot); p.classList.toggle('open', fsumMoreOpen); p.inert = !fsumMoreOpen; $('#fsumMore', slot).setAttribute('aria-expanded', String(fsumMoreOpen)); }; }
-    const rad = $('#radSlot', slot);
-    if (rad) { rad.innerHTML = w ? radiusHTML(radiusOf(w), cityName(w)) : ''; if (w) bindRadius(rad, r => { setWhere(Object.assign(getWhere() || w, { r })); if (Array.isArray(cache)) renderFind(); }); }
+    const rad = $('#radSlot', slot), rc = $('.fsum-rad', slot); if (rc) { rc.hidden = !w; if (w) radChipSet(slot, radiusOf(w)); }
+    if (rad) { rad.innerHTML = w ? radiusHTML(radiusOf(w), cityName(w)) : ''; if (w) bindRadius(rad, r => { radChipSet(slot, r); setWhere(Object.assign(getWhere() || w, { r })); if (Array.isArray(cache)) renderFind(); }); }
   };
   try { fsumHint = !localStorage.getItem('bim_fsum_seen'); localStorage.setItem('bim_fsum_seen', '1'); } catch { fsumHint = false; }   // 第一次看到：按钮轻轻亮两下
   paint(); fsumHint = false; bindFsumMini();
@@ -67,7 +68,7 @@ async function viewFind(params = new URLSearchParams()){
   setDock(0);
   const app = $('#app');
   app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1><div id="whenSlot"></div>`)
-    + `${demoNote()}<div id="fsumSlot"></div>
+    + `<div id="fsumSlot"></div>
     <div id="guestNote"></div>
     <div id="list">${skelCards()}</div>${footerHTML()}`;
   bindTop();
@@ -97,6 +98,7 @@ async function drawMyBookings(){
     try { await api.cancelBooking(id, day); toast(L('已取消预约', 'Booking cancelled')); viewFind(); } catch (ex) { toast(emsg(ex.message)); } });
 }
 function renderFind(){
+  if (!$('#tabs')) return;   // the list arrived after they left 找雪具
   const t = todayStr(), guest = isGuest(), when = curWhen(), span = when ? W.span(when.from, when.to) : null;
   const base0 = cache.filter(l => (filters.brand === 'all' || l.pass_brand === filters.brand) && (filters.gender === 'all' || !l.gender || l.gender === filters.gender));
   const sizes = filters.brand === 'all' ? [] : [...new Set(base0.map(mainSpec).filter(Boolean))].sort(sizeSort);   // §size：选了一种雪具才有，选项 = 这些雪具里真有的尺码
@@ -128,7 +130,7 @@ function renderFind(){
   const mn = $('#fsumMn'), nOn = (filters.gender !== 'all') + (filters.size !== 'all') + !!filters.resort;   // 「更多筛选」里选了几个
   if (mn) { mn.hidden = !nOn; mn.textContent = nOn; }
   lastBase1 = base1; drawWhen(base1, drawWhenDir); drawFindSum.paint?.();
-  $('#lh').innerHTML = guestDates ? L('登录后看这几天哪些能借', 'Sign in to see what is free on these days') : L(`<b>${base.length}</b> 件可租`, `<b>${base.length}</b> available`);
+  $('#lh').innerHTML = guestDates ? L('登录后看这几天哪些能借', 'Sign in to see what is free on these days') : '';   // declutter P1-12: the count lives on the group heading
   const shB = $('#fsumShare'); if (shB) shB.hidden = guestDates;   // 游客选了日子：清单没核对过日子，不给分享
   const groups = groupNear(base, getWhere());
   const grouped = groups.some(g => g.key !== 'all');
@@ -210,11 +212,11 @@ function drawWhen(base1, dir){
   const mon = m0 === m6 ? mName(m0) : `${mName(m0)} – ${mName(m6)}`;
   const label = multi ? W.text(when) : (stripWk === 0 ? L('本周', 'This week') + ' · ' : stripWk === 1 ? L('下周', 'Next week') + ' · ' : '') + mon;
   const tiles = days.map(d => { const past = d < t, n = past || guest ? 0 : count(d), dd = parseYmd(d).getDay(), we = dd === 0 || dd === 6;
-    return `<button type="button" class="dt${past ? ' past' : ''}${!past && !n && !guest ? ' zero' : ''}${we ? ' we' : ''}${inR(d) ? ' inr' : ''}" data-day="${d}" ${past ? 'disabled' : ''} aria-pressed="${!!when && (when.from === d || inR(d))}" aria-label="${md(d)} ${wd(d)}${d === t ? L('，今天', ', today') : ''}${past ? '' : L(`，${n} 件`, `, ${n} available`)}">
+    return `<button type="button" class="dt${past ? ' past' : ''}${!past && !n && !guest ? ' zero' : ''}${we ? ' we' : ''}${inR(d) ? ' inr' : ''}${d === t ? ' today' : ''}" data-day="${d}" ${past ? 'disabled' : ''} aria-pressed="${!!when && (when.from === d || inR(d))}" aria-label="${md(d)} ${wd(d)}${d === t ? L('，今天', ', today') : ''}${past ? '' : L(`，${n} 件`, `, ${n} available`)}">
       <small>${d === t ? `<span class="snow">${SNOWFLAKE}</span>${L('今天', 'Today')}` : wd(d)}</small><b class="mono">${parseYmd(d).getDate()}</b><i>${past || guest ? '' : n ? L(`${n} 件`, `${n}`) : '—'}</i></button>`; }).join('');
   let strip = $('.wstrip', slot);
   if (!strip) {
-    slot.innerHTML = `<div class="wstrip"><div class="wk"><button type="button" class="wk-b" data-wk="-1" aria-label="${L('上一周', 'Previous week')}">‹</button><b class="wk-l"></b>${W.hasSheet() ? `<button type="button" class="linkbtn wk-pick">${L('选几天', 'Pick days')}</button>` : ''}<button type="button" class="wk-b" data-wk="1" aria-label="${L('下一周', 'Next week')}">›</button></div>
+    slot.innerHTML = `<div class="wstrip"><div class="wk"><button type="button" class="wk-b" data-wk="-1" aria-label="${L('上一周', 'Previous week')}">‹</button><b class="wk-l"></b><button type="button" class="wk-b" data-wk="1" aria-label="${L('下一周', 'Next week')}">›</button></div>
       <div class="dts"><span class="dt-ind" hidden></span><div class="dts-in"></div></div></div>`;
     strip = $('.wstrip', slot);
     strip.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => shiftWeek(Number(b.dataset.wk)));
@@ -281,39 +283,43 @@ const skelCards = (n = 3) => Array.from({ length:n }, () => `<div class="skel sk
 const dayChip = (d, cls = '') => `<span class="chip day ${cls}"><span class="mono">${md(d)}</span> ${wd(d)}</span>`;
 const seenCards = new Set();
 function cardHTML(l){
+  // declutter P1-15 … P1-18: name in its gear colour + one plain spec line; price column with the weekend price under it; one line of note;
+  // one availability line (or the total for the picked days); owner and distance; an outlined 预约 and a square share button. Resorts, city and vibe live in the sheet.
   const t = todayStr(), guest = isGuest(), when = curWhen(), span = when ? W.span(when.from, when.to) : null;
   const hasPrice = hasNum(l.price), wkend = hasPrice && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price);
-  const days = (l.available_days || []).filter(d => d >= (when ? when.from : t));   // 选了日子：从那天开始列
+  const days = (l.available_days || []).filter(d => d >= (when ? when.from : t));   // 选了日子：从那天开始数
   const day1 = span && span.length === 1 ? span[0] : null, total = span && span.length > 1 && hasPrice ? span.reduce((a, d) => a + Number(priceOn(l, d)), 0) : null;
   const price = guest ? `<span class="gc-pu">${L('登录后看价格', 'Sign in for price')}</span>`
-    : hasPrice ? `<span class="gc-p">${money(l, day1 ? priceOn(l, day1) : l.price)}</span><span class="gc-pu">${L('/天', '/day')}</span>` : `<span class="gc-pu">${L('价格再聊', 'Price to discuss')}</span>`;
-  const meta = guest ? (l.area ? `<div class="gc-meta"><span>${esc(l.area)}</span></div>` : '')
-    : `<div class="gc-meta"><span class="who">${esc(l.nickname || '')}</span>${l.city ? `<span>${esc(l.city)}</span>` : ''}${l._mi != null ? `<span>${esc(distLabel(l._mi, l._approx))}</span>` : ''}</div>`;
-  const dayRow = guest ? `<p class="gc-hint">${L('登录后看可租日期', 'Sign in to see open dates')}</p>`
-    : days.length ? `<div class="gc-days">${days.slice(0, 5).map(d => dayChip(d, span ? (span.includes(d) ? 'on' : 'ol') : '')).join('')}${days.length > 5 ? `<span class="gc-more">${L(`还有 ${days.length - 5} 天`, `${days.length - 5} more days`)}</span>` : ''}</div>` : '';
-  const cta = guest ? `<button class="btn or gc-cta" data-login>${L('登录预约', 'Sign in to book')}</button>`
-    : l.is_mine ? `<a class="btn gc-cta" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : `<button class="btn or gc-cta" data-book="${esc(l.id)}">${T_BOOK()}</button>`;
-  const shareBtn = `<button type="button" class="btn btn-share" data-share="${esc(l.id)}" aria-label="${L('分享到群', 'Share')}">${SHARE_IC}<span>${L('分享', 'Share')}</span></button>`;
+    : hasPrice ? `<span class="gc-pp"><span class="gc-p">${money(l, day1 ? priceOn(l, day1) : l.price)}</span><span class="gc-pu">${L('/天', '/day')}</span></span>${wkend && !day1 ? `<span class="gc-wk">${L('周末', 'Wknd')} ${money(l, l.price_weekend)}</span>` : ''}` : `<span class="gc-pu">${L('价格再聊', 'Price to discuss')}</span>`;
+  const spec = [typeof specBadgeText === 'function' ? specBadgeText(l) : '', !specsOf(l) || !Object.keys(specsOf(l)).length ? sizeText(l.size, l.pass_brand) : '', l.gender ? GEN(l.gender) : '']
+    .flatMap(x => String(x || '').split('｜')).map(x => x.trim()).filter(Boolean);
+  const meta = guest ? (l.area ? `<p class="gc-meta"><span>${esc(l.area)}</span></p>` : '')
+    : `<p class="gc-meta"><span class="who">${esc(l.nickname || '')}</span>${l._mi != null ? `<span>${esc(distLabel(l._mi, l._approx))}</span>` : ''}</p>`;
+  const dayLine = guest ? `<p class="gc-hint">${L('登录后看可租日期', 'Sign in to see open dates')}</p>`
+    : span && span.length > 1 ? `<p class="gc-total">${total != null ? L(`这 ${span.length} 天一共 `, `${span.length} days: `) + `<span class="mono">${money(l, total)}</span>` : L('价格私聊', 'Price to discuss')}</p>`
+    : days.length ? `<p class="gc-days1">${L(`${md(days[0])} 起 ${days.length} 天有空`, `${days.length} open days from ${md(days[0])}`)}</p>` : '';
+  const cta = guest ? `<button class="btn gc-cta" data-login>${L('登录预约', 'Sign in to book')}</button>`
+    : l.is_mine ? `<a class="btn gc-cta" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : `<button class="btn gc-cta" data-book="${esc(l.id)}">${T_BOOK()}</button>`;
+  const shareBtn = `<button type="button" class="ic-btn" data-share="${esc(l.id)}" aria-label="${L('分享', 'Share')}" title="${L('分享', 'Share')}">${SHARE_IC}</button>`;
   const fresh = !seenCards.has(l.id); seenCards.add(l.id);   // 只有第一次出现的卡片浮上来，重画时不再放
   return `<article class="gc${fresh ? ' rise' : ''}" data-g="${gKey(l.pass_brand)}" data-lid="${esc(l.id)}">
-    <div class="gc-top">${iconOf(l)}<div class="grow"><h3 class="gc-name">${esc(itemName(l))}</h3>${genBadge(l)}</div><div class="gc-price">${price}</div></div>
-    ${!guest && span && span.length > 1 ? `<p class="gc-total">${total != null ? L(`这 ${span.length} 天一共 `, `${span.length} days: `) + `<span class="mono">${money(l, total)}</span>` : L('价格私聊', 'Price to discuss')}</p>` : ''}
-    ${!guest && wkend && !day1 ? `<p class="gc-wk">${L('周末', 'Weekends')} <span class="mono">${money(l, l.price_weekend)}</span>${L('/天', '/day')}</p>` : ''}
+    <div class="gc-top"><div class="grow"><h3 class="gc-name">${esc(itemName(l))}</h3>${spec.length ? `<p class="gc-spec">${spec.map(esc).join('<i></i>')}</p>` : ''}</div><div class="gc-price">${price}</div></div>
     ${l.notes ? `<p class="gc-note">${esc(l.notes)}</p>` : ''}
-    ${guest ? '' : resortsRow(l)}${meta}${dayRow}<div class="gc-foot">${cta}${shareBtn}</div></article>`;
+    ${dayLine}${meta}<div class="gc-foot">${cta}${shareBtn}</div></article>`;
 }
 const T_BOOK = () => L('预约', 'Book'), T_CLOSE = () => L('收起', 'Close');
 const T_HOLD = () => L('等待回复，48小时内有效', 'Waiting for a reply, open for 48 hours');   // §security (puppy)
 // 预约对话框：挡住后面，里面挑日子（可以不连着），写去哪滑，发送后关上，提示，然后「我的租赁」轻轻一跳
 // 预约对话框（dates-first）：只借连着的几天；从搜索带进来的日子已经选好；底下写清楚平日几天、周末几天、一共多少
 function bookDialog(l, card, when){
+  if (l && l._mi == null && !isGuest()) try { const g = groupNear([l], getWhere()).flatMap(x => x.items)[0]; if (g && g._mi != null) l = Object.assign({}, l, { _mi: g._mi, _approx: g._approx }); } catch {}   // 「约 2 英里」 in the meta line
   const t = todayStr(), openList = (l.available_days || []).filter(d => d >= t), open = new Set(openList);
   let pick = null;   // {from, to}，一天就是 from === to
   if (when && W.span(when.from, when.to).every(d => open.has(d))) pick = { from:when.from, to:when.to };
-  const tags = sizeBadge(l) + (l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '');   // 规格和男女放在物主 / 价格这一行，不压到「选日子」
-  const meta = `<div class="gc-meta bkd-meta"><span class="who">${esc(l.nickname || '')}</span>${l.city ? `<span>${esc(l.city)}</span>` : ''}${l._mi != null ? `<span>${esc(distLabel(l._mi, l._approx))}</span>` : ''}<span class="bkd-tags">${tags}</span>${hasNum(l.price) ? `<span class="grow"></span><span><span class="mono bkd-p">${money(l, l.price)}</span>${L('/天', '/day')}</span>` : ''}</div>`;
-  const body = `${meta}${resortsRow(l, 'gc-rs bkd-rs')}
-    <h3 class="bkd-h">${L('选日子', 'Pick days')}</h3><p class="hint mb-2">${L('选连着的几天，只借一天就点一下', 'Pick days in a row, or tap once for one day')}</p>
+  // declutter P1-19: one meta line (owner, distance, price); size, gender and resorts were just on the card; one heading
+  const meta = `<p class="gc-meta bkd-meta"><span class="who">${esc(l.nickname || '')}</span>${l._mi != null ? `<span>${esc(distLabel(l._mi, l._approx))}</span>` : ''}${hasNum(l.price) ? `<span><span class="mono bkd-p">${money(l, l.price)}</span>${L('/天', '/day')}</span>` : ''}</p>`;
+  const body = `${meta}
+    <h3 class="bkd-h">${L('选连着的几天', 'Pick days in a row')}</h3>
     <div class="bkd-cal" id="bkCal"></div>
     <div class="field mt-4"><label for="bkResort">${L('去哪滑', 'Where are you riding')}</label><input type="text" id="bkResort" maxlength="40"></div>
     <div class="field"><label for="bkNote">${L('留句话', 'Add a note')}</label><input type="text" id="bkNote" maxlength="150"></div>
@@ -330,16 +336,16 @@ function bookDialog(l, card, when){
     let shown = 0;   // 总价从上一次的数「数」到新的数
     const sum = () => { const ds = days(), n = ds.length; go.disabled = !n;
       if (!n) { $('#bkSum', el).innerHTML = `<span class="hint">${L('还没选日子', 'No days yet')}</span>`; shown = 0; return; }
-      if (!hasNum(l.price)) { $('#bkSum', el).innerHTML = `<b>${L(`${n} 天`, `${n} ${n === 1 ? 'day' : 'days'}`)}</b><span class="hint">${L('价格私聊', 'Price to discuss')}</span>`; return; }
+      if (!hasNum(l.price)) { $('#bkSum', el).innerHTML = `<b class="bkd-tot">${esc(W.text(pick).replace(/，/g, '  '))}</b><span class="hint">${L('价格私聊', 'Price to discuss')}</span>`; return; }
       const we = ds.filter(isWeekend), wk = ds.length - we.length, pW = Number(priceOn(l, we[0] || '')), pD = Number(l.price), total = ds.reduce((a, d) => a + Number(priceOn(l, d)), 0);
       const row = (k, c, p) => c ? `<span>${k} ${c} ${L('天', c === 1 ? 'day' : 'days')} × <span class="mono">${money(l, p)}</span></span>` : '';
       const split = we.length && hasNum(l.price_weekend) && Number(l.price_weekend) !== pD;
-      $('#bkSum', el).innerHTML = `<div class="bkd-rows">${split ? row(L('平日', 'Weekday'), wk, pD) + row(L('周末', 'Weekend'), we.length, pW) : row('', n, pD)}</div><b>${L('一共', 'Total')} <span class="mono" id="bkTot">${money(l, shown)}</span></b>`;
+      const rng = W.text(pick).replace(/，/g, '  ').replace(/, /g, '  ');   // 「12/14–15  2 天」
+      $('#bkSum', el).innerHTML = `<div class="bkd-rows">${split ? row(L('平日', 'Weekday'), wk, pD) + row(L('周末', 'Weekend'), we.length, pW) : ''}</div><b class="bkd-tot">${esc(rng)}  ${L('一共', 'Total')} <span class="mono" id="bkTot">${money(l, shown)}</span></b>`;
       const from = shown; shown = total; tween(durMs('--dur-brisk'), k => { const x = $('#bkTot', el); if (x) x.textContent = money(l, Math.round(mix(from, total, k))); }, { ease:easeOut }); };
-    // Dev A 的 WhenCal：连着的几天、中间借不了就不连并提示；周末价不同时在日子下面写价格
-    const label = d => hasNum(l.price) && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price) ? money(l, priceOn(l, d)) : '';
+    // Dev A 的 WhenCal：连着的几天、中间借不了就不连并提示（declutter P1-20：日子下面不再写价格，底下的合计已经分平日 / 周末）
     if (!openList.length) cal.innerHTML = `<p class="hint">${L('这件暂时没有能借的日子', 'No open days right now')}</p>`;
-    else WhenCal.mount(cal, { from: pick ? pick.from : null, to: pick ? pick.to : null, open, dot:'open', label, onChange: w => { pick = w || null; sum(); } });
+    else WhenCal.mount(cal, { from: pick ? pick.from : null, to: pick ? pick.to : null, open, rangeText: false, onChange: w => { pick = w || null; sum(); } });
     sum();
     $('[data-rp]', el).onclick = () => reportSheet(l);
     go.onclick = async () => {

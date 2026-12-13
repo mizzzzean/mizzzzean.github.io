@@ -105,13 +105,13 @@ One family, copied from Elsewhere v2 and the CodeSlack board. Each restyle sits 
 | `.card`, `.sec`, `.wcard` | plain card | `--card`, 1px `--line`, `--r-card`, no shadow |
 | `.gc` | gear card on 找雪具 | `--shadow-2`, hover `--shadow-3`; name and price, weekend price, her description, owner/city/distance, next 5 open days, full-width 预约; guest version hides price, dates and owner |
 | `.grp-h` | group header (就在附近, 等对方回复, …) | `--fs-14` title + `--muted` count |
-| `.pill`, `.gtabs button` | chips | `--r-pill`; selected = `--orange-soft` fill, `--orange-tint` border, `--accent-text` |
+| `.pill`, `.gtabs button` | chips | `--r-pill`, `--bw-key` `--ink` border; selected = `--ink` fill with `--bg` text (declutter G3) |
 | `.tabs` | gear-type tabs | 2px `--orange` underline on the current one |
 | `.seg` + `.seg-ind` | segmented switch (我租的 / 我借出的) | the indicator slides with `--i` |
 | `.badge`, `.st` | small labels / request status | `.st.pending` (breathing dot), `.booked`, `.gone`, `.past` |
 | `.field` + inputs | form field | 48px inputs, `--line-strong`; focus = `--focus` border + 3px `--focus-halo` |
 | `.opt` | choice card | selected = `--orange-soft` + check mark |
-| `.demo`, `.tip`, `.fun` | callout | 4px `--orange` left edge on `--orange-soft` |
+| `.demo`, `.tip`, `.fun` | callout | `--orange-soft` block, no edge; the demo note is a small 「预览」 tag after the wordmark (declutter P1-5) |
 | `.empty` | empty state | the only dashed line left |
 | `dialog.dlg` (`openDialog`) | every pop-up | native `<dialog>`, blocks the page; centred ≥600px, bottom sheet below; `blocking:true` ignores backdrop clicks (booking, edit gear) |
 | `.dock` (`setDock`) | floating 3-tab bar + ＋ | drawn once; only `--i` and `aria-current` change |
@@ -172,8 +172,8 @@ These are defined but mostly not used yet; the redesign screens (dock, dialogs, 
 | `--r-card` | cards, dropdowns | `--r-6` 12px | `--r-8` 16px | — |
 | `--r-sheet` | dialogs | `--r-11` 24px | `--r-8` 16px | — |
 | `--r-row` | list rows, calendar days | `--r-3` 6px | — | — |
-| `--fw-title` / `--fw-ui` | titles / buttons, tabs, chips | 900 / 800 | 700 / 600 | — |
-| `--fs-hero` | landing title | `clamp(32px,9vw,44px)` | — | — |
+| `--fw-title` / `--fw-ui` | titles, names, prices / buttons, tabs, chips | 900 / 800 | 900 / 800 | 900 / 800 |
+| `--fs-hero` | landing title | `clamp(36px,10.5vw,44px)` | — | — |
 | `--line-strong` | input borders, secondary buttons | `#8A7F64` | — | `#6F88A0` |
 | `--orange-strong` | primary hover | `#FF7440` | — | `#174E8A` |
 | `--orange-tint` | selected chip border, dock indicator ring | `#FFC9AD` | — | `#A9C6E2` |
@@ -189,3 +189,16 @@ These are defined but mostly not used yet; the redesign screens (dock, dialogs, 
 | `--ease` / `--ease-back` / `--ease-io` | standard / pop / camera | `cubic-bezier(.2,.8,.2,1)` / `(.2,1.4,.4,1)` / `(.65,0,.35,1)` | — | — |
 
 Under `prefers-reduced-motion: reduce` every `--dur-*` is `0s` and every animation and transition delay is removed. JS reads durations with `durMs('--dur-mid')` and treats 0 as "jump to the end".
+
+## Declutter rules (2026-12-12, `styles/declutter.css`)
+
+Ian: 「手机上仍然太臃肿……加粗、加粗边框」 (reference: Trail Crew). Full spec: `redesign/DECLUTTER-SPEC.md`.
+
+| Rule | What |
+|---|---|
+| G1 one border weight | everything with a border uses `--bw-key` (2px): controls (inputs, 改, secondary `.btn`, chips, segmented tracks, icon buttons, the dock bar) in `--ink`; cards (`.gc`, `.fsum`, `.rq`, `.cp`) in `--line-strong`, no shadow; dialogs keep `--shadow-sheet` |
+| G2 weights and sizes | 400 body, `--fw-ui` 800 controls, `--fw-title` 900 headings / names / prices; sizes `--fs-6`, `--fs-10`, `--fs-12`, `--fs-14`, `--fs-21`, `--fs-hero` |
+| G3 one accent fill | `--orange` only on the page's main action and the dock ＋; selected chips, segments, radius and the dock tab are `--ink` with `--bg` text; selected dates keep the theme colour; a card's 预约 is an `--ink` outline (filled in the sheet and the booking dialog) |
+| G5 never above the fold | demo callouts, long hints, duplicate counts, repeated info, decorative icon tiles |
+| Icon buttons | `.ic-btn`: a 44px square with a `--bw-key` `--ink` border (分享, 分享清单) |
+| Radius chip | `.rad-chip` 「25 英里」 unfolds the segmented track with the `0fr → 1fr` fold |

@@ -1,0 +1,139 @@
+/* ===== §declutter (puppy) ===== Ian 2026-12-12: 「手机上仍然太臃肿，太多 element……加粗、加粗边框」 (reference: Trail Crew).
+   Spec: redesign/DECLUTTER-SPEC.md (G1–G7, P1-1 … P1-24). Tokens only; motion unchanged. The post form (.pf-shell) is left alone.
+   Loaded last, so these rules win over the older ones they replace. Delete this file (and its <link>) to get the previous look. */
+
+/* ---- G1 one border weight: controls in --ink, cards in --line-strong, no card shadows ---- */
+.btn:not(.or):not(.pf-shell .btn),
+input[type=text]:not(.pf-shell input),input[type=email]:not(.pf-shell input),input[type=number]:not(.pf-shell input),input[type=search]:not(.pf-shell input),
+textarea:not(.pf-shell textarea),select.inp:not(.pf-shell select),
+.pill:not(.pf-shell .pill),.gtabs button,.fsel,.wr,.lp-what-o button,.fsum .fsum-tabs button{border:var(--bw-key) solid var(--ink)}
+input:not(.pf-shell input):focus,textarea:not(.pf-shell textarea):focus,select.inp:not(.pf-shell select):focus{border:var(--bw-bold) solid var(--focus);box-shadow:0 0 0 3px var(--focus-halo)}
+.gc,.fsum,.rq,.cp.card,.card,.sec,.wcard{border:var(--bw-key) solid var(--line-strong);box-shadow:none}
+.gc:hover{box-shadow:none}
+.fsum-f{border-top:0}   /* the last dashed divider in .fsum */
+
+/* ---- G3 one accent fill: selected = --ink fill with --bg text ---- */
+.pill.on:not(.pf-shell .pill),.pill[aria-pressed=true]:not(.pf-shell .pill),.gtabs button.on,.fsum-mp .gtabs button.on,
+.lp-what-o button[aria-checked=true],.fsum .fsum-tabs button.on,.fsum .fsum-tabs button[data-g].on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+html .seg{border:var(--bw-key) solid var(--ink);background:var(--card)}
+html .seg .seg-ind{background:var(--ink);border-color:var(--ink);box-shadow:none} html .seg button[aria-selected=true]{color:var(--bg)}
+.pk-rad-track,.fsum-rad .pk-rad-track{border:var(--bw-key) solid var(--ink);background:var(--card)}
+.pk-rad-ind{background:var(--ink);border-color:var(--ink);box-shadow:none}
+.pk-rad-track button[aria-checked=true]{color:var(--bg)}
+.demo,.tip{border-left:0;border-radius:var(--r-ctl)}
+
+/* ---- P1-3 dock: opaque card, bold ink border, ink indicator; ＋ keeps the accent with an ink ring ---- */
+.tb,html .tb{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:var(--bw-key) solid var(--ink);box-shadow:none}
+html .dock .tb-ind{background:var(--ink);box-shadow:none} html .dock .tb a[aria-current=page]{color:var(--bg)}
+.tb a{font:var(--fw-ui) var(--fs-10)/1.2 var(--display)}
+.dock .fab{box-shadow:0 0 0 var(--bw-key) var(--ink)}
+.dock .tb a img{box-shadow:0 0 0 1.5px var(--card),0 0 0 var(--bw-key) var(--line-strong)}
+.dock .tb a[aria-current=page] img{box-shadow:0 0 0 1.5px var(--ink),0 0 0 3.5px var(--bg)}
+
+/* ---- P1-4 header: theme and music are borderless band icons (44px tap); 登录 is the only outlined control; EN only when signed out ---- */
+.me.th,[data-music-btn].me,.me[data-music-btn]{border-color:transparent;background:transparent;color:var(--band-ink);min-width:44px;height:44px;padding:0}
+.me.lp-go,#loginBtn,.top-r a.me[href^="#/signin"]{border:var(--bw-key) solid var(--band-ink);font-weight:var(--fw-ui)}
+.me.lg{border:var(--bw-key) solid var(--band-line-md)}
+
+/* ---- P1-5 「预览」 tag after the wordmark (DEMO only) ---- */
+.demo-tag{display:inline-flex;align-items:center;margin-left:8px;padding:1px 8px;border:var(--bw-key) solid var(--band-line-lg);border-radius:var(--r-pill);
+  color:var(--band-ink);font:var(--fw-title) var(--fs-6)/1.4 var(--display);letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+
+/* ---- P1-6 share sheet: no hint, no divider above the picture ---- */
+.shs-pic{border-top:0;padding-top:0}
+
+/* ---- icon-only square buttons (分享, 分享清单) ---- */
+.ic-btn,.btn.ic-btn{flex:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:inline-grid;place-items:center;border:var(--bw-key) solid var(--ink);border-radius:var(--r-ctl);background:var(--card);color:var(--ink)}
+.ic-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round;stroke-linejoin:round}
+@media (pointer:coarse){.ic-btn,.btn.ic-btn{width:48px;min-width:48px;height:48px}}
+.word-w{display:inline-flex;align-items:center;min-width:0}
+.lp-top .word-w .word{min-width:0}
+
+/* ---- P1-8 / P1-11 radius chip 「25 英里」 → unfolds the track ---- */
+.rad-c{display:grid;justify-items:start;min-width:0}
+.rad-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 14px;border:var(--bw-key) solid var(--ink);border-radius:var(--r-pill);background:var(--card);color:var(--ink);
+  font:var(--fw-ui) var(--fs-10)/1 var(--display);cursor:pointer;transition:background var(--dur-fast) var(--ease)}
+.rad-chip .rad-n{font:var(--fw-title) var(--fs-12)/1 var(--mono)}
+.rad-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur-mid) var(--ease)}
+.rad-chip[aria-expanded=true] svg{transform:rotate(180deg)}
+.rad-chip:active{transform:scale(.97)}
+.rad-chip:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:2px}
+@media (pointer:coarse){.rad-chip{min-height:44px}}
+.rad-fold{width:100%}
+.rad-fold > div > .pk-rad{padding-top:var(--sp-2)}
+.rad-fold .pk-rad-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}   /* the chip says it; screen readers still hear the sentence */
+.lp-card .rad-c{margin-top:var(--sp-3)}
+.lp-card .pk-rad{margin-top:0}
+
+/* ---- P1-9 landing controls ---- */
+.lp-card .wr{border:var(--bw-key) solid var(--ink)}
+.lp-card .wr[aria-expanded=true]{border:var(--bw-bold) solid var(--focus);box-shadow:0 0 0 3px var(--focus-halo)}
+#lpGo{font-weight:var(--fw-ui)}
+/* ---- P1-10 the sticky 搜索 must not cover the calendar's last row ---- */
+.lp-card #whenFold.open > div{padding-bottom:calc(52px + var(--sp-6))}
+
+/* ---- P1-11 … P1-14 找雪具 summary card and week strip ---- */
+.fsum-rad{display:grid;min-width:0}
+.fsum-rad #radSlot{max-width:360px}
+.fsum-r{padding:6px 2px}
+.fsum-ed{border:var(--bw-key) solid var(--ink);color:var(--ink);font-weight:var(--fw-ui);padding:4px 12px}
+.fsum-go{box-shadow:none}
+.fsum-acts{flex-wrap:nowrap}
+.fsum-acts .fsum-go{flex:1;min-width:0}
+@media (min-width:760px){
+  .fsum{grid-template-columns:1fr auto;grid-template-areas:"rows acts" "rad rad" "f f"}
+  .fsum-rows{grid-area:rows} .fsum-rad{grid-area:rad} .fsum-acts{grid-area:acts} .fsum-f{grid-area:f}
+}
+.dt b{font:var(--fw-title) var(--fs-14)/1.1 var(--mono)}
+.dt.today{box-shadow:inset 0 0 0 var(--bw-key) var(--band-ink);background:transparent}
+.dt.today[aria-pressed=true]{box-shadow:none}
+
+/* ---- group heading carries the one count ---- */
+#list .grp-h{font:var(--fw-title) var(--fs-14)/1.3 var(--display);color:var(--ink)}
+
+/* ---- P1-15 … P1-18 gear card ---- */
+.gc{gap:var(--sp-2);padding:var(--sp-4)}
+.gc .gc-top{align-items:flex-start;gap:var(--sp-3)}
+.gc-name{display:block;margin:0;font:var(--fw-title) var(--fs-14)/1.3 var(--display)}
+.gc-spec{margin:2px 0 0;font-size:var(--fs-6);line-height:1.4;color:var(--muted);font-weight:400}
+.gc-spec i{display:inline-block;width:10px}
+.gc-price{flex-direction:column;align-items:flex-end;gap:0}
+.gc-pp{display:flex;align-items:baseline;gap:2px}
+.gc-p{font:var(--fw-title) var(--fs-17)/1.1 var(--mono);color:var(--ink)}
+.gc-price .gc-wk{font-size:var(--fs-6);color:var(--muted);white-space:nowrap}
+.gc-note{font-size:var(--fs-12);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-days1,.gc-total{margin:0;font-size:var(--fs-10);font-weight:var(--fw-ui);color:var(--ink)}
+.gc-meta{margin:0;display:flex;gap:var(--sp-3);font-size:var(--fs-6);color:var(--muted)} .gc-meta .who{color:var(--ink);font-weight:var(--fw-ui)}
+.gc-foot{gap:var(--sp-2);margin-top:var(--sp-1)}
+.gc-foot .gc-cta{flex:1;margin:0;min-height:44px;font-weight:var(--fw-ui);background:var(--card);color:var(--ink)}
+
+/* ---- P1-19 / P1-20 booking dialog ---- */
+.bkd-meta{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin:0 0 var(--sp-4);font-size:var(--fs-10);color:var(--muted)} .bkd-meta .bkd-p{font-weight:var(--fw-title);color:var(--ink)}
+.bkd-h{margin:0 0 var(--sp-2);font:var(--fw-title) var(--fs-14)/1.3 var(--display)}
+.bkd-cal .wc-d.we{background:transparent}   /* the weekend tint stays only on the weekday letters */
+.bkd-cal .wc-d:not([aria-disabled]) .wc-n{font-weight:var(--fw-title);box-shadow:inset 0 0 0 var(--bw-key) var(--ink)}
+.bkd-cal .wc-d.s .wc-n,.bkd-cal .wc-d.e .wc-n,.bkd-cal .wc-d.one .wc-n{box-shadow:none}
+.bkd-cal .wc-hint:empty{min-height:0}
+.bkd-tot{font:var(--fw-title) var(--fs-10)/1.3 var(--display);color:var(--ink);white-space:pre-wrap}
+.bkd-rows:empty{display:none}
+
+/* ---- P1-21 「把我的雪具借出去」: one bold-outlined row ---- */
+.lend-cta{min-height:52px;padding:0 var(--sp-4);gap:var(--sp-3);border:var(--bw-key) solid var(--ink);border-radius:var(--r-card);background:var(--card);box-shadow:none}
+.lend-cta:hover{transform:none;box-shadow:none}
+.lend-ic{width:28px;height:28px;background:transparent;box-shadow:none;border:var(--bw-key) solid var(--ink);border-radius:50%}
+.lend-ic svg{width:16px;height:16px;stroke:var(--ink);stroke-width:3}
+.lend-tx b{font:var(--fw-title) var(--fs-12)/1.2 var(--display)}
+
+/* ---- P1-22 request cards: plain card, the 4px status edge is the only colour ---- */
+html .rq.s-pending,html .rq.s-booked,html .rq.s-gone{background:var(--card)}
+.rq .st{display:none}
+
+/* ---- P1-24 我的: alerts heading row with ＋ 新提醒 on the right ---- */
+.ms-row{align-items:center}
+.ms-row h2{flex:1}
+.ms-row #alCnt{font-size:var(--fs-10);color:var(--muted);font-weight:var(--fw-ui)}
+.ms-row #alNew{flex:none}
+#alList{margin-top:var(--sp-3)}
+.wc-nav:not(.pf-shell .wc-nav){border:var(--bw-key) solid var(--ink)}
+.wc-nav:disabled{border-color:var(--line-strong)}
+@media (max-width:420px){.lp-top .me.th,.band .me.th{min-width:38px}}

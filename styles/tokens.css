@@ -45,7 +45,7 @@
   /* redesign v2 (M0)：间距、控件/卡片/弹窗圆角、字重、描边、焦点、阴影、地图、动效。她原来的样子见这里的值 */
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
   --r-ctl:var(--r-4); --r-card:var(--r-6); --r-sheet:var(--r-11); --r-row:var(--r-3);
-  --fw-title:900; --fw-ui:800; --fs-hero:clamp(32px,9vw,44px);
+  --fw-title:900; --fw-ui:800; --fs-hero:clamp(36px,10.5vw,44px);
   --line-strong:#8A7F64; --orange-strong:#FF7440; --orange-tint:#FFC9AD;
   --focus:var(--accent-text); --focus-on-band:var(--accent-on-band); --focus-halo:rgba(255,90,31,.08);
   --shadow-1:0 1px 3px rgba(15,42,32,.06); --shadow-2:0 1px 2px rgba(15,42,32,.06), 0 8px 24px rgba(15,42,32,.06); --shadow-3:0 12px 40px rgba(15,42,32,.18);
@@ -68,7 +68,7 @@
   --orange-ink:#0F2A20; --accent-text:#B23A08; --muted:#5C6055; --faint:#6E6A5E; --ok:#18703F; --vibe:#9E4510;
   --fs-1:11px; --fs-2:11px; --fs-3:12px; --fs-4:12px; --fs-5:12px; --fs-7:13px; --fs-9:14px; --fs-11:15px;
   /* redesign v2 (M0) */
-  --r-ctl:var(--r-5); --r-card:var(--r-8); --r-sheet:var(--r-8); --fw-title:700; --fw-ui:600;
+  --r-ctl:var(--r-5); --r-card:var(--r-8); --r-sheet:var(--r-8);   /* weights: her original 900 / 800 in both themes (declutter G2) */
   --focus-halo:rgba(178,58,8,.08); --radar:rgba(178,58,8,.30);
   --shadow-sheet:0 24px 80px rgba(15,42,32,.15), 0 4px 16px rgba(15,42,32,.08);
 }

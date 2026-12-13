@@ -32,16 +32,14 @@ const optHTML = (attr, val, label, on) => `<button type="button" class="opt ${on
 async function viewMe(){
   setDock(currentDockIndex() ?? 2);
   const app = $('#app');
-  app.innerHTML = band(`<h1>${L('我的', 'Me')}</h1>`) + `${demoNote()}
+  app.innerHTML = band(`<h1>${L('我的', 'Me')}</h1>`) + `
     <section class="pcard">${RIDGE}
       <div class="pc-row"><div class="pc-av"><div class="pf-av" id="pfAv"></div><button type="button" class="pc-edit" data-edit aria-label="${L('编辑资料', 'Edit profile')}">${PENCIL}</button></div>
         <div class="min0"><div class="pc-name" id="pcName"></div><div class="pc-chips" id="pcChips"></div></div></div>
-      <button type="button" class="linkbtn pc-link" data-edit>${L('编辑资料', 'Edit profile')}</button>
     </section>
 
-    <section class="ms sm2"><div class="ms-h"><h2>${L('有货提醒我', 'Gear alerts')}</h2><span id="alCnt"></span></div>
-      <p class="hint">${L('想要的那天还没有？设个提醒，有人挂出来就告诉你。', 'Nothing on the day you want? Set an alert and we tell you when one opens up.')}</p>
-      <div id="alList">${skelCards(1)}</div><button class="btn sm mt-2" id="alNew">${L('新提醒', 'New alert')}</button></section>
+    <section class="ms sm2"><div class="ms-h ms-row"><h2>${L('有货提醒我', 'Gear alerts')}</h2><span id="alCnt" hidden></span><button class="btn sm" id="alNew">${L('＋ 新提醒', '＋ New alert')}</button></div>
+      <div id="alList">${skelCards(1)}</div></section>
 
     <section class="ms sm2" ${AI_ON ? '' : 'hidden'}><div class="ms-h"><h2>${L('AI 助手', 'AI assistant')}</h2></div>
       <p class="hint">${L('让你自己的 AI 助手（ChatGPT、Claude）替你查雪具、设提醒、发预约、看状态。同意别人的预约，仍然只能你本人点。', 'Let your own AI assistant (ChatGPT, Claude) look for gear, keep your alerts, send booking requests and check where things stand. Saying yes to a request stays your own tap.')}</p>
@@ -108,7 +106,7 @@ async function viewMe(){
 
   // ---- 提醒 ----
   const drawAlerts = async () => { let as = []; try { as = await api.myAlerts(); } catch {}
-    $('#alCnt').textContent = L(`${as.length} 个提醒`, `${as.length} ${as.length === 1 ? 'alert' : 'alerts'}`);
+    $('#alCnt').textContent = L(`${as.length} 个`, `${as.length}`); $('#alCnt').hidden = !as.length;   // declutter P1-24: no 「0 个提醒」
     $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => `<div class="bkrow rise">${gIcon(a.pass_product)}<div class="mid"><span class="dt2">${mdy(a.day)}</span><b>${esc(gearName(a.pass_product) || a.pass_product || '')}</b>${a.gender ? ` <span class="badge gd">${GEN(a.gender)}</span>` : ''}${(x => (x.size ? ` <span class="badge gd sz">${esc(sizeText(x.size, a.pass_product))}</span>` : '') + (x.rest ? `<small>${esc(x.rest)}</small>` : ''))(alertSizeOf(a.intro))}${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}</div><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`).join('')}</div>` : '';
     $('#alList').querySelectorAll('[data-al]').forEach(b => b.onclick = async () => { try { await api.deleteAlert(b.dataset.al); const row = b.closest('.bkrow'); row.classList.add('leaving'); setTimeout(drawAlerts, durMs('--dur-quick')); } catch (ex) { toast(emsg(ex.message)); } }); };
   $('#alNew').onclick = () => alertSheet(drawAlerts);
