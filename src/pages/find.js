@@ -201,23 +201,17 @@ const CAL_IC = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stro
 function drawWhen(base1, dir){
   const slot = $('#whenSlot'); if (!slot) return;
   const when = curWhen(), multi = when && when.from !== when.to, guest = isGuest();
-  if (multi || (guest && when)) {   // 几天：一个日期块 + ✕（游客没有日子条，有日子也只显示这个块）
-    slot.innerHTML = `<div class="wchip"><button type="button" class="wchip-b" id="whenChip">${CAL_IC}<span>${esc(W.text(when))}</span></button><button type="button" class="wchip-x" aria-label="${L('不按日子看', 'Show all days')}">${XSVG}</button></div>`;
-    $('#whenChip', slot).onclick = () => W.hasSheet() && pickDays();
-    $('.wchip-x', slot).onclick = () => setDates(null);
-    return;
-  }
-  if (guest) { slot.innerHTML = ''; return; }
+  // 日子条一直在（Ian 2026-12-12）：选了几天就把那几天一起亮起来；游客也有，只是不显示件数（游客拿不到每天的数）
   const t = todayStr(), m = monday(stripWk), days = Array.from({ length:7 }, (_, i) => addDays(m, i));
   const count = d => base1.reduce((n, l) => n + (hasDay(l, d) ? 1 : 0), 0);
-  const sel = when ? days.indexOf(when.from) : -1;
+  const sel = when && !multi ? days.indexOf(when.from) : -1, inR = d => !!when && multi && d >= when.from && d <= when.to;
   // 月份只在最上面写一次（跨月写「12 月 – 1 月」），下面每格只写几号（Ian 2026-12-12）
   const m0 = parseYmd(days[0]).getMonth(), m6 = parseYmd(days[6]).getMonth(), mName = m => L(`${m + 1} 月`, MONTHS[m].slice(0, 3));
   const mon = m0 === m6 ? mName(m0) : `${mName(m0)} – ${mName(m6)}`;
-  const label = (stripWk === 0 ? L('本周', 'This week') + ' · ' : stripWk === 1 ? L('下周', 'Next week') + ' · ' : '') + mon;
-  const tiles = days.map(d => { const past = d < t, n = past ? 0 : count(d), dd = parseYmd(d).getDay(), we = dd === 0 || dd === 6;
-    return `<button type="button" class="dt${past ? ' past' : ''}${!past && !n ? ' zero' : ''}${we ? ' we' : ''}" data-day="${d}" ${past ? 'disabled' : ''} aria-pressed="${when && when.from === d}" aria-label="${md(d)} ${wd(d)}${d === t ? L('，今天', ', today') : ''}${past ? '' : L(`，${n} 件`, `, ${n} available`)}">
-      <small>${d === t ? `<span class="snow">${SNOWFLAKE}</span>${L('今天', 'Today')}` : wd(d)}</small><b class="mono">${parseYmd(d).getDate()}</b><i>${past ? '' : n ? L(`${n} 件`, `${n}`) : '—'}</i></button>`; }).join('');
+  const label = multi ? W.text(when) : (stripWk === 0 ? L('本周', 'This week') + ' · ' : stripWk === 1 ? L('下周', 'Next week') + ' · ' : '') + mon;
+  const tiles = days.map(d => { const past = d < t, n = past || guest ? 0 : count(d), dd = parseYmd(d).getDay(), we = dd === 0 || dd === 6;
+    return `<button type="button" class="dt${past ? ' past' : ''}${!past && !n && !guest ? ' zero' : ''}${we ? ' we' : ''}${inR(d) ? ' inr' : ''}" data-day="${d}" ${past ? 'disabled' : ''} aria-pressed="${!!when && (when.from === d || inR(d))}" aria-label="${md(d)} ${wd(d)}${d === t ? L('，今天', ', today') : ''}${past ? '' : L(`，${n} 件`, `, ${n} available`)}">
+      <small>${d === t ? `<span class="snow">${SNOWFLAKE}</span>${L('今天', 'Today')}` : wd(d)}</small><b class="mono">${parseYmd(d).getDate()}</b><i>${past || guest ? '' : n ? L(`${n} 件`, `${n}`) : '—'}</i></button>`; }).join('');
   let strip = $('.wstrip', slot);
   if (!strip) {
     slot.innerHTML = `<div class="wstrip"><div class="wk"><button type="button" class="wk-b" data-wk="-1" aria-label="${L('上一周', 'Previous week')}">‹</button><b class="wk-l"></b>${W.hasSheet() ? `<button type="button" class="linkbtn wk-pick">${L('选几天', 'Pick days')}</button>` : ''}<button type="button" class="wk-b" data-wk="1" aria-label="${L('下一周', 'Next week')}">›</button></div>

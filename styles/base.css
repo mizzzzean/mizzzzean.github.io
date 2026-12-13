@@ -149,6 +149,7 @@ html .seg .seg-ind{background:var(--orange);border-color:var(--orange)} html .se
 .dt[aria-pressed=true]{background:transparent;color:var(--orange-ink)} .dt[aria-pressed=true] :is(small,i,.snow){color:var(--orange-ink)}
 .dt-ind{position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc((100% - 36px) / 7);border-radius:var(--r-ctl);background:var(--orange);transform:translateX(calc(var(--i,0) * (100% + 6px)));transition:transform var(--dur-calm) var(--ease-slide),opacity var(--dur-quick)}
 .dt-ind[hidden]{display:block;opacity:0}
+.dt.inr{background:var(--orange);transition:background-color var(--dur-calm) var(--ease-slide)}   /* 选了几天：那几天一起亮 */
 
 html.vt-place #whenSlot:has(.wstrip),html.vt-place .wchip-b{view-transition-name:when}
 .wchip{display:flex;align-items:center;gap:4px;margin:2px 0 12px}
