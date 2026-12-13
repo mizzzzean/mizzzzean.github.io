@@ -181,8 +181,9 @@ function groupNear(list, w){
     (mi <= close ? G.close : G.far).push(item);
   }
   G.far.sort((a, b) => a._d - b._d);
-  const T = { close: L(`方圆 ${close} 英里内能取的`, `You can pick up within ${close} miles`), far: L('远一点的', 'Farther'), none: L('没写清楚在哪的', 'No location given') };
-  return ['close', 'far', 'none'].filter(k => G[k].length).map(k => ({ key: k, title: T[k], items: G[k] }));
+  // declutter P1-12: one count, on the heading (「附近能取 8 件」); the radius itself is the chip in the summary card
+  const T = { close: n => L(`附近能取 ${n} 件`, `${n} to pick up nearby`), far: n => L(`远一点的 ${n} 件`, `${n} farther away`), none: n => L(`没写在哪的 ${n} 件`, `${n} with no place given`) };
+  return ['close', 'far', 'none'].filter(k => G[k].length).map(k => ({ key: k, title: T[k](G[k].length), counted: true, items: G[k] }));
 }
 // Place picker (.pk): a combobox with an Elsewhere-style dropdown. opts: {onPick(hit), onChange(), featured}
 const PK_FEATURED = ['seattle-wa', 'denver-co', 'salt-lake-city-ut', 'lake-tahoe', 'boston-ma', 'new-york-ny'];
@@ -314,6 +315,18 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
 // and the segmented control sits under it (its pill slides, --dur-mid). Six options never fit beside the words at 360 px.
 const radSay = (r, place) => L(`在 <b class="pk-rad-p">${esc(place || '这儿')}</b> 方圆 <b class="pk-rad-n">${r}</b> 英里内取雪具`,
   `Pick up within <b class="pk-rad-n">${r}</b> miles of <b class="pk-rad-p">${esc(place || 'here')}</b>`);
+// declutter P1-8 / P1-11: the radius is one chip 「25 英里」; tapping it unfolds the segmented track (the same 0fr → 1fr fold as the dates row)
+const RAD_CHEV = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
+function radChipHTML(r, inner, id){
+  return `<div class="rad-c"><button type="button" class="rad-chip" aria-expanded="false" aria-controls="${id}"><span class="rad-v"><b class="rad-n">${r}</b> ${L('英里', 'mi')}</span>${RAD_CHEV}</button>
+    <div class="wfold rad-fold" id="${id}"><div>${inner}</div></div></div>`;
+}
+function radChipSet(box, r){ const n = box && box.querySelector('.rad-n'); if (n) n.textContent = r; }
+function bindRadChip(box){
+  const chip = box && box.querySelector('.rad-chip'), fold = chip && box.querySelector('#' + chip.getAttribute('aria-controls')); if (!fold) return;
+  const set = open => { fold.classList.toggle('open', open); chip.setAttribute('aria-expanded', String(open)); fold.inert = !open; };
+  set(false); chip.onclick = () => set(chip.getAttribute('aria-expanded') !== 'true');
+}
 function radiusHTML(r, place = ''){
   return `<div class="pk-rad"><p class="pk-rad-say" id="radLab">${radSay(r, place)}</p><div class="pk-rad-track" role="radiogroup" aria-labelledby="radLab"><span class="pk-rad-ind" aria-hidden="true"></span>${RADII.map(v =>
     `<button type="button" role="radio" data-rad="${v}" aria-checked="${v === r}" tabindex="${v === r ? 0 : -1}" aria-label="${L(`${v} 英里`, `${v} miles`)}">${v}</button>`).join('')}</div></div>`;

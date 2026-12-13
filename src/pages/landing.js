@@ -10,7 +10,7 @@ function searchCardHTML(saved, when, gear = 'all'){
       <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>')}</h1>
       ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('在哪儿取雪具？城市或邮编', 'Where to pick up? City or ZIP') })}
       <div class="home-fold"><div id="homeSlot"></div></div>
-      ${radiusHTML(radiusOf(saved), saved ? cityName(saved) : '')}
+      ${radChipHTML(radiusOf(saved), radiusHTML(radiusOf(saved), saved ? cityName(saved) : ''), 'lpRad')}
       <button type="button" class="wr" id="whenRow" aria-expanded="false" aria-controls="whenFold">${WR_CAL_IC}<span>${L('哪几天要租', 'Which days you need it')}</span><span class="wr-v${when ? ' set' : ''}" id="whenVal">${when ? esc(whenText(when)) : L('随便哪天', 'Any day')}</span></button>
       <div class="wfold" id="whenFold"><div><div id="whenCal"></div><button type="button" class="linkbtn wclear" id="whenClear">${L('不选了', 'Clear days')}</button></div></div>
       <div class="lp-what"><p class="lp-what-l" id="lpWhatL">${WHAT_IC}<span>${L('找什么', 'What you need')}</span><small>${L('可以不选', 'Optional')}</small></p>
@@ -25,10 +25,10 @@ function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   const saved = getWhere(); let choice = saved, when = getWhen(), what = typeof filters === 'object' && GEAR[filters.brand] ? filters.brand : 'all';
   const signHref = '#/signin?next=' + encodeURIComponent(inFind ? '#/find' : '#/');
   $('#app').innerHTML = `${sceneHTML('full', inFind ? '' : 'snow')}
-    <header class="lp-top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session
-      ? (inFind ? '' : `<a class="me lp-go" href="#/find">${L('去找雪具', 'Find gear')}</a>`) : `<a class="me lp-go" href="${signHref}">${L('登录', 'Sign in')}</a>`}</div></header>
+    <header class="lp-top">${wordHTML()}<div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session
+      ? '' : `<a class="me lp-go" href="${signHref}">${L('登录', 'Sign in')}</a>`}</div></header>
     ${searchCardHTML(saved, when, what)}
-    ${inFind ? '' : `<footer class="lp-foot">${demoNote()}<div class="lp-links"><a href="#/new">${L('我有雪具想借出去', 'I have gear to lend')}</a><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></div></footer>`}`;
+    ${inFind ? '' : `<footer class="lp-foot"><div class="lp-links"><a href="#/new">${L('我有雪具想借出去', 'I have gear to lend')}</a><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></div></footer>`}`;
   bindTop();
   const whatBtns = [...document.querySelectorAll('.lp-what-o [data-what]')];   // 找什么：一个都不选 = 都看
   const setWhat = v => { what = v; whatBtns.forEach(b => { const on = b.dataset.what === v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }); };
@@ -36,7 +36,8 @@ function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   $('.lp-what-o').onkeydown = e => { const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault();
     const i = whatBtns.findIndex(b => b.dataset.what === what), n = whatBtns[(i + d + whatBtns.length) % whatBtns.length]; setWhat(n.dataset.what); n.focus(); };
   const input = $('#where'), go = $('#lpGo'), row = $('#whenRow'), fold = $('#whenFold'), val = $('#whenVal'), live = $('#lpLive');
-  bindRadius($('.lp-card'), r => { if (choice) choice.r = r; const w = getWhere(); if (w && choice && w.q === choice.q) setWhere(Object.assign(w, { r })); });
+  bindRadius($('.lp-card'), r => { radChipSet($('.lp-card'), r); if (choice) choice.r = r; const w = getWhere(); if (w && choice && w.q === choice.q) setWhere(Object.assign(w, { r })); });
+  bindRadChip($('.lp-card'));
   const ready = () => { const t = input.value.trim(); go.disabled = !(choice || /^\d{5}$/.test(t) || (t && Places.isReady() && Places.search(t).length)); };
   // Dates: the calendar unfolds inside the card (rows 0fr → 1fr); the card itself never jumps
   const clearBtn = $('#whenClear');

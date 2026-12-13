@@ -1,6 +1,6 @@
 /* ===== §rentals (puppy) ===== 我的租赁：我借的（我的预约）和我借出的（我的雪具），按状态分组，没有日期条 */
 // 分组：就在附近 / 一小时左右 / 远一点的 / 没写清楚在哪的；没有地点时只有一组，不显示标题
-const renderGroups = groups => groups.filter(g => g.items.length).map(g => (g.key === 'all' ? '' : `<h2 class="grp-h">${esc(g.title)}<span class="n">${g.items.length}</span></h2>`) + g.items.map(cardHTML).join('')).join('');
+const renderGroups = groups => groups.filter(g => g.items.length).map(g => (g.key === 'all' ? '' : `<h2 class="grp-h">${esc(g.title)}${g.counted ? '' : `<span class="n">${g.items.length}</span>`}</h2>`) + g.items.map(cardHTML).join('')).join('');
 let rSide = null;
 // 几天合成一张卡：按 request_id（没有就按雪具）+ 状态
 function groupReq(days, keyOf){ const m = new Map(); days.forEach(d => { const k = keyOf(d); if (!m.has(k)) m.set(k, []); m.get(k).push(d); }); return [...m.values()].map(ds => ds.sort((a, b) => a.day.localeCompare(b.day))); }
@@ -28,8 +28,8 @@ function rqCard(r){
   const db = dateBlock(r.days.map(d => d.day || d));
   const g = gKey((r.b && r.b.pass_brand) || (r.d && r.d.l && r.d.l.pass_brand));
   return `<div class="rq-wrap" data-key="${esc(r.key)}"><div class="rq-in"><article class="rq s-${r.st}" data-g="${g}" data-m="${esc(r.mkey || '')}">${db.html}<div class="rq-b">
-    <h3>${r.gone ? '' : iconOf(r.b || (r.d && r.d.l) || { pass_brand:g })}${esc(r.item)}</h3>${r.meta ? `<div class="gc-meta">${r.meta}</div>` : ''}<div class="row"><span class="st ${r.st}">${r.badge}</span>${r.sub ? `<span class="hint">${r.sub}</span>` : ''}</div>
-    ${db.chips}${r.extra || ''}${r.actions ? `<div class="row mt-1 rq-act">${r.actions}</div>` : ''}<span class="rq-more">${L('详情 ›', 'Details ›')}</span></div></article></div></div>`;
+    <h3>${r.gone ? '' : iconOf(r.b || (r.d && r.d.l) || { pass_brand:g })}${esc(r.item)}</h3>${r.meta ? `<div class="gc-meta">${r.meta}</div>` : ''}${r.sub ? `<div class="row"><span class="hint">${r.sub}</span></div>` : ''}
+    ${db.chips}${r.extra || ''}${r.actions ? `<div class="row mt-1 rq-act">${r.actions}</div>` : ''}</div></article></div></div>`;
 }
 let rFirst = true;   // 我的租赁：只在进页面的第一次画时浮上来
 const grp = (title, items, open = true) => items.length ? (open ? `<section class="rq-g${rFirst ? ' rise' : ''}"><h2 class="grp-h">${title}<span class="n">${items.length}</span></h2>${items.map(rqCard).join('')}</section>`
@@ -39,7 +39,7 @@ async function viewRentals(settleKey){
   if (!settleKey && !document.querySelector('#rPanel')) rFirst = true;
   setDock(1);
   const app = $('#app');
-  app.innerHTML = band(`<h1>${L('我的租赁', 'My rentals')}</h1>`) + `${demoNote()}<a class="lend-cta rise" href="#/new"><span class="lend-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="lend-tx"><b>${L('把我的雪具借出去', 'Lend out my gear')}</b><span>${L('发一件，挂出你用不上的日子', 'Post it and mark the days you are not using it')}</span></span><svg class="lend-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5"/></svg></a><div class="seg mt-3 seg-wait" id="rSeg" role="tablist"></div><div id="rPanel">${skelCards(2)}</div>`;
+  app.innerHTML = band(`<h1>${L('我的租赁', 'My rentals')}</h1>`) + `<a class="lend-cta rise" href="#/new"><span class="lend-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="lend-tx"><b>${L('把我的雪具借出去', 'Lend out my gear')}</b></span></a><div class="seg mt-3 seg-wait" id="rSeg" role="tablist"></div><div id="rPanel">${skelCards(2)}</div>`;
   bindTop();
   if (DEMO) await api.seedRentals().catch(() => {});
   const [bs, mine] = await Promise.all([api.myBookings().catch(() => []), api.myListings().catch(() => [])]);
@@ -212,8 +212,7 @@ function mineListHTML(mine){
   return mine.length ? mine.map(l => { const days = l.days || [];
     const av = days.filter(d => d.status === 'available' && d.day >= t).length, pe = days.filter(d => d.status === 'pending').length, bo = days.filter(d => d.status === 'booked').length;
     return `<div class="cp card" data-editpass="${esc(l.id)}" role="button" tabindex="0">
-      <div class="row1"><div><span class="prod">${esc(itemName(l))}</span>${genBadge(l)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''}</div><div class="mine-acts"><button type="button" class="btn sm btn-share" data-share-mine="${esc(l.id)}">${SHARE_IC}<span>${L('分享', 'Share')}</span></button><span class="btn sm">${L('编辑', 'Edit')}</span></div></div>
-      <div class="mine-name">${esc(l.nickname || '')}</div>
+      <div class="row1"><div><span class="prod">${esc(itemName(l))}</span>${genBadge(l)} ${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''}</div><div class="mine-acts"><button type="button" class="btn sm btn-share" data-share-mine="${esc(l.id)}">${SHARE_IC}<span>${L('分享', 'Share')}</span></button></div></div>
       <div class="mine-stats"><span>${L('未来可租', 'Open days')} <b>${av}</b>${L(' 天', '')}</span>${pe ? `<span class="badge p">${L(`${pe} 天等你同意`, `${pe} waiting for your yes`)}</span>` : ''}${bo ? `<span>${L('已预约', 'Booked')} <b>${bo}</b>${L(' 天', '')}</span>` : ''}</div></div>`; }).join('')
     : `<div class="ta-c card"><div class="title">${L('还没发布过雪具', 'No gear posted yet')}</div><p class="mt-1 mb-3 sub">${L('发布一件，挂出你用不上的日子。', 'Post one and mark the days you are not using it.')}</p><a class="btn or" href="#/new">${L('＋ 发布雪具', '＋ Post gear')}</a></div>`;
 }
