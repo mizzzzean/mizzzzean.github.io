@@ -317,10 +317,8 @@ const radSay = (r, place) => L(`在 <b class="pk-rad-p">${esc(place || '这儿')
   `Pick up within <b class="pk-rad-n">${r}</b> miles of <b class="pk-rad-p">${esc(place || 'here')}</b>`);
 // declutter P1-8 / P1-11: the radius is one chip 「25 英里」; tapping it unfolds the segmented track (the same 0fr → 1fr fold as the dates row)
 const RAD_CHEV = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
-// The chip keeps the pickup wording (Ian): 「在 Seattle 方圆 25 英里内取」, or 「方圆 25 英里内取」 without a place (the place is cut with … when it is long)
-function radChipHTML(r, inner, id, place = ''){
-  const pw = `<span class="rad-pw"${place ? '' : ' hidden'}>${L('在 ', ' of ')}<span class="rad-pl">${esc(place)}</span>${L(' ', '')}</span>`;
-  return `<div class="rad-c"><button type="button" class="rad-chip" aria-expanded="false" aria-controls="${id}"><span class="rad-v">${lang === 'en' ? `Pick up within <b class="rad-n">${r}</b> mi${pw}` : `${pw}方圆 <b class="rad-n">${r}</b> 英里内取`}</span>${RAD_CHEV}</button>
+function radChipHTML(r, inner, id){
+  return `<div class="rad-c"><button type="button" class="rad-chip" aria-expanded="false" aria-controls="${id}"><span class="rad-v"><b class="rad-n">${r}</b> ${L('英里', 'mi')}</span>${RAD_CHEV}</button>
     <div class="wfold rad-fold" id="${id}"><div>${inner}</div></div></div>`;
 }
 function radChipSet(box, r){ const n = box && box.querySelector('.rad-n'); if (n) n.textContent = r; }
@@ -334,8 +332,7 @@ function radiusHTML(r, place = ''){
     `<button type="button" role="radio" data-rad="${v}" aria-checked="${v === r}" tabindex="${v === r ? 0 : -1}" aria-label="${L(`${v} 英里`, `${v} miles`)}">${v}</button>`).join('')}</div></div>`;
 }
 // the place in the sentence, when it changes (or '' → 这儿)
-function radiusPlace(box, place){ const p = box && box.querySelector('.pk-rad-p'); if (p) p.textContent = place || L('这儿', 'here');
-  const w = box && box.querySelector('.rad-pw'), n = w && w.querySelector('.rad-pl'); if (n) { n.textContent = place || ''; w.hidden = !place; } }
+function radiusPlace(box, place){ const p = box && box.querySelector('.pk-rad-p'); if (p) p.textContent = place || L('这儿', 'here'); }
 function bindRadius(box, onChange){
   const track = box.querySelector('.pk-rad-track'); if (!track) return;
   const btns = [...track.querySelectorAll('[data-rad]')];
