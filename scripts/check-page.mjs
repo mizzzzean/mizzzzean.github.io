@@ -19,7 +19,7 @@ const original = readFileSync(join(root, 'src', 'config.js'), 'utf8');
 const demoConfig = original.replace(/^const SUPABASE_URL = '[^']*';/m, "const SUPABASE_URL = '';");
 if (demoConfig === original) { console.log("FAIL  could not find `const SUPABASE_URL = '...';` in src/config.js"); process.exit(1); }
 
-const types = { '.html': 'text/html; charset=utf-8', '.txt': 'text/plain', '.png': 'image/png', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json' };
+const types = { '.html': 'text/html; charset=utf-8', '.txt': 'text/plain', '.png': 'image/png', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 const server = createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
