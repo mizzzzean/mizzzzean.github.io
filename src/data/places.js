@@ -137,7 +137,7 @@ const Places = (() => {
 })();
 
 const miles = (a1, o1, a2, o2) => { const r = Math.PI / 180, x = (o2 - o1) * r * Math.cos((a1 + a2) / 2 * r), y = (a2 - a1) * r; return 3958.8 * Math.hypot(x, y); };
-const RADII = [10, 25, 50, 100];   // 方圆 N 英里 (default 25)
+const RADII = [1, 5, 10, 25, 50, 100];   // 方圆 N 英里 (default 25); 1 和 5 给没车、走路或坐车去取的人
 const radiusOf = w => w && RADII.includes(w.r) ? w.r : 25;
 function getWhere(){ try { const w = JSON.parse(localStorage.getItem('bim_where')); return w && typeof w.lat === 'number' && typeof w.lng === 'number' ? Object.assign(w, { r: radiusOf(w) }) : null; } catch { return null; } }
 function setWhere(w){ try { w ? localStorage.setItem('bim_where', JSON.stringify({ q: w.q, kind: w.kind, label: w.label, sub: w.sub || '', lat: w.lat, lng: w.lng, r: RADII.includes(w.r) ? w.r : (getWhere() || {}).q === w.q ? radiusOf(getWhere()) : 25, approx: !!w.approx })) : localStorage.removeItem('bim_where'); } catch {} }

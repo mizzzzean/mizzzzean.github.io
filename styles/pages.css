@@ -64,14 +64,16 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 .pk-opt[aria-selected=true]{background:var(--orange-soft);border-left-color:var(--orange);font-weight:600}
 .pk-head{padding:10px 12px 4px;font-size:var(--fs-6);color:var(--muted);font-weight:600}
 .pk-note{padding:10px 12px;font-size:var(--fs-8);color:var(--muted)}
-.pk-rad{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-8);color:var(--muted);font-weight:600}
-.pk-rad-track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:3px;border:var(--bw) solid var(--line);border-radius:var(--r-ctl);background:var(--soft)}
-.pk-rad-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border:var(--bw) solid var(--line);border-radius:calc(var(--r-ctl) - 2px);background:var(--card);box-shadow:var(--shadow-1);transform:translateX(calc(var(--i,1)*100%));transition:transform var(--dur-mid) var(--ease)}
+.pk-rad{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);font-size:var(--fs-8);color:var(--muted);font-weight:600}
+.pk-rad-track{position:relative;display:grid;grid-template-columns:repeat(6,1fr);padding:3px;border:var(--bw) solid var(--line);border-radius:var(--r-ctl);background:var(--soft)}
+.pk-rad-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/6);border:var(--bw) solid var(--line);border-radius:calc(var(--r-ctl) - 2px);background:var(--card);box-shadow:var(--shadow-1);transform:translateX(calc(var(--i,3)*100%));transition:transform var(--dur-mid) var(--ease)}
 .pk-rad-track button{position:relative;z-index:1;min-width:40px;min-height:32px;padding:0 8px;border:0;background:transparent;color:var(--muted);font:600 var(--fs-8)/1 var(--mono);cursor:pointer;transition:color var(--dur-fast) var(--ease)}
 .pk-rad-track button[aria-checked=true]{color:var(--ink)}
 .pk-rad-track button:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:-2px;border-radius:calc(var(--r-ctl) - 2px)}
 @media (pointer:coarse){ .pk-rad-track button{min-height:40px} }
 .lp-card .pk-rad{margin-top:var(--sp-3)}
+.pk-rad>span{white-space:nowrap}
+.pk-rad-track button{min-width:32px;padding:0 4px}
 .near-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
 .pk-spin{flex:none;width:18px;height:18px;border-radius:50%;border:var(--bw-bold) solid var(--orange-tint);border-top-color:var(--accent-text);animation:pk-spin var(--dur-spin) linear infinite}
 @keyframes pk-spin{to{transform:rotate(360deg)}}

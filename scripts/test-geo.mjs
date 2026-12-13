@@ -88,7 +88,7 @@ if (!m) {
     return g.map(x => x.key + ':' + x.items.map(i => i.id).join(',')).join(' '); };
   ok(grp(25) === 'close:1,5 far:4,2 none:3', `groupNear within 25 mi of Seattle (got ${grp(25)})`);
   ok(grp(100) === 'close:1,4,5 far:2 none:3', `groupNear within 100 mi (got ${grp(100)})`);
-  ok(vm.runInContext(`radiusOf({r:15})+'|'+radiusOf({r:50})+'|'+radiusOf(null)`, ctx) === '25|50|25', 'radius defaults to 25, keeps 10/25/50/100');
+  ok(vm.runInContext(`radiusOf({r:15})+'|'+radiusOf({r:50})+'|'+radiusOf(null)`, ctx) === '25|50|25', 'radius defaults to 25, keeps 1/5/10/25/50/100');
   ok(vm.runInContext(`distLabel(0.4,false)+'|'+distLabel(12.4,false)+'|'+distLabel(12.4,true)`, ctx) === '<1 英里|12 英里|约 12 英里', 'distLabel');
   // speed: one keystroke
   const t0 = performance.now(); for (const q of ['s', 'se', 'sea', 'seat', 'seatt', 'seattl']) P.search(q); const per = (performance.now() - t0) / 6;
