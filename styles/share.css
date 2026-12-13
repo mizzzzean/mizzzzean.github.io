@@ -1,0 +1,37 @@
+/* ===== §share v2 (puppy/share-v2) ===== long-press poster, the shared item's sheet. Tokens only. */
+/* someone who arrived from a shared link: no "tap for music" bubble */
+html.from-share.mus-hint [data-music-btn]::before{opacity:0}
+
+/* full-screen poster (inside WeChat, or phones without file sharing): long-press the picture */
+.shp{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);
+  padding:calc(56px + env(safe-area-inset-top,0px)) var(--sp-4) calc(var(--sp-6) + env(safe-area-inset-bottom,0px));
+  background:color-mix(in srgb,var(--band) 94%,transparent);animation:bim-fade var(--dur-mid) var(--ease) both}
+.shp.out{animation:shp-out var(--dur-mid) var(--ease) both}
+@keyframes shp-out{to{opacity:0}}
+.shp-img{display:block;max-width:min(92vw,440px);max-height:calc(100dvh - 180px);width:auto;height:auto;border-radius:var(--r-8);box-shadow:var(--shadow-sheet);
+  animation:shp-rise var(--dur-calm) var(--ease) both;-webkit-touch-callout:default;user-select:auto}
+@keyframes shp-rise{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.shp-hint{margin:0;color:var(--band-ink);font:var(--fw-ui) var(--fs-14)/1.3 var(--display);text-align:center}
+.shp-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));width:44px;height:44px;border:0;border-radius:50%;
+  display:grid;place-items:center;background:var(--band-tile);color:var(--band-ink);cursor:pointer}
+.shp-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round}
+.shp-x:focus-visible{outline:var(--focus-w) solid var(--focus-on-band);outline-offset:2px}
+
+/* the shared item's sheet */
+.shi .shi-top{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.shi .shi-top .gi{width:56px;height:56px;border-radius:50%} .shi .shi-top .gi svg{width:30px;height:30px} .shi .shi-top .gi svg.iic{width:100%;height:100%}
+.shi .shi-spec{margin:0;font:var(--fw-ui) var(--fs-13)/1.3 var(--display);color:var(--ink)}
+.shi .shi-top .hint{margin:2px 0 0}
+.shi .shi-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin:0 0 var(--sp-3);color:var(--muted);font-size:var(--fs-10)}
+.shi .shi-price b{font:var(--fw-title) var(--fs-23)/1 var(--display);color:var(--ink)}
+.shi .shi-price .badge{margin-left:var(--sp-2)}
+.shi .shi-guest{margin:0 0 var(--sp-3)}
+.shi .shi-h{margin:var(--sp-2) 0 var(--sp-2);font-size:var(--fs-8);color:var(--muted);font-weight:600}
+.shi .shi-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:var(--sp-3)}
+.shi .shi-d{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;border-radius:var(--r-5);background:var(--soft);color:var(--muted)}
+.shi .shi-d small{font-size:var(--fs-3)} .shi .shi-d b{font:700 var(--fs-13)/1.1 var(--mono);color:var(--ink)}
+.shi .shi-d.on{background:var(--orange);color:var(--orange-ink)} .shi .shi-d.on b{color:var(--orange-ink)}
+.shi .shi-where{padding:var(--sp-3) 0;border-top:var(--bw) solid var(--line)} .shi .shi-where p{margin:0} .shi .shi-where .hint{margin-top:2px}
+.shi .shi-notes{margin:0;padding-top:var(--sp-3);border-top:var(--bw) solid var(--line);color:var(--muted);font-size:var(--fs-10);white-space:pre-wrap}
+.shi .dlg-foot{gap:var(--sp-2)} .shi .dlg-foot .btn.or{flex:1}
+/* ===== end §share v2 ===== */

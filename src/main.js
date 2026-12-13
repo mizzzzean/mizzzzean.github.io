@@ -56,6 +56,7 @@ route = function(){
         () => { const pf = $('#pfAv'); if (pf) pf.style.viewTransitionName = ''; }, placeMorph ? ['vt-route', 'vt-place'] : ['vt-route']);
 };
 function routeTo(h, params){
+  if (h.startsWith('i/')) return openSharedItem(decodeURIComponent(h.slice(2)));   // share v2: a shared item's short link
   if (h.startsWith('privacy')) { if (guestAreaOn === null) checkGuestArea().then(on => { if (on && routePath() === 'privacy') viewPrivacy(); }); return viewPrivacy(); }
   if (h.startsWith('admin')) return viewAdmin(h.slice(6) || '');
   if (h === 'signin') { if (session) { location.replace('#' + safeNext(params.get('next')).slice(1)); return; } return viewSignIn(params.get('next')); }

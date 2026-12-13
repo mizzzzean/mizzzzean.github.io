@@ -41,10 +41,15 @@ jobs:
       - name: Page loads in DEMO mode at 390x844 and 1440x900 without errors
         run: node scripts/check-page.mjs
 
+      - name: Share v2 posters (QR decodes at 300 px), one-tap share, short-link receiver
+        run: node scripts/test-share.mjs
+
       - name: Keep screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: page-screenshots
-          path: test-results/page/
+          path: |
+            test-results/page/
+            test-results/share/
           retention-days: 14
