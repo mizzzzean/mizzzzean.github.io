@@ -204,7 +204,7 @@ function placeText(h){
 function pickerHTML({ id, value = '', placeholder = '', labelledby = '', label = '', name = '' }){
   return `<div class="pk">${PK_ICON}<input id="${id}" ${name ? `name="${name}"` : ''} type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}List" aria-activedescendant=""
     ${labelledby ? `aria-labelledby="${labelledby}"` : label ? `aria-label="${esc(label)}"` : ''} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="60"
-    placeholder="${esc(placeholder)}" value="${esc(value)}"><button type="button" class="pk-x" ${value ? '' : 'hidden'} aria-label="${L('清除', 'Clear')}">${PK_X}</button>
+    ${placeholder ? `placeholder="${esc(placeholder)}"` : ''} value="${esc(value)}"><button type="button" class="pk-x" ${value ? '' : 'hidden'} aria-label="${L('清除', 'Clear')}">${PK_X}</button>
     <ul id="${id}List" class="pk-list" role="listbox" hidden></ul></div><p id="${id}Status" class="sr-only" aria-live="polite"></p><p class="pk-err" id="${id}Err" hidden></p>`;
 }
 function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = false, featured = false, free = false } = {}){   // free (helper 3, post form): typed text is a valid answer, Enter keeps it
@@ -366,6 +366,6 @@ function placeField({ id, value = '', label = '', hint = '' } = {}){
   const city = id === 'city';   // the profile field (pfBase) leaves its .field open: the profile adds its hint and closes it
   const lab = label || (city ? L('交接地点', 'Handoff place') : L('常在哪（选填）', 'Where you usually are (optional)'));
   const h = hint || (city ? L('输城市或邮编，从列表里选', 'Type a city or ZIP and pick from the list') : '');
-  return `<div class="field"><label for="${id}">${lab}</label>${pickerHTML({ id, value, name: city ? 'city' : '', placeholder: L('比如 西雅图 / 98105', 'e.g. Seattle or 98105') })}${h ? `<span class="hint">${h}</span>` : ''}${city ? '</div>' : ''}`;
+  return `<div class="field"><label for="${id}">${lab}</label>${pickerHTML({ id, value, name: city ? 'city' : '' })}${h ? `<span class="hint">${h}</span>` : ''}${city ? '</div>' : ''}`;
 }
 /* ===== end §places ===== */

@@ -327,7 +327,7 @@ function bookDialog(l, card, when){
   const body = `${meta}
     <h3 class="bkd-h">${L('选连着的几天', 'Pick days in a row')}</h3>
     <div class="bkd-cal" id="bkCal"></div>
-    <div class="field mt-4"><label for="bkResort">${L('去哪滑', 'Where are you riding')}</label><input type="text" id="bkResort" maxlength="40" placeholder="${L('比如 Crystal Mountain', 'e.g. Crystal Mountain')}"></div>
+    <div class="field mt-4"><label for="bkResort">${L('去哪滑', 'Where are you riding')}</label><input type="text" id="bkResort" maxlength="40"></div>
     <div class="field"><label for="bkNote">${L('留句话', 'Add a note')}</label><input type="text" id="bkNote" maxlength="150"></div>
     <p class="hint">${L('提交后对方会收到邮件。对方同意了才算数，同意后你就能看到联系方式。', 'They get an email. It counts once they say yes, and then you can see how to reach them.')}</p>
     <div class="row mt-2"><span class="grow"></span><button type="button" class="linkbtn mute" data-rp>${L('举报', 'Report')}</button></div>
@@ -379,7 +379,7 @@ function bookDialog(l, card, when){
 // 举报：只有管理员看得到，被举报的人不知道是谁（隐私政策里写过）
 function reportSheet(l){
   const sh = dialogSheet(L('举报这件', 'Report this'), L('只有管理员能看到，对方不会知道是谁举报的。', 'Only the admin sees this. They are not told who sent it.'), `
-    <div class="field"><label for="rpWhy">${L('原因', 'Reason')}</label><textarea id="rpWhy" rows="3" maxlength="300" placeholder="${L('比如：东西和描述不符、联系方式不对', 'e.g. not as described, wrong contact')}"></textarea></div>
+    <div class="field"><label for="rpWhy">${L('原因', 'Reason')}</label><textarea id="rpWhy" rows="3" maxlength="300"></textarea></div>
     <button class="btn or block" id="rpGo" data-foot>${L('提交举报', 'Send report')}</button><div class="err" id="rpErr" role="alert"></div>`);
   const go = $('#rpGo', sh);
   go.onclick = async () => { const why = $('#rpWhy', sh).value.trim();
@@ -395,7 +395,7 @@ function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? 
       <div class="field"><label>${L('男 / 女', 'Men / Women')}</label><div class="cols-3 opts">${optHTML('data-g', 'm', GEN('m'), gender === 'm')}${optHTML('data-g', 'f', GEN('f'), gender === 'f')}${optHTML('data-g', '', L('都行', 'Either'), gender === '')}</div></div>
       <div class="field" id="alSize"><div id="alSizeBox">${sizeInputHTML(brand)}</div><span class="hint">${L('提醒还是按雪具和日子发；尺码会写在你的介绍前面，出租人一眼能看到', 'Alerts still go by gear and day; the size goes at the start of your note so owners see it')}</span></div>
       <div class="field"><label for="alDay">${L('哪一天', 'Which day')}</label><input type="date" id="alDay" min="${tomorrowStr()}" value="${day0}"></div>
-      <div class="field"><label for="alIntro">${L('自我介绍（选填）', 'About you (optional)')}</label><input type="text" id="alIntro" maxlength="150" placeholder="${L('滑了几年、单板还是双板、大概哪天去', 'How long you have been riding, board or skis, when you plan to go')}"><span class="hint">${L('出租人能看到这句话，看不到你的名字和邮箱。', 'Owners can read this line. They cannot see your name or email.')}</span></div>
+      <div class="field"><label for="alIntro">${L('自我介绍（选填）', 'About you (optional)')}</label><input type="text" id="alIntro" maxlength="150"><span class="hint">${L('出租人能看到这句话，看不到你的名字和邮箱。', 'Owners can read this line. They cannot see your name or email.')}</span></div>
       <button class="btn or block" id="alGo" data-foot>${L('保存提醒', 'Save alert')}</button><div class="err" id="alErr"></div>`);
     const alSz = bindSizeInput($('#alSizeBox', sh), () => brand);   // §size
     $('#alGear', sh).onchange = e => { brand = e.target.value; alSz.redraw(); };

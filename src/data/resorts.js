@@ -60,12 +60,12 @@ const ResortPicker = {
     let vals = [...new Set(values.map(v => String(v).trim()).filter(Boolean))].slice(0, max), rows = [], active = -1, composing = false;
     el.innerHTML = `<div class="rsp"><div class="rp-box"><span class="rp-chips"></span><input id="${id}" class="rp-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
       aria-controls="${id}List" aria-activedescendant="" ${label ? `aria-label="${esc(label)}"` : ''} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="60"
-      placeholder="${esc(placeholder || L('输入雪场名，比如 Crystal / Stevens', 'Type a resort, e.g. Crystal / Stevens'))}"></div>
+      ${placeholder ? `placeholder="${esc(placeholder)}"` : ''}></div>
       <ul id="${id}List" class="pk-list rp-list" role="listbox" hidden></ul></div><p class="sr-only" aria-live="polite"></p>`;
     const box = el.querySelector('.rp-box'), chips = el.querySelector('.rp-chips'), input = el.querySelector('input'), list = el.querySelector('ul'), live = el.querySelector('[aria-live]');
     const chipHTML = v => { const r = Resorts.get(v), t = Resorts.label(v);
       return `<span class="rp-chip" data-v="${esc(v)}" ${r && t !== r.n ? `title="${esc(r.n)}"` : ''}>${r ? '' : '<i class="rp-free" aria-hidden="true">✎</i>'}${esc(t)}<button type="button" class="rp-x" aria-label="${esc(L(`去掉 ${t}`, `Remove ${t}`))}">${PK_X}</button></span>`; };
-    const drawChips = () => { chips.innerHTML = vals.map(chipHTML).join(''); input.placeholder = vals.length ? '' : (placeholder || L('输入雪场名，比如 Crystal / Stevens', 'Type a resort, e.g. Crystal / Stevens')); };
+    const drawChips = () => { chips.innerHTML = vals.map(chipHTML).join(''); input.placeholder = vals.length ? '' : placeholder; };
     // remaining chips glide to their new places (FLIP), the removed one fades and shrinks
     const glide = change => { const before = new Map([...chips.children].map(c => [c.dataset.v, c.getBoundingClientRect()])); change();
       if (!prefersMotion()) return; [...chips.children].forEach(c => { const b = before.get(c.dataset.v); if (!b) return; const a = c.getBoundingClientRect(), dx = b.left - a.left, dy = b.top - a.top;

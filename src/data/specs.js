@@ -50,7 +50,7 @@ const slotText = v => (SLOTS().find(x => x[0] === v) || [])[1] || '';
 function tripCardHTML(l){
   const seg = (k, v) => `<div class="pf-seg pf-seg-4" data-slots="${k}" role="radiogroup" aria-label="${k === 'pickup' ? L('一般几点取', 'Usual pickup time') : L('一般几点还', 'Usual return time')}">${SLOTS().map(([c, n]) => `<button type="button" role="radio" class="${v === c ? 'on' : ''}" aria-checked="${v === c}" data-v="${c}">${n}</button>`).join('')}</div>`;
   return `<section class="lf-s lf-panel" id="tripF" hidden><h3><label for="rulesText">${L('租借规则', 'Rental rules')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></label></h3>
-    <div class="field"><textarea id="rulesText" rows="3" maxlength="300" placeholder="${L('比如：还之前擦干就行', 'e.g. Just dry it off before you return it')}">${esc(rulesText(l))}</textarea></div>
+    <div class="field"><textarea id="rulesText" rows="3" maxlength="300">${esc(rulesText(l))}</textarea></div>
     <label class="rowi sw"><span><b>${L('在别的地方还', 'Return somewhere else')}</b></span><input type="checkbox" id="retOther" ${l.return_city ? 'checked' : ''}><i></i></label>
     <div id="retF" class="fold${l.return_city ? ' open' : ''}"><div class="fold-in">${placeField({ id:'retCity', value:l.return_city || '', label:L('还的地方', 'Return place') })}</div></div></div>
     <div class="pf-two"><div class="field mb-0"><label>${L('一般几点取', 'Usual pickup time')}</label>${seg('pickup', l.pickup_slot || '')}</div>
@@ -77,9 +77,9 @@ const SIZE_ORDER = ['均码', 'XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const sizeSort = (a, b) => { const i = SIZE_ORDER.indexOf(a), j = SIZE_ORDER.indexOf(b);
   return i >= 0 || j >= 0 ? (i < 0 ? 99 : i) - (j < 0 ? 99 : j) : a.localeCompare(b, undefined, { numeric:true }); };
 function sizeInputHTML(b, v = ''){ const k = sizeKind(b);
-  if (k === 'cm') return `<label for="sizeIn">${L('长度（选填）', 'Length (optional)')}</label><div class="sz-cm"><input type="number" id="sizeIn" min="60" max="220" step="1" inputmode="numeric" placeholder="${L('比如 155', 'e.g. 155')}" value="${/^\d{2,3}$/.test(v) ? esc(v) : ''}"><span>cm</span></div>`;
+  if (k === 'cm') return `<label for="sizeIn">${L('长度（选填）', 'Length (optional)')}</label><div class="sz-cm"><input type="number" id="sizeIn" min="60" max="220" step="1" inputmode="numeric" value="${/^\d{2,3}$/.test(v) ? esc(v) : ''}"><span>cm</span></div>`;
   if (Array.isArray(k)) return `<label>${L('尺码（选填）', 'Size (optional)')}</label><div class="chips" id="sizeIn" role="group">${k.map(z => `<button type="button" class="pill ${v === z ? 'on' : ''}" data-sz="${z}" aria-pressed="${v === z}">${sizeText(z, b)}</button>`).join('')}${v && !k.includes(v) ? `<button type="button" class="pill on" data-sz="${esc(v)}" aria-pressed="true">${esc(v)}</button>` : ''}</div>`;
-  return `<label for="sizeIn">${L('尺码（选填）', 'Size (optional)')}</label><input type="text" id="sizeIn" maxlength="20" placeholder="${L('比如 均码、26.5', 'e.g. one size, 26.5')}" value="${esc(v)}">`;
+  return `<label for="sizeIn">${L('尺码（选填）', 'Size (optional)')}</label><input type="text" id="sizeIn" maxlength="20" value="${esc(v)}">`;
 }
 // 读出尺码：'' = 没填；null = 长度不对
 function sizeValue(box, b){ const k = sizeKind(b), el = $('#sizeIn', box); if (!el) return '';
@@ -108,7 +108,7 @@ const resortsRow = (l, cls = 'gc-rs') => { const r = resortsOf(l); if (!r.length
 const resortSearch = q => { try { const r = globalThis.Resorts?.search?.(q) || []; return (Array.isArray(r) ? r : []).map(x => typeof x === 'string' ? x : x?.n || x?.name).filter(Boolean); } catch { return []; } };
 function resortsFieldHTML(list){
   return `<div class="field" id="rsF"><label for="rsIn">${L('只能在哪些雪场用（选填）', 'Only for these resorts (optional)')}</label>
-    <div class="rs-box" id="rsBox">${list.map(rsChip).join('')}<input type="text" id="rsIn" maxlength="40" autocomplete="off" placeholder="${L('输雪场名，回车加上', 'Type a resort, press Enter')}"></div>
+    <div class="rs-box" id="rsBox">${list.map(rsChip).join('')}<input type="text" id="rsIn" maxlength="40" autocomplete="off"></div>
     <div class="rs-sug" id="rsSug"></div><span class="hint">${L('不填就是哪个雪场都能用', 'Leave empty if it can go anywhere')}</span></div>`;
 }
 const rsChip = n => `<span class="rs-chip" data-rs="${esc(n)}">${esc(n)}<button type="button" aria-label="${L('去掉 ', 'Remove ')}${esc(n)}">×</button></span>`;
@@ -117,7 +117,7 @@ function bindResorts(root){
   if (f && globalThis.ResortPicker) {   // helper 1 的选雪场组件（带热门 / 附近列表）；没有时用下面的文字小标签
     const host = document.createElement('div'); host.className = 'rs-host'; const init = [...f.querySelectorAll('[data-rs]')].map(x => x.dataset.rs);
     $('#rsBox', f).replaceWith(host); $('#rsSug', f)?.remove();
-    const pk = ResortPicker.mount(host, { values:init, max:10, label:L('只能在哪些雪场用', 'Only for these resorts'), placeholder:L('输雪场名，比如 Crystal / Stevens', 'Type a resort, e.g. Crystal / Stevens') });
+    const pk = ResortPicker.mount(host, { values:init, max:10, label:L('只能在哪些雪场用', 'Only for these resorts') });
     const lab = f.querySelector('label'), inp = host.querySelector('input'); if (lab && inp) lab.htmlFor = inp.id;
     return () => pk.get(); }
   const box = $('#rsBox', root), inp = $('#rsIn', root), sug = $('#rsSug', root); if (!box) return () => [];
@@ -145,23 +145,23 @@ const n2 = (a, b) => [a, b];
 // t: num（数字，unit 单位）| pick（选一个）| din（数字或「不清楚」）| angles（前 / 后两个角度）| text | pickText（选一个或自己写）
 const SPEC_FIELDS = {
   snowboard: [
-    { k:'len', t:'num', unit:'cm', min:80, max:200, req:true, label:n2('长度', 'Length'), ph:'155', miss:n2('这块板多长？别人要看能不能滑', 'How long is the board? Riders need to know') },
+    { k:'len', t:'num', unit:'cm', min:80, max:200, req:true, label:n2('长度', 'Length'), miss:n2('这块板多长？别人要看能不能滑', 'How long is the board? Riders need to know') },
     { k:'bind', t:'pick', opts:['S', 'M', 'L'], req:true, label:n2('固定器尺码', 'Binding size'), miss:n2('固定器是什么码？要和雪鞋配得上', 'What size are the bindings? They have to fit the boots') },
-    { k:'stance', t:'num', unit:'cm', min:30, max:80, label:n2('站姿宽度', 'Stance width'), ph:'54', hint:n2('两个固定器中心的距离，一般 50–60', 'Distance between the binding centres, usually 50–60') },
+    { k:'stance', t:'num', unit:'cm', min:30, max:80, label:n2('站姿宽度', 'Stance width'), hint:n2('两个固定器中心的距离，一般 50–60', 'Distance between the binding centres, usually 50–60') },
     { k:'ang', t:'angles', label:n2('固定器角度', 'Binding angles'), hint:n2('前脚 / 后脚，比如 +15 / −6', 'Front / back, e.g. +15 / −6') },
     { k:'foot', t:'pick', opts:[['regular', n2('Regular 左脚在前', 'Regular (left foot front)')], ['goofy', n2('Goofy 右脚在前', 'Goofy (right foot front)')]], label:n2('脚向', 'Stance') } ],
   ski: [
-    { k:'len', t:'num', unit:'cm', min:80, max:220, req:true, label:n2('长度', 'Length'), ph:'170', miss:n2('这副板多长？别人要看能不能滑', 'How long are the skis? Riders need to know') },
+    { k:'len', t:'num', unit:'cm', min:80, max:220, req:true, label:n2('长度', 'Length'), miss:n2('这副板多长？别人要看能不能滑', 'How long are the skis? Riders need to know') },
     { k:'din', t:'din', min:1, max:14, req:true, label:n2('固定器松紧 DIN', 'Binding DIN'), miss:n2('DIN 是多少？不知道就点「不清楚」', 'What is the DIN? Tap “Not sure” if you don’t know') },
-    { k:'bsl', t:'num', unit:'mm', min:200, max:380, label:n2('雪鞋底长 BSL', 'Boot sole length (BSL)'), ph:'305', hint:n2('雪鞋侧面印着，比如 305 mm', 'Printed on the boot, e.g. 305 mm') } ],
+    { k:'bsl', t:'num', unit:'mm', min:200, max:380, label:n2('雪鞋底长 BSL', 'Boot sole length (BSL)'), hint:n2('雪鞋侧面印着，比如 305 mm', 'Printed on the boot, e.g. 305 mm') } ],
   pants: [
     { k:'size', t:'pick', opts:['S', 'M', 'L', 'XL'], req:true, label:n2('尺码', 'Size'), miss:n2('雪裤是什么码？', 'What size are the pants?') },
     { k:'fit', t:'pick', opts:[['m', n2('男款', "Men's")], ['f', n2('女款', "Women's")], ['u', n2('中性', 'Unisex')]], req:true, label:n2('版型', 'Fit'), miss:n2('是男款、女款还是中性？', "Men's, women's or unisex?") } ],
   goggles: [ { k:'size', t:'pick', opts:['均码', 'S', 'M', 'L'], req:true, label:n2('尺码', 'Size'), miss:n2('雪镜是什么码？不确定就选「均码」', 'What size? Pick “One size” if unsure') } ],
-  boots: [ { k:'size', t:'text', req:true, label:n2('尺码', 'Size'), ph:n2('比如 26.5 或 US 9', 'e.g. 26.5 or US 9'), hint:n2('写 mondo（厘米）或者美码都行', 'Mondo (cm) or US size'), miss:n2('雪鞋多大码？写 26.5 或 US 9 都行', 'What size are the boots? 26.5 or US 9 both work') } ],
-  helmet: [ { k:'size', t:'pickText', opts:['S', 'M', 'L'], req:true, label:n2('尺码', 'Size'), ph:n2('或头围，比如 57 cm', 'or head size, e.g. 57 cm'), miss:n2('头盔多大？选个码或者写头围', 'What size? Pick one or write the head size') } ],
+  boots: [ { k:'size', t:'text', req:true, label:n2('尺码', 'Size'), hint:n2('写 mondo（厘米）或者美码，比如 26.5 或 US 9', 'Mondo (cm) or US size, e.g. 26.5 or US 9'), miss:n2('雪鞋多大码？写 26.5 或 US 9 都行', 'What size are the boots? 26.5 or US 9 both work') } ],
+  helmet: [ { k:'size', t:'pickText', opts:['S', 'M', 'L'], req:true, label:n2('尺码', 'Size'), ph:n2('或者写头围', 'or the head size'), hint:n2('写头围的话，比如 57 cm', 'Head size, e.g. 57 cm'), miss:n2('头盔多大？选个码或者写头围', 'What size? Pick one or write the head size') } ],
   gloves: [ { k:'size', t:'pick', opts:['XS', 'S', 'M', 'L', 'XL'], req:true, label:n2('尺码', 'Size'), miss:n2('手套是什么码？', 'What size are the gloves?') } ],
-  other: [ { k:'size', t:'text', label:n2('尺码', 'Size'), ph:n2('比如 均码、25L', 'e.g. one size, 25L') } ],
+  other: [ { k:'size', t:'text', label:n2('尺码', 'Size') } ],
 };
 const ICON_KINDS = { boots:'boots', helmet:'helmet', gloves:'gloves' };   // 这几种物品头像有自己的尺码栏
 const specKind = (brand, icon) => brand === 'other' ? ICON_KINDS[icon] || 'other' : SPEC_FIELDS[brand] ? brand : 'other';
@@ -204,11 +204,11 @@ function specFieldsHTML(kind, sp = {}){
     const head = `<label ${['num', 'text', 'din'].includes(f.t) ? `for="${id}"` : `id="${id}_l"`}>${lab}${f.req ? '<b class="req" aria-hidden="true"> *</b>' : `<span class="sp-opt">${L('（选填）', ' (optional)')}</span>`}</label>`;
     const chips = (opts, v) => `<div class="chips" data-pk="${f.k}" role="group" aria-labelledby="${id}_l">${opts.map(o => { const val = Array.isArray(o) ? o[0] : o; return `<button type="button" class="pill ${v === val ? 'on' : ''}" data-v="${esc(val)}" aria-pressed="${v === val}">${esc(optOf(f, val))}</button>`; }).join('')}</div>`;
     let ctl = '';
-    if (f.t === 'num') ctl = `<div class="sz-cm"><input type="number" id="${id}" data-sp="${f.k}" min="${f.min}" max="${f.max}" step="1" inputmode="numeric" placeholder="${f.ph || ''}" value="${sp[f.k] ?? ''}" ${f.req ? 'aria-required="true"' : ''}><span>${f.unit}</span></div>`;
+    if (f.t === 'num') ctl = `<div class="sz-cm"><input type="number" id="${id}" data-sp="${f.k}" min="${f.min}" max="${f.max}" step="1" inputmode="numeric" value="${sp[f.k] ?? ''}" ${f.req ? 'aria-required="true"' : ''}><span>${f.unit}</span></div>`;
     else if (f.t === 'pick') ctl = chips(f.opts, sp[f.k]);
-    else if (f.t === 'din') ctl = `<div class="sz-cm"><input type="number" id="${id}" data-sp="din" min="1" max="14" step="0.5" inputmode="decimal" placeholder="7" value="${sp.din != null && sp.din !== 'unknown' ? esc(sp.din) : ''}" aria-required="true"><button type="button" class="pill ${sp.din === 'unknown' ? 'on' : ''}" data-din-unknown aria-pressed="${sp.din === 'unknown'}">${L('不清楚', 'Not sure')}</button></div>`;
-    else if (f.t === 'angles') ctl = `<div class="sp-ang"><label><span>${L('前', 'Front')}</span><input type="number" data-sp="angF" min="-60" max="60" step="1" inputmode="numeric" placeholder="+15" value="${sp.angF ?? ''}"><span>°</span></label><label><span>${L('后', 'Back')}</span><input type="number" data-sp="angB" min="-60" max="60" step="1" inputmode="numeric" placeholder="-6" value="${sp.angB ?? ''}"><span>°</span></label></div>`;
-    else if (f.t === 'text') ctl = `<input type="text" id="${id}" data-sp="${f.k}" maxlength="20" placeholder="${esc(f.ph || '')}" value="${esc(sp[f.k] || '')}" ${f.req ? 'aria-required="true"' : ''}>`;
+    else if (f.t === 'din') ctl = `<div class="sz-cm"><input type="number" id="${id}" data-sp="din" min="1" max="14" step="0.5" inputmode="decimal" value="${sp.din != null && sp.din !== 'unknown' ? esc(sp.din) : ''}" aria-required="true"><button type="button" class="pill ${sp.din === 'unknown' ? 'on' : ''}" data-din-unknown aria-pressed="${sp.din === 'unknown'}">${L('不清楚', 'Not sure')}</button></div>`;
+    else if (f.t === 'angles') ctl = `<div class="sp-ang"><label><span>${L('前', 'Front')}</span><input type="number" data-sp="angF" min="-60" max="60" step="1" inputmode="numeric" value="${sp.angF ?? ''}"><span>°</span></label><label><span>${L('后', 'Back')}</span><input type="number" data-sp="angB" min="-60" max="60" step="1" inputmode="numeric" value="${sp.angB ?? ''}"><span>°</span></label></div>`;
+    else if (f.t === 'text') ctl = `<input type="text" id="${id}" data-sp="${f.k}" maxlength="20" value="${esc(sp[f.k] || '')}" ${f.req ? 'aria-required="true"' : ''}>`;
     else if (f.t === 'pickText') { const v = sp[f.k] || '', inOpts = f.opts.includes(v); ctl = chips(f.opts, inOpts ? v : '') + `<input type="text" class="mt-2" data-sp="${f.k}" maxlength="20" placeholder="${esc(f.ph || '')}" value="${inOpts ? '' : esc(v)}" aria-label="${esc(f.ph || lab)}">`; }
     return `<div class="field" data-f="${f.k}">${head}${ctl}${f.hint ? `<span class="hint">${L(f.hint[0], f.hint[1])}</span>` : ''}</div>`;
   }).join('');

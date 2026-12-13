@@ -20,21 +20,21 @@ function formHTML(l, mode){
       <select id="gearSel" class="sr-only" tabindex="-1" aria-hidden="true">${GEAR_KEYS.map(k => `<option value="${k}" ${l.pass_brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select>
       <div class="pf-types" role="radiogroup" aria-label="${L('物品类型', 'Item type')}">${types}</div>
       ${itemIconPickHTML(l.item_icon || '')}
-      <div class="field" id="gearOther" ${l.pass_brand === 'other' ? '' : 'hidden'}><label for="gearName">${L('是什么东西', 'What is it')}<b class="req" aria-hidden="true"> *</b></label><input type="text" id="gearName" maxlength="40" placeholder="${L('比如 护具、手套、雪服', 'e.g. pads, gloves, jacket')}" value="${esc(l.pass_brand === 'other' ? l.pass_product : '')}"></div>
+      <div class="field" id="gearOther" ${l.pass_brand === 'other' ? '' : 'hidden'}><label for="gearName">${L('是什么东西', 'What is it')}<b class="req" aria-hidden="true"> *</b></label><input type="text" id="gearName" maxlength="40" value="${esc(l.pass_brand === 'other' ? l.pass_product : '')}"></div>
       <div class="field" id="sizeF" hidden><div id="sizeBox">${sizeInputHTML(l.pass_brand, l.size || '')}</div></div>
       <div class="field"><label>${L('男款还是女款', "Men's or women's")}</label>${pfSeg('data-gender', [['m', L('男款', "Men's")], ['f', L('女款', "Women's")], ['', L('都能用', 'Either')]], l.gender || '', L('男款还是女款', "Men's or women's"))}</div>
-      <div class="field mb-0"><label for="notes">${L('说两句', 'A few words')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></label><textarea id="notes" name="notes" rows="3" maxlength="500" placeholder="${L('品牌、新旧，用的时候要注意什么', 'Brand, condition, anything to watch out for')}">${esc(l.notes)}</textarea></div>
+      <div class="field mb-0"><label for="notes">${L('说两句', 'A few words')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></label><textarea id="notes" name="notes" rows="3" maxlength="500">${esc(l.notes)}</textarea></div>
     </section>
     <section class="lf-s lf-panel" id="specSec" hidden><h3>${L('规格', 'Specs')}</h3><p class="hint mt-0">${L('带 * 的要填，别人靠这些判断合不合适', 'Fields with * are needed; renters use them to check the fit')}</p><div id="specBox">${specFieldsHTML(specKind(l.pass_brand, l.item_icon), specsOf(l))}</div></section>
     <section class="lf-s"><h3><label for="price">${L('价格', 'Price')}</label></h3>
       <select name="currency" id="currency" class="sr-only" tabindex="-1" aria-hidden="true"><option ${l.currency !== 'RMB' ? 'selected' : ''}>USD</option><option ${l.currency === 'RMB' ? 'selected' : ''}>RMB</option></select>
-      <div class="pf-price">${pfSeg('data-cur', [['USD', '$'], ['RMB', '¥']], l.currency === 'RMB' ? 'RMB' : 'USD', L('币种', 'Currency'), 'pf-cur')}<input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="25" value="${l.price ?? ''}"><span class="pf-unit">${L('/天', '/day')}</span></div>
+      <div class="pf-price">${pfSeg('data-cur', [['USD', '$'], ['RMB', '¥']], l.currency === 'RMB' ? 'RMB' : 'USD', L('币种', 'Currency'), 'pf-cur')}<input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" value="${l.price ?? ''}"><span class="pf-unit">${L('/天', '/day')}</span></div>
       <p class="hint mb-0">${L('不填就是价格私聊', 'Leave it empty to agree on a price in chat')}</p>
     </section>
     <section class="lf-s"><h3>${L('在哪交接', 'Where to hand it off')}</h3>
-      <div class="field pf-place" id="placeF"><label for="city">${L('交接地点', 'Handoff place')}</label>${pickerHTML({ id:'city', name:'city', value:cp.text, placeholder:L('城市、邮编，或者直接写在哪见面', 'A city, a ZIP, or just where to meet') })}
+      <div class="field pf-place" id="placeF"><label for="city">${L('交接地点', 'Handoff place')}</label>${pickerHTML({ id:'city', name:'city', value:cp.text, placeholder:L('城市、邮编或见面的地方', 'City, ZIP or meeting spot') })}
         <p class="pf-place-st" id="cityState" aria-live="polite"></p>
-        <div class="fold${cp.near ? ' open' : ''}" id="nearF"><div class="fold-in"><div class="field mb-0 pf-near"><label for="cityNear">${L('按哪个城市算远近', 'Which city to measure distance from')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></label>${pickerHTML({ id:'cityNear', value:cp.near, placeholder:L('比如 西雅图 / 98105', 'e.g. Seattle or 98105') })}</div></div></div></div>
+        <div class="fold${cp.near ? ' open' : ''}" id="nearF"><div class="fold-in"><div class="field mb-0 pf-near"><label for="cityNear">${L('按哪个城市算远近', 'Which city to measure distance from')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></label>${pickerHTML({ id:'cityNear', value:cp.near })}</div></div></div></div>
       ${resortsFieldHTML(resortsOf(l))}
     </section>
     ${mode.startsWith('admin') ? '' : tripCardHTML(l)}
@@ -44,8 +44,8 @@ function formHTML(l, mode){
       <div class="legend"><span><i class="lg-open"></i>${L('可租', 'Open')}</span><span><i class="bg-ink"></i>${L('有人预约', 'Requested')}</span></div>
     </section>
     <section class="lf-s"><h3>${L('怎么联系你', 'How to reach you')}</h3>
-      <div class="mt-0 field"><label for="nick">${L('称呼', 'Display name')}</label><input type="text" id="nick" name="nickname" maxlength="30" placeholder="${L('别人怎么称呼你', 'What people call you')}" value="${esc(l.nickname)}"></div>
-      <div class="field"><label id="ctcL">${L('联系方式', 'Contact')}<b class="req" aria-hidden="true"> *</b></label><div class="pf-rows" role="group" aria-labelledby="ctcL">${contacts().map(([k, name]) => `<label class="pf-row" for="c_${k}"><span>${name}</span><input type="text" id="c_${k}" name="${k}" maxlength="60" placeholder="${L('选填', 'Optional')}" value="${esc(l[k])}"></label>`).join('')}</div>
+      <div class="mt-0 field"><label for="nick">${L('称呼', 'Display name')}</label><input type="text" id="nick" name="nickname" maxlength="30" value="${esc(l.nickname)}"></div>
+      <div class="field"><label id="ctcL">${L('联系方式', 'Contact')}<b class="req" aria-hidden="true"> *</b></label><div class="pf-rows" role="group" aria-labelledby="ctcL">${contacts().map(([k, name]) => `<label class="pf-row" for="c_${k}"><span>${name}</span><input type="text" id="c_${k}" name="${k}" maxlength="60" value="${esc(l[k])}"></label>`).join('')}</div>
         <p class="hint mb-0">${L('至少留一个。你同意了预约，对方才看得到。', 'Leave at least one. People see it only after you accept their booking.')}</p></div>
       <div class="field mb-0"><label>${L('i 人还是 e 人', 'Introvert or extrovert')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></label>${pfSeg('data-vibe', [['i', L('i 人', 'Introvert')], ['e', L('e 人', 'Extrovert')], ['', L('不说', 'Skip')]], l.vibe || '', L('i 人还是 e 人', 'Introvert or extrovert'))}</div>
     </section>

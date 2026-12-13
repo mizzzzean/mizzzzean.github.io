@@ -8,7 +8,7 @@ const whatOpts = () => [['all', L('都看', 'Anything')], ...GEAR_KEYS.map(k => 
 function searchCardHTML(saved, when, gear = 'all'){
   return `<div class="lp-card">
       <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>')}</h1>
-      ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('在哪儿取雪具？城市或邮编', 'Where to pick up? City or ZIP') })}
+      ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('城市或邮编', 'City or ZIP') })}
       <div class="home-fold"><div id="homeSlot"></div></div>
       ${radChipHTML(radiusOf(saved), radiusHTML(radiusOf(saved), saved ? cityName(saved) : ''), 'lpRad')}
       <button type="button" class="wr" id="whenRow" aria-expanded="false" aria-controls="whenFold">${WR_CAL_IC}<span>${L('哪几天要租', 'Which days you need it')}</span><span class="wr-v${when ? ' set' : ''}" id="whenVal">${when ? esc(whenText(when)) : L('随便哪天', 'Any day')}</span></button>

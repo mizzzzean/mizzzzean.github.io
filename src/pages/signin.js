@@ -20,13 +20,13 @@ function viewSignIn(next){
     // both steps share one grid cell (the other one is an invisible, id-free copy), so switching never moves the page
     const emailH = `
           <div class="title">${L('登录', 'Sign in')}</div>
-          <form id="f1"><div class="field"><input type="email" id="email" inputmode="email" autocomplete="email" aria-label="${L('邮箱', 'Email')}" placeholder="you@example.com" value="${esc(email)}"></div>
+          <form id="f1"><div class="field"><input type="email" id="email" inputmode="email" autocomplete="email" aria-label="${L('邮箱', 'Email')}" placeholder="${L('你的邮箱', 'Your email')}" value="${esc(email)}"></div>
           <button class="btn or block" id="go">${L('发送验证码', 'Email me a code')}</button><p class="hint mt-2 mb-0">${L('收一个 6 位验证码，不用设密码。', 'We send a 6-digit code. No password needed.')}</p><div class="err" id="err">${esc(oauthErr)}</div></form>
           ${DEMO || GOOGLE_ON ? `<div class="or-line"><span>${L('或者', 'or')}</span></div>
           <button class="btn block gg mt-0" id="googleGo">${GICON}<span>${L('用 Google 登录', 'Continue with Google')}</span></button>` : ''}`;
     const codeH = `
           <div class="title">${L('输入 6 位验证码', 'Enter the 6-digit code')}</div><p class="hint mt-1 mb-0">${L(`已发到 ${esc(email)}，可能在垃圾邮件里。`, `Sent to ${esc(email)}. Check spam too.`)}</p>
-          <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" aria-label="${L('6 位验证码', '6-digit code')}" maxlength="6" placeholder="······"></div>
+          <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" aria-label="${L('6 位验证码', '6-digit code')}" maxlength="6"></div>
           <button class="btn or block" id="go">${L('登录', 'Sign in')}</button><div class="err" id="err"></div></form>
           <p class="hint mt-2 mb-0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`;
     app.innerHTML = `<div class="si"><a class="me si-home" href="#/" aria-label="${L('回首页', 'Back to home')}">‹</a><div class="si-lang">${langBtn()}${themeBtn()}${musicBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${sceneHTML('strip')}
