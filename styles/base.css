@@ -116,7 +116,7 @@ details.rq-g.closing[open] summary::after{transform:rotate(45deg)}
 .rq .rq-b h3{display:flex;align-items:center;gap:8px} .rq .gi{width:28px;height:28px} .rq .gi svg{width:18px;height:18px}
 .rq.s-pending .rq-c,.rq.s-booked .rq-c{background:var(--card)}
 .empty .gi{width:56px;height:56px;margin:0 auto var(--sp-3);border-radius:50%} .empty .gi svg{width:30px;height:30px}
-dialog.bkd .dlg-head,dialog.trip-d .dlg-head,dialog.lf-dlg .dlg-head{background:var(--gt);border-bottom-color:transparent} dialog.bkd .dlg-head h2,dialog.trip-d .dlg-head h2,dialog.lf-dlg .dlg-head h2{color:var(--gt-ink)}
+dialog.bkd .dlg-head,dialog.trip-d .dlg-head{background:var(--gt);border-bottom-color:transparent} dialog.bkd .dlg-head h2,dialog.trip-d .dlg-head h2,dialog.lf-dlg .dlg-head h2{color:var(--gt-ink)}
 /* 卡片顶上一条雪具颜色；当前 tab 和分段用实心橙色；顶栏和资料卡底部一点暖光 */
 /* 雪具颜色只在名字和小头像上，不铺满卡片顶上（Ian 2026-12-12） */
 html .dock .tb-ind{background:var(--orange);box-shadow:none} html .dock .tb a[aria-current=page]{color:var(--orange-ink)}
@@ -194,7 +194,7 @@ html .bkd-cal .cal .d.av.end{background:var(--orange);border-color:var(--orange)
 .sec h3{display:flex;align-items:center;gap:8px} .sec h3::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
 .sec[data-g]{border-color:var(--gt);box-shadow:inset 4px 0 0 var(--gt)} .sec[data-g] #gearSel{border-color:var(--gt-ink);color:var(--gt-ink);font-weight:var(--fw-ui)}
 #editCal .cal .d.av{background:var(--orange-soft);color:var(--ink);box-shadow:inset 0 0 0 var(--bw-key) var(--orange)}
-dialog.dlg:not(.bkd):not(.trip-d):not(.intro):not(.lf-dlg) .dlg-head{background:var(--soft)}
+dialog.dlg:not(.bkd):not(.trip-d):not(.intro) .dlg-head{background:var(--soft)}
 .toast{background:var(--band);color:var(--band-ink)}
 .policy h2{display:flex;align-items:center;gap:8px} .policy h2::before{content:"";flex:none;width:9px;height:9px;background:var(--mark);transform:rotate(45deg)}
 .bkd-rows{background:var(--soft);border-radius:var(--r-row);padding:4px 8px}
@@ -302,11 +302,12 @@ svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-
 .pf-preview-h{margin:0 0 var(--sp-2);font:var(--fw-ui) var(--fs-8)/1.3 var(--display);color:var(--muted)}
 #pfPrev .gc{margin:0}
 .lf-page{background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r-sheet);box-shadow:var(--shadow-3);overflow:clip;padding-bottom:var(--sp-5)}
-.lf-head{display:flex;gap:12px;align-items:center;padding:20px 20px 16px;background:var(--gt);color:var(--gt-ink);transition:background-color var(--dur-mid) var(--ease),color var(--dur-mid) var(--ease)}
-.lf-head h2{margin:0;font:var(--fw-title) var(--fs-17)/1.3 var(--display);color:var(--gt-ink)}
-.lf-sub{margin:2px 0 0;font-size:var(--fs-8);color:var(--gt-ink)}
+/* 雪具颜色只在名字和小头像上（Ian 2026-12-12）：头是平的底色 */
+.lf-head{display:flex;gap:12px;align-items:center;padding:20px 20px 16px;background:var(--card);border-bottom:var(--bw) solid var(--line);color:var(--ink)}
+.lf-head h2{margin:0;font:var(--fw-title) var(--fs-17)/1.3 var(--display);color:var(--gt-ink);transition:color var(--dur-mid) var(--ease)}
+.lf-sub{margin:2px 0 0;font-size:var(--fs-8);color:var(--muted)}
 .lf-dlg .lf-head{display:none}
-dialog.lf-dlg .dlg-head{transition:background-color var(--dur-mid) var(--ease)} dialog.lf-dlg .dlg-head h2{transition:color var(--dur-mid) var(--ease)}
+dialog.lf-dlg .dlg-head h2{transition:color var(--dur-mid) var(--ease)}
 .lf-s{margin:0;padding:var(--sp-5) 20px 0}
 .lf-s[hidden]{display:none}
 .lf-dlg .lf-s{padding:var(--sp-5) 0 0} .lf-dlg .lf-s:first-of-type{padding-top:0}
@@ -320,8 +321,8 @@ dialog.lf-dlg .dlg-head{transition:background-color var(--dur-mid) var(--ease)} 
 .pf-types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2);margin-bottom:var(--sp-4)}
 .pf-type{display:grid;justify-items:center;align-content:center;gap:6px;min-height:78px;padding:10px 2px 8px;border:var(--bw-key) solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:var(--fw-ui) var(--fs-8)/1.2 var(--display);cursor:pointer;transition:background-color var(--dur-brisk) var(--ease),border-color var(--dur-brisk) var(--ease),color var(--dur-brisk) var(--ease),transform var(--dur-fast) var(--ease)}
 .pf-type .gi{width:32px;height:32px;transition:background-color var(--dur-brisk) var(--ease)}
-.pf-type.on{background:var(--gt);border-color:var(--gt-ink);color:var(--gt-ink)}
-.pf-type.on .gi{background:var(--card);animation:bim-settle var(--dur-brisk) var(--ease)}
+.pf-type.on{background:var(--card);border-color:var(--gt-ink);color:var(--gt-ink);box-shadow:var(--shadow-1)}
+.pf-type.on .gi{animation:bim-settle var(--dur-brisk) var(--ease)}
 @media (hover:hover) and (pointer:fine){ .pf-type:not(.on):hover{border-color:var(--line-strong);transform:translateY(-1px)} }
 .pf-type:active{transform:scale(.97)}
 /* 分段选择：一个白块滑到选中的那格 */
