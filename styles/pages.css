@@ -234,3 +234,16 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 
 /* ===== end §site copy, a11y, report ===== */
 
+
+/* 我的租赁：「把我的雪具借出去」大按钮（底部 ＋ 不显眼，这里给一个看得见的入口）；只动 transform */
+.lend-cta{display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-3) 0 0;padding:var(--sp-4);border:var(--bw-key) solid var(--orange-tint);border-radius:var(--r-card);background:linear-gradient(135deg,var(--orange-soft),color-mix(in srgb,var(--orange-soft) 40%,var(--card)));box-shadow:var(--shadow-1);color:var(--ink);text-decoration:none;transition:transform var(--dur-quick) var(--ease),box-shadow var(--dur-quick) var(--ease)}
+.lend-cta:hover{transform:translateY(-2px);box-shadow:var(--shadow-2)}
+.lend-cta:active{transform:scale(.98)}
+.lend-cta:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:2px}
+.lend-ic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--orange);box-shadow:var(--shadow-accent)}
+.lend-ic svg{width:26px;height:26px;fill:none;stroke:var(--card);stroke-width:3;stroke-linecap:round}
+.lend-tx{flex:1;min-width:0;display:grid;gap:2px}
+.lend-tx b{font:var(--fw-title) var(--fs-14)/1.25 var(--display)}
+.lend-tx span{font-size:var(--fs-8);color:var(--muted)}
+.lend-go{flex:none;width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur-quick) var(--ease)}
+.lend-cta:hover .lend-go{transform:translateX(3px)}
