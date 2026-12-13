@@ -148,7 +148,9 @@ for (const who of ['guest', 'signed-in']) {
   await page.goto(base + '/'); await page.waitForTimeout(600);
   const id = await page.evaluate(async () => { const l = (await api.listGuest()).find(x => x.pass_brand === 'other' && x.item_icon) || (await api.listGuest())[0]; return String(l.id); });
   await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (!/^snowpass_demo/.test(k)) localStorage.removeItem(k); sessionStorage.clear(); });
-  if (who === 'signed-in') await signIn(page);
+  if (who === 'signed-in') { await signIn(page);   // a returning user with saved dates: the list rewrites the URL while it loads
+    await page.evaluate(() => { const t = new Date(), f = n => { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+      localStorage.setItem('bim_when', JSON.stringify({ from: f(1), to: f(2) })); }); }
   const t0 = Date.now(); await page.goto(base + '/#/i/' + id);
   const sheet = await page.waitForSelector('dialog.shi[open]', { timeout: 6000 }).then(() => true, () => false); const ms = Date.now() - t0;
   await page.waitForTimeout(700);

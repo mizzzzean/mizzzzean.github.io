@@ -310,7 +310,9 @@ async function openSharedItem(code){
   try { history.replaceState(null, '', location.pathname + location.search + shBackHash); history.pushState({ bimItem: code }, '', location.pathname + location.search + '#/i/' + code); } catch {}
   lastRouteKey = 'i/' + code;
   await viewFind(new URLSearchParams());   // the list underneath (no radar: that only plays from the search card)
-  if (routePath() !== 'i/' + code) return;   // they moved on while it loaded
+  if (lastRouteKey !== 'i/' + code) return;   // they moved on while it loaded (route() changes lastRouteKey; the list's own URL rewrite does not)
+  // the list writes saved dates into the URL with replaceState, over our #/i/ entry: put it back, so back still closes the sheet
+  if (location.hash !== '#/i/' + code) try { history.replaceState({ bimItem: code }, '', location.pathname + location.search + '#/i/' + code); } catch {}
   try { await Promise.race([globalThis.Resorts?.load?.(), new Promise(r => setTimeout(r, 800))]); } catch {}   // Chinese resort names, if they come quickly
   const l = Array.isArray(cache) ? cache.find(x => ids.includes(String(x.id))) : null;
   if (!l) { toast(L('这件找不到了，可能已经下架了', 'This one is gone; it may have been taken down')); try { history.back(); } catch {} return; }
@@ -342,7 +344,7 @@ function openItemSheet(l, code){
   const go = $('#shiGo', el);
   if (go) go.onclick = () => {
     if (guest) return toSignIn();   // signs in and comes back to #/i/<code>
-    shAfter = () => bookDialog(l, document.querySelector(`#list .gc[data-lid="${CSS.escape(String(l.id))}"]`), null);
+    shAfter = () => bookDialog(l, document.querySelector(`#list .gc[data-lid="${CSS.escape(String(l.id))}"]`), typeof curWhen === 'function' ? curWhen() : null);   // the dates they already chose, as from the list
     leave();
   };
 }
