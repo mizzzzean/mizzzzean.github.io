@@ -1,10 +1,10 @@
-/* ===== §share v2 (puppy/share-v2) ===== 一张图就是全部：海报（图标、规格、价格、两周档期、地点雪场、二维码）+ 一下就分享
+/* ===== §share v2 (puppy/share-v2) ===== 文字为主、图片为辅：点一下复制文字，弹出的面板里能改文字、存海报（图标、规格、价格、两周档期、地点雪场、二维码）
    Replaces what the 「分享」/「分享清单」 buttons call (shareItem / shareCurrentList, defined again here, after share.js).
    Decisions (also in the commit message):
-   - One thing to send: a poster PNG that carries everything plus a big QR code. The text is a backup, copied on the same tap.
-   - One tap: phone with file sharing → system share sheet (PNG + text); inside WeChat, or no file sharing → full-screen poster,
-     「长按图片 → 发送给朋友」(WeChat's long-press offers 发送给朋友 / 识别二维码); desktop → download + copy.
-   - Everything is drawn synchronously (icons are decoded ahead of time, the PNG comes from toDataURL), so the share sheet opens
+   - Text first (Ian, 2026-12-12: a picture alone is hard to send). One tap copies the text with the short link, then a sheet
+     shows the text (editable, primary 「复制文字」) and the poster (secondary 「存图片」; long-press works inside WeChat).
+     Phones with navigator.share also get 「发给朋友」, which sends the text + URL (no file).
+   - Everything is drawn synchronously (icons are decoded ahead of time, the PNG comes from toDataURL), so the copy runs
      inside the tap's user activation, also on iOS Safari.
    - Short link /#/i/<code>: a UUID is written as 22 base64url characters; any other id is used as it is. The router opens the
      item's sheet over the list; back (or ✕) closes the sheet and leaves the list. Fresh visitors see no intro, music hint or radar.
@@ -210,72 +210,92 @@ function drawListPoster(items){
   return { canvas: c, url, version: ver, height: H, used, title: T };
 }
 
-// ---- the backup text (copied on the same tap) ----
+// ---- the text (what most people send; copied on the tap) ----
+// Short lines a friend would send: item and size, 📍 where, 💰 price (when visible), 📅 next free days, the link alone on the last line.
+const cap1 = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 function itemText(l, url){
-  const spec = [typeof specBadgeText === 'function' ? specBadgeText(l) : '', l.gender ? GEN(l.gender) : ''].filter(Boolean).join('，');
-  const lines = [L(`出${itemName(l)}${spec ? `（${spec}）` : ''}`, `${itemName(l)} for rent${spec ? ` (${spec})` : ''}`) + (priceKnown(l) ? L(`，${money(l, l.price)} 一天`, `, ${money(l, l.price)} a day`) + (hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price) ? L(`，周末 ${money(l, l.price_weekend)}`, `, weekends ${money(l, l.price_weekend)}`) : '') : '')];
-  const d = sh2Days(l).slice(0, 4); if (d.length && !isGuest()) lines.push(L(`${d.map(x => `${md(x)} ${wd(x)}`).join('、')} 有空`, `Free ${d.map(x => `${wd(x)} ${md(x)}`).join(', ')}`));
-  const rs = resortsOf(l).map(rsLabel); const where = l.city || l.area || '';
-  if (where || rs.length) lines.push([where ? L(`在 ${where} 交接`, `Pick up in ${where}`) : '', rs.length ? L(`能在 ${rs.slice(0, 3).join('、')} 用`, `usable at ${rs.slice(0, 3).join(', ')}`) : ''].filter(Boolean).join(L('，', ', ')));
-  lines.push(L(`看档期、预约：${url}`, `Open days and booking: ${url}`));
+  const spec = [typeof specBadgeText === 'function' ? specBadgeText(l) : '', l.gender ? GEN(l.gender) : ''].filter(Boolean).join(L('，', ', '));
+  const lines = [L(`出${itemName(l)}${spec ? `（${spec}）` : ''}`, `${itemName(l)} for rent${spec ? ` (${spec})` : ''}`)];
+  const rs = resortsOf(l).map(rsLabel).slice(0, 3), where = l.city || l.area || '';
+  if (where || rs.length) lines.push('📍 ' + cap1([where ? L(`${where} 交接`, `pick up in ${where}`) : '', rs.length ? L(`能在 ${rs.join('、')} 用`, `usable at ${rs.join(', ')}`) : ''].filter(Boolean).join(L('，', ', '))));
+  if (priceKnown(l)) lines.push('💰 ' + L(`${money(l, l.price)} 一天`, `${money(l, l.price)} a day`) + (hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price) ? L(`，周末 ${money(l, l.price_weekend)}`, `, weekends ${money(l, l.price_weekend)}`) : ''));
+  const d = sh2Days(l).slice(0, 4); if (d.length && !isGuest()) lines.push('📅 ' + L(`${d.map(x => `${md(x)} ${wd(x)}`).join('、')} 有空`, `Free ${d.map(x => `${wd(x)} ${md(x)}`).join(', ')}`));
+  lines.push(url);
   return lines.join('\n');
 }
 function listText(items, url, T){
   const counts = {}; for (const it of items) { const k = gKey(it.pass_brand); counts[k] = (counts[k] || 0) + 1; }
   const sum = GEAR_KEYS.filter(k => counts[k]).map(k => `${gearName(k)} ${counts[k]}`).join(L('、', ', '));
-  return [L(`${T.line1}有 ${items.length} 件雪具可借${sum ? `：${sum}` : ''}`, `${items.length} pieces of gear to borrow ${T.line1}${sum ? `: ${sum}` : ''}`), L(`都在这：${url}`, `All here: ${url}`)].join('\n');
+  const head = L(`${T.line1}有 ${items.length} 件雪具可借`, `${items.length} pieces of gear to borrow ${T.line1.replace(/^./, c => c.toLowerCase())}`);
+  return [head, sum, url].filter(Boolean).join('\n');
 }
 
-// ---- one tap ----
+// ---- one tap: copy the text at once, then a sheet with the text (main) and the picture (extra) ----
 const inWeChat = () => /MicroMessenger/i.test(navigator.userAgent);
 const isPhone = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820);
 function pngBlob(canvas){ const u = canvas.toDataURL('image/png'), b = atob(u.split(',')[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: 'image/png' }); }
-function copyQuiet(text){
-  try { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, () => copyOld(text)); } catch {}
-  return Promise.resolve(copyOld(text));
+function copyQuiet(text, host){
+  try { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, () => copyOld(text, host)); } catch {}
+  return Promise.resolve(copyOld(text, host));
 }
-function copyOld(text){ const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:-100px;opacity:0'; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); return ok; }
+// the old way needs a focusable textarea outside the inert page when a dialog is open, so it goes inside that dialog
+function copyOld(text, host){ const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.className = 'shs-tmp'; (host || document.body).appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); return ok; }
+const SH2_TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 let sh2Last = null;   // for tests: what the last tap did
-function sh2Go({ canvas, text, name }){
-  const blob = pngBlob(canvas), file = new File([blob], name, { type: 'image/png' });
-  const copied = copyQuiet(text);
-  const told = msg => copied.then(ok => toast(ok ? msg : L('图片好了（文案没复制上，长按图片也能发）', 'Image ready (the text did not copy)')));
-  let canFiles = false; try { canFiles = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch {}
-  if (inWeChat()) { sh2Last = 'poster'; posterView(blob); return told(L('文案也复制好了', 'The text is copied too')); }
-  if (isPhone() && canFiles) {
-    sh2Last = 'sheet';
-    navigator.share({ files: [file], text }).catch(e => { if (e && e.name !== 'AbortError') { sh2Last = 'poster'; posterView(blob); } });
-    return told(L('文案也复制好了', 'The text is copied too'));
-  }
-  if (isPhone()) { sh2Last = 'poster'; posterView(blob); return told(L('文案也复制好了', 'The text is copied too')); }
-  sh2Last = 'download';
-  const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
-  return told(L('图片下载好了，文案也复制好了', 'Image downloaded, and the text is copied'));
-}
-// full-screen poster for WeChat and phones without file sharing: long-press the picture
-function posterView(blob){
-  document.querySelector('.shp')?.remove();
-  const u = URL.createObjectURL(blob), el = document.createElement('div'); el.className = 'shp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-  el.setAttribute('aria-label', L('分享海报', 'Share poster'));
-  el.innerHTML = `<button type="button" class="shp-x" aria-label="${L('关闭', 'Close')}">${XSVG}</button><img class="shp-img" src="${u}" alt="${L('分享海报，长按发送给朋友', 'Share poster; press and hold to send')}"><p class="shp-hint">${L('长按图片 → 发送给朋友', 'Press and hold the picture → Send to a friend')}</p>`;
-  document.body.appendChild(el);
-  const close = () => { if (!el.isConnected || el.classList.contains('out')) return; el.classList.add('out'); const done = () => { el.remove(); URL.revokeObjectURL(u); };
-    if (!prefersMotion()) return done(); el.addEventListener('animationend', done, { once: true }); setTimeout(done, durMs('--dur-mid') + 150); removeEventListener('keydown', esc1, true); };
-  const esc1 = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
-  el.querySelector('.shp-x').onclick = close; el.addEventListener('click', e => { if (e.target === el) close(); }); addEventListener('keydown', esc1, true);
-  el.querySelector('.shp-x').focus();
+function shareSheet({ canvas, text, url, name, title }){
+  const host = document.activeElement?.closest?.('dialog[open]') || document.body;
+  const copied = copyQuiet(text, host);   // first, inside the tap
+  sh2Last = 'sheet';
+  const wx = inWeChat(), canSend = !wx && isPhone() && typeof navigator.share === 'function';
+  const png = canvas.toDataURL('image/png');
+  const hint0 = wx ? L('文字复制好了，回到聊天里粘贴就行', 'The text is copied; paste it in the chat') : L('文字复制好了，去群里粘贴就行', 'The text is copied; paste it in the chat');
+  const body = `<p class="shs-hint" aria-live="polite">${hint0}</p>
+    <textarea class="shs-text" rows="${Math.min(7, text.split('\n').length + 1)}" spellcheck="false" aria-label="${L('要发的文字（可以改）', 'Text to send (you can edit it)')}">${esc(text)}</textarea>
+    <div class="shs-pic"><img class="shs-img" src="${png}" alt="${L('分享图片，带二维码', 'Share picture with a QR code')}">
+      <div class="shs-pic-r"><p>${wx ? L('想连图一起发：长按图片，选「发送给朋友」', 'To send the picture too, press and hold it') : L('想连图一起发，先存下来', 'Want the picture too? Save it first')}</p>
+      <button type="button" class="btn shs-save">${L('存图片', 'Save picture')}</button></div></div>`;
+  const foot = `${canSend ? `<button type="button" class="btn btn-share shs-send">${SHARE_IC}<span>${L('发给朋友', 'Send')}</span></button>` : ''}
+    <button type="button" class="btn or shs-copy"><span class="shs-l shs-l1">${L('复制文字', 'Copy text')}</span><span class="shs-l shs-l2" aria-hidden="true">${SH2_TICK}${L('复制好了', 'Copied')}</span></button>`;
+  const { el } = openDialog({ title, body, foot, cls: 'shs wide' });
+  const ta = $('.shs-text', el), btn = $('.shs-copy', el), hint = $('.shs-hint', el);
+  const done = on => { btn.classList.toggle('done', on); btn.setAttribute('aria-label', on ? L('复制好了', 'Copied') : L('复制文字', 'Copy text')); };
+  const say = t => { if (hint.textContent === t) return; hint.classList.remove('swap'); void hint.offsetWidth; hint.textContent = t; hint.classList.add('swap'); };
+  copied.then(ok => { if (!el.isConnected) return; if (ok) done(true); else say(L('点下面的「复制文字」，再去聊天里粘贴', 'Tap 「Copy text」, then paste it in the chat')); });
+  done(false);
+  const fitText = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 4, Math.round(innerHeight * .34)) + 'px'; };   // the whole text shows, up to a third of the screen
+  fitText();
+  ta.addEventListener('input', () => { done(false); fitText(); });
+  btn.onclick = () => copyQuiet(ta.value, el).then(ok => { if (ok) { done(true); say(hint0); } else say(L('没复制上，长按上面的文字手动复制', 'Could not copy; press and hold the text to copy it')); });
+  $('.shs-save', el).onclick = () => {
+    if (wx) { sh2Last = 'save-wechat'; return say(L('微信里存不了文件：长按图片，选「保存图片」', 'WeChat cannot save files here: press and hold the picture')); }
+    const file = new File([pngBlob(canvas)], name, { type: 'image/png' });
+    const download = () => { const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = name; el.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); say(L('图片存好了', 'Picture saved')); };
+    let can = false; try { can = isPhone() && !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch {}
+    if (!can) { sh2Last = 'download'; return download(); }
+    sh2Last = 'save-share';   // phones: the system sheet has 存储图像 / Save image
+    navigator.share({ files: [file] }).catch(e => { if (e && e.name !== 'AbortError') download(); });
+  };
+  const send = $('.shs-send', el);
+  if (send) send.onclick = () => {
+    const t = ta.value.trim(), ls = t.split('\n'), last = (ls[ls.length - 1] || '').trim();
+    const data = last === url ? { text: ls.slice(0, -1).join('\n').trim(), url } : t.includes(url) ? { text: t } : { text: t, url };
+    sh2Last = 'send';
+    navigator.share(data).catch(e => { if (e && e.name === 'AbortError') return;
+      copyQuiet(t, el).then(ok => { if (ok) done(true); say(ok ? L('这里发不了，文字复制好了，去聊天里粘贴', 'Sharing is not available here; the text is copied') : L('这里发不了，长按上面的文字手动复制', 'Sharing is not available here; press and hold the text to copy it')); }); });
+  };
+  return copied;
 }
 
 // the buttons call these (same names as share.js, so find.js / rentals.js stay as they are)
 function shareItem(l){
   if (!l) return;
-  const p = drawItemPoster(l);
-  return sh2Go({ canvas: p.canvas, text: itemText(l, p.url), name: `beforeitmelts-${gKey(l.pass_brand)}.png` });
+  const url = shortItemUrl(l), text = itemText(l, url), p = drawItemPoster(l);
+  return shareSheet({ canvas: p.canvas, text, url, name: `beforeitmelts-${gKey(l.pass_brand)}.png`, title: L('发给朋友', 'Share') });
 }
 function shareCurrentList(items){
   const list = Array.isArray(items) ? items : [];
   const p = drawListPoster(list);
-  return sh2Go({ canvas: p.canvas, text: listText(list, p.url, p.title), name: 'beforeitmelts-list.png' });
+  return shareSheet({ canvas: p.canvas, text: listText(list, p.url, p.title), url: p.url, name: 'beforeitmelts-list.png', title: L('分享清单', 'Share the list') });
 }
 // warm the icons when a list or the rentals page is drawn (cheap; a Set of Image objects)
 document.addEventListener('pointerover', e => { if (e.target.closest && e.target.closest('[data-share],[data-share-mine],#fsumShare,.shi')) sh2Warm(Array.isArray(cache) ? cache : []); }, { passive: true });
