@@ -1,7 +1,8 @@
 /* ===== §resorts (puppy) ===== 雪场：geo/resorts.json（约 236 个美国雪场，scripts/build-resorts.mjs 生成）和多选雪场选择器 */
 // Resorts.search(q, {limit, near}) → [{n, z, s, a, o, label, mi?}]  EN prefix (any word, "Mt" = "Mount"), Chinese prefix and substring
 // Resorts.near(lat, lng, miles) → the same rows within that many miles, nearest first, each with .mi
-// Resorts.label(name) → what to show for a saved value: the Chinese name in Chinese (when there is one), else the name as saved
+// Resorts.label(name) → what to show for a saved value: the English name, except a few with an established Chinese name (ZH_SHOW)
+//   in Chinese mode (Ian 2026-12-12: no made-up names like 冬季公园 / 铜山); other Chinese names stay only so Chinese typing still finds them
 // Values are plain strings: the English name for a listed resort, or the text typed for a hill that is not listed.
 const Resorts = (() => {
   let rows = null, loading = null;
@@ -10,7 +11,8 @@ const Resorts = (() => {
     .replace(/[.'’]/g, '').replace(/[-–,，]/g, ' ').replace(/\bmt\b/g, 'mount').replace(/\s+/g, ' ').trim();
   const hasCJK = s => /[㐀-鿿]/.test(s);
   const mi = (a1, o1, a2, o2) => { const r = Math.PI / 180; return 3958.8 * Math.hypot((o2 - o1) * r * Math.cos((a1 + a2) / 2 * r), (a2 - a1) * r); };
-  const label = r => (lang !== 'en' && r.z) ? r.z : r.n;
+  const ZH_SHOW = new Set(['Mammoth Mountain', 'Park City Mountain', 'Aspen Mountain', 'Aspen Highlands', 'Sun Valley', 'Jackson Hole']);
+  const label = r => (lang !== 'en' && r.z && ZH_SHOW.has(r.n)) ? r.z : r.n;
   function _parse(list){
     rows = list.map((r, i) => ({ ...r, i, keys: [r.n, ...(r.k || [])].map(norm) }));
     listeners.splice(0).forEach(f => f());
@@ -58,12 +60,12 @@ const ResortPicker = {
     let vals = [...new Set(values.map(v => String(v).trim()).filter(Boolean))].slice(0, max), rows = [], active = -1, composing = false;
     el.innerHTML = `<div class="rsp"><div class="rp-box"><span class="rp-chips"></span><input id="${id}" class="rp-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
       aria-controls="${id}List" aria-activedescendant="" ${label ? `aria-label="${esc(label)}"` : ''} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="60"
-      placeholder="${esc(placeholder || L('输入雪场名，比如 水晶山 / Stevens', 'Type a resort, e.g. Crystal / Stevens'))}"></div>
+      placeholder="${esc(placeholder || L('输入雪场名，比如 Crystal / Stevens', 'Type a resort, e.g. Crystal / Stevens'))}"></div>
       <ul id="${id}List" class="pk-list rp-list" role="listbox" hidden></ul></div><p class="sr-only" aria-live="polite"></p>`;
     const box = el.querySelector('.rp-box'), chips = el.querySelector('.rp-chips'), input = el.querySelector('input'), list = el.querySelector('ul'), live = el.querySelector('[aria-live]');
     const chipHTML = v => { const r = Resorts.get(v), t = Resorts.label(v);
       return `<span class="rp-chip" data-v="${esc(v)}" ${r && t !== r.n ? `title="${esc(r.n)}"` : ''}>${r ? '' : '<i class="rp-free" aria-hidden="true">✎</i>'}${esc(t)}<button type="button" class="rp-x" aria-label="${esc(L(`去掉 ${t}`, `Remove ${t}`))}">${PK_X}</button></span>`; };
-    const drawChips = () => { chips.innerHTML = vals.map(chipHTML).join(''); input.placeholder = vals.length ? '' : (placeholder || L('输入雪场名，比如 水晶山 / Stevens', 'Type a resort, e.g. Crystal / Stevens')); };
+    const drawChips = () => { chips.innerHTML = vals.map(chipHTML).join(''); input.placeholder = vals.length ? '' : (placeholder || L('输入雪场名，比如 Crystal / Stevens', 'Type a resort, e.g. Crystal / Stevens')); };
     // remaining chips glide to their new places (FLIP), the removed one fades and shrinks
     const glide = change => { const before = new Map([...chips.children].map(c => [c.dataset.v, c.getBoundingClientRect()])); change();
       if (!prefersMotion()) return; [...chips.children].forEach(c => { const b = before.get(c.dataset.v); if (!b) return; const a = c.getBoundingClientRect(), dx = b.left - a.left, dy = b.top - a.top;

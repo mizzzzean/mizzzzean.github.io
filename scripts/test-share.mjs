@@ -2,8 +2,9 @@
 // Share v2 checks in DEMO mode (every outside request blocked):
 // - both posters, both themes: the QR code decodes (jsQR) after the whole poster is scaled to 300 px wide, and gives the short link;
 //   the poster's height is exactly its content (no empty areas);
-// - one tap on 分享: phone with file sharing → the system share sheet gets 1 PNG + the text; inside WeChat → the long-press
-//   poster; desktop → a download; the text is copied each time;
+// - one tap on 分享 (找雪具 card, 分享清单, 我的雪具) copies the text (link alone on the last line) and opens the sheet: the editable
+//   text with 复制文字 → 复制好了, the poster with 存图片; 发给朋友 sends text + URL (no file) where navigator.share exists, and copies
+//   when it is refused; inside WeChat the same sheet says to paste and to long-press the picture;
 // - the receiver: a fresh visitor opening /#/i/<code> lands on the item's sheet (no intro, radar or music hint), and back
 //   closes the sheet to the list.
 // Writes test-results/share/ (posters, the 300 px copies, screenshots and decode.log).
@@ -17,7 +18,7 @@ const root = process.cwd(), out = join(root, 'test-results', 'share'); mkdirSync
 const original = readFileSync(join(root, 'src', 'config.js'), 'utf8');
 const demoConfig = original.replace(/^const SUPABASE_URL = '[^']*';/m, "const SUPABASE_URL = '';");
 if (demoConfig === original) { console.log('FAIL  SUPABASE_URL line not found in src/config.js'); process.exit(1); }
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.txt': 'text/plain', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const server = createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
   if (p === '/src/config.js') { res.writeHead(200, { 'content-type': types['.js'] }); return res.end(demoConfig); }
@@ -71,24 +72,71 @@ for (const theme of ['her', 'frost']) {
   ok(r.c.length === 22 && r.back.includes('3f2b8c1e-9a7d-4e21-b0c4-5d6e7f809a1b') && r.demo === '3nkcfso13ub1was9o2qf1y', `short code: UUID → ${r.c} (22 chars) and back; other ids unchanged`);
   await ctx.close(); }
 
-// ---- one tap: phone share sheet, WeChat poster, desktop download ----
-const stub = () => { window.__shared = []; window.__copied = [];
+// ---- one tap: the text is copied at once, then the sheet (text first, picture second) ----
+const stub = noShare => { window.__shared = []; window.__copied = []; window.__shareFail = false;
   navigator.canShare = d => !!(d && d.files && d.files.length);
-  navigator.share = d => { window.__shared.push({ files: (d.files || []).map(f => [f.name, f.type, f.size]), text: d.text || '' }); return Promise.resolve(); };
+  if (noShare) { try { delete Navigator.prototype.share; } catch {} try { Object.defineProperty(navigator, 'share', { value: undefined }); } catch {} }
+  else navigator.share = d => { if (window.__shareFail) return Promise.reject(new DOMException('no', 'NotAllowedError'));
+    window.__shared.push({ files: (d.files || []).map(f => [f.name, f.type, f.size]), text: d.text || '', url: d.url || '' }); return Promise.resolve(); };
   try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__copied.push(t); return Promise.resolve(); } } }); } catch {} };
-for (const [name, opts] of [['phone', { ...devices['iPhone 13'] }], ['wechat', { ...devices['iPhone 13'], userAgent: devices['iPhone 13'].userAgent + ' MicroMessenger/8.0.50 NetType/WIFI Language/zh_CN' }], ['desktop', { viewport: { width: 1440, height: 900 } }]]) {
-  const ctx = await browser.newContext({ ...opts, acceptDownloads: true }); await block(ctx); await ctx.addInitScript(stub);
+const sheetState = page => page.evaluate(() => { const d = document.querySelector('dialog.shs[open]'); return { open: !!d, copied: window.__copied, shared: window.__shared, last: sh2Last,
+  text: d?.querySelector('.shs-text')?.value, done: !!d?.querySelector('.shs-copy.done'), btn: d?.querySelector('.shs-copy')?.getAttribute('aria-label'), img: !!d?.querySelector('.shs-img')?.naturalWidth,
+  save: !!d?.querySelector('.shs-save'), send: !!d?.querySelector('.shs-send'), hint: d?.querySelector('.shs-hint')?.textContent, title: d?.querySelector('h2')?.textContent }; });
+const closeSheet = async page => { await page.keyboard.press('Escape'); await page.waitForTimeout(500); };
+const iphone = devices['iPhone 13'];   // 390 px wide
+const runs = [['phone-her', { ...iphone }, 'her'], ['phone-frost', { ...iphone }, 'frost'], ['android-no-share', { ...devices['Pixel 7'] }, 'her', true],
+  ['wechat', { ...iphone, userAgent: iphone.userAgent + ' MicroMessenger/8.0.50 NetType/WIFI Language/zh_CN' }, 'her'], ['desktop', { viewport: { width: 1440, height: 900 } }, 'her']];
+for (const [name, opts, theme, noShare] of runs) {
+  const ctx = await browser.newContext({ ...opts, acceptDownloads: true }); await block(ctx); await ctx.addInitScript(stub, !!noShare);
+  await ctx.addInitScript(t => { try { if (t === 'frost') localStorage.setItem('bim_theme', 'frost'); } catch {} }, theme);
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
   await signIn(page); await page.goto(base + '/#/find?near=seattle-wa'); await page.waitForSelector('#list .gc [data-share]'); await page.waitForTimeout(600);
-  let taps = 0; const dl = name === 'desktop' ? page.waitForEvent('download', { timeout: 4000 }).catch(() => null) : null;
-  await page.locator('#list .gc [data-share]').first().click(); taps++; await page.waitForTimeout(700);
-  const st = await page.evaluate(() => ({ shared: window.__shared, copied: window.__copied, poster: !!document.querySelector('.shp img'), last: sh2Last, toast: document.getElementById('toast').textContent }));
-  if (name === 'phone') ok(st.shared.length === 1 && st.shared[0].files.length === 1 && st.shared[0].files[0][1] === 'image/png' && /#\/i\//.test(st.shared[0].text) && st.copied.length === 1, `phone: ${taps} tap → system share sheet with 1 PNG (${st.shared[0]?.files[0]?.[2]} bytes) + text; text copied; toast "${st.toast}"`);
-  if (name === 'wechat') { ok(st.poster && !st.shared.length && st.copied.length === 1, `WeChat: ${taps} tap → full-screen poster to long-press; text copied; toast "${st.toast}"`); await page.screenshot({ path: join(out, 'wechat-poster.png') }); }
-  if (name === 'desktop') { const d = await dl; ok(d && /\.png$/.test(d.suggestedFilename()) && st.copied.length === 1, `desktop: ${taps} tap → download ${d ? d.suggestedFilename() : 'none'} + text copied`); }
-  // the list
-  if (name === 'phone') { await page.evaluate(() => { window.__shared = []; }); await page.locator('#fsumShare').click(); await page.waitForTimeout(700);
-    const s2 = await page.evaluate(() => window.__shared); ok(s2.length === 1 && s2[0].files.length === 1 && /#\/find\?near=/.test(s2[0].text), `phone: 分享清单 → 1 PNG + text with the list link`); }
+  // 1 tap on a card's 分享
+  await page.locator('#list .gc [data-share]').first().click(); await page.waitForSelector('dialog.shs[open]'); await page.waitForTimeout(700);
+  let st = await sheetState(page);
+  const lines = (st.copied[0] || '').split('\n');
+  ok(st.open && st.copied.length === 1 && /#\/i\/[A-Za-z0-9_-]+$/.test(lines[lines.length - 1]) && /^https?:\/\//.test(lines[lines.length - 1]) && st.text === st.copied[0] && st.done && st.btn === '复制好了',
+    `${name}: 1 tap copies the text (${lines.length} lines, link alone on the last line) and opens the sheet; button "${st.btn}"`);
+  if (name === 'phone-her') ok(lines.some(l => l.startsWith('📍')) && lines.some(l => l.startsWith('💰')) && lines.some(l => l.startsWith('📅')), `text has 📍 / 💰 / 📅 lines:\n        ${lines.join('\n        ')}`);
+  ok(st.img && st.save, `${name}: the sheet shows the poster preview and 存图片`);
+  if (name.startsWith('phone')) {
+    await page.screenshot({ path: join(out, `sheet-390-${theme}.png`) });
+    ok(st.send, `${name}: 发给朋友 is there (navigator.share)`);
+    await page.click('.shs-send'); await page.waitForTimeout(300); st = await sheetState(page);
+    const sh = st.shared[0] || {};
+    ok(st.shared.length === 1 && !sh.files.length && /#\/i\//.test(sh.url) && !sh.text.includes(sh.url) && sh.text.length > 4, `${name}: 发给朋友 shares text + URL, no file (url ${sh.url})`);
+    await page.click('.shs-save'); await page.waitForTimeout(300); st = await sheetState(page);
+    ok(st.shared.length === 2 && st.shared[1].files.length === 1 && st.shared[1].files[0][1] === 'image/png' && st.last === 'save-share', `${name}: 存图片 hands the PNG to the system sheet (Save image)`);
+    // edit the text: the button goes back to 复制文字, then copies the edited text
+    await page.fill('.shs-text', '出个头盔\nhttps://x.test/#/i/abc'); st = await sheetState(page); const before = st.btn;
+    await page.click('.shs-copy'); await page.waitForTimeout(300); st = await sheetState(page);
+    ok(before === '复制文字' && st.done && st.copied[st.copied.length - 1] === '出个头盔\nhttps://x.test/#/i/abc', `${name}: edited text → "${before}", tap → copies the edit, "${st.btn}"`);
+    // share not allowed: copy instead, say so
+    await page.evaluate(() => { window.__shareFail = true; }); await page.click('.shs-send'); await page.waitForTimeout(400); st = await sheetState(page);
+    ok(/复制好了/.test(st.hint) && st.done, `${name}: 发给朋友 refused → falls back to copying ("${st.hint}")`);
+    await page.evaluate(() => { window.__shareFail = false; });
+    await closeSheet(page);
+    // 分享清单
+    await page.locator('#fsumShare').click(); await page.waitForSelector('dialog.shs[open]'); await page.waitForTimeout(600); st = await sheetState(page);
+    ok(st.copied.length >= 3 && /#\/find\?near=/.test(st.copied[st.copied.length - 1]) && st.title === '分享清单', `${name}: 分享清单 → copies the list text with the list link, sheet "${st.title}"`);
+    if (theme === 'her') await page.screenshot({ path: join(out, `sheet-390-list-${theme}.png`) });
+    await closeSheet(page);
+    // 我的雪具
+    await page.goto(base + '/#/rentals'); await page.waitForTimeout(1200);
+    const mine = page.locator('[data-share-mine]');
+    if (await mine.count()) { const n0 = (await sheetState(page)).copied.length; await mine.first().click(); await page.waitForSelector('dialog.shs[open]'); await page.waitForTimeout(500); st = await sheetState(page);
+      ok(st.open && st.copied.length === n0 + 1 && /#\/i\//.test(st.copied[n0]), `${name}: 我的雪具 分享 → same flow (text copied, sheet open)`); await closeSheet(page); }
+    else ok(false, `${name}: no 我的雪具 share button found`);
+  }
+  if (name === 'android-no-share') ok(!st.send, `${name}: no navigator.share → no 发给朋友 button; copy + picture still there`);
+  if (name === 'wechat') { ok(!st.send && /粘贴/.test(st.hint), `WeChat: same sheet, hint "${st.hint}"; long-press the picture to send it`);
+    await page.screenshot({ path: join(out, 'sheet-wechat.png') });
+    await page.click('.shs-save'); await page.waitForTimeout(300); st = await sheetState(page);
+    ok(st.last === 'save-wechat' && /长按/.test(st.hint) && st.shared.length === 0, `WeChat: 存图片 says to press and hold ("${st.hint}")`); }
+  if (name === 'desktop') { ok(!st.send, 'desktop: no 发给朋友 (not a phone)'); await page.screenshot({ path: join(out, 'sheet-1440.png') });
+    const dl = page.waitForEvent('download', { timeout: 4000 }).catch(() => null); await page.click('.shs-save'); const d = await dl;
+    ok(d && /\.png$/.test(d.suggestedFilename()), `desktop: 存图片 downloads ${d ? d.suggestedFilename() : 'nothing'}`);
+  }
   ok(!errs.length, `${name}: no page errors ${errs.join(' | ')}`);
   await ctx.close();
 }

@@ -24,9 +24,10 @@ function whenText(w){
   return L(`${md(w.from)}–${same ? b.getDate() : md(w.to)}，${n} 天`, `${enDay(a)}–${same ? b.getDate() : enDay(b)}, ${n} days`);
 }
 // The one find URL: place, and dates when there are some
-function findHref(where, when){
+function findHref(where, when, gear){
   let h = '#/find'; if (where && where.q) h += '?near=' + encodeURIComponent(where.q);
   if (where && where.q && when && when.from) h += `&from=${when.from}&to=${when.to || when.from}`;
+  if (where && where.q && gear && GEAR[gear]) h += '&gear=' + gear;   // 找什么（可以不选）：链接和分享都带着
   return h;
 }
 // WhenCal: one calendar for the search card, the dates sheet and booking. Tap a start, tap an end.

@@ -7,8 +7,7 @@ if (window.visualViewport) { const kb = () => { const a = document.activeElement
     document.documentElement.classList.toggle('kb', !!(a && a.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,[contenteditable=true]') && vv.scale < 1.05 && innerHeight - vv.height > 120)); };
   visualViewport.addEventListener('resize', kb); addEventListener('focusin', () => setTimeout(kb, 60)); addEventListener('focusout', () => setTimeout(kb, 60)); }
 // Last find list: bim_find_at (ms), bim_find_href (its URL), bim_find_y (scroll). Refreshed by a search, a #/find?near= link
-// and any tap, key or scroll inside the list. 找雪具 within FIND_KEEP of it returns there as it was, without the trip.
-const FIND_KEEP = 300000;
+// and any tap, key or scroll inside the list. 找雪具 always returns there as it was (no time limit); only 换地方 / 换日子 goes back to the search card.
 let findQuietUntil = 0, findTouchT = 0;
 function findMark(){ try { localStorage.setItem('bim_find_at', String(Date.now())); localStorage.setItem('bim_find_href', location.hash); localStorage.setItem('bim_find_y', String(Math.round(scrollY)));
   // anchor: the first card still on screen and how far its top is from the top of the window (survives content above changing height)
@@ -17,7 +16,7 @@ function findMark(){ try { localStorage.setItem('bim_find_at', String(Date.now()
 function findKept(){
   if (!getWhere()) return null;
   try { const at = +localStorage.getItem('bim_find_at') || 0, href = localStorage.getItem('bim_find_href') || '';
-    if (!/^#\/find\?near=/.test(href) || !(Date.now() - at >= 0 && Date.now() - at < FIND_KEEP)) return null;
+    if (!/^#\/find\?near=/.test(href) || !at) return null;   // Ian 2026-12-12：不再 5 分钟过期，搜过以后一直回到列表，只有点「换地方 / 换日子」才回搜索卡片
     let a = null; try { a = JSON.parse(localStorage.getItem('bim_find_a') || 'null'); } catch {}
     return { href, y: +localStorage.getItem('bim_find_y') || 0, a }; } catch { return null; }
 }

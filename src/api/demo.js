@@ -98,6 +98,7 @@ const demoApi = (() => {
     async book(id, days, note){ const u = me(); const all = load(); const l = all.find(x => x.id === id && x.status === 'active');
       if (!l) throw new Error('找不到这件东西'); if (l.owner === u) throw new Error('不能预约自己的东西');
       if (!days.length) throw new Error('请先选日期');
+      const uq = [...new Set(days)].sort(); if (uq.length !== spanDays(uq[0], uq[uq.length - 1]).length) throw new Error('要选连着的日子，中间不能断开');   // 和服务器 202612121000 一样
       const hit = days.map(d => l.days.find(x => x.day === d && x.status === 'available'));
       if (hit.some(x => !x)) throw new Error('有的日期刚被别人约走了，请刷新再选');
       const request_id = rid(), expires_at = new Date(Date.now() + 48 * 3600e3).toISOString();

@@ -117,7 +117,7 @@ function bindResorts(root){
   if (f && globalThis.ResortPicker) {   // helper 1 的选雪场组件（带热门 / 附近列表）；没有时用下面的文字小标签
     const host = document.createElement('div'); host.className = 'rs-host'; const init = [...f.querySelectorAll('[data-rs]')].map(x => x.dataset.rs);
     $('#rsBox', f).replaceWith(host); $('#rsSug', f)?.remove();
-    const pk = ResortPicker.mount(host, { values:init, max:10, label:L('只能在哪些雪场用', 'Only for these resorts'), placeholder:L('输雪场名，比如 水晶山 / Stevens', 'Type a resort, e.g. Crystal / Stevens') });
+    const pk = ResortPicker.mount(host, { values:init, max:10, label:L('只能在哪些雪场用', 'Only for these resorts'), placeholder:L('输雪场名，比如 Crystal / Stevens', 'Type a resort, e.g. Crystal / Stevens') });
     const lab = f.querySelector('label'), inp = host.querySelector('input'); if (lab && inp) lab.htmlFor = inp.id;
     return () => pk.get(); }
   const box = $('#rsBox', root), inp = $('#rsIn', root), sug = $('#rsSug', root); if (!box) return () => [];

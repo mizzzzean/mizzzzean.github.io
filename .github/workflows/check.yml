@@ -44,6 +44,9 @@ jobs:
       - name: Share v2 posters (QR decodes at 300 px), one-tap share, short-link receiver
         run: node scripts/test-share.mjs
 
+      - name: Web app (manifest, icons, service worker, installable, install card timing)
+        run: node scripts/test-pwa.mjs
+
       - name: Keep screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -52,4 +55,5 @@ jobs:
           path: |
             test-results/page/
             test-results/share/
+            test-results/pwa/
           retention-days: 14

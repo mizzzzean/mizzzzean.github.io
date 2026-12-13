@@ -1,0 +1,16 @@
+{
+  "name": "BeforeItMelts",
+  "short_name": "BeforeItMelts",
+  "description": "跟附近的雪友借雪具，按天算钱。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6EBD3",
+  "theme_color": "#0F2A20",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,21 +1,32 @@
-/* ===== §share v2 (puppy/share-v2) ===== long-press poster, the shared item's sheet. Tokens only. */
+/* ===== §share v2 (puppy/share-v2) ===== the share sheet (text first, picture second), the shared item's sheet. Tokens only. */
 /* someone who arrived from a shared link: no "tap for music" bubble */
 html.from-share.mus-hint [data-music-btn]::before{opacity:0}
 
-/* full-screen poster (inside WeChat, or phones without file sharing): long-press the picture */
-.shp{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);
-  padding:calc(56px + env(safe-area-inset-top,0px)) var(--sp-4) calc(var(--sp-6) + env(safe-area-inset-bottom,0px));
-  background:color-mix(in srgb,var(--band) 94%,transparent);animation:bim-fade var(--dur-mid) var(--ease) both}
-.shp.out{animation:shp-out var(--dur-mid) var(--ease) both}
-@keyframes shp-out{to{opacity:0}}
-.shp-img{display:block;max-width:min(92vw,440px);max-height:calc(100dvh - 180px);width:auto;height:auto;border-radius:var(--r-8);box-shadow:var(--shadow-sheet);
-  animation:shp-rise var(--dur-calm) var(--ease) both;-webkit-touch-callout:default;user-select:auto}
-@keyframes shp-rise{from{opacity:0;transform:translateY(14px) scale(.98)}}
-.shp-hint{margin:0;color:var(--band-ink);font:var(--fw-ui) var(--fs-14)/1.3 var(--display);text-align:center}
-.shp-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));width:44px;height:44px;border:0;border-radius:50%;
-  display:grid;place-items:center;background:var(--band-tile);color:var(--band-ink);cursor:pointer}
-.shp-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round}
-.shp-x:focus-visible{outline:var(--focus-w) solid var(--focus-on-band);outline-offset:2px}
+/* the share sheet: the text (main) and the picture (extra) */
+.shs .dlg-body{display:grid;gap:var(--sp-3)}
+.shs-hint{margin:0;color:var(--muted);font:var(--fw-ui) var(--fs-10)/1.35 var(--display)}
+.shs-hint.swap{animation:shs-swap var(--dur-mid) var(--ease) both}
+@keyframes shs-swap{from{opacity:0;transform:translateY(4px)}}
+.shs-text{font-size:var(--fs-13);line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px;resize:none}
+.shs-pic{display:flex;align-items:center;gap:var(--sp-3);padding-top:var(--sp-3);border-top:var(--bw) solid var(--line)}
+.shs-img{display:block;flex:none;width:96px;height:auto;max-height:200px;object-fit:cover;object-position:top;border-radius:var(--r-5);border:var(--bw) solid var(--line);
+  -webkit-touch-callout:default;user-select:auto}
+.shs-pic-r{display:grid;gap:var(--sp-2);justify-items:start;min-width:0}
+.shs-pic-r p{margin:0;color:var(--muted);font-size:var(--fs-10);line-height:1.35}
+.shs-tmp{position:fixed;top:-100px;left:0;opacity:0;pointer-events:none}
+.shs .dlg-foot{gap:var(--sp-2)}
+.shs .dlg-foot .shs-copy{flex:1;min-height:50px;font-size:var(--fs-12);display:inline-grid;place-items:center}
+.shs-l{grid-area:1/1;display:inline-flex;align-items:center;gap:6px;transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
+.shs-l2{opacity:0;transform:translateY(6px)}
+.shs-copy.done .shs-l1{opacity:0;transform:translateY(-6px)} .shs-copy.done .shs-l2{opacity:1;transform:none}
+.shs-l2 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:600px){
+  .shs .dlg-body{grid-template-columns:minmax(0,1fr) 150px;align-items:start}
+  .shs-hint{grid-column:1/-1}
+  .shs-pic{flex-direction:column;align-items:stretch;padding:0;border:0}
+  .shs-img{width:100%;max-height:260px}
+  .shs-pic-r{justify-items:stretch} .shs-pic-r .btn{width:100%}
+}
 
 /* the shared item's sheet */
 .shi .shi-top{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-3)}
