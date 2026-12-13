@@ -255,9 +255,9 @@ function dataLanded(ms = 400){
 }
 const navRank = h => h === '' ? -1 : h === 'find' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'me' ? 2 : h === 'new' ? 'up' : 3;
 let navFrom = null, navPrev = null;
-// 已经在找雪具列表上再点「找雪具」：回到搜索卡片（像原生 app 再点当前 tab 回到起点）；从别的 tab 点过来照旧（5 分钟规则）
+// 已经在找雪具列表上再点「找雪具」：停在列表（Ian 2026-12-12：只有「换地方 / 换日子」那几个入口才回搜索卡片）
 document.addEventListener('click', e => { const a = e.target.closest?.('.dock .tb a[href="#/find"]'); if (!a || routePath() !== 'find' || !$('#list')) return;
-  e.preventDefault(); toSearchCard(); }, true);
+  e.preventDefault(); scrollTo({ top: 0, behavior: prefersMotion() ? 'smooth' : 'auto' }); }, true);
 // 换页动画只放一次：第一个子元素动画结束就清掉，之后同一页里重画不会再滑
 document.addEventListener('animationend', e => { if (e.target.parentElement && e.target.parentElement.id === 'app') delete document.documentElement.dataset.nav; });
 /* ===== end §dock ===== */

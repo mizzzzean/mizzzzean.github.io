@@ -7,7 +7,7 @@ let cache = null;
 let navSearch = false, fsumHint = false;   // 这次换页是「回到搜索卡片」：搜索摘要卡变形回搜索卡片
 function toSearchCard(focus){ try { localStorage.removeItem('bim_find_at'); } catch {} navSearch = true;
   const h = '#/find' + (focus ? '?edit=' + (focus === 'dates' ? 'dates' : '1') : '');   // focus: 'place' → 地点框，'dates' → 打开日历
-  if (location.hash === h) { navSearch = false; route(); } else location.hash = h; }   // #/find 过了「5 分钟」那条就是搜索卡片
+  if (location.hash === h) { navSearch = false; route(); } else location.hash = h; }   // 清掉 bim_find_at 以后 #/find 就是搜索卡片
 function findSumHTML(){
   const w = getWhere(), n = w && cityName(w), when = curWhen();
   const place = w ? `<b>${esc(L(`在 ${n} 方圆 ${radiusOf(w)} 英里内取`, `Pick up within ${radiusOf(w)} miles of ${n}`))}</b>` : `<b>${L('还没选地方', 'No place yet')}</b><span>${L('按远近排要先选个地方', 'Pick one to sort by distance')}</span>`;
