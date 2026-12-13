@@ -119,7 +119,8 @@ else {
   ok(['Stevens Pass', 'Crystal Mountain', 'The Summit at Snoqualmie'].every(n => nb.includes(n)), `near Seattle (80 mi) has Stevens Pass, Crystal, Snoqualmie (got ${nb.join(', ')})`);
   ok(R.near(47.61, -122.33, 80).every((r, i, a) => r.mi <= 80 && (!i || a[i - 1].mi <= r.mi)), 'near() is within the radius, nearest first');
   ok(R.near(25.76, -80.19, 60).length === 0, 'no resorts near Miami');
-  ok(R.label('Crystal Mountain') === '水晶山' && R.label('Some Local Hill') === 'Some Local Hill', 'label(): Chinese name in Chinese, free text as typed');
+  ok(R.label('Crystal Mountain') === 'Crystal Mountain' && R.label('Winter Park') === 'Winter Park' && R.label('Mammoth Mountain') === '猛犸山' && R.label('Some Local Hill') === 'Some Local Hill',
+    'label() in Chinese: English names, except a short list with an established Chinese name (Mammoth → 猛犸山); free text as typed');
   vm.runInContext("lang = 'en'", rctx); ok(R.label('Crystal Mountain') === 'Crystal Mountain', 'label() in English is the English name');
   const t1 = performance.now(); for (const q of ['c', 'cr', 'cry', 'crys', '水', '水晶']) R.search(q); ok((performance.now() - t1) / 6 < 4, 'resort search is fast per keystroke');
 }

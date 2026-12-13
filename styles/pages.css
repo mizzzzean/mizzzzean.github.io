@@ -200,6 +200,21 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .wfold.open{grid-template-rows:1fr}
 .wfold .wc{padding-top:var(--sp-3);opacity:0;transform:translateY(8px);transition:opacity var(--dur-calm) var(--ease),transform var(--dur-calm) var(--ease)}
 .wfold.open .wc{opacity:1;transform:none}
+/* 找什么 (optional): the same types as the list; 都看 = everything */
+.lp-what{margin-top:var(--sp-3)}
+.lp-what-l{display:flex;align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-2);padding:0 2px;font:var(--fw-ui) var(--fs-10)/1.2 var(--display);color:var(--ink)}
+.lp-what-l svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--accent-text);stroke-width:var(--icon-sw-bold);stroke-linecap:round}
+.lp-what-l small{margin-left:auto;font-size:var(--fs-8);font-weight:400;color:var(--muted)}
+.lp-what-o{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.lp-what-o::-webkit-scrollbar{display:none}
+.lp-what-o button{min-height:40px;padding:6px 8px;border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font:var(--fw-ui) var(--fs-8)/1.2 var(--display);cursor:pointer;white-space:nowrap;
+  transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.lp-what-o button[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.lp-what-o button:active{transform:scale(.97)}
+.lp-what-o button:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.lp-what-o button[aria-checked=false]:hover{border-color:var(--focus)}}
+.lp-what + .btn{margin-top:var(--sp-3)}
+@media (max-width:400px){.lp-what-o{gap:4px}.lp-what-o button{padding-inline:4px}}
 .wclear{display:block;margin:0 0 0 auto}
 /* ===== end §when ===== */
 /* §share (puppy)：群分享按钮、分享卡片预览、从分享链接直达时的卡片高亮 */

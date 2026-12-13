@@ -13,7 +13,16 @@ function findSumHTML(){
   const place = w ? `<b>${esc(L(`在 ${n} 方圆 ${radiusOf(w)} 英里内取`, `Pick up within ${radiusOf(w)} miles of ${n}`))}</b>` : `<b>${L('还没选地方', 'No place yet')}</b><span>${L('按远近排要先选个地方', 'Pick one to sort by distance')}</span>`;
   const days = when ? `<b>${esc(W.text(when))}</b>` : `<b>${L('还没定哪几天租', 'Any day')}</b><span>${L('哪天都看', 'Showing all days')}</span>`;
   return `<section class="fsum${fsumHint ? ' hint' : ''}" aria-label="${L('现在的搜索', 'Current search')}"><div class="fsum-rows">${fsumRows(place, days)}</div>
-    <div class="fsum-acts"><a class="btn or fsum-go" href="#/find" id="fsumGo"><span>${L('换地方 / 换日子', 'Change place or dates')}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5"/></svg></a><button type="button" class="btn btn-share" id="fsumShare">${SHARE_IC}<span>${L('分享清单', 'Share list')}</span></button></div></section>`;
+    <div class="fsum-acts"><a class="btn or fsum-go" href="#/find" id="fsumGo"><span>${L('换地方 / 换日子', 'Change place or dates')}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5"/></svg></a><button type="button" class="btn btn-share" id="fsumShare">${SHARE_IC}<span>${L('分享清单', 'Share list')}</span></button></div>
+    ${fsumFiltersHTML()}</section>`;
+}
+// 筛选也在这张卡片里（Ian：不要卡片下面再三行筛选）：范围、雪具种类一行一个；男女 / 尺码 / 雪场收在「更多筛选」里，点开往下展开
+let fsumMoreOpen = false;
+function fsumFiltersHTML(){
+  return `<div class="fsum-f"><div class="fsum-fr fsum-rad"><span class="fsum-fl" aria-hidden="true">${L('范围', 'Radius')}</span><div id="radSlot"></div></div>
+    <div class="tabs fsum-tabs" id="tabs" aria-label="${L('雪具种类', 'Gear type')}"></div>
+    <div class="fsum-mr"><button type="button" class="fsum-more" id="fsumMore" aria-expanded="${fsumMoreOpen}" aria-controls="fsumMoreP"><span>${L('更多筛选', 'More filters')}</span><b class="fsum-mn" id="fsumMn" hidden></b><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button><span class="near-n" id="lh"></span></div>
+    <div class="fsum-mp${fsumMoreOpen ? ' open' : ''}" id="fsumMoreP"${fsumMoreOpen ? '' : ' inert'}><div class="fsum-mp-in"><div class="fsum-fr"><span class="fsum-fl">${L('男 / 女', 'Fit')}</span><div class="gtabs" id="gtabs"></div></div><div class="gtabs stabs" id="stabs" hidden></div></div></div></div>`;
 }
 // 两行本身也能点：点地方 → 搜索卡片的地点框；点日子 → 搜索卡片的日历（「不止一种办法回去」）
 const FSUM_ED = () => `<span class="fsum-ed" aria-hidden="true">${L('改', 'Edit')}</span>`;
@@ -31,10 +40,12 @@ function bindFsumMini(){
   bindFsumMini.io.observe(fs);
 }
 function drawFindSum(params){
-  const slot = $('#fsumSlot'), rad = $('#radSlot'); if (!slot) return;
+  const slot = $('#fsumSlot'); if (!slot) return;
   const paint = () => { const w = getWhere();
     if ($('.fsum', slot)) drawFindSum.paint(); else { slot.innerHTML = findSumHTML(); $('#fsumGo', slot).onclick = e => { e.preventDefault(); toSearchCard(); };
-      $('.fsum-rows', slot).onclick = e => { const b = e.target.closest('[data-edit]'); if (b) toSearchCard(b.dataset.edit); }; const sh = $('#fsumShare', slot); if (sh) sh.onclick = () => shareCurrentList(lastFindBase); }
+      $('.fsum-rows', slot).onclick = e => { const b = e.target.closest('[data-edit]'); if (b) toSearchCard(b.dataset.edit); }; const sh = $('#fsumShare', slot); if (sh) sh.onclick = () => shareCurrentList(lastFindBase);
+      $('#fsumMore', slot).onclick = () => { fsumMoreOpen = !fsumMoreOpen; const p = $('#fsumMoreP', slot); p.classList.toggle('open', fsumMoreOpen); p.inert = !fsumMoreOpen; $('#fsumMore', slot).setAttribute('aria-expanded', String(fsumMoreOpen)); }; }
+    const rad = $('#radSlot', slot);
     if (rad) { rad.innerHTML = w ? radiusHTML(radiusOf(w), cityName(w)) : ''; if (w) bindRadius(rad, r => { setWhere(Object.assign(getWhere() || w, { r })); if (Array.isArray(cache)) renderFind(); }); }
   };
   try { fsumHint = !localStorage.getItem('bim_fsum_seen'); localStorage.setItem('bim_fsum_seen', '1'); } catch { fsumHint = false; }   // 第一次看到：按钮轻轻亮两下
@@ -49,14 +60,14 @@ let lastFindBase = [], focusItemId = '';
 async function viewFind(params = new URLSearchParams()){
   const near = params.get('near'); if (near) { const w = Places.search(near, { limit:1 })[0]; if (w) setWhere(w); }
   focusItemId = params.get('item') || '';
+  const gear = params.get('gear'); if (gear && GEAR[gear]) filters.brand = gear; else if (near) filters.brand = 'all';   // 网址里的「找什么」；搜索时没选 = 都看
   seenCards.clear();
   const w = W.fromParams(params) || W.get(); filters.from = w ? w.from : ''; filters.to = w ? w.to : '';   // 日子：网址里的优先，其次上次存的
   stripWk = filters.from ? weekOf(filters.from) : 0;
   setDock(0);
   const app = $('#app');
   app.innerHTML = band(`<h1 class="vh">BeforeItMelts · ${SITE_COPY.head()}</h1><div id="whenSlot"></div>`)
-    + `${demoNote()}<div id="fsumSlot"></div><div class="near-row"><div id="radSlot"></div><span class="near-n" id="lh"></span></div>
-    <div class="tabs" id="tabs"></div><div class="chiprow"><div class="gtabs" id="gtabs"></div><div class="gtabs stabs" id="stabs" hidden></div></div>
+    + `${demoNote()}<div id="fsumSlot"></div>
     <div id="guestNote"></div>
     <div id="list">${skelCards()}</div>${footerHTML()}`;
   bindTop();
@@ -105,7 +116,7 @@ function renderFind(){
   const base = guestDates ? [] : guest || !span ? base1 : base1.filter(l => span.every(d => hasDay(l, d)));
   lastFindBase = base;
   $('#tabs').innerHTML = [['all', L('全部', 'All')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])].map(([v,n]) => `<button class="${filters.brand===v?'on':''}" data-b="${v}" ${v === 'all' ? '' : `data-g="${v}"`}>${n}</button>`).join('');
-  $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; renderFind(); });
+  $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; writeWhenUrl(); renderFind(); });
   $('#gtabs').innerHTML = [['all', L('全部', 'All')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
   $('#gtabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filters.gender = b.dataset.g; renderFind(); });
   const st = $('#stabs'); st.hidden = !sizes.length && !rsOpts.length;   // §size / §resorts：有选项才出现
@@ -114,6 +125,8 @@ function renderFind(){
   const szS = $('#szSel'), rsS = $('#rsSel');
   if (szS) szS.onchange = () => { filters.size = szS.value; renderFind(); };
   if (rsS) rsS.onchange = () => { filters.resort = rsS.value; renderFind(); };
+  const mn = $('#fsumMn'), nOn = (filters.gender !== 'all') + (filters.size !== 'all') + !!filters.resort;   // 「更多筛选」里选了几个
+  if (mn) { mn.hidden = !nOn; mn.textContent = nOn; }
   lastBase1 = base1; drawWhen(base1, drawWhenDir); drawFindSum.paint?.();
   $('#lh').innerHTML = guestDates ? L('登录后看这几天哪些能借', 'Sign in to see what is free on these days') : L(`<b>${base.length}</b> 件可租`, `<b>${base.length}</b> available`);
   const shB = $('#fsumShare'); if (shB) shB.hidden = guestDates;   // 游客选了日子：清单没核对过日子，不给分享
@@ -140,7 +153,7 @@ function renderFind(){
   }
   $('#list').querySelectorAll('[data-day1]').forEach(b => b.onclick = () => setDates({ from:b.dataset.day1, to:b.dataset.day1 }));
   $('#list').querySelectorAll('[data-redates]').forEach(b => b.onclick = () => pickDays());
-  $('#list').querySelectorAll('[data-allf]').forEach(b => b.onclick = () => { filters.brand = 'all'; filters.gender = 'all'; filters.size = 'all'; filters.resort = ''; renderFind(); });
+  $('#list').querySelectorAll('[data-allf]').forEach(b => b.onclick = () => { filters.brand = 'all'; filters.gender = 'all'; filters.size = 'all'; filters.resort = ''; writeWhenUrl(); renderFind(); });
   $('#list').querySelectorAll('[data-alert]').forEach(b => b.onclick = () => alertSheet(null, filters.brand, filters.from, filters.gender));
   if (!guest && base.length) {
     $('#list').insertAdjacentHTML('beforeend', `<p class="hint ta-c mt-4">${L('想要的那天没有？', 'Nothing on the day you want?')} <button type="button" class="linkbtn" id="homeAl">${L('设个提醒', 'Set an alert')}</button>${L('，有货了发邮件告诉你。', ' and we will email you when one shows up.')}</p>`);
@@ -172,6 +185,7 @@ const hasDay = (l, d) => (l._set || (l._set = new Set(l.available_days || []))).
 // 换日子只改网址（replaceState），不走 route：不重新加载、不回到顶上、不重放换页动画
 function writeWhenUrl(){ const q = new URLSearchParams(location.hash.split('?')[1] || '');
   if (filters.from) { q.set('from', filters.from); q.set('to', filters.to || filters.from); } else { q.delete('from'); q.delete('to'); }
+  if (GEAR[filters.brand] && q.get('near')) q.set('gear', filters.brand); else q.delete('gear');
   try { history.replaceState(history.state, '', location.pathname + location.search + '#/find' + (q.toString() ? '?' + q : '')); } catch {} }
 function setDates(w){ const mode = x => !x ? 's' : x.from === x.to ? 's' : 'c', swap = mode(curWhen()) !== mode(w) && !isGuest();
   const apply = () => { filters.from = w ? w.from : ''; filters.to = w ? w.to : ''; W.set(w || null); if (w) stripWk = weekOf(w.from); writeWhenUrl(); renderFind(); };

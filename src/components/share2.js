@@ -33,7 +33,7 @@ function idsFromCode(code){
   return out;
 }
 const shortItemUrl = l => `${shareBaseOrigin()}/#/i/${shortCode(l.id)}`;
-const shortListUrl = () => `${shareBaseOrigin()}/${findHref(getWhere(), typeof curWhen === 'function' ? curWhen() : null)}`;
+const shortListUrl = () => `${shareBaseOrigin()}/${findHref(getWhere(), typeof curWhen === 'function' ? curWhen() : null, typeof filters === 'object' ? filters.brand : '')}`;
 const hostOf = u => u.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
 
 // ---- theme colours from the tokens (posters follow the theme the sharer is using) ----

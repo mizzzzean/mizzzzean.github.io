@@ -3,7 +3,9 @@ let lpStop = null, lpSnowStop = null, lpKeepSnow = false;   // lpStop: leave #/ 
 const WR_CAL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 const HOME_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>';
 // The one search card: place (+ home chip), radius, dates, Search. Used on #/ and on 找雪具 when there is no search yet.
-function searchCardHTML(saved, when){
+const WHAT_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+const whatOpts = () => [['all', L('都看', 'Anything')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])];
+function searchCardHTML(saved, when, gear = 'all'){
   return `<div class="lp-card">
       <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>')}</h1>
       ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('在哪儿取雪具？城市或邮编', 'Where to pick up? City or ZIP') })}
@@ -11,6 +13,8 @@ function searchCardHTML(saved, when){
       ${radiusHTML(radiusOf(saved), saved ? cityName(saved) : '')}
       <button type="button" class="wr" id="whenRow" aria-expanded="false" aria-controls="whenFold">${WR_CAL_IC}<span>${L('哪几天要租', 'Which days you need it')}</span><span class="wr-v${when ? ' set' : ''}" id="whenVal">${when ? esc(whenText(when)) : L('随便哪天', 'Any day')}</span></button>
       <div class="wfold" id="whenFold"><div><div id="whenCal"></div><button type="button" class="linkbtn wclear" id="whenClear">${L('不选了', 'Clear days')}</button></div></div>
+      <div class="lp-what"><p class="lp-what-l" id="lpWhatL">${WHAT_IC}<span>${L('找什么', 'What you need')}</span><small>${L('可以不选', 'Optional')}</small></p>
+        <div class="lp-what-o" role="radiogroup" aria-labelledby="lpWhatL">${whatOpts().map(([v, n]) => `<button type="button" role="radio" data-what="${v}" aria-checked="${v === gear}" tabindex="${v === gear ? 0 : -1}">${esc(n)}</button>`).join('')}</div></div>
       <button class="btn or block" id="lpGo" ${saved ? '' : 'disabled'}>${L('搜索', 'Search')}</button>
       <p class="sr-only" id="lpLive" aria-live="polite"></p>
     </div>`;
@@ -18,14 +22,19 @@ function searchCardHTML(saved, when){
 function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   setDock(0);   // the dock shows on the search card too, with 找雪具 active (ask 42)
   document.body.classList.add('lp'); document.body.classList.toggle('lp-find', inFind);
-  const saved = getWhere(); let choice = saved, when = getWhen();
+  const saved = getWhere(); let choice = saved, when = getWhen(), what = typeof filters === 'object' && GEAR[filters.brand] ? filters.brand : 'all';
   const signHref = '#/signin?next=' + encodeURIComponent(inFind ? '#/find' : '#/');
   $('#app').innerHTML = `${sceneHTML('full', inFind ? '' : 'snow')}
     <header class="lp-top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session
       ? (inFind ? '' : `<a class="me lp-go" href="#/find">${L('去找雪具', 'Find gear')}</a>`) : `<a class="me lp-go" href="${signHref}">${L('登录', 'Sign in')}</a>`}</div></header>
-    ${searchCardHTML(saved, when)}
+    ${searchCardHTML(saved, when, what)}
     ${inFind ? '' : `<footer class="lp-foot">${demoNote()}<div class="lp-links"><a href="#/new">${L('我有雪具想借出去', 'I have gear to lend')}</a><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></div></footer>`}`;
   bindTop();
+  const whatBtns = [...document.querySelectorAll('.lp-what-o [data-what]')];   // 找什么：一个都不选 = 都看
+  const setWhat = v => { what = v; whatBtns.forEach(b => { const on = b.dataset.what === v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }); };
+  whatBtns.forEach(b => b.onclick = () => setWhat(b.dataset.what));
+  $('.lp-what-o').onkeydown = e => { const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault();
+    const i = whatBtns.findIndex(b => b.dataset.what === what), n = whatBtns[(i + d + whatBtns.length) % whatBtns.length]; setWhat(n.dataset.what); n.focus(); };
   const input = $('#where'), go = $('#lpGo'), row = $('#whenRow'), fold = $('#whenFold'), val = $('#whenVal'), live = $('#lpLive');
   bindRadius($('.lp-card'), r => { if (choice) choice.r = r; const w = getWhere(); if (w && choice && w.q === choice.q) setWhere(Object.assign(w, { r })); });
   const ready = () => { const t = input.value.trim(); go.disabled = !(choice || /^\d{5}$/.test(t) || (t && Places.isReady() && Places.search(t).length)); };
@@ -52,7 +61,7 @@ function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   input.addEventListener('input', () => { if (!input.value.trim()) radiusPlace($('.lp-card'), ''); });
   go.onclick = async () => {   // Search = the chosen place (else the top row for what is typed) and the days, if any
     if (!choice && input.value.trim()) { await Places.ready().catch(() => {}); choice = pk.top(); if (choice) { input.value = placeText(choice); pk.close(); } }
-    if (choice) goFind(choice, when);
+    if (choice) goFind(choice, when, what);
   };
   homeChip(input, h => { input.value = placeText(h); pk.close(); placed(h); });
   const coarse = matchMedia('(pointer:coarse)').matches;
@@ -81,11 +90,12 @@ function homeChip(input, onPick){
   tryShow(true); if (!(profile && profile.base)) setTimeout(tryShow, 1200);
 }
 // From Search to the list: place and days are stored, then the trip (or straight there)
-function goFind(h, when){
+function goFind(h, when, gear = 'all'){
   if (tripCancel) return;
+  filters.brand = GEAR[gear] ? gear : 'all';   // 找什么 → 列表的雪具筛选、网址、雷达的件数
   const rr = document.querySelector('.lp-card .pk-rad-track [aria-checked=true]'); h = Object.assign({}, h, { r: rr ? +rr.dataset.rad : radiusOf(h) });
   const play = tripWanted(h); setWhere(h); setWhen(when || null);
-  if (play) trip(h); else location.hash = findHref(h, getWhen());
+  if (play) trip(h); else location.hash = findHref(h, getWhen(), filters.brand);
 }
 /* ===== end §landing ===== */
 /* ===== §trip (puppy) ===== 选好地点后：雪地美国地图 → 飞过去 → 雷达扫一圈 → 淡出到列表（约 3 秒，点一下或按任意键跳过） */
@@ -128,7 +138,7 @@ function trip(h){
     const name = placeText(h); live.textContent = L(`在找 ${name} 附近`, `Looking near ${name}`);
     // The list renders underneath right away and loads while the map plays
     cache = null; lpKeepSnow = true;
-    history.pushState(null, '', findHref(h, getWhen())); route();
+    history.pushState(null, '', findHref(h, getWhen(), filters.brand)); route();
     const svg = el.querySelector('svg'), sweep = el.querySelector('.trip-sweep'), ring = el.querySelector('.trip-ring'), wedgeG = el.querySelector('.trip-wedge'), dotsG = el.querySelector('.trip-dots');
     const cap = el.querySelector('.trip-cap'), pin = el.querySelector('.trip-pin');
     const timers = [], tweens = []; const later = (ms, f) => timers.push(setTimeout(f, ms));
@@ -215,7 +225,8 @@ function tripPoints(){
   if (!Array.isArray(cache)) return [];
   if (isGuest() && !cache.some(l => l.area)) return null;
   const out = [];
-  for (const l of cache) { const z = l.area ? Places.zip3(l.area) : null; const p = z ? { lat: z.a, lng: z.o } : l.city ? Places.locate(l.city) : null; if (p) out.push(p); }
+  for (const l of cache) { if (filters.brand !== 'all' && l.pass_brand !== filters.brand) continue;   // 只数要找的那种
+    const z = l.area ? Places.zip3(l.area) : null; const p = z ? { lat: z.a, lng: z.o } : l.city ? Places.locate(l.city) : null; if (p) out.push(p); }
   return out;
 }
 /* ===== end §trip ===== */

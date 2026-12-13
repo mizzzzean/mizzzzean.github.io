@@ -27,7 +27,7 @@ function shareItemUrl(l){
 function shareListUrl(){
   const w = getWhere();
   const when = typeof curWhen === 'function' ? curWhen() : null;
-  return `${shareBaseOrigin()}/${findHref(w, when)}`;
+  return `${shareBaseOrigin()}/${findHref(w, when, typeof filters === 'object' ? filters.brand : '')}`;
 }
 
 function shareItemDays(l){
