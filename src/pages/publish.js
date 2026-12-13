@@ -1,51 +1,60 @@
 /* ===== §13 Publish / edit sheet ===== */
 /* ================= 发布 / 编辑 ================= */
 // mode: 'new' | 'edit' | 'admin-new' | 'admin-edit'
+/* §post form (puppy, 2026-12-12 rebuild)：一张纸从上往下填——出租什么、规格、价格、在哪交接、规则、日子、联系方式。
+   和预约对话框一家：彩色头、平的分节、同一个日历、底部左边小结右边按钮。大屏右边是一张实时的卡片预览。 */
+// 交接地点存在 city 一栏：认得的城市 / 邮编 / 街区（「Fremont · Seattle, WA」）照原样存；自己写的地点也照原样存，
+// 选了「按哪个城市算远近」就存成「自己写的（城市）」，Places.locate() 会读括号里的城市
+const splitCity = c => { c = String(c || ''); const m = c.match(/^(.*\S)\s*[（(]([^（）()]+)[）)]\s*$/); return m ? { text:m[1], near:m[2] } : { text:c, near:'' }; };
+const pfSeg = (attr, opts, cur, label, cls = '') => `<div class="pf-seg ${cls}" role="radiogroup" aria-label="${esc(label)}">${opts.map(([v, n]) =>
+  `<button type="button" role="radio" class="${cur === v ? 'on' : ''}" aria-checked="${cur === v}" ${attr}="${esc(v)}">${n}</button>`).join('')}</div>`;
 function formHTML(l, mode){
   l = l || { pass_brand:'snowboard', pass_product:'', gender:'', currency:'USD', nickname: mode === 'new' ? displayName() : '', city: mode === 'new' ? (profile.base || '') : '' };
-  const isNew = mode === 'new' || mode === 'admin-new';
-  const lfName = l.pass_brand === 'other' ? (l.pass_product || gearName('other')) : gearName(l.pass_brand);   // §post layout：和预约对话框一样的彩色头
-  return `<form id="lf" class="lf${mode === 'edit' ? '' : ' lf-page'}" novalidate>
-    <div class="lf-head" id="lfHead" data-g="${gKey(l.pass_brand)}">${iconOf(l)}<h2 id="lfTitle">${esc(lfName)}</h2></div>
+  const isNew = mode === 'new' || mode === 'admin-new', page = mode !== 'edit', cp = splitCity(l.city);
+  const lfName = l.pass_brand === 'other' ? (l.pass_product || gearName('other')) : gearName(l.pass_brand);
+  const types = GEAR_KEYS.map(k => `<button type="button" role="radio" class="pf-type${l.pass_brand === k ? ' on' : ''}" data-g="${k}" data-type="${k}" aria-checked="${l.pass_brand === k}">${gIcon(k)}<span>${k === 'other' ? L('其他', 'Other') : gearName(k)}</span></button>`).join('');
+  return `<div class="pf-shell${page ? ' pf-shell-page' : ''}"><form id="lf" class="lf pform${page ? ' lf-page' : ''}" novalidate>
+    <div class="lf-head" id="lfHead" data-g="${gKey(l.pass_brand)}">${iconOf(l)}<div class="lf-ht"><h2 id="lfTitle">${esc(lfName)}</h2>${isNew ? `<p class="lf-sub">${L('发出去以后，在「我借出的」里随时能改', 'You can change it any time in Lending')}</p>` : ''}</div></div>
     <section class="lf-s" id="bkSec" hidden><h3>${L('收到的预约', 'Requests')}</h3><div id="bkList"></div></section>
     <section class="lf-s"><h3>${L('出租什么', 'What you are renting out')}</h3>
-      <select id="gearSel" class="inp" aria-label="${L('物品类型', 'Item type')}">${GEAR_KEYS.map(k => `<option value="${k}" ${l.pass_brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select>
+      <select id="gearSel" class="sr-only" tabindex="-1" aria-hidden="true">${GEAR_KEYS.map(k => `<option value="${k}" ${l.pass_brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select>
+      <div class="pf-types" role="radiogroup" aria-label="${L('物品类型', 'Item type')}">${types}</div>
       ${itemIconPickHTML(l.item_icon || '')}
-      <div class="field" id="gearOther" ${l.pass_brand === 'other' ? '' : 'hidden'}><label for="gearName">${L('是什么东西', 'What is it')}</label><input type="text" id="gearName" maxlength="40" placeholder="${L('比如 护具、手套、雪服', 'e.g. pads, gloves, jacket')}" value="${esc(l.pass_brand === 'other' ? l.pass_product : '')}"></div>
-
+      <div class="field" id="gearOther" ${l.pass_brand === 'other' ? '' : 'hidden'}><label for="gearName">${L('是什么东西', 'What is it')}<b class="req" aria-hidden="true"> *</b></label><input type="text" id="gearName" maxlength="40" placeholder="${L('比如 护具、手套、雪服', 'e.g. pads, gloves, jacket')}" value="${esc(l.pass_brand === 'other' ? l.pass_product : '')}"></div>
       <div class="field" id="sizeF" hidden><div id="sizeBox">${sizeInputHTML(l.pass_brand, l.size || '')}</div></div>
-      <div class="mt-2 chips" id="genChips">${['m','f',''].map(g => `<button type="button" class="pill ${(l.gender || '')===g?'on':''}" data-gender="${g}">${g ? GEN(g) : L('通用', 'Unisex')}</button>`).join('')}</div>
+      <div class="field"><label>${L('男款还是女款', "Men's or women's")}</label>${pfSeg('data-gender', [['m', L('男款', "Men's")], ['f', L('女款', "Women's")], ['', L('都能用', 'Either')]], l.gender || '', L('男款还是女款', "Men's or women's"))}</div>
+      <div class="field mb-0"><label for="notes">${L('说两句', 'A few words')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></label><textarea id="notes" name="notes" rows="3" maxlength="500" placeholder="${L('品牌、新旧，用的时候要注意什么', 'Brand, condition, anything to watch out for')}">${esc(l.notes)}</textarea></div>
     </section>
     <section class="lf-s lf-panel" id="specSec" hidden><h3>${L('规格', 'Specs')}</h3><p class="hint mt-0">${L('带 * 的要填，别人靠这些判断合不合适', 'Fields with * are needed; renters use them to check the fit')}</p><div id="specBox">${specFieldsHTML(specKind(l.pass_brand, l.item_icon), specsOf(l))}</div></section>
     <section class="lf-s"><h3>${L('价格', 'Price')}</h3>
-      <div class="two"><input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="${L('每天价格，不填=私聊', 'Price per day, blank = ask')}" value="${l.price ?? ''}">
-      <select name="currency" id="currency" class="inp"><option ${l.currency==='USD'?'selected':''}>USD</option><option ${l.currency==='RMB'?'selected':''}>RMB</option></select></div>
+      <select name="currency" id="currency" class="sr-only" tabindex="-1" aria-hidden="true"><option ${l.currency !== 'RMB' ? 'selected' : ''}>USD</option><option ${l.currency === 'RMB' ? 'selected' : ''}>RMB</option></select>
+      <div class="pf-price">${pfSeg('data-cur', [['USD', '$'], ['RMB', '¥']], l.currency === 'RMB' ? 'RMB' : 'USD', L('币种', 'Currency'), 'pf-cur')}<label class="sr-only" for="price">${L('每天多少钱', 'Price per day')}</label><input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="25" value="${l.price ?? ''}"><span class="pf-unit">${L('/天', '/day')}</span></div>
+      <p class="hint mb-0">${L('不填就是价格私聊', 'Leave it empty to agree on a price in chat')}</p>
     </section>
     <section class="lf-s"><h3>${L('在哪交接', 'Where to hand it off')}</h3>
-      ${placeField({ id:'city', value: l.city, label:L('在哪交接 / 取货', 'Handoff / pickup place') })}
+      <div class="field pf-place" id="placeF"><label for="city">${L('交接地点', 'Handoff place')}</label>${pickerHTML({ id:'city', name:'city', value:cp.text, placeholder:L('城市、邮编，或者直接写在哪见面', 'A city, a ZIP, or just where to meet') })}
+        <p class="pf-place-st" id="cityState" aria-live="polite"></p>
+        <div class="fold${cp.near ? ' open' : ''}" id="nearF"><div class="fold-in"><div class="field mb-0 pf-near"><label for="cityNear">${L('按哪个城市算远近', 'Which city to measure distance from')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></label>${pickerHTML({ id:'cityNear', value:cp.near, placeholder:L('比如 西雅图 / 98105', 'e.g. Seattle or 98105') })}</div></div></div></div>
       ${resortsFieldHTML(resortsOf(l))}
-      <details class="mt-3 more" open><summary>${L('描述（选填）', 'Description (optional)')}</summary>
-        <div class="mb-0 field"><textarea id="notes" name="notes" maxlength="500" placeholder="${L('尺码、长度、品牌、新旧，怎么交接、押金…', 'Size, length, brand, condition, handoff, deposit…')}">${esc(l.notes)}</textarea></div>
-      </details>
     </section>
     ${mode.startsWith('admin') ? '' : tripCardHTML(l)}
     <section class="lf-s"><h3>${L('什么时候能借', 'When it can be borrowed')}</h3>
-      <div class="mb-2 hint">${L('点一下日期 = <b class="c-acc">可租</b>，再点一下 = 不出租。', 'Tap a date to mark it <b class="c-acc">open</b>. Tap again to close it.')}</div>
+      <p class="hint mt-0 mb-2">${L('点一下是可租，再点一下取消', 'Tap a day to open it, tap again to close it')}</p>
       <div class="bkd-cal lf-cal" id="editCal"></div>
       <div class="legend"><span><i class="lg-open"></i>${L('可租', 'Open')}</span><span><i class="bg-ink"></i>${L('有人预约', 'Requested')}</span></div>
     </section>
     <section class="lf-s"><h3>${L('怎么联系你', 'How to reach you')}</h3>
       <div class="mt-0 field"><label for="nick">${L('称呼', 'Display name')}</label><input type="text" id="nick" name="nickname" maxlength="30" placeholder="${L('别人怎么称呼你', 'What people call you')}" value="${esc(l.nickname)}"></div>
-      <div class="field"><label>${L('我是 i 人还是 e 人（性格标签，选填）', 'Introvert or extrovert (a fun personality tag, optional)')}</label><div class="chips" id="vibeChips">${[['i', L('i 人（内向）', 'Introvert')], ['e', L('e 人（外向）', 'Extrovert')], ['', L('不选', 'Skip')]].map(([v, n]) => `<button type="button" class="pill ${(l.vibe || '')===v?'on':''}" data-vibe="${v}">${n}</button>`).join('')}</div></div>
-      ${contacts().map(([k, name]) => `<div class="ctc"><label for="c_${k}">${name}</label><input type="text" id="c_${k}" name="${k}" maxlength="60" placeholder="${L('选填', 'Optional')}" value="${esc(l[k])}"></div>`).join('')}
-      <div class="tip">${L('至少填一个。你同意预约之后，对方才能看到。', 'Fill in at least one. People see it only after you accept their booking.')}</div>
+      <div class="field"><label id="ctcL">${L('联系方式', 'Contact')}<b class="req" aria-hidden="true"> *</b></label><div class="pf-rows" role="group" aria-labelledby="ctcL">${contacts().map(([k, name]) => `<label class="pf-row" for="c_${k}"><span>${name}</span><input type="text" id="c_${k}" name="${k}" maxlength="60" placeholder="${L('选填', 'Optional')}" value="${esc(l[k])}"></label>`).join('')}</div>
+        <p class="hint mb-0">${L('至少留一个。你同意了预约，对方才看得到。', 'Leave at least one. People see it only after you accept their booking.')}</p></div>
+      <div class="field mb-0"><label>${L('i 人还是 e 人', 'Introvert or extrovert')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></label>${pfSeg('data-vibe', [['i', L('i 人', 'Introvert')], ['e', L('e 人', 'Extrovert')], ['', L('不说', 'Skip')]], l.vibe || '', L('i 人还是 e 人', 'Introvert or extrovert'))}</div>
     </section>
     <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-    ${mode === 'new' ? `<label class="m-64 check"><input type="checkbox" id="agree"> <span>${L('我已阅读并同意<a href="#/privacy" target="_blank" rel="noopener">隐私政策和免责声明</a>。', 'I have read and agree to the <a href="#/privacy" target="_blank" rel="noopener">privacy policy and disclaimer</a>.')}</span></label>` : ''}
-    <div class="err" id="ferr"></div>
-    ${mode === 'edit' || mode === 'admin-edit' ? `<div class="mt-3 chips"><button type="button" class="btn" id="toggleStatus">${l.status === 'hidden' ? L('重新上架', 'Show again') : L('暂时下架', 'Hide for now')}</button><button type="button" class="btn danger" id="delBtn">${L('删除这件', 'Delete this item')}</button></div>` : ''}
+    ${mode === 'new' ? `<label class="check pf-agree"><input type="checkbox" id="agree"> <span>${L('我已阅读并同意<a href="#/privacy" target="_blank" rel="noopener">隐私政策和免责声明</a>。', 'I have read and agree to the <a href="#/privacy" target="_blank" rel="noopener">privacy policy and disclaimer</a>.')}</span></label>` : ''}
+    <div class="err pf-err" id="ferr" role="alert"></div>
+    ${mode === 'edit' || mode === 'admin-edit' ? `<div class="pf-manage"><button type="button" class="btn" id="toggleStatus">${l.status === 'hidden' ? L('重新上架', 'Show again') : L('暂时下架', 'Hide for now')}</button><button type="button" class="btn danger" id="delBtn">${L('删除这件', 'Delete this item')}</button></div>` : ''}
     <div class="savebar"><div class="in lf-foot"><div class="bkd-sum" id="lfSum" data-foot></div><button type="submit" form="lf" class="btn or" data-foot>${isNew ? L('发布', 'Post') : L('保存', 'Save')}</button></div></div>
-  </form>`;
+  </form>${page ? `<aside class="pf-preview" aria-label="${L('预览', 'Preview')}"><p class="pf-preview-h">${L('别人在「找雪具」里看到的', 'What people see in Find')}</p><div id="pfPrev" inert></div></aside>` : ''}</div>`;
 }
 
 /* §post layout (puppy)：发布 / 编辑用的日历。样子用 Dev A 的 .wc（和预约对话框一样：格子、周末底色、今天的雪花、选中的颜色、月份左右滑），
@@ -90,6 +99,21 @@ function calendarHTML(month){
   return h + `</div>`;
 }
 
+// 分段选择（男款 / 女款、i / e 人、币种、物品类型）：一个白色小块滑到选中的那格；左右键也能换
+function pfSegBind(seg, onPick){
+  if (!seg) return { show(){} };
+  const btns = [...seg.querySelectorAll('[role=radio]')]; seg.style.setProperty('--n', btns.length);
+  const show = b => { const i = btns.indexOf(b); seg.style.setProperty('--i', Math.max(i, 0)); seg.classList.toggle('has', i >= 0);
+    btns.forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); x.tabIndex = on || (i < 0 && x === btns[0]) ? 0 : -1; }); };
+  show(btns.find(b => b.classList.contains('on')) || null);
+  requestAnimationFrame(() => seg.classList.add('ready'));   // 第一次画好以后才开始滑，不会一打开就从左边滑过来
+  btns.forEach(b => b.onclick = () => { show(b); onPick(b); });
+  seg.addEventListener('keydown', e => { const d = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[e.key]; if (!d) return; e.preventDefault();
+    const i = btns.findIndex(x => x.classList.contains('on')), n = btns[(Math.max(i, 0) + d + btns.length) % btns.length]; n.focus(); n.click(); });
+  return { show, btns };
+}
+const PF_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
 function bindForm(root, l, mode, onSubmit){
   checkSize().then(on => { const f = $('#sizeF', root); if (f) f.hidden = !on || specsOn === true; });   // §size：后台代发也有；有规格就不用它
   checkSpecs().then(on => { const sec = $('#specSec', root); if (!sec) return; sec.hidden = !on; if (on) { const f = $('#sizeF', root); if (f) f.hidden = true; } showIcon(); });   // §specs
@@ -125,14 +149,51 @@ function bindForm(root, l, mode, onSubmit){
       else if (!old) h.insertAdjacentHTML('afterbegin', ic); }); };
   $('#gearName', root)?.addEventListener('input', () => paintHead());
   $('#gearSel', root).onchange = e => { st.brand = e.target.value; tintGear(); szIn.redraw(); spc.redraw(); showIcon(); $('#gearOther', root).hidden = st.brand !== 'other'; if (st.brand === 'other') $('#gearName', root).focus(); };
-  f.querySelectorAll('[data-vibe]').forEach(c => c.onclick = () => { st.vibe = c.dataset.vibe; f.querySelectorAll('[data-vibe]').forEach(x => x.classList.toggle('on', x === c)); });
-  f.querySelectorAll('[data-gender]').forEach(c => c.onclick = () => { st.gender = c.dataset.gender; f.querySelectorAll('[data-gender]').forEach(x => x.classList.toggle('on', x === c)); });
+  pfSegBind($('[data-vibe]', f)?.parentElement, b => { st.vibe = b.dataset.vibe; });
+  pfSegBind($('[data-gender]', f)?.parentElement, b => { st.gender = b.dataset.gender; });
+  pfSegBind($('[data-cur]', f)?.parentElement, b => { f.currency.value = b.dataset.cur; f.currency.dispatchEvent(new Event('change', { bubbles:true })); });
+  // 物品类型：五个色块，选中的那块是它自己的颜色；后面还是那个 #gearSel，原来的逻辑都不变
+  const typeSeg = pfSegBind($('.pf-types', f), b => { const g = $('#gearSel', root); if (g.value === b.dataset.type) return; g.value = b.dataset.type; g.dispatchEvent(new Event('change', { bubbles:true })); });
+  $('#gearSel', root).addEventListener('change', e => typeSeg.show(typeSeg.btns?.find(b => b.dataset.type === e.target.value) || null));
+  // §post form：交接地点——「用我现在的位置」/ 从列表里选 / 直接写。直接写的照原样存；找雪具算不了远近就轻轻说一句，可以再选个附近的城市
+  const cityIn = $('#city', root), nearIn = $('#cityNear', root), stEl = $('#cityState', root), nearF = $('#nearF', root); let evalT = 0;
+  const located = t => !!(t && Places.isReady() && Places.locate(t));
+  const evalPlace = () => { if (!cityIn || !stEl) return; const t = cityIn.value.trim();
+    if (!Places.isReady()) { stEl.innerHTML = ''; if (t) Places.ready().then(evalPlace).catch(() => {}); return; }
+    if (!t) { stEl.innerHTML = `<span class="hint">${L('点一下输入框，可以直接用你现在的位置', 'Tap the field to use where you are now')}</span>`; nearF.classList.remove('open'); return; }
+    if (located(t)) { stEl.innerHTML = `<span class="pf-ok">${PF_CHECK}${L('找雪具会按这里算远近', 'Find sorts by distance from here')}</span>`; nearF.classList.remove('open'); return; }
+    const n = nearIn.value.trim(), open = nearF.classList.contains('open');
+    stEl.innerHTML = n && located(n) ? `<span class="pf-ok">${PF_CHECK}${L(`照你写的存，按 ${esc(n)} 算远近`, `Saved as you wrote it; distance from ${esc(n)}`)}</span>`
+      : `<span class="pf-soft">${L('照你写的存。找雪具算不出这里有多远', "Saved as you wrote it. Find can't tell how far it is")}</span>${open ? '' : `<button type="button" class="linkbtn pf-near-go">${L('再选个附近的城市', 'Add a nearby city')}</button>`}`;
+    $('.pf-near-go', stEl)?.addEventListener('click', () => { nearF.classList.add('open'); evalPlace(); setTimeout(() => nearIn.focus({ preventScroll:true }), durMs('--dur-calm')); });
+  };
+  const cityValue = () => { const t = cityIn ? cityIn.value.trim() : '', n = nearIn ? nearIn.value.trim() : ''; return t && n && !located(t) && located(n) ? `${t}（${n}）` : t; };
+  const later = () => { clearTimeout(evalT); evalT = setTimeout(evalPlace, 450); };
+  if (cityIn) bindPicker(cityIn, { here:true, free:true, onChange:later, onPick: h => {
+    if (h && h.kind === 'here' && Places.nearestHit) { const n = (Places.nearestSpot && Places.nearestSpot(h.lat, h.lng)) || Places.nearestHit(h.lat, h.lng); if (n) cityIn.value = placeText(n); }   // 附近有街区就存「Northgate · Seattle, WA」，不然存「Seattle, WA」，找雪具都认得
+    evalPlace(); pvPaint(); } });
+  if (nearIn) bindPicker(nearIn, { onChange:later, onPick: () => { evalPlace(); pvPaint(); } });
+  cityIn?.addEventListener('blur', () => setTimeout(evalPlace, 0));
+  if (cityIn) { evalPlace(); Places.ready().then(evalPlace).catch(() => {}); }
+  // 大屏右边的预览：就是找雪具里的那张卡，跟着填的内容变
+  const pvBox = $('#pfPrev', root); let pvT = 0;
+  const rsPeek = () => { try { return $('#rsF .rs-host', root) ? rsGet() : [...root.querySelectorAll('#rsF [data-rs]')].map(x => x.dataset.rs); } catch { return []; } };
+  const pvPaint = () => { if (!pvBox || typeof cardHTML !== 'function') return; clearTimeout(pvT); pvT = setTimeout(() => { try {
+    const t = todayStr(), pr = f.price.value.trim();
+    const o = { id:'pf-preview', pass_brand:st.brand, pass_product: st.brand === 'other' ? ($('#gearName', root)?.value.trim() || '') : '', gender:st.gender, vibe:st.vibe,
+      item_icon: st.brand === 'other' ? st.icon : null, specs: specsOn ? readSpecs($('#specBox', root), specKind(st.brand, st.icon)) : {}, price: pr === '' ? null : Number(pr), currency:f.currency.value,
+      notes:f.notes.value.trim(), city:cityValue(), resorts:rsPeek(), nickname:f.nickname.value.trim() || L('你', 'You'), available_days:[...st.days.keys()].filter(d => d >= t).sort(), is_mine:false };
+    pvBox.innerHTML = cardHTML(o); pvBox.querySelector('.gc')?.classList.remove('rise'); } catch {} }, 120); };
+  if (pvBox) { ['input', 'change', 'click'].forEach(ev => root.addEventListener(ev, pvPaint)); pvPaint(); }
+  // 填错的地方：话写在那一栏下面，滚过去
+  const fieldErr = (el, msg) => { root.querySelectorAll('.ferr-in').forEach(x => x.remove()); const fd = el?.closest('.field') || el?.closest('.lf-s');
+    fd?.insertAdjacentHTML('beforeend', `<p class="ferr-in" role="alert">${esc(msg)}</p>`); el?.scrollIntoView({ behavior: prefersMotion() ? 'smooth' : 'auto', block:'center' }); el?.focus?.({ preventScroll:true }); };
   // §post layout：日历和预约对话框是同一套样子（.wc）；一天一天点：点一下可租，再点一下不租；有人约了的那天点不动
   const sumPaint = () => { const box = $('#lfSum', root); if (!box) return; const n = [...st.days.keys()].filter(d => d >= todayStr()).length, pr = f.price.value.trim();
     box.innerHTML = `${n ? `<b>${L(`已选 ${n} 天`, `${n} ${n === 1 ? 'day' : 'days'} open`)}</b>` : `<span class="hint">${L('还没选日子', 'No days yet')}</span>`}<span class="lf-sep">｜</span><span>${pr !== '' && Number(pr) >= 0 ? `<span class="mono">${sym(f.currency.value)}${Number(pr).toFixed(0)}</span>${L('/天', '/day')}` : L('价格私聊', 'Price to discuss')}</span>`; };
   const dcal = DaysCal($('#editCal', root), { start: month, isOn: s => st.days.has(s), booked: s => st.booked.get(s),
     onTap: s => { if (st.booked.has(s)) return toast(L('这天有人预约了，请在「我的租赁」里处理', 'Someone asked for this day. Answer it in My rentals'));
-      if (st.days.has(s)) st.days.delete(s); else st.days.set(s, { day:s, status:'available' }); sumPaint(); } });
+      if (st.days.has(s)) st.days.delete(s); else st.days.set(s, { day:s, status:'available' }); sumPaint(); $('#editCal', root)?.closest('.lf-s')?.querySelector('.ferr-in')?.remove(); } });
   f.price.addEventListener('input', sumPaint); f.currency.addEventListener('change', sumPaint); sumPaint(); tintGear();
   const bkSec = $('#bkSec', root);
   if (bkSec && st.booked.size) { bkSec.hidden = false; $('#bkList', root).innerHTML = `<p class="hint">${L(`这件有 ${st.booked.size} 天被预约了，在「我的租赁」里同意或拒绝。`, `${st.booked.size} days of this item are requested or booked. Answer them in My rentals.`)} <a class="linkbtn" href="#/rentals">${L('去看看', 'Open')}</a></p>`; }   // §rentals：预约只在一个地方处理
@@ -140,9 +201,9 @@ function bindForm(root, l, mode, onSubmit){
   f.onsubmit = async e => {
     e.preventDefault(); const err = $('#ferr', root); err.textContent = '';
     const gname = st.brand === 'other' ? $('#gearName', root).value.trim() : '';
-    if (st.brand === 'other' && !gname) { err.textContent = L('写一下是什么东西', 'Say what the item is'); $('#gearName', root).focus(); return; }
+    if (st.brand === 'other' && !gname) { err.textContent = L('写一下是什么东西', 'Say what the item is'); fieldErr($('#gearName', root), err.textContent); return; }
     const data = { pass_brand:st.brand, pass_product:gname, gender:st.gender, vibe:st.vibe,
-      city:f.city.value.trim(), nickname:f.nickname.value.trim(), wechat:f.wechat.value.trim(), instagram:f.instagram.value.trim(), xhs:f.xhs.value.trim(),
+      city:cityValue(), nickname:f.nickname.value.trim(), wechat:f.wechat.value.trim(), instagram:f.instagram.value.trim(), xhs:f.xhs.value.trim(),
       price:f.price.value.trim(), currency:f.currency.value, notes:f.notes.value.trim() };
     const szF = $('#sizeF', root); if (szF && !szF.hidden) { const z = sizeValue(szF, st.brand); if (z === null) { err.textContent = L('长度写 60 到 220 之间的数字（厘米）', 'Length: a number from 60 to 220 (cm)'); $('#sizeIn', root).focus(); return; } data.size = z; }   // §size
     data.resorts = rsGet();   // §resorts：总是带上，不然 update_listing 会把它清空
@@ -159,10 +220,11 @@ function bindForm(root, l, mode, onSubmit){
     const t = todayStr();
     const days = [...st.days.values()].filter(d => d.day >= t).map(d => ({ day:d.day, status:'available', renter:'', price:null, deposit:false, deposit_amount:null, deposit_back:false, note:'' }));
     const fail = m => { err.textContent = emsg(m); err.scrollIntoView({ behavior:'smooth', block:'center' }); };
-    if (!data.nickname) return fail('请填写称呼');
-    if (!data.wechat && !data.instagram && !data.xhs) return fail('微信、Instagram、小红书至少填一个');
-    if (data.price && !(Number(data.price) >= 0)) return fail('金额请填数字');
-    if (isNew && !days.length) return fail(L('请在日历上至少点一天可租的日子', 'Tap at least one open day on the calendar'));
+    const failAt = (el, m) => { err.textContent = emsg(m); fieldErr(el, emsg(m)); };
+    if (data.price && !(Number(data.price) >= 0)) return failAt(f.price, '金额请填数字');
+    if (isNew && !days.length) return failAt($('#editCal', root), L('在日历上点一天能借的日子', 'Tap at least one open day on the calendar'));
+    if (!data.nickname) return failAt(f.nickname, '请填写称呼');
+    if (!data.wechat && !data.instagram && !data.xhs) return failAt(f.wechat, '微信、Instagram、小红书至少填一个');
     const ag = $('#agree', root); if (ag && !ag.checked) return fail(L('请先勾选同意隐私政策和免责声明', 'Please tick the box to agree first'));
     const btn = $('button[type=submit]', root); btn.disabled = true; btn.textContent = L('保存中…', 'Saving…');
     try { await onSubmit(data, days, f.website.value); }

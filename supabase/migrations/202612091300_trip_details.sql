@@ -1,5 +1,8 @@
--- 租借详情（选填）：规则（选几条）、押金、在别的地方还、一般几点取/还。只加东西，不改已有的函数逻辑。
--- Optional trip details on listings: preset rules, deposit, a different return place, usual pickup/return time of day.
+-- 租借详情（选填）：物主自己写的租借规则、在别的地方还、一般几点取/还。只加东西，不改已有的函数逻辑。
+-- Optional trip details on listings: the owner's own rules (free text), a different return place, usual pickup/return time of day.
+-- 2026-12-12 (Ian): rules are one free-text entry the owner writes (old preset codes still allowed and shown); no deposit.
+--   The deposit column and the function's deposit argument stay so the signature is unchanged; the page always sends null.
+--   If an earlier version of this file already ran, running this one again swaps the old codes-only rule check for the text check.
 -- Additive only. public_listings and my_bookings are copied exactly from 202612091020_booking_holds.sql with the new
 -- columns/keys appended at the end; guest_listings is NOT changed. Owners set the values with set_listing_trip().
 -- Page behaviour: without this file the post form has no 「租借规则」 card and 详情 shows the owner's notes and 「跟对方约好」.
@@ -10,9 +13,12 @@ alter table listings add column if not exists deposit numeric(8,2);            -
 alter table listings add column if not exists return_city text;                -- null/'' = 在同一个地方还
 alter table listings add column if not exists pickup_slot text not null default '';
 alter table listings add column if not exists return_slot text not null default '';
+alter table listings drop constraint if exists listings_rules_codes;   -- 以前只能选 8 条预设；现在是物主自己写的一段话
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'listings_rules_codes') then
-    alter table listings add constraint listings_rules_codes check (rules <@ array['wax_ok','wax_needed','dry','late_tell','late_day','wear_ok','damage_pay','no_lend']::text[] and cardinality(rules) <= 8);
+  if not exists (select 1 from pg_constraint where conname = 'listings_rules_text') then
+    alter table listings add constraint listings_rules_text check (cardinality(rules) <= 8 and char_length(array_to_string(rules, '')) <= 600);
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'listings_deposit_range') then
     alter table listings add constraint listings_deposit_range check (deposit is null or (deposit >= 0 and deposit <= 2000));
     alter table listings add constraint listings_return_len check (return_city is null or char_length(return_city) <= 60);
     alter table listings add constraint listings_slots check (pickup_slot in ('','am','pm','eve') and return_slot in ('','am','pm','eve'));
@@ -58,7 +64,7 @@ create or replace function set_listing_trip(listing_id uuid, rules text[], depos
 returns void language plpgsql security definer set search_path = public as $$
 declare me uuid := _me();
 begin
-  update listings l set rules = coalesce(set_listing_trip.rules, '{}'), deposit = set_listing_trip.deposit,
+  update listings l set rules = coalesce(array(select btrim(x) from unnest(set_listing_trip.rules) x where btrim(x) <> ''), '{}'), deposit = set_listing_trip.deposit,
          return_city = nullif(btrim(coalesce(set_listing_trip.return_city, '')), ''),
          pickup_slot = coalesce(set_listing_trip.pickup_slot, ''), return_slot = coalesce(set_listing_trip.return_slot, ''), updated_at = now()
   where l.id = set_listing_trip.listing_id and l.owner_id = me;

@@ -30,7 +30,7 @@ if (!DEMO) [['adminCreate', 1], ['adminUpdate', 2]].forEach(([k, at]) => { const
     if (size !== undefined && id) { try { await supa.rpc('admin_set_listing_size', { pw:a[0], listing_id:id, size }); }
       catch (e) { if (!/PGRST202|Could not find the function/i.test(e.message)) toast(L('尺码没存上：', 'Size not saved: ') + emsg(e.message)); } }
     return r; }; });
-/* §trip details (puppy)：规则、押金、在别的地方还、几点取/还（migration 202612091300_trip_details.sql，选用）。没跑那个文件时：表单里没有这块，详情照旧 */
+/* §trip details (puppy)：物主自己写的租借规则、在别的地方还、几点取/还（2026-12-12 起没有押金，规则不再是预设选项）（migration 202612091300_trip_details.sql，选用）。没跑那个文件时：表单里没有这块，详情照旧 */
 let tripOn = DEMO ? true : null;
 async function checkTrip(){ if (tripOn !== null) return tripOn; try { const r = await fetch(`${SUPABASE_URL}/rest/v1/public_listings?select=rules&limit=1`, { headers: await supa.headers() }); tripOn = r.ok; } catch { tripOn = false; } return tripOn; }
 if (!DEMO) ['create', 'update'].forEach(k => { const raw = api[k].bind(api);
@@ -44,30 +44,29 @@ const RULES = [['wax_ok', '还的时候不用打蜡', 'No need to wax it'], ['wa
   ['damage_pay', '弄坏了照价赔', 'Pay for real damage'], ['no_lend', '只能自己用，别转借', "Just you, don't lend it on"]];
 const RULE_PAIR = { wax_ok:'wax_needed', wax_needed:'wax_ok', late_tell:'late_day', late_day:'late_tell' };   // 互相矛盾的两条只能选一条
 const SLOTS = () => [['am', L('上午', 'Morning')], ['pm', L('下午', 'Afternoon')], ['eve', L('晚上', 'Evening')], ['', L('再约', 'Decide later')]];
-const ruleText = c => { const r = RULES.find(x => x[0] === c); return r ? L(r[1], r[2]) : ''; };
+const ruleText = c => { const r = RULES.find(x => x[0] === c); return r ? L(r[1], r[2]) : String(c || ''); };   // 以前的预设代码照旧翻成字；物主自己写的照原样
+const rulesText = l => (l.rules || []).map(ruleText).filter(Boolean).join('\n');   // 编辑时放进文本框的那段话
 const slotText = v => (SLOTS().find(x => x[0] === v) || [])[1] || '';
 function tripCardHTML(l){
-  const rules = new Set(l.rules || []), seg = (k, v) => `<div class="chips" data-slots="${k}">${SLOTS().map(([c, n]) => `<button type="button" class="pill ${v === c ? 'on' : ''}" data-v="${c}">${n}</button>`).join('')}</div>`;
-  return `<section class="lf-s lf-panel" id="tripF" hidden><h3>${L('租借规则（选填）', 'Rental rules (optional)')}</h3>
-    <div class="chips" id="ruleChips">${RULES.map(([c]) => `<button type="button" class="pill ${rules.has(c) ? 'on' : ''}" data-rule="${c}">${ruleText(c)}</button>`).join('')}</div>
-    <div class="field mt-4"><label for="deposit">${L('押金（选填）', 'Deposit (optional)')}</label><input type="number" id="deposit" min="0" max="2000" step="1" inputmode="numeric" placeholder="${L('不要押金就空着', 'Leave empty for no deposit')}" value="${l.deposit ?? ''}"></div>
-    <label class="rowi sw mb-3"><span><b>${L('在别的地方还', 'Return somewhere else')}</b></span><input type="checkbox" id="retOther" ${l.return_city ? 'checked' : ''}><i></i></label>
+  const seg = (k, v) => `<div class="pf-seg pf-seg-4" data-slots="${k}" role="radiogroup" aria-label="${k === 'pickup' ? L('一般几点取', 'Usual pickup time') : L('一般几点还', 'Usual return time')}">${SLOTS().map(([c, n]) => `<button type="button" role="radio" class="${v === c ? 'on' : ''}" aria-checked="${v === c}" data-v="${c}">${n}</button>`).join('')}</div>`;
+  return `<section class="lf-s lf-panel" id="tripF" hidden><h3>${L('租借规则', 'Rental rules')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></h3>
+    <div class="field"><label class="sr-only" for="rulesText">${L('租借规则', 'Rental rules')}</label><textarea id="rulesText" rows="3" maxlength="300" placeholder="${L('比如：还之前擦干就行', 'e.g. Just dry it off before you return it')}">${esc(rulesText(l))}</textarea></div>
+    <label class="rowi sw"><span><b>${L('在别的地方还', 'Return somewhere else')}</b></span><input type="checkbox" id="retOther" ${l.return_city ? 'checked' : ''}><i></i></label>
     <div id="retF" class="fold${l.return_city ? ' open' : ''}"><div class="fold-in">${placeField({ id:'retCity', value:l.return_city || '', label:L('还的地方', 'Return place') })}</div></div></div>
-    <div class="field"><label>${L('一般几点取', 'Usual pickup time')}</label>${seg('pickup', l.pickup_slot || '')}</div>
-    <div class="field mb-0"><label>${L('一般几点还', 'Usual return time')}</label>${seg('return', l.return_slot || '')}</div></section>`;
+    <div class="pf-two"><div class="field mb-0"><label>${L('一般几点取', 'Usual pickup time')}</label>${seg('pickup', l.pickup_slot || '')}</div>
+    <div class="field mb-0"><label>${L('一般几点还', 'Usual return time')}</label>${seg('return', l.return_slot || '')}</div></div></section>`;
 }
 function bindTripCard(root){
   const f = $('#tripF', root); if (!f) return;
   checkTrip().then(on => { f.hidden = !on; });
-  f.querySelectorAll('[data-rule]').forEach(b => b.onclick = () => { const on = !b.classList.contains('on'); b.classList.toggle('on', on);
-    if (on && RULE_PAIR[b.dataset.rule]) f.querySelector(`[data-rule="${RULE_PAIR[b.dataset.rule]}"]`)?.classList.remove('on'); });
-  f.querySelectorAll('[data-slots]').forEach(g => g.querySelectorAll('[data-v]').forEach(b => b.onclick = () => g.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b))));
+  f.querySelectorAll('[data-slots]').forEach(g => typeof pfSegBind === 'function' ? pfSegBind(g, () => {}) : g.querySelectorAll('[data-v]').forEach(b => b.onclick = () => g.querySelectorAll('[data-v]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); })));
   $('#retOther', f).onchange = e => { $('#retF', f).classList.toggle('open', e.target.checked); };
 }
+// 规则：一段话存成一项（空着就是 []）；押金一律 null（数据库的参数还在，没有删）
 function tripFromForm(root){
   const f = $('#tripF', root); if (!f || f.hidden) return null;
-  const dep = $('#deposit', f).value.trim(), slot = k => f.querySelector(`[data-slots="${k}"] .on`)?.dataset.v || '';
-  return { rules:[...f.querySelectorAll('[data-rule].on')].map(b => b.dataset.rule), deposit: dep === '' ? null : Math.max(0, Math.min(2000, Number(dep))),
+  const slot = k => f.querySelector(`[data-slots="${k}"] .on`)?.dataset.v || '', txt = $('#rulesText', f).value.trim();
+  return { rules: txt ? [txt] : [], deposit: null,
     return_city: $('#retOther', f).checked ? ($('#retCity', f).value || '').trim() || null : null, pickup_slot:slot('pickup'), return_slot:slot('return') };
 }
 // 尺码按雪具分：单板 / 双板 = 长度 cm；雪裤 S–XL；雪镜 均码 / S / M / L；其他 = 随便写。以前随手写的尺码照原样显示
