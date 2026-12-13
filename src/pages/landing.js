@@ -58,6 +58,7 @@ function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   const coarse = matchMedia('(pointer:coarse)').matches;
   input.addEventListener('focus', () => { if (coarse) document.body.classList.add('lp-focus'); if (!folded) setFold(false); });
   input.addEventListener('blur', () => document.body.classList.remove('lp-focus'));
+  if (params.get('edit') === 'dates') setTimeout(() => { if (row.isConnected) setFold(true, { focusCal: true }); }, durMs('--dur-calm') + 60);   // 从摘要卡点「日子」过来：直接打开日历
   if (params.get('edit') === '1') setTimeout(() => { if (input.isConnected) { input.focus(); input.select(); } }, durMs('--dur-calm') + 60);   // after the chip→field morph
   // Load the place data when the browser is idle, so typing is instant (never before the page has painted)
   const idle = window.requestIdleCallback || (f => setTimeout(f, 3000)); let idleId = 0; const idleT = setTimeout(() => { idleId = idle(() => Places.ready().catch(() => {})); }, 2000);

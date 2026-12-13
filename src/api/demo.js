@@ -120,7 +120,7 @@ const demoApi = (() => {
       ds.forEach(d => { Object.assign(d, { status:'available', note:'' }); ['booked_by', 'booker_email', 'booked_at', 'expires_at', 'request_id'].forEach(k => delete d[k]); }); save(all); return wait({ days:ds.length }); },
     /* ===== end §security ===== */
     // §rentals (puppy)：预览模式给「我的租赁」放几条例子（每个账号一次）：等回复、已同意、以前的、一条没约成，和一件别人想约的我的雪具
-    async seedRentals(){ const u = me(), k = 'bim_demo_rentals:' + u; if (store.get(k)) return; const all = load();
+    async seedRentals(){ const u = me(), k = 'bim_demo_rentals2:' + u; if (store.get(k)) return; const all = load();
       const t = new Date(), d = n => ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n)), others = all.filter(l => l.owner !== u);
       const take = (l, n, extra) => { let x = l.days.find(y => y.day === d(n)); if (!x) { x = { day:d(n), status:'available' }; l.days.push(x); }
         Object.assign(x, { booked_by:u, booker_email:session.email, note:L('去 Crystal Mountain', 'Going to Crystal Mountain'), booked_at:now(), request_id:rid() }, extra); };
@@ -129,6 +129,17 @@ const demoApi = (() => {
       if (others[2]) take(others[2], -8, { status:'booked' });
       all.push({ id:rid(), owner:u, status:'active', created_by:'holder', created_at:now(), updated_at:now(), pass_brand:'goggles', pass_product:'', gender:'', size:'S', specs:{ size:'S' }, city:'Seattle 98105', nickname:displayName() || 'Me', wechat:'me_demo', instagram:'', xhs:'', price:6, currency:'USD', notes:L('Oakley 雪镜，粉色镜片。', 'Oakley goggles, pink lens.'),
         days:[{ day:d(3), status:'pending', booked_by:'demo:pat', booker_email:'pat@example.com', note:L('去 Stevens Pass；第一次滑双板', 'Going to Stevens Pass; first time on skis'), booked_at:now(), expires_at:new Date(Date.now() + 20 * 3600e3).toISOString(), request_id:rid() }, { day:d(4), status:'available' }, { day:d(10), status:'available' }] });
+      // my own gear (v2): one lent out and in use now, one lent out and coming up, two posted but never rented yet
+      const mineL = (o, days) => all.push({ id:rid(), owner:u, status:'active', created_by:'holder', created_at:now(), updated_at:now(), gender:'', pass_product:'', currency:'USD', wechat:'me_demo', instagram:'', xhs:'',
+        nickname:displayName() || 'Me', city:'Seattle 98105', ...o, days });
+      const lent = (n, who, email, note, rq) => ({ day:d(n), status:'booked', booked_by:'demo:' + who, booker_email:email, note, booked_at:now(), request_id:rq });
+      const free = n => ({ day:d(n), status:'available' });
+      { const rq = rid(); mineL({ pass_brand:'snowboard', size:'150', gender:'f', specs:{ len:150, bind:'M', stance:52, foot:'regular' }, resorts:['Stevens Pass'], price:24, price_weekend:28, notes:L('Burton 全山板，固定器 M 码。刚打过蜡。', 'Burton all-mountain board, M bindings, freshly waxed.') },
+        [lent(-1, 'ivy', 'ivy@example.com', L('去 Stevens Pass 两天', 'Two days at Stevens Pass'), rq), lent(0, 'ivy', 'ivy@example.com', L('去 Stevens Pass 两天', 'Two days at Stevens Pass'), rq), free(9), free(10)]); }
+      { const rq = rid(); mineL({ pass_brand:'ski', size:'165', gender:'m', specs:{ len:165, din:'6.5', bsl:300 }, resorts:['Crystal Mountain', 'The Summit at Snoqualmie'], price:30, notes:L('Rossignol 双板，适合中级，雪鞋 26 码能直接穿上。', 'Rossignol skis for intermediates; fits a 26 boot.') },
+        [lent(4, 'leo', 'leo@example.com', L('周末去 Crystal，第二次滑', 'Crystal this weekend, my second time'), rq), lent(5, 'leo', 'leo@example.com', L('周末去 Crystal，第二次滑', 'Crystal this weekend, my second time'), rq), free(11)]); }
+      mineL({ pass_brand:'other', pass_product:L('雪卡卡套（臂带）', 'Pass holder armband'), item_icon:'card', size:'均码', specs:{ size:'均码' }, price:2, notes:L('臂带卡套，雪票放进去抬手就能刷，有两个。', 'Armband holder for your pass; I have two.') }, [free(1), free(2), free(6), free(13)]);
+      mineL({ pass_brand:'pants', size:'S', gender:'f', specs:{ size:'S', fit:'f' }, price:8, notes:L('黑色雪裤，S 码，膝盖有加厚。', 'Black snow pants, size S, padded knees.') }, [free(2), free(3), free(7), free(8)]);
       save(all); store.set(k, 1);
       try { localStorage.setItem('bim_req:' + u, JSON.stringify({ seedgone: { key:'seedgone', listing_id:'gone', days:[d(2)], status:'pending', expires_at:null, item:L('双板', 'Skis'), who:'Sam', seenAt:Date.now() } })); } catch {}
       return wait(null); },

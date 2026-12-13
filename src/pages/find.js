@@ -5,26 +5,41 @@ let cache = null;
 
 /* §find summary (puppy)：列表最上面一张彩色卡片，写清楚现在搜的地方、范围和日子；按钮回到搜索卡片（带着现在的地方和日子） */
 let navSearch = false, fsumHint = false;   // 这次换页是「回到搜索卡片」：搜索摘要卡变形回搜索卡片
-function toSearchCard(){ try { localStorage.removeItem('bim_find_at'); } catch {} navSearch = true;
-  if (location.hash === '#/find') { navSearch = false; route(); } else location.hash = '#/find'; }   // #/find 过了「5 分钟」那条就是搜索卡片
+function toSearchCard(focus){ try { localStorage.removeItem('bim_find_at'); } catch {} navSearch = true;
+  const h = '#/find' + (focus ? '?edit=' + (focus === 'dates' ? 'dates' : '1') : '');   // focus: 'place' → 地点框，'dates' → 打开日历
+  if (location.hash === h) { navSearch = false; route(); } else location.hash = h; }   // #/find 过了「5 分钟」那条就是搜索卡片
 function findSumHTML(){
   const w = getWhere(), n = w && cityName(w), when = curWhen();
   const place = w ? `<b>${esc(L(`在 ${n} 方圆 ${radiusOf(w)} 英里内取`, `Pick up within ${radiusOf(w)} miles of ${n}`))}</b>` : `<b>${L('还没选地方', 'No place yet')}</b><span>${L('按远近排要先选个地方', 'Pick one to sort by distance')}</span>`;
   const days = when ? `<b>${esc(W.text(when))}</b>` : `<b>${L('还没定哪几天租', 'Any day')}</b><span>${L('哪天都看', 'Showing all days')}</span>`;
   return `<section class="fsum${fsumHint ? ' hint' : ''}" aria-label="${L('现在的搜索', 'Current search')}"><div class="fsum-rows">${fsumRows(place, days)}</div>
-    <div class="fsum-acts"><a class="btn fsum-go" href="#/find" id="fsumGo"><span>${L('换地方 / 换日子', 'Change place or dates')}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5"/></svg></a><button type="button" class="btn btn-share" id="fsumShare">${SHARE_IC}<span>${L('分享清单', 'Share list')}</span></button></div></section>`;
+    <div class="fsum-acts"><a class="btn or fsum-go" href="#/find" id="fsumGo"><span>${L('换地方 / 换日子', 'Change place or dates')}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5"/></svg></a><button type="button" class="btn btn-share" id="fsumShare">${SHARE_IC}<span>${L('分享清单', 'Share list')}</span></button></div></section>`;
 }
-const fsumRows = (place, days) => `<div class="fsum-r"><i class="fsum-ic">${PIN}</i><p>${place}</p></div>
-      <div class="fsum-r"><i class="fsum-ic">${CAL_IC}</i><p>${days}</p></div>`;
+// 两行本身也能点：点地方 → 搜索卡片的地点框；点日子 → 搜索卡片的日历（「不止一种办法回去」）
+const FSUM_ED = () => `<span class="fsum-ed" aria-hidden="true">${L('改', 'Edit')}</span>`;
+const fsumRows = (place, days) => `<button type="button" class="fsum-r" data-edit="place" aria-label="${L('换地方', 'Change place')}"><i class="fsum-ic">${PIN}</i><p>${place}</p>${FSUM_ED()}</button>
+      <button type="button" class="fsum-r" data-edit="dates" aria-label="${L('换日子', 'Change dates')}"><i class="fsum-ic">${CAL_IC}</i><p>${days}</p>${FSUM_ED()}</button>`;
+// 往下滑、摘要卡看不见时，顶上滑下来一条小胶囊：现在搜的地方和日子 +「换」，点了回搜索卡片
+function fsumMiniText(){ const w = getWhere(), when = curWhen();
+  return `${PIN}<span class="fm-t">${esc(w ? cityName(w) : L('还没选地方', 'No place yet'))}<i>·</i>${esc(when ? W.text(when) : L('哪天都看', 'Any day'))}</span><b>${L('换', 'Change')}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></b>`; }
+function bindFsumMini(){
+  const fs = $('#fsumSlot .fsum'); if (!fs) return;
+  let m = $('#fsumMini'); if (!m) { m = document.createElement('button'); m.type = 'button'; m.id = 'fsumMini'; m.className = 'fsum-mini'; m.setAttribute('aria-label', L('换地方 / 换日子', 'Change place or dates')); $('#app').appendChild(m); m.onclick = () => toSearchCard(); }
+  m.innerHTML = fsumMiniText();
+  if (bindFsumMini.io) bindFsumMini.io.disconnect();
+  bindFsumMini.io = new IntersectionObserver(([e]) => { if (!m.isConnected) return bindFsumMini.io.disconnect(); m.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0); m.tabIndex = m.classList.contains('show') ? 0 : -1; }, { threshold: 0 });
+  bindFsumMini.io.observe(fs);
+}
 function drawFindSum(params){
   const slot = $('#fsumSlot'), rad = $('#radSlot'); if (!slot) return;
   const paint = () => { const w = getWhere();
-    if ($('.fsum', slot)) drawFindSum.paint(); else { slot.innerHTML = findSumHTML(); $('#fsumGo', slot).onclick = e => { e.preventDefault(); toSearchCard(); }; const sh = $('#fsumShare', slot); if (sh) sh.onclick = () => shareCurrentList(lastFindBase); }
+    if ($('.fsum', slot)) drawFindSum.paint(); else { slot.innerHTML = findSumHTML(); $('#fsumGo', slot).onclick = e => { e.preventDefault(); toSearchCard(); };
+      $('.fsum-rows', slot).onclick = e => { const b = e.target.closest('[data-edit]'); if (b) toSearchCard(b.dataset.edit); }; const sh = $('#fsumShare', slot); if (sh) sh.onclick = () => shareCurrentList(lastFindBase); }
     if (rad) { rad.innerHTML = w ? radiusHTML(radiusOf(w), cityName(w)) : ''; if (w) bindRadius(rad, r => { setWhere(Object.assign(getWhere() || w, { r })); if (Array.isArray(cache)) renderFind(); }); }
   };
   try { fsumHint = !localStorage.getItem('bim_fsum_seen'); localStorage.setItem('bim_fsum_seen', '1'); } catch { fsumHint = false; }   // 第一次看到：按钮轻轻亮两下
-  paint(); fsumHint = false;
-  drawFindSum.paint = () => { const r = $('#fsumSlot .fsum-rows'); if (!r) return; const tmp = document.createElement('div'); tmp.innerHTML = findSumHTML(); const n = tmp.querySelector('.fsum-rows').innerHTML; if (r.innerHTML !== n) r.innerHTML = n; };
+  paint(); fsumHint = false; bindFsumMini();
+  drawFindSum.paint = () => { const r = $('#fsumSlot .fsum-rows'); if (!r) return; const tmp = document.createElement('div'); tmp.innerHTML = findSumHTML(); const n = tmp.querySelector('.fsum-rows').innerHTML; if (r.innerHTML !== n) r.innerHTML = n; const m = $('#fsumMini'); if (m) m.innerHTML = fsumMiniText(); };
   const near = params && params.get('near');
   if (!Places.isReady() && (near || getWhere())) Places.ready().then(() => {   // 从链接直接打开：地点数据到了再排一次
     if (!slot.isConnected) return; if (near) { const w = Places.fromQ(near); if (w) setWhere(w); }

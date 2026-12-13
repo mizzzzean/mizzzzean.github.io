@@ -239,11 +239,16 @@ svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-
 /* §find summary (puppy)：现在的搜索 + 换地方 / 换日子 */
 .fsum{display:grid;gap:var(--sp-3);margin:var(--sp-2) 0 0;padding:var(--sp-4);border:var(--bw-key) solid var(--orange-tint);border-radius:var(--r-card);background:linear-gradient(135deg,var(--orange-soft),color-mix(in srgb,var(--orange-soft) 40%,var(--card)));box-shadow:var(--shadow-2)}
 .fsum-rows{display:grid;gap:var(--sp-2)}
-.fsum-r{display:flex;align-items:center;gap:10px} .fsum-r p{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
+.fsum-r{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:6px;border:var(--bw) solid transparent;border-radius:var(--r-ctl);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
+.fsum-r p{flex:1}
+.fsum-r:active{transform:scale(.985)}
+@media (hover:hover) and (pointer:fine){.fsum-r:hover{background:color-mix(in srgb,var(--card) 70%,transparent);border-color:var(--orange-tint)}}
+.fsum-r:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:1px}
+.fsum-ed{flex:none;padding:3px 10px;border:var(--bw) solid var(--accent-text);border-radius:999px;background:var(--card);color:var(--accent-text);font-size:var(--fs-8);font-weight:var(--fw-ui)} .fsum-r p{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
 .fsum-r b{font:var(--fw-title) var(--fs-12)/1.25 var(--display);color:var(--ink)} .fsum-r span{font-size:var(--fs-8);color:var(--muted)}
 .fsum-ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:var(--r-ctl);background:var(--card);color:var(--accent-text)}
 .fsum-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round}
-.fsum-go{width:100%;justify-content:space-between;background:var(--card);border-color:var(--accent-text);color:var(--accent-text)}
+.fsum-go{width:100%;min-height:52px;justify-content:space-between;font-size:var(--fs-12);font-weight:var(--fw-title);box-shadow:var(--shadow-accent)}
 .fsum-go svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur-fast) var(--ease)}
 @media (hover:hover) and (pointer:fine){.fsum-go:hover svg{transform:translateX(3px)}}
 .fsum-go:active{transform:scale(.98)}
