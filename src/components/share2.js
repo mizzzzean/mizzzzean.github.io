@@ -175,8 +175,8 @@ function drawItemPoster(l){
 function listTitle(n){
   const w = getWhere(), when = typeof curWhen === 'function' ? curWhen() : null, place = w ? cityName(w) : '';
   let pre = '';
-  if (when) { const t = todayStr(), sat = (() => { let d = t; while (parseYmd(d).getDay() !== 6) d = addDays(d, 1); return d; })(), sun = addDays(sat, 1);
-    pre = when.from >= addDays(sat, -1) && (when.to || when.from) <= sun && when.from <= sun ? L('这周末', 'This weekend') : W.text(when); }
+  if (when) { const t = todayStr(), dow = parseYmd(t).getDay(), sat = dow === 0 ? addDays(t, -1) : addDays(t, 6 - dow), sun = addDays(sat, 1);   // on a Sunday, this weekend is today
+    pre = when.from >= addDays(sat, -1) && (when.to || when.from) <= sun ? L('这周末', 'This weekend') : W.text(when); }
   return { pre, place, line1: [pre, place ? L(`${place} 附近`, `near ${place}`) : ''].filter(Boolean).join(' ') || L('附近', 'Nearby'), line2: L(`${n} 件可借`, `${n} to borrow`) };
 }
 function drawListPoster(items){
