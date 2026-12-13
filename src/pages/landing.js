@@ -6,9 +6,9 @@ const HOME_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 
 function searchCardHTML(saved, when){
   return `<div class="lp-card">
       <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>')}</h1>
-      ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('城市或邮编，比如 西雅图', 'City or ZIP, e.g. Seattle') })}
+      ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('在哪儿取雪具？城市或邮编', 'Where to pick up? City or ZIP') })}
       <div class="home-fold"><div id="homeSlot"></div></div>
-      ${radiusHTML(radiusOf(saved))}
+      ${radiusHTML(radiusOf(saved), saved ? cityName(saved) : '')}
       <button type="button" class="wr" id="whenRow" aria-expanded="false" aria-controls="whenFold">${WR_CAL_IC}<span>${L('哪几天要租', 'Which days you need it')}</span><span class="wr-v${when ? ' set' : ''}" id="whenVal">${when ? esc(whenText(when)) : L('随便哪天', 'Any day')}</span></button>
       <div class="wfold" id="whenFold"><div><div id="whenCal"></div><button type="button" class="linkbtn wclear" id="whenClear">${L('不选了', 'Clear days')}</button></div></div>
       <button class="btn or block" id="lpGo" ${saved ? '' : 'disabled'}>${L('搜索', 'Search')}</button>
@@ -47,8 +47,9 @@ function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   }
   row.onclick = () => setFold(folded);
   $('#whenClear').onclick = () => { when = null; cal.set(null); showWhen(); };
-  const placed = h => { choice = h; ready(); input.blur(); setFold(true, { focusCal: !matchMedia('(pointer:coarse)').matches }); };
+  const placed = h => { choice = h; radiusPlace($('.lp-card'), cityName(h)); ready(); input.blur(); setFold(true, { focusCal: !matchMedia('(pointer:coarse)').matches }); };
   const pk = bindPicker(input, { here: true, featured: true, onPick: placed, onChange: () => { choice = null; ready(); } });
+  input.addEventListener('input', () => { if (!input.value.trim()) radiusPlace($('.lp-card'), ''); });
   go.onclick = async () => {   // Search = the chosen place (else the top row for what is typed) and the days, if any
     if (!choice && input.value.trim()) { await Places.ready().catch(() => {}); choice = pk.top(); if (choice) { input.value = placeText(choice); pk.close(); } }
     if (choice) goFind(choice, when);

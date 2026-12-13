@@ -226,7 +226,7 @@ dialog.intro .opt,dialog.intro .pill{transition:background-color var(--dur-brisk
 .dock.intro-dock-in{animation:bim-dock-in var(--dur-calm) var(--ease) both}
 .tb a img.intro-pop,.tb a svg.intro-pop{animation:bim-settle var(--dur-calm) var(--ease)}
 /* 介绍页的雪山（§intro）：颜色是 token，两套主题各一组；漂移、缆车和下雪只动 transform，「减少动态效果」时全停 */
-:root{--sc-sky1:#0F2A20;--sc-sky2:#2E5038;--sc-sky3:#D99A68;--sc-sun:#FFC08A;--sc-far:#6E8A6E;--sc-far-sh:#5D785E;--sc-cap-far:#E9DCC0;--sc-cap-far-sh:#CFC1A3;--sc-mid:#3B5E45;--sc-mid-sh:#2F4F39;--sc-snow:#FAF0DA;--sc-snow-sh:#E6D6B4;--sc-pine:#0F2A20;--sc-pine2:#173525;--sc-line:#7E6A4C;--sc-rider:#FF5A1F;--sc-coat:#0F2A20;--sc-skin:#F3C9A2;--sc-flake:rgba(250,240,218,.85);--dur-drift:44s;--dur-lift:26s;--dur-drift:44s;--dur-lift:26s}
+:root{--sc-sky1:#0F2A20;--sc-sky2:#2E5038;--sc-sky3:#D99A68;--sc-sun:#FFC08A;--sc-far:#6E8A6E;--sc-far-sh:#5D785E;--sc-cap-far:#E9DCC0;--sc-cap-far-sh:#CFC1A3;--sc-mid:#3B5E45;--sc-mid-sh:#2F4F39;--sc-snow:#FAF0DA;--sc-snow-sh:#E6D6B4;--sc-pine:#0F2A20;--sc-pine2:#173525;--sc-line:#7E6A4C;--sc-rider:#FF5A1F;--sc-coat:#0F2A20;--sc-skin:#F3C9A2;--sc-flake:rgba(250,240,218,.85);--dur-drift:44s;--dur-lift:78s;--dur-drift:44s;--dur-lift:78s}
 :root[data-theme="frost"]{--sc-sky1:#0B2340;--sc-sky2:#24507E;--sc-sky3:#9CC3E2;--sc-sun:#F1F7FC;--sc-far:#7395B8;--sc-far-sh:#6587AB;--sc-cap-far:#E4EFF8;--sc-cap-far-sh:#C4D6E7;--sc-mid:#3A6491;--sc-mid-sh:#30567F;--sc-snow:#FBFDFF;--sc-snow-sh:#D3E3F1;--sc-pine:#0B2340;--sc-pine2:#163A60;--sc-line:#5A7896;--sc-rider:#FF5A1F;--sc-coat:#1D5FA6;--sc-skin:#F3C9A2;--sc-flake:rgba(255,255,255,.9)}
 @media (prefers-reduced-motion:reduce){:root,:root[data-theme]{--dur-drift:0s;--dur-lift:0s}}
 :root{--scene-strip:clamp(56px,8vw,104px);--sc-foot:color-mix(in srgb,var(--band) 10%,var(--bg))}
@@ -237,12 +237,12 @@ dialog.intro .opt,dialog.intro .pill{transition:background-color var(--dur-brisk
 .sc-far{--d:-6px} .sc-mid{--d:-12px} .sc-near{--d:-20px}
 @keyframes sc-drift{to{transform:translateX(var(--d))}}
 .sc-chairs{animation:sc-lift var(--dur-lift) linear var(--sc-t,0s) infinite}
-@keyframes sc-lift{to{transform:translate(68.6px,-27.7px)}}
+@keyframes sc-lift{to{transform:translate(205.77px,-83.18px)}}   /* three chair spacings (3 × 74 along the cable): the rider pattern repeats */
 .scene .g1{stop-color:var(--sc-sky1)} .scene .g2{stop-color:var(--sc-sky2)} .scene .g3{stop-color:var(--sc-sky3)}
 .scene .g4{stop-color:var(--sc-sun);stop-opacity:.55} .scene .g5{stop-color:var(--sc-sun);stop-opacity:0}
 .scene .s-sun{fill:var(--sc-sun)} .scene .s-far{fill:var(--sc-far)} .scene .s-far-sh{fill:var(--sc-far-sh)} .scene .s-cap-far{fill:var(--sc-cap-far)} .scene .s-cap-far-sh{fill:var(--sc-cap-far-sh)}
 .scene .s-mid{fill:var(--sc-mid)} .scene .s-mid-sh{fill:var(--sc-mid-sh)} .scene .s-snow{fill:var(--sc-snow)} .scene .s-snow-sh{fill:var(--sc-snow-sh)}
-.scene .s-pine{fill:var(--sc-pine)} .scene .s-pine2{fill:var(--sc-pine2)} .scene .s-line{fill:var(--sc-line)} .scene .s-cable{stroke:var(--sc-line);stroke-width:1.4}
+.scene .s-pine{fill:var(--sc-pine)} .scene .s-pine2{fill:var(--sc-pine2)} .scene .s-line{fill:var(--sc-line)} .scene .s-cable{stroke:var(--sc-line);stroke-width:1.4} .scene .s-hut{fill:var(--sc-line)}
 .scene .s-wire{fill:none;stroke:var(--sc-line);stroke-width:1.6;stroke-linecap:round} .scene .s-skin{fill:var(--sc-skin)} .scene .s-rider{fill:var(--sc-rider)} .scene .s-coat{fill:var(--sc-coat)}
 .scene .s-ski,.scene .s-arm{stroke:var(--sc-rider);stroke-width:2.4;stroke-linecap:round} .scene .s-board{stroke:var(--sc-line);stroke-width:3;stroke-linecap:round}
 .scene .s-trail{fill:none;stroke:var(--sc-snow-sh);stroke-width:2.2;stroke-linecap:round}

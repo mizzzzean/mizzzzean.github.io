@@ -30,8 +30,14 @@ const Scene = (() => {
   const tower = s => { const [x, y] = at(s); return `M${r1(x - 1.5)} ${r1(y - 6)}h3V${r1(y + 70)}h-3ZM${r1(x - 8)} ${r1(y - 6)}h16v3h-16Z`; };
   const chair = (s, rider) => { const [x, y] = at(s);
     return `<g transform="translate(${r1(x)} ${r1(y)}) scale(1.5)"><path class="s-wire" d="M0 0v14M-7 14h14v7M-7 14v-1"/>` + (rider ? `<circle class="s-skin" cx="1" cy="6" r="3.6"/><path class="s-rider" d="M-2.8 4.5a3.8 3.8 0 0 1 7.6 0ZM-4 9.6h9v1.8h-9Z"/><circle class="s-rider" cx="1" cy=".6" r="1.4"/><path class="s-coat" d="M-3 10h8v4.5h-8Z"/><path class="s-ski" d="M-9 22l14 3"/>` : '') + '</g>'; };
-  let chairs = ''; for (let s = -S, k = 0; s < LEN; s += S, k++) chairs += chair(s, k % 3 === 1);
-  const LIFT = `<path class="s-line" d="${tower(70)}${tower(260)}${tower(450)}"/><path class="s-cable" d="M${C0.join(' ')}L${C1.join(' ')}"/><g class="sc-chairs">${chairs}</g>`;
+  // The chairs move three spacings per loop (a rider on every third chair), so the picture at the end of a loop is exactly the
+  // picture at its start: no hitch. They are clipped to the cable between the two stations, so they slide into a hut at the top
+  // and out of one at the bottom instead of floating past the end of the cable.
+  let chairs = ''; for (let s = -3 * S, k = 0; s < LEN + S; s += S, k++) chairs += chair(s, k % 3 === 1);
+  const NX = -UY, NY = UX, cut = s => { const [x, y] = at(s); return [[x + NX * 90, y + NY * 90], [x - NX * 20, y - NY * 20]]; };
+  const [a0, b0] = cut(0), [a1, b1] = cut(LEN), clipD = `M${[a0, a1, b1, b0].map(p => p.map(r1).join(' ')).join('L')}Z`;
+  const hut = s => { const [x, y] = at(s); return `M${r1(x - 13)} ${r1(y - 4)}h26v24h-26ZM${r1(x - 16)} ${r1(y - 8)}h32l-3 4h-26Z`; };
+  const LIFT = cid => `<defs><clipPath id="${cid}" clipPathUnits="userSpaceOnUse"><path d="${clipD}"/></clipPath></defs><path class="s-line" d="${tower(70)}${tower(260)}${tower(450)}"/><path class="s-cable" d="M${C0.join(' ')}L${C1.join(' ')}"/><g clip-path="url(#${cid})"><g class="sc-chairs">${chairs}</g></g><path class="s-hut" d="${hut(0)}${hut(LEN)}"/>`;
   const RIDER = `<path class="s-trail" d="M250 760c40-20 70-10 110-34s60-28 90-30"/><g transform="translate(450 694) rotate(-14)"><path class="s-board" d="M-13 9h26"/><path class="s-coat" d="M-4 8l3-9h5l2 9"/><path class="s-rider" d="M-3 0h8l-1-9h-6Z"/><circle class="s-skin" cx="1" cy="-12.5" r="3.8"/><path class="s-coat" d="M-3 -13a4 4 0 0 1 8 0Z"/><path class="s-arm" d="M-3 -6l-8 3M5 -6l8 -4"/></g>`;
   // what each use shows: f = where the highest peak sits (0 top … 1 bottom), yB = lowest scene line shown, glow radius
   const MODES = { full: () => ({ f: .5, yB: 800, glow: 160 }), strip: () => ({ f: .16, yB: 600, glow: 90 }),
@@ -51,7 +57,7 @@ const Scene = (() => {
     const id = 'sg' + Math.random().toString(36).slice(2, 7);
     return L('sc-sky', `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g1"/><stop offset=".6" class="g2"/><stop offset="1" class="g3"/></linearGradient><radialGradient id="${id}g"><stop offset="0" class="g4"/><stop offset="1" class="g5"/></radialGradient></defs><rect x="${r1(x0 - 40)}" y="${r1(y0)}" width="${r1(w + 80)}" height="${r1(800 - y0)}" fill="url(#${id})"/><circle cx="380" cy="330" r="${m.glow}" fill="url(#${id}g)"/><circle class="s-sun" cx="380" cy="330" r="34"/>`)
       + L('sc-far', `<path class="s-far" d="${far.body}"/><path class="s-far-sh" d="${far.shade}"/><path class="s-cap-far" d="${far.caps}"/><path class="s-cap-far-sh" d="${far.capSh}"/>`)
-      + L('sc-mid', `<path class="s-mid" d="${mid.body}"/><path class="s-mid-sh" d="${mid.shade}"/><path class="s-snow" d="${mid.caps}"/><path class="s-snow-sh" d="${mid.capSh}"/><path class="s-pine2" d="${midP}"/>${LIFT}`)
+      + L('sc-mid', `<path class="s-mid" d="${mid.body}"/><path class="s-mid-sh" d="${mid.shade}"/><path class="s-snow" d="${mid.caps}"/><path class="s-snow-sh" d="${mid.capSh}"/><path class="s-pine2" d="${midP}"/>${LIFT(id + 'c')}`)
       + L('sc-near', `<path class="s-snow" d="${near}"/><path class="s-snow-sh" d="${nearSh}"/><path class="s-pine" d="${nearP}"/>${RIDER}`);
   }
   // the faint silhouette for page feet: far + mid ridges, two tiles, as a mask (colour comes from CSS)

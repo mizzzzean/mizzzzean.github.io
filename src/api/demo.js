@@ -2,7 +2,7 @@
 /* ================= 后端：预览模式（存在浏览器里）================= */
 const DEMO_PW = 'demo1234';
 const demoApi = (() => {
-  const KEY = 'snowpass_demo_v13', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
+  const KEY = 'snowpass_demo_v14', PKEY = 'snowpass_demo_profiles', AKEY = 'snowpass_demo_alerts', RKEY = 'snowpass_demo_reports';
   const rid = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
   const now = () => new Date().toISOString();
   function seed(){
@@ -39,6 +39,9 @@ const demoApi = (() => {
         [A(0),A(1),A(2),A(3),A(4),A(6),A(7)]),
       L({ gender:'', pass_brand:'other', pass_product:'滑雪背包', size:'25L', resorts:['Copper Mountain', 'Breckenridge'], city:'Denver 80202', item_icon:'backpack', specs:{ size:'25L' }, nickname:'Owen', instagram:'owen.packs.demo', price:7, notes:'Dakine 背包，背后能挂板，有水袋仓。' },
         [A(5),A(6),A(7),A(8)]),
+      // v14：卡片图标的其他物品（是装雪票的臂带卡套，不是雪票本身：雪票不能转借）
+      L({ gender:'', pass_brand:'other', pass_product:'雪卡卡套（臂带）', size:'均码', resorts:['Stevens Pass', 'Crystal Mountain'], city:'Seattle 98105', item_icon:'card', specs:{ size:'均码' }, nickname:'Kai', wechat:'kai_armband_demo', price:2, notes:'套在胳膊上的卡套，雪票放进去，过闸时抬手一刷就行，不用脱手套掏口袋。有伸缩扣，套在雪服外面也够长。' },
+        [A(0),A(1),A(2),A(5),A(6),A(12),A(13)]),
     ];
   }
   const load = () => sweep(store.get(KEY) || (() => { const s = seed(); store.set(KEY, s); return s; })());

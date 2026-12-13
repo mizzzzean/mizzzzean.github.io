@@ -162,7 +162,7 @@ function groupNear(list, w){
     (mi <= close ? G.close : G.far).push(item);
   }
   G.far.sort((a, b) => a._d - b._d);
-  const T = { close: L(`方圆 ${close} 英里内`, `Within ${close} miles`), far: L('远一点的', 'Farther'), none: L('没写清楚在哪的', 'No location given') };
+  const T = { close: L(`方圆 ${close} 英里内能取的`, `You can pick up within ${close} miles`), far: L('远一点的', 'Farther'), none: L('没写清楚在哪的', 'No location given') };
   return ['close', 'far', 'none'].filter(k => G[k].length).map(k => ({ key: k, title: T[k], items: G[k] }));
 }
 // Place picker (.pk): a combobox with an Elsewhere-style dropdown. opts: {onPick(hit), onChange(), featured}
@@ -209,7 +209,7 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
   const optHTML = (h, i) => {
     const inner = h.row ? (locating ? `<i class="pk-spin" aria-hidden="true"></i><span>${L('正在找你的位置…', 'Finding where you are…')}</span>` : `${PK_HERE}<span>${L('用我现在的位置', 'Use where I am')}</span>`)
       : h.kind === 'zip' ? `<span><span class="pk-zip">${esc(h.label)}</span> <span class="pk-sub">${esc(h.sub)}</span></span>`
-      : h.kind === 'region' ? `<span><b>${esc(lang === 'zh' && h.sub ? h.sub : h.label)}</b> <span class="pk-sub">${L(`周围 ${h.r} 英里`, `within ${h.r} mi`)}</span></span>`
+      : h.kind === 'region' ? `<span><b>${esc(lang === 'zh' && h.sub ? h.sub : h.label)}</b> <span class="pk-sub">${L(`方圆 ${h.r} 英里内`, `within ${h.r} mi`)}</span></span>`
       : `<span><b>${esc(h.label)}</b> <span class="pk-sub">${esc(h.sub)}</span></span>`;
     return `<li class="pk-opt" role="option" id="${input.id}-o${i}" aria-selected="false" data-i="${i}">${inner}</li>`;
   };
@@ -285,15 +285,21 @@ function bindPicker(input, { onPick = () => {}, onChange = () => {}, here = fals
   clear.onclick = () => { input.value = ''; lastLabel = ''; clear.hidden = true; showErr(''); onChange(); input.focus(); render(); };
   return { load, close, open: () => { load(); render(); }, top: () => { const q = input.value.trim(); return q && Places.isReady() ? Places.search(q)[0] || null : null; } };
 }
-// 「方圆 10 / 25 / 50 / 100 英里」: a small segmented control; its pill slides (--dur-mid)
-function radiusHTML(r){
-  return `<div class="pk-rad"><span id="radLab">${L('方圆', 'Within')}</span><div class="pk-rad-track" role="radiogroup" aria-labelledby="radLab"><span class="pk-rad-ind" aria-hidden="true"></span>${RADII.map(v =>
-    `<button type="button" role="radio" data-rad="${v}" aria-checked="${v === r}" tabindex="${v === r ? 0 : -1}">${v}</button>`).join('')}</div><span>${L('英里', 'miles')}</span></div>`;
+// 「在 西雅图 方圆 25 英里内取雪具」: the sentence says where you pick the gear up (the place and the number follow the choice),
+// and the segmented control sits under it (its pill slides, --dur-mid). Six options never fit beside the words at 360 px.
+const radSay = (r, place) => L(`在 <b class="pk-rad-p">${esc(place || '这儿')}</b> 方圆 <b class="pk-rad-n">${r}</b> 英里内取雪具`,
+  `Pick up within <b class="pk-rad-n">${r}</b> miles of <b class="pk-rad-p">${esc(place || 'here')}</b>`);
+function radiusHTML(r, place = ''){
+  return `<div class="pk-rad"><p class="pk-rad-say" id="radLab">${radSay(r, place)}</p><div class="pk-rad-track" role="radiogroup" aria-labelledby="radLab"><span class="pk-rad-ind" aria-hidden="true"></span>${RADII.map(v =>
+    `<button type="button" role="radio" data-rad="${v}" aria-checked="${v === r}" tabindex="${v === r ? 0 : -1}" aria-label="${L(`${v} 英里`, `${v} miles`)}">${v}</button>`).join('')}</div></div>`;
 }
+// the place in the sentence, when it changes (or '' → 这儿)
+function radiusPlace(box, place){ const p = box && box.querySelector('.pk-rad-p'); if (p) p.textContent = place || L('这儿', 'here'); }
 function bindRadius(box, onChange){
   const track = box.querySelector('.pk-rad-track'); if (!track) return;
   const btns = [...track.querySelectorAll('[data-rad]')];
-  const show = r => { const i = RADII.indexOf(r); track.style.setProperty('--i', i); btns.forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; }); };
+  const show = r => { const i = RADII.indexOf(r); track.style.setProperty('--i', i); btns.forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+    const n = box.querySelector('.pk-rad-n'); if (n) n.textContent = r; };
   show(+(btns.find(b => b.getAttribute('aria-checked') === 'true') || btns[1]).dataset.rad);
   btns.forEach(b => b.onclick = () => { const r = +b.dataset.rad; show(r); onChange(r); });
   track.onkeydown = e => { const i = btns.findIndex(b => b.getAttribute('aria-checked') === 'true'); const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;

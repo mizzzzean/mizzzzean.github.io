@@ -73,6 +73,12 @@ body.lp .lp-card :focus-visible{outline-color:var(--focus)}
 @media (pointer:coarse){ .pk-rad-track button{min-height:40px} }
 .lp-card .pk-rad{margin-top:var(--sp-3)}
 .pk-rad>span{white-space:nowrap}
+/* the radius sentence on its own line, the six-way control full width under it */
+.pk-rad{display:block}
+.pk-rad-say{margin:0 0 var(--sp-2);font-size:var(--fs-8);font-weight:600;color:var(--muted);line-height:1.4}
+.pk-rad-say b{color:var(--ink);font-weight:var(--fw-ui)} .pk-rad-say .pk-rad-n{font-family:var(--mono)}
+.pk-rad .pk-rad-track{width:100%}
+#radSlot .pk-rad-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}   /* the summary card above already says it; screen readers still hear it */
 .pk-rad-track button{min-width:32px;padding:0 4px}
 .near-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
 .pk-spin{flex:none;width:18px;height:18px;border-radius:50%;border:var(--bw-bold) solid var(--orange-tint);border-top-color:var(--accent-text);animation:pk-spin var(--dur-spin) linear infinite}

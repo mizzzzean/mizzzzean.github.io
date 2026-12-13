@@ -177,7 +177,7 @@ function listTitle(n){
   let pre = '';
   if (when) { const t = todayStr(), dow = parseYmd(t).getDay(), sat = dow === 0 ? addDays(t, -1) : addDays(t, 6 - dow), sun = addDays(sat, 1);   // on a Sunday, this weekend is today
     pre = when.from >= addDays(sat, -1) && (when.to || when.from) <= sun ? L('这周末', 'This weekend') : W.text(when); }
-  return { pre, place, line1: [pre, place ? L(`${place} 附近`, `near ${place}`) : ''].filter(Boolean).join(' ') || L('附近', 'Nearby'), line2: L(`${n} 件可借`, `${n} to borrow`) };
+  return { pre, place, line1: [pre, place ? L(`在 ${place} 方圆 ${radiusOf(w)} 英里内`, `within ${radiusOf(w)} miles of ${place}`) : ''].filter(Boolean).join(' ') || L('附近', 'Nearby'), line2: L(`${n} 件可借`, `${n} to borrow`) };
 }
 function drawListPoster(items){
   const Wd = 600, P = 32, pal = sh2Pal('list'), url = shortListUrl(), show = items.slice(0, 6), n = items.length, T = listTitle(n);

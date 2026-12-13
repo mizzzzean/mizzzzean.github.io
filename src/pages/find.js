@@ -9,7 +9,7 @@ function toSearchCard(){ try { localStorage.removeItem('bim_find_at'); } catch {
   if (location.hash === '#/find') { navSearch = false; route(); } else location.hash = '#/find'; }   // #/find 过了「5 分钟」那条就是搜索卡片
 function findSumHTML(){
   const w = getWhere(), n = w && cityName(w), when = curWhen();
-  const place = w ? `<b>${esc(L(`${n} 附近`, `Near ${n}`))}</b><span>${L(`方圆 ${radiusOf(w)} 英里`, `within ${radiusOf(w)} miles`)}</span>` : `<b>${L('还没选地方', 'No place yet')}</b><span>${L('按远近排要先选个地方', 'Pick one to sort by distance')}</span>`;
+  const place = w ? `<b>${esc(L(`在 ${n} 方圆 ${radiusOf(w)} 英里内取`, `Pick up within ${radiusOf(w)} miles of ${n}`))}</b>` : `<b>${L('还没选地方', 'No place yet')}</b><span>${L('按远近排要先选个地方', 'Pick one to sort by distance')}</span>`;
   const days = when ? `<b>${esc(W.text(when))}</b>` : `<b>${L('还没定哪几天租', 'Any day')}</b><span>${L('哪天都看', 'Showing all days')}</span>`;
   return `<section class="fsum${fsumHint ? ' hint' : ''}" aria-label="${L('现在的搜索', 'Current search')}"><div class="fsum-rows">${fsumRows(place, days)}</div>
     <div class="fsum-acts"><a class="btn fsum-go" href="#/find" id="fsumGo"><span>${L('换地方 / 换日子', 'Change place or dates')}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5"/></svg></a><button type="button" class="btn btn-share" id="fsumShare">${SHARE_IC}<span>${L('分享清单', 'Share list')}</span></button></div></section>`;
@@ -20,7 +20,7 @@ function drawFindSum(params){
   const slot = $('#fsumSlot'), rad = $('#radSlot'); if (!slot) return;
   const paint = () => { const w = getWhere();
     if ($('.fsum', slot)) drawFindSum.paint(); else { slot.innerHTML = findSumHTML(); $('#fsumGo', slot).onclick = e => { e.preventDefault(); toSearchCard(); }; const sh = $('#fsumShare', slot); if (sh) sh.onclick = () => shareCurrentList(lastFindBase); }
-    if (rad) { rad.innerHTML = w ? radiusHTML(radiusOf(w)) : ''; if (w) bindRadius(rad, r => { setWhere(Object.assign(getWhere() || w, { r })); if (Array.isArray(cache)) renderFind(); }); }
+    if (rad) { rad.innerHTML = w ? radiusHTML(radiusOf(w), cityName(w)) : ''; if (w) bindRadius(rad, r => { setWhere(Object.assign(getWhere() || w, { r })); if (Array.isArray(cache)) renderFind(); }); }
   };
   try { fsumHint = !localStorage.getItem('bim_fsum_seen'); localStorage.setItem('bim_fsum_seen', '1'); } catch { fsumHint = false; }   // 第一次看到：按钮轻轻亮两下
   paint(); fsumHint = false;
