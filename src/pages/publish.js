@@ -17,9 +17,11 @@ function formHTML(l, mode){
       <div class="mt-2 chips" id="genChips">${['m','f',''].map(g => `<button type="button" class="pill ${(l.gender || '')===g?'on':''}" data-gender="${g}">${g ? GEN(g) : L('通用', 'Unisex')}</button>`).join('')}</div>
     </section>
     <section class="lf-s lf-panel" id="specSec" hidden><h3>${L('规格', 'Specs')}</h3><p class="hint mt-0">${L('带 * 的要填，别人靠这些判断合不合适', 'Fields with * are needed; renters use them to check the fit')}</p><div id="specBox">${specFieldsHTML(specKind(l.pass_brand, l.item_icon), specsOf(l))}</div></section>
-    <section class="lf-s"><h3>${L('在哪交接', 'Where to hand it off')}</h3>
+    <section class="lf-s"><h3>${L('价格', 'Price')}</h3>
       <div class="two"><input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="${L('每天价格，不填=私聊', 'Price per day, blank = ask')}" value="${l.price ?? ''}">
       <select name="currency" id="currency" class="inp"><option ${l.currency==='USD'?'selected':''}>USD</option><option ${l.currency==='RMB'?'selected':''}>RMB</option></select></div>
+    </section>
+    <section class="lf-s"><h3>${L('在哪交接', 'Where to hand it off')}</h3>
       ${placeField({ id:'city', value: l.city, label:L('在哪交接 / 取货', 'Handoff / pickup place') })}
       ${resortsFieldHTML(resortsOf(l))}
       <details class="mt-3 more" open><summary>${L('描述（选填）', 'Description (optional)')}</summary>
