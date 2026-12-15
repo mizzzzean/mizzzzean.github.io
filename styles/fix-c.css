@@ -1,1 +1,9 @@
 /* ===== §audit fix C (puppy) ===== 设计审查 2026-12-14 第 C 类（见 _manager/AUDIT-design.md）。删掉这个文件和 index.html 里那一行就回到之前 */
+/* C·5 / C·7：橙色主按钮不能点时，不再用 opacity 把橙色调淡（会变成粉/三文鱼色，字也看不清）。
+   改成奶油底 + 虚线框 + 灰字，全用调色板里的 token；灰字在 --soft 上 5.0:1，过 AA。
+   Disabled primary: cream/soft fill, dashed line-strong border, muted text. No opacity blend. */
+.btn.or:disabled,.go:not(.alt):disabled{opacity:1;background:var(--soft);border-style:dashed;border-color:var(--line-strong);color:var(--muted);box-shadow:none}
+/* 正在发送（aria-busy）时按钮还是那个橙色按钮，只是不能再点 */
+.btn.or[aria-busy=true]:disabled{background:var(--orange);border-style:solid;border-color:var(--orange);color:var(--orange-ink)}
+/* C·7：预约框底部的「发送预约」和选日子框的主按钮一样高 */
+.bkd .dlg-foot #bkGo{min-height:50px}
