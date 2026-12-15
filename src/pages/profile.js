@@ -30,7 +30,7 @@ function openSheet(title, sub, inner){
 const optHTML = (attr, val, label, on) => `<button type="button" class="opt ${on ? 'on' : ''}" ${attr}="${val}"><span>${label}</span><i></i></button>`;
 
 async function viewMe(){
-  setDock(3);
+  setDock(currentDockIndex() ?? -1);
   const app = $('#app');
   app.innerHTML = band(`<a class="back" href="#/find">‹ ${L('找雪具', 'Find gear')}</a><h1>${L('我的', 'Me')}</h1>`)   /* 没有底部导航了：从「我的」回找雪具 */ + `${demoNote()}
     <section class="pcard">${RIDGE}
@@ -301,36 +301,33 @@ function maybeIntro(){
     if (!quick && session?.uid === uid && introFree()) openIntro();
   }).catch(() => {}).finally(() => { introAsking = false; });
 }
-/* ===== §item icons (puppy) ===== 「其他物品」的物品头像：19 个小图标，和头像一个画法（扁平、三色、浅色圆底、32 像素认得出），但没有脸。
+/* ===== §item icons (puppy) ===== 「其他物品」的物品头像：19 个小图标。
+   审查 B（2026-12-14）：和单板/双板/雪镜一个画法——24 格单色线条（stroke=currentColor，不填色），放进 .gi 就是橙线 + 浅橙圆角方块，分享海报里由 share2 换成 tokens 的颜色。
    ITEM_ICON_SET = { key: { zh, en, svg } }；helper 3 的读法用 ITEM_ICONS（key → svg）和 ITEM_ICON_NAMES（key → [中, 英]）。
    itemIconPickerHTML(cur) + bindItemIconPicker(root, onPick, target)：一格格的选择，点了图标飞到 target（和头像选择一样的 avMorph），onPick(key) 在落地前调用。 */
 const ITEM_ICON_SET = (() => {
-  const MINT = '#CDEFE0', PEACH = '#FFE0CC', BUTTER = '#FFF0B8', SKY = '#D3EAF8', LILAC = '#E4DCF7', ROSE = '#FBD7DF', W = '#FFF', K = '#23305E';
-  const N = {helmet:[0.7,-6.9,1.21],boots:[-0.7,-4.6,1.02],gloves:[2.1,-4.8,1.28],poles:[0.2,2.9,0.96],jacket:[-1.9,-3.6,1.02],pads:[0.3,0.5,1.09],backpack:[1.9,1.4,1.07],boardbag:[1.2,-0.4,1.03],gaiter:[0.3,-3.9,1.08],beanie:[0.3,-1.1,1.11],baselayer:[-0.3,-0.9,0.95],socks:[-5.2,0.1,0.99],warmer:[0.3,-3.1,1.11],shovel:[-1.3,-1.7,0.94],sled:[-3.3,-8.9,0.93],actioncam:[0.3,-3.8,1.36],radio:[-0.9,-1.8,0.93],card:[2.1,1.5,1.05],other:[0.3,-7.8,1.21]};
-  const S = (w, c = K) => `stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
-  const I = (k, zh, en, bg, body) => { const n = N[k] || [0, 0, 1];
-    return [k, { zh, en, svg: `<svg class="iic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="${bg}"/><g transform="translate(${48 + n[0]} ${48 + n[1]}) scale(${n[2]}) translate(-48 -48)">${body}</g></svg>` }]; };
-  const flake = (x, y, r, c) => `<g ${S(r / 5, c)}>` + [0, 60, 120].map(a => `<path d="M${x} ${y - r}V${y + r}" transform="rotate(${a} ${x} ${y})"/>`).join('') + '</g>';
+  // svg 标签上不放 fill/stroke：页面上由 .gi svg / .iip-i svg 管，海报里 share2 会自己补上
+  const I = (k, zh, en, body) => [k, { zh, en, svg: `<svg class="iil" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>` }];
   return Object.fromEntries([
-    I('helmet', '头盔', 'Helmet', SKY, `<path d="M18 62a30 30 0 0 1 60 0v4H18z" fill="#FF7A1A"/><path d="M48 32a30 30 0 0 1 30 30v4H62a14 14 0 0 0-14-14z" fill="#E0611A"/><path d="M36 36q12-6 24 0M30 44q18-8 36 0" ${S(3, '#FFB070')}/><rect x="16" y="56" width="64" height="9" rx="4.5" fill="${K}"/><rect x="30" y="50" width="36" height="20" rx="10" fill="${K}"/><rect x="34" y="54" width="28" height="12" rx="6" fill="#8FD0F5"/><path d="M38 63l8-7" stroke="${W}" stroke-width="2.4" stroke-linecap="round"/><path d="M26 66q2 14 12 14" ${S(3)}/>`),
-    I('boots', '雪鞋', 'Boots', BUTTER, `<path d="M28 16h24v36l20 7q8 3 8 11v6H24z" fill="#3A6491"/><path d="M24 62h56v14H24z" fill="#2D4F75"/><rect x="20" y="74" width="62" height="8" rx="4" fill="#1F2B3A"/><path d="M28 16h24v8H28z" fill="#2D4F75"/><circle cx="44" cy="42" r="7" fill="#FF8A3C"/><circle cx="44" cy="42" r="2.4" fill="${W}"/><path d="M56 56l14 5" ${S(3, '#8FB8DA')}/>`),
-    I('gloves', '手套', 'Gloves', PEACH, `<g transform="rotate(-10 48 50)"><path d="M30 44q0-22 18-22t18 22v18H30z" fill="#E8483A"/><path d="M30 48q-10-6-12 2t10 14l2 2z" fill="#E8483A"/><path d="M48 22q18 0 18 22v18H56V40q0-14-8-18z" fill="#C83A2E"/><rect x="26" y="60" width="44" height="18" rx="6" fill="#23305E"/><path d="M32 69h32" ${S(2.6, '#8FB8DA')}/></g>`),
-    I('poles', '雪杖', 'Poles', MINT, `<path d="M30 14L52 82M66 14L44 82" ${S(4, '#5A6878')}/><path d="M30 14l4 12M66 14l-4 12" ${S(9, '#FF8A3C')}/><g fill="none" stroke="#23305E" stroke-width="3.4"><ellipse cx="50" cy="74" rx="8" ry="3"/><ellipse cx="46" cy="74" rx="8" ry="3"/></g>`),
-    I('jacket', '雪服上衣', 'Jacket', LILAC, `<path d="M36 18l12 6 12-6 20 10 4 30-12 4-4-18v44H32V44l-4 18-12-4 4-30z" fill="#2A9D8F"/><path d="M60 18l20 10 4 30-12 4-4-18v44H48V24z" fill="#21857A"/><path d="M36 18q12 12 24 0" fill="#1C6F66"/><path d="M48 26v52" ${S(2.6, '#FFE08A')}/><rect x="36" y="48" width="8" height="10" rx="2" fill="#21857A"/><rect x="54" y="48" width="8" height="10" rx="2" fill="#1C6F66"/>`),
-    I('pads', '护具（护臀 / 护膝）', 'Pads (hips / knees)', SKY, `<path d="M20 24h56l4 48H54l-6-22-6 22H16z" fill="#3B4252"/><rect x="20" y="24" width="56" height="9" rx="3" fill="#23293A"/><path d="M22 38q6-2 12 2v18q-6 4-14 2z" fill="#FF8A3C"/><path d="M74 38q-6-2-12 2v18q6 4 14 2z" fill="#FF8A3C"/><path d="M38 34q10 8 20 0" fill="#FF8A3C"/>`),
-    I('backpack', '背包', 'Backpack', PEACH, `<path d="M40 16q8-6 16 0" ${S(5, '#23305E')}/><rect x="24" y="18" width="48" height="62" rx="16" fill="#3A7BD5"/><path d="M52 18h4a16 16 0 0 1 16 16v30a16 16 0 0 1-16 16h-4z" fill="#2E64B0"/><rect x="32" y="50" width="32" height="22" rx="8" fill="#2E64B0"/><path d="M36 50h24" ${S(3, '#FFE08A')}/><path d="M24 34q-8 10 0 30" ${S(4, '#23305E')}/>`),
-    I('boardbag', '雪板包', 'Board bag', MINT, `<g transform="rotate(-35 48 48)"><rect x="38" y="6" width="20" height="84" rx="10" fill="#E8483A"/><path d="M48 6a10 10 0 0 1 10 10v64a10 10 0 0 1-10 10z" fill="#C83A2E"/><path d="M43 14v68" ${S(2.4, '#FFE08A')}/><circle cx="43" cy="16" r="3" fill="#FFE08A"/><path d="M38 24q-22 24 0 48" ${S(4, '#23305E')}/></g>`),
-    I('gaiter', '围脖面罩', 'Neck gaiter', ROSE, `<circle cx="48" cy="42" r="24" fill="#F3C9A2"/><path d="M24 40a24 24 0 0 1 48 0q-24-12-48 0z" fill="#3B4252"/><path d="M22 52h52v22q0 10-10 10H32q-10 0-10-10z" fill="#7E6BC4"/><path d="M48 52h26v22q0 10-10 10H48z" fill="#6A58AE"/><path d="M22 63h52M22 74h52" ${S(4, '#B9A2F0')}/>`),
-    I('beanie', '毛线帽', 'Beanie', SKY, `<circle cx="48" cy="20" r="9" fill="${W}"/><path d="M20 62a28 30 0 0 1 56 0z" fill="#FF6B5B"/><path d="M48 32a28 30 0 0 1 28 30H58q0-20-10-30z" fill="#E0554A"/><rect x="16" y="58" width="64" height="18" rx="7" fill="#D9483A"/><path d="M26 60v14M36 60v14M46 60v14M56 60v14M66 60v14" ${S(2.4, '#FF8B7E')}/>`),
-    I('baselayer', '保暖内衣', 'Base layer', LILAC, `<path d="M18 22l10-4 6 3 6-3 10 4 4 26h-7l-3-14v40H24V34l-3 14h-7z" fill="#F2A65A"/><path d="M28 30h20M28 38h20M28 46h20M28 54h20M32 26v44M40 26v44" ${S(1.6, '#C9762C')}/><path d="M60 26h20v6l-2 52h-7l-1-36-1 36h-7l-2-52z" fill="#DB8B3E"/><path d="M60 40h20M60 54h20M60 68h20" ${S(1.6, '#B26A24')}/>`),
-    I('socks', '雪地袜', 'Ski socks', BUTTER, `<path d="M36 12h24v44l12 10q8 8 0 16-8 6-16-2L36 64z" fill="${W}"/><path d="M36 12h24v10H36z" fill="#E8483A"/><path d="M36 32h24v6H36zM36 44h24v6H36z" fill="#3A7BD5"/><path d="M60 70q10 2 12 10" ${S(7, '#E8483A')}/><path d="M36 12h24v62l-8-8" fill="none"/>`),
-    I('warmer', '暖宝宝', 'Hand warmer', PEACH, `<path d="M36 26q-4-5 0-10M48 26q-4-5 0-10M60 26q-4-5 0-10" ${S(3.4, '#FF8A3C')}/><rect x="24" y="32" width="48" height="48" rx="12" fill="#F0564A"/><path d="M24 60h48v8a12 12 0 0 1-12 12H36a12 12 0 0 1-12-12z" fill="#CF3E33"/><path d="M36 48h24M36 56h24" ${S(3, '#FFC1B8')}/>`),
-    I('shovel', '雪铲', 'Shovel', MINT, `<g transform="rotate(-30 48 48)"><path d="M40 8h16M48 8v44" ${S(5, '#5A6878')}/><path d="M34 52h28v18q0 14-14 16-14-2-14-16z" fill="#FF8A3C"/><path d="M48 52h14v18q0 14-14 16z" fill="#E0701E"/></g>`),
-    I('sled', '雪橇', 'Sled', SKY, `<path d="M14 64q2 8 12 8h50q8 0 10-10" ${S(5, '#C9762C')}/><path d="M28 64v-8M68 64v-8" ${S(4, '#C9762C')}/><rect x="18" y="46" width="62" height="12" rx="6" fill="#E8483A"/><path d="M80 52q8-2 6-14" ${S(5, '#E8483A')}/><path d="M26 50h46" ${S(2.4, '#FF9C90')}/>`),
-    I('actioncam', '运动相机', 'Action cam', LILAC, `<rect x="22" y="28" width="52" height="40" rx="9" fill="#3B4252"/><path d="M22 52h52v7a9 9 0 0 1-9 9H31a9 9 0 0 1-9-9z" fill="#2A2F3B"/><circle cx="54" cy="46" r="13" fill="#23293A"/><circle cx="54" cy="46" r="8" fill="#5BA7E0"/><circle cx="51" cy="43" r="2.4" fill="${W}"/><rect x="28" y="34" width="12" height="6" rx="2" fill="#E8483A"/><path d="M40 68v10h16V68" fill="#5A6878"/>`),
-    I('radio', '对讲机', 'Radio', BUTTER, `<path d="M62 8v18" ${S(5, '#3B4252')}/><rect x="30" y="22" width="38" height="62" rx="9" fill="#FF8A3C"/><path d="M49 22h10a9 9 0 0 1 9 9v44a9 9 0 0 1-9 9H49z" fill="#E0701E"/><rect x="36" y="30" width="26" height="14" rx="3" fill="#BFE6E0"/><path d="M38 54h22M38 61h22M38 68h22" ${S(3, '#B85A14')}/>`),
-    I('card', '卡套', 'Card holder', SKY, `<g transform="rotate(-10 48 48)"><rect x="16" y="26" width="64" height="44" rx="8" fill="#3A7BD5"/><rect x="16" y="26" width="64" height="44" rx="8" fill="#FFFFFF" transform="translate(-3 -3)"/><path d="M22 54h26M22 61h18" ${S(3.4, '#BCD7EE')}/>${flake(62, 42, 10, '#3A7BD5')}</g>`),
-    I('other', '其他', 'Something else', ROSE, `<path d="M20 38l28-12 28 12v34L48 84 20 72z" fill="#D9A15E"/><path d="M48 50l28-12v34L48 84z" fill="#BF8443"/><path d="M20 38l28 12 28-12" fill="none"/><path d="M20 38l28 12v34L20 72z" fill="#E6B576"/><path d="M34 32l28 12v10" ${S(5, '#F4E3C3')}/><path d="M20 38l-6 10 28 12 6-10zM76 38l6 10-28 12-6-10z" fill="#E6B576"/>`),
+    I('helmet', '头盔', 'Helmet', '<path d="M4 17v-3a8 8 0 0 1 16 0v3z"/><path d="M12 6v4M8.2 7.2l1.5 3M15.8 7.2l-1.5 3M6.5 17v.5a3.5 3.5 0 0 0 3.5 3.5h1.5"/>'),
+    I('boots', '雪鞋', 'Boots', '<path d="M8 3h6v8l5 2.5a2 2 0 0 1 1 1.7V18H7z"/><path d="M6 21h15M10 7h4M10 11h4"/>'),
+    I('gloves', '手套', 'Gloves', '<path d="M8 17v-4l-2.6-2.8a1.6 1.6 0 0 1 2.3-2.2L9 9.3V7a3.5 3.5 0 0 1 7 0v10"/><rect x="7" y="17" width="10" height="4" rx="1.2"/>'),
+    I('poles', '雪杖', 'Poles', '<path d="M8.5 7.5l2.3 13.5M15.5 7.5l-2.3 13.5M7.5 17.5h4.5M12 17.5h4.5"/><rect x="6.5" y="2.5" width="3" height="5" rx="1.5"/><rect x="14.5" y="2.5" width="3" height="5" rx="1.5"/>'),
+    I('jacket', '雪服上衣', 'Jacket', '<path d="M9 3l3 2 3-2 5 3-2 5-2-1v11H8V10l-2 1-2-5z"/><path d="M12 5v16"/>'),
+    I('pads', '护具（护臀 / 护膝）', 'Pads (hips / knees)', '<path d="M5 4h14l1 16h-6l-2-8-2 8H4z"/><path d="M5 7h14"/><rect x="6.2" y="10" width="2.6" height="4.5" rx="1.3"/><rect x="15.2" y="10" width="2.6" height="4.5" rx="1.3"/>'),
+    I('backpack', '背包', 'Backpack', '<rect x="5.5" y="6" width="13" height="15" rx="3.5"/><path d="M9.5 6V4.5a2.5 2.5 0 0 1 5 0V6M9 13h6v4.5H9z"/>'),
+    I('boardbag', '雪板包', 'Board bag', '<g transform="rotate(35 12 12)"><rect x="8.5" y="1.5" width="7" height="21" rx="3.5"/><path d="M12 5v14"/></g>'),
+    I('gaiter', '围脖面罩', 'Neck gaiter', '<ellipse cx="12" cy="5" rx="6" ry="2"/><path d="M6 5v13c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5M6 11.5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5"/>'),
+    I('beanie', '毛线帽', 'Beanie', '<circle cx="12" cy="4.5" r="2"/><path d="M5 15a7 7 0 0 1 14 0"/><rect x="4" y="15" width="16" height="5" rx="1.5"/><path d="M8 15v5M12 15v5M16 15v5"/>'),
+    I('baselayer', '保暖内衣', 'Base layer', '<path d="M9 3.5h6l5 3V15h-3v-5.5V21H7V9.5V15H4V6.5z"/><path d="M9.5 3.5a2.5 2 0 0 0 5 0"/>'),
+    I('socks', '雪地袜', 'Ski socks', '<path d="M8 3h7v9.5l3.8 3.8a2.5 2.5 0 0 1-3.5 3.5L8.9 13.4A3 3 0 0 1 8 11.3z"/><path d="M8 6.5h7"/>'),
+    I('warmer', '暖宝宝', 'Hand warmer', '<rect x="6" y="9" width="12" height="12" rx="3"/><path d="M9 3.5q-1 1 0 2t0 2M12 3.5q-1 1 0 2t0 2M15 3.5q-1 1 0 2t0 2M9.5 14h5M9.5 17h5"/>'),
+    I('shovel', '雪铲', 'Shovel', '<path d="M10 2.5h4M12 2.5v9"/><path d="M7.5 11.5h9V16a4.5 4.5 0 0 1-9 0z"/>'),
+    I('sled', '雪橇', 'Sled', '<path d="M3 15.5A2.5 2.5 0 0 0 5.5 18H19a2 2 0 0 0 2-2"/><rect x="5" y="9.5" width="12" height="3.5" rx="1.5"/><path d="M7.5 13v5M14.5 13v5M17 11.2q3 .3 3.5-3.2"/>'),
+    I('actioncam', '运动相机', 'Action cam', '<rect x="3.5" y="6" width="17" height="12" rx="3"/><circle cx="14" cy="12" r="3.5"/><path d="M6.5 9h3M10 18v3h4v-3"/>'),
+    I('radio', '对讲机', 'Radio', '<path d="M15 2.5v4"/><rect x="7" y="6.5" width="10" height="15" rx="2.5"/><rect x="9.5" y="9" width="5" height="3.5" rx="1"/><path d="M9.5 15.5h5M9.5 18.5h5"/>'),
+    I('card', '卡套', 'Card holder', '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M6 15h6M6 12h3.5M16 7.5v5M13.8 8.75l4.4 2.5M13.8 11.25l4.4-2.5"/>'),
+    I('other', '其他', 'Something else', '<path d="M3.5 7.5L12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5L12 11.5l8.5-4M12 11.5v9"/>'),
   ]);
 })();
 const ITEM_ICONS = Object.fromEntries(Object.entries(ITEM_ICON_SET).map(([k, v]) => [k, v.svg]));

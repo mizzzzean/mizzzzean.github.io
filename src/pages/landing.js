@@ -3,11 +3,13 @@ let lpStop = null, lpSnowStop = null, lpKeepSnow = false;   // lpStop: leave #/ 
 const WR_CAL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 const HOME_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>';
 // The one search card: place (+ home chip), radius, dates, Search. Used on #/ and on 找雪具 when there is no search yet.
+// 审查 B：标题里的 ❄️ emoji 是浅蓝色、比字高，换成橙色线条雪花（CSS 在 fix-b.css 的 .lp-flake）
+const LP_FLAKE = '<svg class="lp-flake" viewBox="0 0 24 24" aria-hidden="true">' + [0, 60, 120].map(a => `<path transform="rotate(${a} 12 12)" d="M12 2.5v19M9.5 4.5l2.5 2.5 2.5-2.5M9.5 19.5l2.5-2.5 2.5 2.5"/>`).join('') + '</svg>';
 const WHAT_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
 const whatOpts = () => [['all', L('都看', 'Anything')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])];
 function searchCardHTML(saved, when, gear = 'all'){
   return `<div class="lp-card">
-      <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>')}</h1>
+      <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>').replace(/\s*❄️/, LP_FLAKE)}</h1>
       ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('城市或邮编', 'City or ZIP') })}
       <div class="home-fold"><div id="homeSlot"></div></div>
       ${radiusHTML(radiusOf(saved), saved ? cityName(saved) : '')}
