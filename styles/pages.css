@@ -329,3 +329,6 @@ body{overflow-x:clip}
 .ed-top{margin-bottom:var(--sp-4)} .ed-top .field{margin:0}
 /* 顶栏日期上面的「本周 · 12 月」放在正中间（Ian 2026-12-14） */
 .band .wk-l{text-align:center}   /* 没有「选几天」了：‹ 月份 ›，月份正中 */
+/* 周六周日不再标橙色（Ian 2026-12-14：「是啥意思，不要」）；今天的小雪花照旧 */
+.dt.we small{color:var(--band-muted)}
+.wc-wd .we{color:var(--muted)} .wc-d.we{background:transparent}   /* 日历里的周末也不另外上色 */
