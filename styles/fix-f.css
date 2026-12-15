@@ -23,7 +23,7 @@
 
 /* F-4 发布页大屏：底部按钮条和上面的内容一样宽（左边对着表单卡，右边对着预览卡） */
 @media (min-width:760px){
-  .lf-page .savebar{padding-left:32px;padding-right:32px}
+  .lf-page .savebar{padding-left:max(32px, env(safe-area-inset-left, 0px));padding-right:max(32px, env(safe-area-inset-right, 0px))}
   .lf-page .savebar .in{max-width:calc(820px - 64px)}
 }
 
@@ -33,9 +33,9 @@
 
 /* F-6 登录页：「登录」「输入 6 位验证码」和下面那句提示，跟输入框之间留 8px；
    左上回首页、右上 EN 都是 44px，回首页用跟别处一样的箭头 */
-.si .si-step .title{margin-bottom:var(--sp-2)}
-.si .si-step .title + .hint{margin-bottom:var(--sp-2)}
-.si .si-step .title:has(+ .hint){margin-bottom:0}
+.si .title{margin-bottom:var(--sp-2)}
+.si .title + .hint{margin-bottom:var(--sp-2)}
+.si .title:has(+ .hint){margin-bottom:0}
 .si-home{width:44px;height:44px;min-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .si-home svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round;stroke-linejoin:round}
 .si .si-lang .me.lg{min-width:44px;height:44px}
