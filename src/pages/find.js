@@ -10,35 +10,42 @@ const rsPick = v => { const z = /^area:/.test(v) && RS_AREA[v.slice(5)]; if (!z)
   return n => { const r = globalThis.Resorts?.get?.(n); if (r && r.a != null) { const k = Math.PI / 180; return 3958.8 * Math.hypot((r.o - z.o) * k * Math.cos((r.a + z.a) / 2 * k), (r.a - z.a) * k) <= z.mi; } return z.re.test(n); }; };
 let cache = null;
 
-/* §find summary (puppy)：列表最上面一张彩色卡片，写清楚现在搜的地方、范围和日子；按钮回到搜索卡片（带着现在的地方和日子） */
-let navSearch = false, fsumHint = false;   // 这次换页是「回到搜索卡片」：搜索摘要卡变形回搜索卡片
-function toSearchCard(focus){ try { localStorage.removeItem('bim_find_at'); } catch {} navSearch = true;
-  const h = '#/find' + (focus ? '?edit=' + (focus === 'dates' ? 'dates' : '1') : '');   // focus: 'place' → 地点框，'dates' → 打开日历
-  if (location.hash === h) { navSearch = false; route(); } else location.hash = h; }   // 清掉 bim_find_at 以后 #/find 就是搜索卡片
+/* §find bar (Ian 2026-12-14)：列表最上面一条窄的搜索条。第一行两颗胶囊：地方 · 范围、日子（点了就地改）；
+   第二行是雪具种类 +「筛选」（男女 / 雪场 / 尺码收在底部弹窗里）。整张搜索卡片从左上角 logo 回去 */
+let navSearch = false;   // main.js 读它：这次换页是「回到搜索卡片」
+const FB_CHEV = '<svg class="fbar-cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
+const fbSp = n => /[\x00-\x7f]$/.test(n) ? n + ' ' : n;   // 「98105 附近」、「西雅图附近」
+const placeShort = w => { if (!w) return L('选个地方', 'Pick a place'); const n = cityName(w);   // 「用我现在的位置」可能没有名字：写「我附近」
+  return n ? L(`${fbSp(n)}附近 · ${radiusOf(w)} 英里`, `Near ${n} · ${radiusOf(w)} mi`) : L(`我附近 · ${radiusOf(w)} 英里`, `Near me · ${radiusOf(w)} mi`); };
+const whenShort = when => !when ? L('哪天都行', 'Any day') : when.from === when.to ? L(`${md(when.from)} ${wd(when.from)}`, `${wd(when.from)} ${md(when.from)}`) : W.text(when).split(/，|, /)[0];   // 几天：只写「12/21–23」，几天一眼看得出
+const fbarPills = () => { const w = getWhere(), when = curWhen();
+  return `<button type="button" class="fbar-pill${w ? '' : ' empty'}" data-edit="place" aria-label="${esc(L('换个地方：', 'Change place: ') + placeShort(w))}"><i class="fbar-ic">${PIN}</i><span>${esc(placeShort(w))}</span>${FB_CHEV}</button>`
+    + `<button type="button" class="fbar-pill${when ? '' : ' empty'}" data-edit="dates" aria-label="${esc(L('换日子：', 'Change dates: ') + whenShort(when))}"><i class="fbar-ic">${CAL_IC}</i><span>${esc(whenShort(when))}</span>${FB_CHEV}</button>`; };
 function findSumHTML(){
-  const w = getWhere(), n = w && cityName(w), when = curWhen();
-  const place = w ? `<b>${esc(L(`在 ${n} 方圆 ${radiusOf(w)} 英里内取`, `Pick up within ${radiusOf(w)} miles of ${n}`))}</b>` : `<b>${L('还没选地方', 'No place yet')}</b><span>${L('按远近排要先选个地方', 'Pick one to sort by distance')}</span>`;
-  const days = when ? `<b>${esc(W.text(when))}</b>` : `<b>${L('还没定哪几天租', 'Any day')}</b><span>${L('哪天都看', 'Showing all days')}</span>`;
-  return `<section class="fsum${fsumHint ? ' hint' : ''}" aria-label="${L('现在的搜索', 'Current search')}"><div class="fsum-rows">${fsumRows(place, days)}</div>
-    <div class="fsum-acts"><a class="btn or fsum-go" href="#/find" id="fsumGo"><span>${L('换地方 / 换日子', 'Change place or dates')}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5"/></svg></a></div>
-    ${fsumFiltersHTML()}</section>`;
+  return `<section class="fbar" aria-label="${L('现在的搜索', 'Current search')}"><div class="fbar-pills">${fbarPills()}</div>
+    <div class="fbar-row"><div class="tabs fbar-tabs" id="tabs" aria-label="${L('雪具种类', 'Gear type')}"></div>
+    <button type="button" class="fbar-flt" id="fbarFilter" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M6 10h8M8.5 14h3"/></svg><span>${L('筛选', 'Filters')}</span><b class="fsum-mn" id="fsumMn" hidden></b></button></div>
+    <div id="fbarHold" hidden>${fsumFiltersHTML()}</div></section>`;
 }
-// 筛选也在这张卡片里（Ian：不要卡片下面再三行筛选）：范围、雪具种类一行一个；男女 / 尺码 / 雪场收在「更多筛选」里，点开往下展开
-let fsumMoreOpen = false;
+// 筛选弹窗里的东西（男女、雪场、尺码）平时藏在页面里，renderFind 照常画；点「筛选」时整块搬进弹窗，关上再搬回来
 function fsumFiltersHTML(){
-  return `<div class="fsum-f"><div class="fsum-fr fsum-rad"><span class="fsum-fl" aria-hidden="true">${L('范围', 'Radius')}</span><div id="radSlot"></div></div>
-    <div class="tabs fsum-tabs" id="tabs" aria-label="${L('雪具种类', 'Gear type')}"></div>
-    <div class="fsum-mr"><button type="button" class="fsum-more" id="fsumMore" aria-expanded="${fsumMoreOpen}" aria-controls="fsumMoreP"><span>${L('更多筛选', 'More filters')}</span><b class="fsum-mn" id="fsumMn" hidden></b><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button><span class="near-n" id="lh"></span></div>
-    <div class="fsum-mp${fsumMoreOpen ? ' open' : ''}" id="fsumMoreP"${fsumMoreOpen ? '' : ' inert'}><div class="fsum-mp-in"><div class="fsum-fr"><span class="fsum-fl">${L('男 / 女', 'Fit')}</span><div class="gtabs" id="gtabs"></div></div><div class="fsum-fr fsum-rs"><span class="fsum-fl">${L('雪场', 'Resort')}</span><div class="gtabs rtabs" id="rtabs"></div></div><div class="gtabs stabs" id="stabs" hidden></div></div></div></div>`;
+  return `<div class="fbar-panel" id="fsumMoreP"><div class="fbar-fr"><h3 class="fbar-fl">${L('男 / 女', 'Fit')}</h3><div class="gtabs" id="gtabs"></div></div>
+    <div class="fbar-fr"><h3 class="fbar-fl">${L('雪场', 'Resort')}</h3><div class="gtabs rtabs" id="rtabs"></div></div>
+    <div class="fbar-fr" id="stabsRow"><h3 class="fbar-fl">${L('尺码', 'Size')}</h3><div class="gtabs stabs" id="stabs" hidden></div><p class="hint m-0" id="stabsHint">${L('先选一种雪具，才能挑尺码', 'Pick a gear type first to choose a size')}</p></div>
+    <div class="fbar-acts"><button type="button" class="linkbtn" id="fbarClear" hidden>${L('清空', 'Clear')}</button><button type="button" class="btn or fbar-done" id="fbarDone">${L('好了', 'Done')}</button></div></div>`;
 }
-// 两行本身也能点（「更换」）：点地方 → 就地弹出换地方（地点 + 范围）；点日子 → 就地弹出日历。橙色「换地方 / 换日子」才回整张搜索卡
-const FSUM_ED = () => `<span class="fsum-ed" aria-hidden="true">${L('更换', 'Change')}</span>`;
-const fsumRows = (place, days) => `<button type="button" class="fsum-r" data-edit="place" aria-label="${L('换地方', 'Change place')}"><i class="fsum-ic">${PIN}</i><p>${place}</p>${FSUM_ED()}</button>
-      <button type="button" class="fsum-r" data-edit="dates" aria-label="${L('换日子', 'Change dates')}"><i class="fsum-ic">${CAL_IC}</i><p>${days}</p>${FSUM_ED()}</button>`;
-// 往下滑、摘要卡看不见时，顶上滑下来一条小胶囊：现在搜的地方和日子 +「换」，点了回搜索卡片
+function openFilters(){
+  const p = $('#fsumMoreP'), hold = $('#fbarHold'); if (!p || !hold) return;
+  const sh = openSheet(L('筛选', 'Filters'), '', ''); sh.classList.add('fbar-sheet'); sh.appendChild(p);
+  const back = new MutationObserver(() => { if (sh.isConnected) return; back.disconnect(); if (hold.isConnected) hold.appendChild(p); });
+  back.observe(document.body, { childList: true });
+  $('#fbarDone', p).onclick = closeSheet;
+  $('#fbarClear', p).onclick = () => { filters.gender = 'all'; filters.size = 'all'; filters.resort = ''; renderFind(); };
+}
+// 往下滑、搜索条看不见时，顶上滑下来一条小胶囊：同样的「地方 · 日子」，点了滚回顶上那条
 function fsumMiniText(){ const w = getWhere(), when = curWhen();
-  return `${PIN}<span class="fm-t">${esc(w ? cityName(w) : L('还没选地方', 'No place yet'))}<i>·</i>${esc(when ? W.text(when) : L('哪天都看', 'Any day'))}</span><b>${L('换', 'Change')}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></b>`; }
-// 只换地方：一个小弹窗，地点框 + 范围；选好就按新地方重新列（日子、雪具种类不变）
+  return `${PIN}<span class="fm-t">${esc(placeShort(w))}<i>·</i>${esc(whenShort(when))}</span><b><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg></b>`; }
+// 只换地方：一个小弹窗，地点框 + 范围；选好就按新地方重新列（日子、雪具种类不变）。范围只在这里改
 function editPlace(){
   const w = getWhere();
   const sh = openSheet(L('换个地方', 'Change place'), '', `<div class="mt-3">${pickerHTML({ id: 'fpWhere', value: '', placeholder: L('城市或邮编', 'City or ZIP'), label: L('地方', 'Place') })}</div><div class="mt-3" id="fpRad">${radiusHTML(radiusOf(w), w ? cityName(w) : '')}</div>`);
@@ -50,8 +57,10 @@ function editPlace(){
   setTimeout(() => input.focus(), 60);
 }
 function bindFsumMini(){
-  const fs = $('#fsumSlot .fsum'); if (!fs) return;
-  let m = $('#fsumMini'); if (!m) { m = document.createElement('button'); m.type = 'button'; m.id = 'fsumMini'; m.className = 'fsum-mini'; m.setAttribute('aria-label', L('换地方 / 换日子', 'Change place or dates')); $('#app').appendChild(m); m.onclick = () => toSearchCard(); }
+  const fs = $('#fsumSlot .fbar'); if (!fs) return;
+  let m = $('#fsumMini'); if (!m) { m = document.createElement('button'); m.type = 'button'; m.id = 'fsumMini'; m.className = 'fsum-mini'; $('#app').appendChild(m);
+    m.onclick = () => window.scrollTo({ top: 0, behavior: prefersMotion() ? 'smooth' : 'auto' }); }
+  m.setAttribute('aria-label', L('回到顶上的搜索条', 'Back to the search bar'));
   m.innerHTML = fsumMiniText();
   if (bindFsumMini.io) bindFsumMini.io.disconnect();
   bindFsumMini.io = new IntersectionObserver(([e]) => { if (!m.isConnected) return bindFsumMini.io.disconnect(); m.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0); m.tabIndex = m.classList.contains('show') ? 0 : -1; }, { threshold: 0 });
@@ -59,16 +68,13 @@ function bindFsumMini(){
 }
 function drawFindSum(params){
   const slot = $('#fsumSlot'); if (!slot) return;
-  const paint = () => { const w = getWhere();
-    if ($('.fsum', slot)) drawFindSum.paint(); else { slot.innerHTML = findSumHTML(); $('#fsumGo', slot).onclick = e => { e.preventDefault(); toSearchCard(); };
-      $('.fsum-rows', slot).onclick = e => { const b = e.target.closest('[data-edit]'); if (!b) return; if (b.dataset.edit === 'dates') pickDays(); else editPlace(); };   // Ian 2026-12-14：「更换」只改那一样，就在这页；只有橙色按钮回整张搜索卡
-      $('#fsumMore', slot).onclick = () => { fsumMoreOpen = !fsumMoreOpen; const p = $('#fsumMoreP', slot); p.classList.toggle('open', fsumMoreOpen); p.inert = !fsumMoreOpen; $('#fsumMore', slot).setAttribute('aria-expanded', String(fsumMoreOpen)); }; }
-    const rad = $('#radSlot', slot);
-    if (rad) { rad.innerHTML = w ? radiusHTML(radiusOf(w), cityName(w)) : ''; if (w) bindRadius(rad, r => { setWhere(Object.assign(getWhere() || w, { r })); if (Array.isArray(cache)) renderFind(); }); }
+  const paint = () => {
+    if ($('.fbar', slot)) drawFindSum.paint(); else { slot.innerHTML = findSumHTML();
+      $('.fbar-pills', slot).onclick = e => { const b = e.target.closest('[data-edit]'); if (!b) return; if (b.dataset.edit === 'dates') pickDays(); else editPlace(); };   // Ian 2026-12-14：地方、日子就在这页改
+      $('#fbarFilter', slot).onclick = openFilters; }
   };
-  try { fsumHint = !localStorage.getItem('bim_fsum_seen'); localStorage.setItem('bim_fsum_seen', '1'); } catch { fsumHint = false; }   // 第一次看到：按钮轻轻亮两下
-  paint(); fsumHint = false; bindFsumMini();
-  drawFindSum.paint = () => { const r = $('#fsumSlot .fsum-rows'); if (!r) return; const tmp = document.createElement('div'); tmp.innerHTML = findSumHTML(); const n = tmp.querySelector('.fsum-rows').innerHTML; if (r.innerHTML !== n) r.innerHTML = n; const m = $('#fsumMini'); if (m) m.innerHTML = fsumMiniText(); };
+  paint(); bindFsumMini();
+  drawFindSum.paint = () => { const r = $('#fsumSlot .fbar-pills'); if (!r) return; const tmp = document.createElement('div'); tmp.innerHTML = fbarPills(); const n = tmp.innerHTML; if (r.innerHTML !== n) r.innerHTML = n; const m = $('#fsumMini'); if (m) m.innerHTML = fsumMiniText(); };
   const near = params && params.get('near');
   if (!Places.isReady() && (near || getWhere())) Places.ready().then(() => {   // 从链接直接打开：地点数据到了再排一次
     if (!slot.isConnected) return; if (near) { const w = Places.fromQ(near); if (w) setWhere(w); }
@@ -89,7 +95,7 @@ async function viewFind(params = new URLSearchParams()){
     <div id="guestNote"></div>
     <div id="list">${skelCards()}</div>${footerHTML()}`;
   bindTop();
-  drawFindSum(params);   // §find summary：现在搜的是什么 +「换地方 / 换日子」（替换原来的地点小块）
+  drawFindSum(params);   // §find bar：现在搜的地方、日子 + 雪具种类、筛选
   if (cache && cache.length) renderFind();   // 换语言、回到这一页：先用手上的数据画出来，不出骨架卡片
   try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty"><p>${esc(emsg(e.message))}</p></div>`; return; }
   if (w && !params.get('from')) writeWhenUrl();
@@ -135,6 +141,7 @@ function renderFind(){
   $('#gtabs').innerHTML = [['all', L('全部', 'All')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
   $('#gtabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filters.gender = b.dataset.g; renderFind(); });
   const st = $('#stabs'); st.hidden = !sizes.length;   // §size / §resorts：有选项才出现
+  $('#stabsRow').hidden = filters.brand !== 'all' && !sizes.length; $('#stabsHint').hidden = filters.brand !== 'all';   // 没选雪具：说一句先选雪具
   st.innerHTML = (sizes.length ? `<label class="fsel${filters.size !== 'all' ? ' on' : ''}"><span>${L('尺码', 'Size')}</span><select id="szSel">${[['all', L('全部', 'All')], ...sizes.map(z => [z, z])].map(([v, n]) => `<option value="${esc(v)}" ${filters.size === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : '')
     + '';
   // 雪场：和「男 / 女」一样是一排按钮（Ian 2026-12-14：墨绿底选中，跟网站的配色走）
@@ -142,10 +149,11 @@ function renderFind(){
   $('#rtabs').querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { filters.resort = b.dataset.rs; renderFind(); });
   const szS = $('#szSel');
   if (szS) szS.onchange = () => { filters.size = szS.value; renderFind(); };
-  const mn = $('#fsumMn'), nOn = (filters.gender !== 'all') + (filters.size !== 'all') + !!filters.resort;   // 「更多筛选」里选了几个
-  if (mn) { mn.hidden = !nOn; mn.textContent = nOn; }
+  const mn = $('#fsumMn'), nOn = (filters.gender !== 'all') + (filters.size !== 'all') + !!filters.resort;   // 「筛选」里选了几个
+  if (mn) { mn.hidden = !nOn; mn.textContent = nOn; } const fb = $('#fbarFilter'); if (fb) fb.classList.toggle('on', !!nOn);
+  const clr = $('#fbarClear'); if (clr) clr.hidden = !nOn;
   lastBase1 = base1; drawWhen(base1, drawWhenDir); drawFindSum.paint?.();
-  $('#lh').innerHTML = guestDates ? L('登录后看这几天哪些能借', 'Sign in to see what is free on these days') : L(`<b>${base.length}</b> 件可租`, `<b>${base.length}</b> available`);
+  const done = $('#fbarDone'); if (done) done.textContent = guestDates || !base.length ? L('好了', 'Done') : L(`看这 ${base.length} 件`, `Show ${base.length}`);   // 件数写在列表标题和这里，不在搜索条上再写一遍
   const shB = $('#fsumShare'); if (shB) shB.hidden = guestDates;   // 游客选了日子：清单没核对过日子，不给分享
   const groups = groupNear(base, getWhere());
   const grouped = groups.some(g => g.key !== 'all');
@@ -154,7 +162,7 @@ function renderFind(){
   $('#list').innerHTML = guestDates ? `<div class="empty rise">${gIcon(filters.brand === 'all' ? 'snowboard' : filters.brand)}<h3>${L(`${esc(W.text(when))} 哪些能借，登录后才看得到`, `Sign in to see what is free on ${esc(W.text(when))}`)}</h3>
       <p class="mt-1 mb-0 sub">${L('登录以后，只列出这几天每一天都能借的。', 'Once you sign in, only gear that is free on every one of these days is listed.')}</p>
       <div class="row mt-3"><button type="button" class="btn or" data-login>${L('登录看这几天', 'Sign in')}</button><button type="button" class="btn" data-anyday>${L('先不限日子看看', 'Browse without dates')}</button></div></div>`
-    : base.length ? renderGroups(groups) : emptyFind(when, base1, span);
+    : base.length ? findGroupsHTML(groups) : emptyFind(when, base1, span);
   const anyB = $('#list [data-anyday]'); if (anyB) anyB.onclick = () => setDates(null);
   $('#app').querySelectorAll('[data-login]').forEach(b => b.onclick = toSignIn);
   $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => bookDialog(cache.find(x => x.id === b.dataset.book), b.closest('.gc'), curWhen()));
@@ -177,6 +185,10 @@ function renderFind(){
     $('#homeAl').onclick = () => alertSheet(null, filters.brand, filters.from, filters.gender);
   }
 }
+// 列表标题：不再写范围（范围在搜索条的地方胶囊里）。最上面一个「能借的 · N 件」（N = 全部）；远一点的、没写地方的照旧分开，小标题写它自己几件
+const findGroupsHTML = groups => { const gs = groups.filter(g => g.items.length), n = gs.reduce((a, g) => a + g.items.length, 0), many = gs.length > 1;
+  return `<h2 class="grp-h">${L('能借的', 'Available')}<span class="n">· ${L(`${n} 件`, `${n}`)}</span></h2>`
+    + gs.map(g => (g.key === 'all' || g.key === 'close' ? '' : `<h3 class="grp-h grp-sub">${esc(g.title)}${many ? `<span class="n">· ${L(`${g.items.length} 件`, `${g.items.length}`)}</span>` : ''}</h3>`) + g.items.map(cardHTML).join('')).join(''); };
 /* ===== §find dates (puppy) ===== 找雪具的日子：一周日子条（左右滑）、几天的日子条换成一个日期块、按日子筛选、空的时候怎么办 */
 // 用 Dev A 的 §when；还没合进来时用下面这几行本地的（同样的存法 bim_when）
 const W = {
