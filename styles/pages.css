@@ -17,7 +17,8 @@ html.vt-route .lp-top{view-transition-name:band}   /* the landing's top bar morp
 .si-ghost.leaving{visibility:visible;animation:si-out-l var(--dur-calm) var(--ease) forwards}
 .si-ghost.leaving.to-r{animation-name:si-out-r}
 @keyframes si-out-l{to{opacity:0;transform:translateX(-32px)}}@keyframes si-out-r{to{opacity:0;transform:translateX(32px)}}
-.lp-card{position:relative;z-index:2;width:min(100% - 32px,440px);margin:0 auto;margin-top:max(96px,30svh);background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-3);transition:margin-top var(--dur-calm) var(--ease)}
+.lp-card{position:relative;z-index:2;width:min(100% - 32px,440px);margin:0 auto;margin-top:max(24px,min(30svh,100svh - 640px));background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--shadow-3);transition:margin-top var(--dur-calm) var(--ease)}
+/* 矮屏（iPhone Safari 只剩 ~712px）：卡片整张放在底部导航上面，「搜索」不会吸在「找什么」上（Ian 2026-12-14 iPhone 预览里看到的）。640 = 顶栏 56 + 卡片约 452 + 导航和留白约 132 */
 body.lp-focus .lp-card{margin-top:max(72px,18svh)}
 body.lp-dates .lp-card{margin-top:max(40px,9svh)}
 body.lp-find .lp-card{margin-top:max(64px,10svh)}
