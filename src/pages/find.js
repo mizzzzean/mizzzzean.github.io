@@ -81,12 +81,22 @@ function drawFindSum(params){
     paint(); if (Array.isArray(cache)) renderFind(); }).catch(() => {});
 }
 let lastFindBase = [], focusItemId = '';
+// 登录回来要预约的那件（网址里的 item + book=1）：新数据到了，滚到那张卡、亮一下、直接打开预约框，只用一次
+let bookAfter = '', findFresh = false;
+// 游客点「先不限日子看看」时把选好的日子先存着（不放进网址，不然又是那堵墙）；点「登录」时带进 next，登录后照这几天列、预约框里也选好
+const findHeld = () => { try { return wClean(JSON.parse(store.sget('bim_held') || 'null')); } catch { return null; } };
+function findSignNext(lid){ const q = new URLSearchParams(location.hash.split('?')[1] || ''), h = findHeld();
+  if (h && !q.get('from')) { q.set('from', h.from); q.set('to', h.to); q.set('held', '1'); }
+  if (lid) { q.set('item', lid); q.set('book', '1'); }
+  return '#/find' + (q.toString() ? '?' + q : ''); }
 async function viewFind(params = new URLSearchParams()){
   const near = params.get('near'); if (near) { const w = Places.search(near, { limit:1 })[0]; if (w) setWhere(w); }
-  focusItemId = params.get('item') || '';
+  focusItemId = params.get('item') || ''; findFresh = false;
+  bookAfter = !isGuest() && params.get('book') === '1' ? focusItemId : '';
   const gear = params.get('gear'); if (gear && GEAR[gear]) filters.brand = gear; else if (near) filters.brand = 'all';   // 网址里的「找什么」；搜索时没选 = 都看
   seenCards.clear();
-  const w = W.fromParams(params) || W.get(); filters.from = w ? w.from : ''; filters.to = w ? w.to : '';   // 日子：网址里的优先，其次上次存的
+  const held = !isGuest() && !params.get('from') ? findHeld() : null; if (held) W.set(held); if (!isGuest()) store.sset('bim_held', null);   // 游客「先不限日子看看」时留着的日子，登录后（从哪儿登录的都算）还用
+  const w = W.fromParams(params) || held || W.get(); filters.from = w ? w.from : ''; filters.to = w ? w.to : '';   // 日子：网址里的优先，其次上次存的
   stripWk = filters.from ? weekOf(filters.from) : 0;
   setDock(0);
   const app = $('#app');
@@ -97,9 +107,9 @@ async function viewFind(params = new URLSearchParams()){
   bindTop();
   drawFindSum(params);   // §find bar：现在搜的地方、日子 + 雪具种类、筛选
   if (cache && cache.length) renderFind();   // 换语言、回到这一页：先用手上的数据画出来，不出骨架卡片
-  try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty"><p>${esc(emsg(e.message))}</p></div>`; return; }
+  try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { bookAfter = ''; $('#list').innerHTML = `<div class="empty"><p>${esc(emsg(e.message))}</p></div>`; return; }
   if (w && !params.get('from')) writeWhenUrl();
-  renderFind();
+  findFresh = true; renderFind();
 }
 const hasNum = v => v != null && v !== '';
 const isWeekend = day => { const g = parseYmd(day).getDay(); return g === 0 || g === 6; };
@@ -152,29 +162,42 @@ function renderFind(){
   const mn = $('#fsumMn'), nOn = (filters.gender !== 'all') + (filters.size !== 'all') + !!filters.resort;   // 「筛选」里选了几个
   if (mn) { mn.hidden = !nOn; mn.textContent = nOn; } const fb = $('#fbarFilter'); if (fb) fb.classList.toggle('on', !!nOn);
   const clr = $('#fbarClear'); if (clr) clr.hidden = !nOn;
-  lastBase1 = base1; drawWhen(base1, drawWhenDir); drawFindSum.paint?.();
-  const done = $('#fbarDone'); if (done) done.textContent = guestDates || !base.length ? L('好了', 'Done') : L(`看这 ${base.length} 件`, `Show ${base.length}`);   // 件数写在列表标题和这里，不在搜索条上再写一遍
-  const shB = $('#fsumShare'); if (shB) shB.hidden = guestDates;   // 游客选了日子：清单没核对过日子，不给分享
+  // 日子条上每天的件数、日子面板的小点、没货时推荐的日子：也只数范围内的，跟「能借的 · N」对得上
+  const g1 = groupNear(base1, getWhere()), in1 = g1.some(g => g.key !== 'all') ? new Set(g1.filter(g => g.key === 'close').flatMap(g => g.items.map(l => l.id))) : null;
+  const base1r = in1 ? base1.filter(l => in1.has(l.id)) : base1;
+  lastBase1 = base1r; drawWhen(base1r, drawWhenDir); drawFindSum.paint?.();
   const groups = groupNear(base, getWhere());
   const grouped = groups.some(g => g.key !== 'all');
+  const nIn = grouped ? groups.filter(g => g.key === 'close').reduce((a, g) => a + g.items.length, 0) : base.length;   // 件数只数范围内的（审查 W2 borrower-6）
+  const done = $('#fbarDone'); if (done) done.textContent = guestDates || !nIn ? L('好了', 'Done') : L(`看这 ${nIn} 件`, `Show ${nIn}`);   // 件数写在列表标题和这里，不在搜索条上再写一遍
+  const shB = $('#fsumShare'); if (shB) shB.hidden = guestDates;   // 游客选了日子：清单没核对过日子，不给分享
+  // 游客拿不到地方（数据库没给大概区域）：列的是各地的，说清楚，不说「附近」
+  const wn = getWhere(), wName = wn ? cityName(wn) : '';
   $('#guestNote').innerHTML = guestDates ? ''
-    : guest && !grouped ? `<div class="demo">${L('登录后能看到哪些离你近', 'Sign in to see which ones are near you')} <button type="button" class="linkbtn" data-login>${L('登录', 'Sign in')}</button></div>` : '';
+    : guest && !grouped ? `<div class="demo">${wName ? L(`各地的都在这儿，登录后看哪些离${/^[\x00-\x7f]/.test(wName) ? ` ${wName} ` : wName}近`, `These are from everywhere. Sign in to see which are near ${wName}`) : L('登录后能看到哪些离你近', 'Sign in to see which ones are near you')} <button type="button" class="linkbtn" data-login>${L('登录', 'Sign in')}</button></div>` : '';
   $('#list').innerHTML = guestDates ? `<div class="empty rise">${gIcon(filters.brand === 'all' ? 'snowboard' : filters.brand)}<h3>${L(`${esc(W.text(when))} 哪些能借，登录后才看得到`, `Sign in to see what is free on ${esc(W.text(when))}`)}</h3>
       <p class="mt-1 mb-0 sub">${L('登录以后，只列出这几天每一天都能借的。', 'Once you sign in, only gear that is free on every one of these days is listed.')}</p>
       <div class="row mt-3"><button type="button" class="btn or" data-login>${L('登录看这几天', 'Sign in')}</button><button type="button" class="btn" data-anyday>${L('先不限日子看看', 'Browse without dates')}</button></div></div>`
-    : base.length ? findGroupsHTML(groups) : emptyFind(when, base1, span);
-  const anyB = $('#list [data-anyday]'); if (anyB) anyB.onclick = () => setDates(null);
-  $('#app').querySelectorAll('[data-login]').forEach(b => b.onclick = toSignIn);
+    : base.length ? findGroupsHTML(groups, guest) : emptyFind(when, base1r, span);
+  const anyB = $('#list [data-anyday]'); if (anyB) anyB.onclick = () => { store.sset('bim_held', JSON.stringify(curWhen())); setDates(null); };   // 日子先存着，登录后还用
+  // 登录：登录页顶替这一条历史；卡片上的「登录」带着那一件，登录完直接打开它的预约框
+  $('#app').querySelectorAll('[data-login]').forEach(b => b.onclick = () => goSignIn(findSignNext(b.closest('.gc')?.dataset.lid), true));
+  $('#list').querySelectorAll('[data-rad]').forEach(b => b.onclick = () => { const cur = getWhere(); if (!cur) return; setWhere(Object.assign(cur, { r: +b.dataset.rad })); drawFindSum.paint?.(); renderFind(); });
   $('#list').querySelectorAll('[data-book]').forEach(b => b.onclick = () => bookDialog(cache.find(x => x.id === b.dataset.book), b.closest('.gc'), curWhen()));
   $('#list').querySelectorAll('[data-share]').forEach(b => b.onclick = () => shareItem(cache.find(x => x.id === b.dataset.share)));
-  if (focusItemId) {
-    const target = $('#list').querySelector(`.gc[data-lid="${CSS.escape(focusItemId)}"]`);
+  if (focusItemId && (findFresh || !bookAfter)) {   // 要预约的那件：等新数据（登录后的价格、日子）到了再开
+    const id = focusItemId, book = bookAfter === id && findFresh;
+    const target = $('#list').querySelector(`.gc[data-lid="${CSS.escape(id)}"]`);
+    if (target || findFresh) { focusItemId = ''; if (book) bookAfter = ''; }
     if (target) {
-      focusItemId = '';
       target.classList.add('gc-focus');
       setTimeout(() => target.scrollIntoView({ block:'center', behavior: prefersMotion() ? 'smooth' : 'auto' }), 80);
       setTimeout(() => target.classList.remove('gc-focus'), 3600);
     }
+    const l = book && cache.find(x => x.id === id);   // 卡片被日子筛掉了也照样打开（预约框里自己挑日子）
+    if (l && !l.is_mine) setTimeout(() => { if (routePath() !== 'find' || document.querySelector('dialog[open]')) return;
+      bookDialog(l, target && target.isConnected ? target : null, curWhen());
+      setTimeout(function wait(){ if (document.querySelector('dialog.bkd')) return setTimeout(wait, 600); if (routePath() === 'find') maybeIntro(); }, 1500); }, target ? 700 : 80);   // 预约框关上以后再出介绍
   }
   $('#list').querySelectorAll('[data-day1]').forEach(b => b.onclick = () => setDates({ from:b.dataset.day1, to:b.dataset.day1 }));
   $('#list').querySelectorAll('[data-redates]').forEach(b => b.onclick = () => pickDays());
@@ -186,9 +209,15 @@ function renderFind(){
   }
 }
 // 列表标题：不再写范围（范围在搜索条的地方胶囊里）。最上面一个「能借的 · N 件」（N = 全部）；远一点的、没写地方的照旧分开，小标题写它自己几件
-const findGroupsHTML = groups => { const gs = groups.filter(g => g.items.length), n = gs.reduce((a, g) => a + g.items.length, 0), many = gs.length > 1;
-  return `<h2 class="grp-h">${L('能借的', 'Available')}<span class="n">· ${L(`${n} 件`, `${n}`)}</span></h2>`
-    + gs.map(g => (g.key === 'all' || g.key === 'close' ? '' : `<h3 class="grp-h grp-sub">${esc(g.title)}${many ? `<span class="n">· ${L(`${g.items.length} 件`, `${g.items.length}`)}</span>` : ''}</h3>`) + g.items.map(cardHTML).join('')).join(''); };
+// 审查 W2 borrower-6 / newcomer-2：「能借的 · N」只数范围内的；范围外的小标题写「超出 N 英里」；范围内一件都没有就照实说，给一键扩大范围。
+// 游客没有地方可比（各地的混在一起）：标题写「各地能借的」
+const findGroupsHTML = (groups, guest) => { const gs = groups.filter(g => g.items.length), grouped = gs.some(g => g.key !== 'all'), r = radiusOf(getWhere());
+  const n = grouped ? gs.filter(g => g.key === 'close').reduce((a, g) => a + g.items.length, 0) : gs.reduce((a, g) => a + g.items.length, 0);
+  const title = g => g.key === 'far' ? L(`超出 ${r} 英里`, `Beyond ${r} mi`) : g.title;
+  const head = grouped && !n ? `<div class="empty">${gIcon(filters.brand === 'all' ? 'goggles' : filters.brand)}<h3>${L(`${r} 英里内还没人出借`, `Nothing within ${r} mi yet`)}</h3>
+      <div class="row mt-3">${RADII.filter(x => x > r && x >= 50).map(x => `<button type="button" class="btn sm" data-rad="${x}">${L(`看 ${x} 英里内`, `Within ${x} mi`)}</button>`).join('')}</div></div>`
+    : `<h2 class="grp-h">${grouped || !guest ? L('能借的', 'Available') : L('各地能借的', 'Available everywhere')}<span class="n">· ${L(`${n} 件`, `${n}`)}</span></h2>`;
+  return head + gs.map(g => (g.key === 'all' || g.key === 'close' ? '' : `<h3 class="grp-h grp-sub">${esc(title(g))}<span class="n">· ${L(`${g.items.length} 件`, `${g.items.length}`)}</span></h3>`) + g.items.map(cardHTML).join('')).join(''); };
 /* ===== §find dates (puppy) ===== 找雪具的日子：一周日子条（左右滑）、几天的日子条换成一个日期块、按日子筛选、空的时候怎么办 */
 // 用 Dev A 的 §when；还没合进来时用下面这几行本地的（同样的存法 bim_when）
 const W = {
@@ -217,7 +246,7 @@ function writeWhenUrl(){ const q = new URLSearchParams(location.hash.split('?')[
   if (GEAR[filters.brand] && q.get('near')) q.set('gear', filters.brand); else q.delete('gear');
   try { history.replaceState(history.state, '', location.pathname + location.search + '#/find' + (q.toString() ? '?' + q : '')); } catch {} }
 function setDates(w){ const mode = x => !x ? 's' : x.from === x.to ? 's' : 'c', swap = mode(curWhen()) !== mode(w) && !isGuest();
-  const apply = () => { filters.from = w ? w.from : ''; filters.to = w ? w.to : ''; W.set(w || null); if (w) stripWk = weekOf(w.from); writeWhenUrl(); renderFind(); };
+  const apply = () => { filters.from = w ? w.from : ''; filters.to = w ? w.to : ''; W.set(w || null); if (w) store.sset('bim_held', null); if (w) stripWk = weekOf(w.from); writeWhenUrl(); renderFind(); };
   if (swap && vtOK()) vtRun(apply, null, ['vt-route']); else apply(); }   // 日子条 ↔ 日期块：顶栏高度一起变，下面的内容跟着平移
 let lastBase1 = [];   // 日子之外筛过的那一份：日子条和日子面板里的小点都从这里数
 async function pickDays(){ const counts = new Map(); lastBase1.forEach(l => (l.available_days || []).forEach(d => counts.set(d, (counts.get(d) || 0) + 1)));
@@ -273,8 +302,28 @@ function drawWhen(base1, dir){
   }
   inner.innerHTML = tiles; strip.dataset.wk = String(stripWk);
   const ind = $('.dt-ind', box); ind.hidden = sel < 0; if (sel >= 0) ind.style.setProperty('--i', sel);
-  inner.querySelectorAll('[data-day]').forEach(b => b.onclick = () => {
-    const d = b.dataset.day; setDates(filters.from === d && filters.to === d ? null : { from:d, to:d }); });
+  inner.querySelectorAll('[data-day]').forEach(b => b.onclick = () => stripTap(b.dataset.day));
+}
+// 审查 W2 borrower-3：选着几天时，点日子条不再悄悄换成一天。挨着的一天 = 加上；两头的一天 = 去掉；别的日子 = 只看那天，底下给「撤销」
+function stripTap(d){
+  const w = curWhen();
+  if (!w || w.from === w.to) return setDates(w && w.from === d ? null : { from:d, to:d });
+  const n = W.span(w.from, w.to).length;
+  if (d === addDays(w.to, 1) && n < 31) return setDates({ from:w.from, to:d });
+  if (d === addDays(w.from, -1) && n < 31) return setDates({ from:d, to:w.to });
+  if (d === w.from) return setDates({ from:addDays(w.from, 1), to:w.to });
+  if (d === w.to) return setDates({ from:w.from, to:addDays(w.to, -1) });
+  setDates({ from:d, to:d }); undoBar(L(`改成只看 ${md(d)} 了`, `Now showing ${md(d)} only`), () => setDates(w));
+}
+function undoBar(msg, undo){
+  let u = $('#w2Undo'); if (u) { clearTimeout(u._t); u.remove(); }
+  u = document.createElement('div'); u.id = 'w2Undo'; u.className = 'w2-undo'; u.setAttribute('role', 'status');
+  u.innerHTML = `<span>${esc(msg)}</span><button type="button" class="w2-undo-b">${L('撤销', 'Undo')}</button>`;
+  document.body.appendChild(u);
+  const bye = () => { clearTimeout(u._t); u.remove(); };
+  $('button', u).onclick = () => { bye(); undo(); };
+  u._t = setTimeout(bye, 5000);
+  addEventListener('hashchange', bye, { once:true });
 }
 function shiftWeek(k){ const n = Math.max(0, Math.min(MAX_WK, stripWk + k)); if (n === stripWk) return; stripWk = n;
   // 选着的那天跟着挪 7 天（同一个星期几）；挪到过去了就改成今天

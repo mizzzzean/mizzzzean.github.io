@@ -1,0 +1,9 @@
+/* ===== §w2 nav (puppy) ===== 审查 W2 NAV 组：落地页给游客的一句话、日子条「撤销」小条。删掉这个文件（和 index.html 里那一行）就回到原样 */
+/* 落地页标题下面一句：这是干什么的（只给没登录的人） */
+.lp-what-is{margin:calc(-1 * var(--sp-2)) 0 var(--sp-3);color:var(--muted);font-size:var(--fs-10);line-height:1.45}
+/* 选着几天时点了日子条别的一天：底下一条「改成只看 12/20 了 · 撤销」，跟 toast 一个位置 */
+.w2-undo{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 32px);bottom:calc(96px + env(safe-area-inset-bottom, 0px));z-index:50;
+  display:flex;align-items:center;gap:var(--sp-3);background:var(--ink);color:var(--bg);padding:6px 6px 6px 18px;border-radius:var(--r-ctl);box-shadow:var(--shadow-3);
+  font-size:var(--fs-8);font-weight:var(--fw-ui);animation:bim-rise var(--dur-quick) var(--ease)}
+.w2-undo-b{min-height:44px;padding:0 14px;border:0;border-radius:var(--r-ctl);background:var(--orange);color:var(--orange-ink);font:inherit;cursor:pointer}
+/* ===== end §w2 nav ===== */
