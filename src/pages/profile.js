@@ -32,7 +32,7 @@ const optHTML = (attr, val, label, on) => `<button type="button" class="opt ${on
 async function viewMe(){
   setDock(currentDockIndex() ?? -1);
   const app = $('#app');
-  app.innerHTML = band(`<h1>${L('我的', 'Me')}</h1>`) + `${demoNote()}
+  app.innerHTML = band(`<a class="back" href="#/find">‹ ${L('找雪具', 'Find gear')}</a><h1>${L('我的', 'Me')}</h1>`)   /* 没有底部导航了：从「我的」回找雪具 */ + `${demoNote()}
     <section class="pcard">${RIDGE}
       <div class="pc-row"><div class="pc-av"><div class="pf-av" id="pfAv"></div><button type="button" class="pc-edit" data-edit aria-label="${L('编辑资料', 'Edit profile')}">${PENCIL}</button></div>
         <div class="min0"><div class="pc-name" id="pcName"></div><div class="pc-chips" id="pcChips"></div></div></div>

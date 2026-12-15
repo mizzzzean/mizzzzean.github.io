@@ -311,3 +311,8 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .pf-rent-tx{flex:1;min-width:0;display:grid;gap:2px} .pf-rent-tx b{font-size:var(--fs-14)} .pf-rent-tx small{color:var(--muted);font-size:var(--fs-8)}
 .pf-rent-go{font-size:var(--fs-18);color:var(--muted)} .pf-rent .pf-rent-dot{position:static;flex:none}
 @media (hover:hover) and (pointer:fine){.pf-rent:hover{border-color:var(--focus)}}
+/* 滚动条（Ian 2026-12-14：「右边和下面的滑轨……我不要白色的……搞细一点」）：细、墨绿系、没有白底；不左右滚（电脑上竖滚动条占了宽度时也不出横滚动条） */
+html{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--band-muted) 70%,transparent) transparent;overflow-x:clip}
+body{overflow-x:clip}
+::-webkit-scrollbar{width:6px;height:6px;background:transparent} ::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--band-muted) 70%,transparent);border-radius:3px}
