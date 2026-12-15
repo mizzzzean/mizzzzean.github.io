@@ -1,1 +1,24 @@
 /* ===== §audit fix G (puppy) ===== 设计审查 2026-12-14 第 G 类（见 _manager/AUDIT-design.md）。删掉这个文件和 index.html 里那一行就回到之前 */
+
+/* 手机上每个能点的东西至少 44px（苹果的最小点击区域）。只在手指点的设备上生效，电脑上鼠标点不变 */
+@media (pointer:coarse){
+  /* 顶栏 EN / 音乐 / 登录：44×44，和 46px 的头像几乎一样高，一排对齐 */
+  .band .me:not(.av),.lp-top .me:not(.av){height:44px;min-width:44px}
+
+  /* 英里那一排：胶囊样子不变（Ian 要矮一点），只把能点的范围上下各放 5px，凑够 44px */
+  .pk-rad-track button::after{content:"";position:absolute;inset:-5px 0}
+
+  /* 周的左右箭头：样子还是 36px，点的范围 44px */
+  .wk-b{position:relative}
+  .wk-b::after{content:"";position:absolute;inset:-5px}   /* 外框 1px 在 inset 外面，所以是 -5 */
+
+  /* 我的 / 我的租赁 */
+  .grp-h .grp-share{min-height:44px}
+  .seg button{min-height:44px}
+  .pc-edit::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+  .pcard .chip.add{position:relative}
+  .pcard .chip.add::after{content:"";position:absolute;inset:-10px 0}
+  .rq-more,.me-foot a{position:relative}
+  .rq-more::after{content:"";position:absolute;inset:-13px -6px}
+  .me-foot a::after{content:"";position:absolute;inset:-15px -4px}
+}
