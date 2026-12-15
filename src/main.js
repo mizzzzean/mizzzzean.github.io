@@ -38,19 +38,28 @@ function route(){
   maybeIntro();
 }
 const routeInner = route;
+// 浏览器的后退 / 前进：每一条历史记录记一个号（bimI）。号变小 = 后退，从左边进来；变大 = 前进，从右边进来（Ian 2026-12-14）
+// 点链接也会先来一个 popstate，但那时 state 是空的：那是新的一页，不是在历史里走
+let navIdx = history.state?.bimI ?? 0, navPop = null, navPopAt = 0, findPop = false;
+addEventListener('popstate', e => { const i = e.state?.bimI; if (i == null) { navPop = null; return; }
+  navPop = i < navIdx ? 'back' : i > navIdx ? 'fwd' : null; navPopAt = Date.now(); navIdx = i; });
+const navStamp = () => { if (history.state?.bimI != null) return; try { history.replaceState({ ...(history.state || {}), bimI: ++navIdx }, ''); } catch {} };
 route = function(){
   const to = routePath(), from = navFrom; navFrom = to; navPrev = from;
   // the landing is the 找雪具 tab (ask 42): ranked like find against the other tabs; just left of find for the place morph
   const rk = (h, o) => h === '' && o !== 'find' && o !== '' ? 0 : navRank(h);
   const a = from == null ? null : rk(from, to), b = rk(to, from);
-  const search = navSearch; navSearch = false;   // §find summary：列表 → 搜索卡片，往回滑，摘要卡变成搜索卡片
-  const dir = search ? 'back' : b === 'up' ? 'up' : a === 'up' ? 'back' : a == null || a === b ? 'rise' : b > a ? 'fwd' : 'back';
+  const search = navSearch; navSearch = false;   // §find summary：「换地方 / 换日子 →」列表 → 搜索卡片，箭头往右就从右边进来，摘要卡变成搜索卡片
+  const pop = Date.now() - navPopAt < 1000 ? navPop : null; navPop = null; navStamp();
+  findPop = !!pop && to === 'find';   // 后退 / 前进到 #/find：就是当时那张搜索卡片，别再跳回列表
+  const hint = navHintTake();
+  const dir = pop || (search ? 'fwd' : hint === 'up' || hint === 'fwd' || hint === 'back' ? hint : a == null || a === b ? 'rise' : b > a ? 'fwd' : 'back');
   const run = () => { routeInner(); document.documentElement.dataset.nav = dir; };
   if (!vtOK() || dir === 'rise' || dir === 'up' || document.getElementById('trip')) return run();   // 地图动画（#trip）自己管换页
   const av = to === 'me' ? $('.tb a:nth-of-type(3) :is(img,svg)') : null;   // 头像从 dock 飞到「我的」的资料卡
   if (av) av.style.viewTransitionName = 'meav';
   document.documentElement.dataset.vt = dir;   // 只给 ::view-transition 选方向
-  const placeMorph = search || (from === 'find' && to === '') || (from === '' && to === 'find');   // 地点块 ↔ 搜索框、日子 ↔ 日子块，只在这两页之间变形
+  const placeMorph = search || (pop && from === 'find' && to === 'find') || (from === 'find' && to === '') || (from === '' && to === 'find');   // 地点块 ↔ 搜索框、日子 ↔ 日子块，只在这两页之间变形
   vtRun(async () => { if (av) av.style.viewTransitionName = ''; routeInner(); document.documentElement.dataset.nav = 'still'; await dataLanded(120); const pf = to === 'me' && $('#pfAv'); if (pf) pf.style.viewTransitionName = 'meav'; },
         () => { const pf = $('#pfAv'); if (pf) pf.style.viewTransitionName = ''; }, placeMorph ? ['vt-route', 'vt-place'] : ['vt-route']);
 };
@@ -63,11 +72,11 @@ function routeTo(h, params){
   if (h === 'rentals' || h.startsWith('mine')) return viewRentals();
   if (h.startsWith('me')) return viewMe();
   if (h.startsWith('new')) return viewNew();
-  if (h.startsWith('edit/')) { const id = decodeURIComponent(h.slice(5)); try { history.replaceState(null, '', location.pathname + location.search + '#/me'); } catch {} viewMe(); return editSheet(id); }
+  if (h.startsWith('edit/')) { const id = decodeURIComponent(h.slice(5)); try { history.replaceState(history.state, '', location.pathname + location.search + '#/me'); } catch {} viewMe(); return editSheet(id); }
   if (h === 'find') {   // 找雪具: back to the same list within 5 minutes of the last search or touch there; later, the search card pre-filled
     if (params.get('near') || params.get('item')) { findMark(); return viewFind(params); }   // a search or an explicit/shared link: straight to its list
-    const k = findKept(); if (!k) return viewLanding(params, { inFind: true });   // the card reads the saved place, radius and dates
-    try { history.replaceState(null, '', location.pathname + location.search + k.href); } catch {}
+    const k = !findPop && findKept(); if (!k) return viewLanding(params, { inFind: true });   // the card reads the saved place, radius and dates
+    try { history.replaceState(history.state, '', location.pathname + location.search + k.href); } catch {}
     findQuietUntil = Date.now() + 600;
     // scroll back once the list is tall enough (cards may still be landing); stop as soon as they touch anything
     let moved = false; const stop = () => { moved = true; }; ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(e => addEventListener(e, stop, { once: true, capture: true, passive: true }));
@@ -98,11 +107,11 @@ async function boot(){
   const h = location.hash.slice(1);
   if (!DEMO && /(^|&)access_token=/.test(h)) {   // 从 Google 登录跳回来
     const q = new URLSearchParams(h); const next = safeNext(store.sget('bim_next')); store.sset('bim_next', null);
-    try { history.replaceState(null, '', location.pathname + location.search + next); } catch {}
+    try { history.replaceState(history.state, '', location.pathname + location.search + next); } catch {}
     try { await auth.fromOAuth(q); } catch (ex) { oauthErr = emsg(ex.message); }
   } else if (/(^|&)error_description=/.test(h)) {
     oauthErr = L('Google 登录没有成功，请再试一次', 'Google sign-in did not go through. Please try again');
-    try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch {}
+    try { history.replaceState(history.state, '', location.pathname + location.search + '#/'); } catch {}
   }
   window.addEventListener('hashchange', route);
   window.addEventListener('hashchange', () => refreshDot());

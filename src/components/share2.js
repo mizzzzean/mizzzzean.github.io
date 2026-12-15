@@ -307,7 +307,7 @@ async function openSharedItem(code){
   document.documentElement.classList.add('from-share');   // no music hint for someone who came from a share
   const ids = idsFromCode(code);
   shBackHash = '#/find?item=' + encodeURIComponent(code);
-  try { history.replaceState(null, '', location.pathname + location.search + shBackHash); history.pushState({ bimItem: code }, '', location.pathname + location.search + '#/i/' + code); } catch {}
+  try { history.replaceState(history.state, '', location.pathname + location.search + shBackHash); history.pushState({ bimItem: code }, '', location.pathname + location.search + '#/i/' + code); } catch {}
   lastRouteKey = 'i/' + code;
   await viewFind(new URLSearchParams());   // the list underneath (no radar: that only plays from the search card)
   if (lastRouteKey !== 'i/' + code) return;   // they moved on while it loaded (route() changes lastRouteKey; the list's own URL rewrite does not)
