@@ -278,3 +278,11 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .fsum-mini:active{transform:translate(-50%,0) scale(.97)}
 .fsum-mini:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.fsum-mini{transition:none}}
+/* ===== §quiet radius (puppy) ===== Ian 2026-12-14「滑轨太丑了，小一点，不要那么明显」：
+   英里那一排不要灰底大框：没有底色和外框，矮一点、字小一点；选中的数字是一个小的奶白胶囊。删掉这一段就回到原来的样子 */
+.pk-rad-track,.fsum-rad .pk-rad-track{padding:0;border:0;background:transparent;max-width:320px}
+.pk-rad-ind{top:2px;bottom:2px;left:0;width:calc(100% / 6);border-radius:var(--r-pill);border-color:var(--line);box-shadow:none}
+.pk-rad-track button{min-height:28px;font-size:var(--fs-6);color:var(--faint)}
+.pk-rad-track button[aria-checked=true]{color:var(--ink);font-weight:700}
+@media (pointer:coarse){ .pk-rad-track button{min-height:34px} }
+/* ===== end §quiet radius ===== */
