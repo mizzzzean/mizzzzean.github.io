@@ -20,7 +20,7 @@ function searchCardHTML(saved, when, gear = 'all'){
     </div>`;
 }
 function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
-  setDock(0, 'landing');   // 首页：底部「找雪具 | 我的租赁」导航条，没有 ＋（Ian 2026-12-14）
+  setDock(0);   // 底部导航条：找雪具 | 我的租赁 | ＋ 借出去（Ian 2026-12-14）
   document.body.classList.add('lp'); document.body.classList.toggle('lp-find', inFind);
   const saved = getWhere(); let choice = saved, when = getWhen(), what = typeof filters === 'object' && GEAR[filters.brand] ? filters.brand : 'all';
   const signHref = '#/signin?next=' + encodeURIComponent(inFind ? '#/find' : '#/');

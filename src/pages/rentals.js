@@ -37,7 +37,7 @@ const grp = (title, items, open = true) => items.length ? (open ? `<section clas
 const btn2 = (label, act, cls = '') => `<button type="button" class="btn sm ${cls}" data-act="${act}" data-label="${esc(label)}">${label}</button>`;
 async function viewRentals(settleKey){
   if (!settleKey && !document.querySelector('#rPanel')) rFirst = true;
-  setDock(-1);   // 我的租赁在「我的」里：底部两格都不亮
+  setDock(1);
   const app = $('#app');
   app.innerHTML = band(`<a class="back" href="#/me">‹ ${L('我的', 'Me')}</a><h1>${L('我的租赁', 'My rentals')}</h1>`) + `${demoNote()}<a class="lend-cta rise" href="#/new"><span class="lend-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="lend-tx"><b>${L('把我的雪具借出去', 'Lend out my gear')}</b><span>${L('发一件，挂出你用不上的日子', 'Post it and mark the days you are not using it')}</span></span><svg class="lend-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5"/></svg></a><div class="seg mt-3 seg-wait" id="rSeg" role="tablist"></div><div id="rPanel">${skelCards(2)}</div>`;
   bindTop();

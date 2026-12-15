@@ -200,7 +200,7 @@ function bindTop(){
 }
 /* ===== §dock (puppy) ===== 浮动导航：找雪具 / 借出去（Ian 2026-12-14：「我的」改成右上角的头像，「我的租赁」放进「我的」页里）。只画一次，换页只改 --i 和 aria-current，指示块才能滑 */
 const routePath = () => location.hash.replace(/^#\/?/, '').split('?')[0];
-function currentDockIndex(){ const h = routePath(); return h === 'find' || h === '' ? 0 : h === 'new' ? 1 : h === 'me' || h === 'rentals' || h === 'mine' ? -1 : null; }   // -1：「我的」「我的租赁」也有导航，但两格都不亮（Ian 2026-12-14：我的租赁放进「我的」里）
+function currentDockIndex(){ const h = routePath(); return h === 'find' || h === '' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'new' ? 2 : h === 'me' ? -1 : null; }   // -1：「我的」「我的租赁」也有导航，但两格都不亮（Ian 2026-12-14：我的租赁放进「我的」里）
 const DOCK_ICON = {
   find: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
   rent: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
@@ -217,14 +217,15 @@ function setDock(i, mode = ''){   // mode 'landing'：首页（搜索卡）底�
   if (key !== dockKey || !$('.dock', slot)) {
     dockKey = key;
     // Ian 2026-12-14：不要底部导航了（「我的」「我的租赁」在右上角头像里），只留一个单独的 ＋，点了发布要出租的东西
+    // Ian 2026-12-14：「把 Floating Bar 加回来」—— 每页底部：找雪具 | 我的租赁 | ＋ 借出去（＋ 在条里，不再单独浮着）；「我的」是右上角头像
     const tab = h => session ? h : '#/signin?next=' + encodeURIComponent(h);
-    if (mode === 'landing') slot.innerHTML = `<nav class="dock dock-two" aria-label="${L('主要页面', 'Main pages')}"><div class="tb"><span class="tb-ind" aria-hidden="true"></span>
-      <a href="#/find" aria-current="page">${DOCK_ICON.find}<span>${L('找雪具', 'Find gear')}</span></a>
-      <a href="${tab('#/rentals')}">${DOCK_ICON.rent}<span>${L('我的租赁', 'My rentals')}</span></a></div></nav>`;
-    else slot.innerHTML = `<nav class="dock dock-solo" aria-label="${L('发布', 'Post')}"><a class="fab" href="#/new" aria-label="${L('把我的雪具租出去', 'Lend out my gear')}"><span class="fab-l" aria-hidden="true">${L('租出去', 'Lend gear')}</span>${DOCK_ICON.plus}</a></nav>`;
+    slot.innerHTML = `<nav class="dock dock-bar" aria-label="${L('主要页面', 'Main pages')}"><div class="tb"><span class="tb-ind" aria-hidden="true"></span>
+      <a href="#/find">${DOCK_ICON.find}<span>${L('找雪具', 'Find gear')}</span></a>
+      <a href="${tab('#/rentals')}">${DOCK_ICON.rent}<span>${L('我的租赁', 'My rentals')}</span></a>
+      <a class="tb-new" href="#/new"><b aria-hidden="true">${DOCK_ICON.plus}</b><span>${L('借出去', 'Lend')}</span></a></div></nav>`;
   }
   slot.hidden = false; if (session) refreshDot();
-  const tb = $('.tb', slot); if (tb) tb.style.setProperty('--i', 0);
+  const tb = $('.tb', slot); if (tb) { tb.style.setProperty('--i', i); tb.classList.toggle('none', i < 0); tb.querySelectorAll(':scope > a').forEach((a, k) => k === i ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); }
 }
 function setBar(which){ setDock(which ? currentDockIndex() ?? 0 : null); }   // 旧名字，留给还没改的地方
 /* round 2：换页像原生 app 一样左右滑。tab 顺序 找雪具 → 我的租赁 → 我的；更深的页面从右边进、从左边回。

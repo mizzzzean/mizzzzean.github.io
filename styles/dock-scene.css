@@ -294,3 +294,6 @@ html[data-fab=square] .dock.dock-solo .fab{border-radius:var(--r-8)}
 /* 首页的「找雪具 | 我的租赁」导航条：实心底，后面的字不透出来（Ian 2026-12-14） */
 .dock.dock-two{width:min(calc(100vw - 32px),360px)}
 .dock.dock-two .tb{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;height:60px}
+/* 三格导航条回来了（Ian 2026-12-14）：实心底，后面的字不透出来 */
+.dock.dock-bar .tb{grid-template-columns:repeat(3,1fr);background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+.dock.dock-bar .tb-ind{width:calc((100% - 12px)/3)}
