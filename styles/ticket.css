@@ -1,0 +1,22 @@
+/* ===== §ticket card (puppy) ===== Ian 2026-12-14：雪具卡片回到原网站的票根样子（_manager/media/ticket-card-target.png）。
+   左：名字 + 小标签、备注、哪几天可租、物主 · 地方；中间虚线撕口（上下两个半圆缺口）；右：价格 + 「USD / 天」+「预约」。删掉这个文件和 find.js 的 cardHTML 就回到之前 */
+.gc.tk{--stub:108px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--stub);padding:0;gap:0;background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r-card);margin:var(--sp-3) 0;box-shadow:var(--shadow-1)}
+.gc.tk::before,.gc.tk::after{content:"";position:absolute;right:calc(var(--stub) - 10px);width:20px;height:20px;border-radius:50%;background:var(--bg);border:var(--bw) solid var(--line)}
+.gc.tk::before{top:-11px;clip-path:inset(50% 0 0 0)}
+.gc.tk::after{bottom:-11px;clip-path:inset(0 0 50% 0)}
+.tk-main{padding:var(--sp-4) var(--sp-3) var(--sp-4) var(--sp-4);min-width:0;display:grid;gap:6px;align-content:start}
+.tk-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font-size:var(--fs-15);line-height:1.25}
+.gc.tk .tk-h .gc-name{font-weight:var(--fw-title);color:var(--ink)}   /* 名字黑色，跟原网站一样 */
+.tk-h .gc-tags{display:inline-flex;flex-wrap:wrap;gap:4px} .tk-h .badge{font-size:var(--fs-4)}
+.tk-note{margin:0;font-size:var(--fs-8);line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tk-days{margin:0;font-size:var(--fs-8);color:var(--muted);word-spacing:.3em}
+.tk-who{margin:0;font-size:var(--fs-8);color:var(--muted)} .tk-who b{color:var(--ink);font-weight:var(--fw-ui)}
+.tk-stub{border-left:2px dashed var(--line);padding:var(--sp-4) var(--sp-2);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:var(--sp-3);text-align:center}
+.tk-price{display:grid;gap:2px;justify-items:center}
+.tk-p{margin:0;font:600 var(--fs-19)/1 var(--mono);color:var(--ink)}
+.tk-pu{margin:0;font-size:var(--fs-4);color:var(--muted);line-height:1.35}
+.tk-go{width:100%;min-height:40px;padding:8px 0;font-size:var(--fs-10)}
+.tk-go::after{display:none}
+@media (pointer:coarse){.tk-go{min-height:44px}}
+@media (min-width:760px){.gc.tk{--stub:148px} .tk-main{padding:var(--sp-5)} }
+/* ===== end §ticket card ===== */

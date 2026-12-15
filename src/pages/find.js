@@ -308,28 +308,34 @@ const gIcon = k => `<span class="gi" data-g="${gKey(k)}" aria-hidden="true"><svg
 // 骨架卡片：数据还没到时占住位置（不再出现「正在加载…」那行字）；data-loading 让换页等它一下
 const skelCards = (n = 3) => Array.from({ length:n }, () => `<div class="skel skel-wait" data-loading aria-hidden="true"><i></i><i></i><i></i></div>`).join('') + `<p class="sr-only" role="status">${L('正在加载', 'Loading')}</p>`;
 const dayChip = (d, cls = '') => `<span class="chip day ${cls}"><span class="mono">${md(d)}</span> ${wd(d)}</span>`;
+// 雪具卡片 = 原网站的票根（Ian 2026-12-14：「雪具的卡片我们回到这个设计」）：左边名字 + 小标签、备注、哪几天可租、物主 · 地方；
+// 中间虚线撕口；右边票根是价格和「预约」。不再有图标、雪场行、日期小方块和「分享」（Ian：找雪具里分享按钮不要了）
+function tkDays(l, when, t){
+  const open = (l.available_days || []).filter(d => d >= t);
+  if (when) { const span = W.span(when.from, when.to); return span.length > 1 ? L(`${span.length} 天都能借`, `Free all ${span.length} days`) : L(`${md(when.from)} ${wd(when.from)} 能借`, `Free ${md(when.from)} ${wd(when.from)}`); }
+  if (!open.length) return '';
+  const wkEnd = addDays(t, 6 - ((parseYmd(t).getDay() + 6) % 7)), thisWk = open.filter(d => d <= wkEnd);
+  if (thisWk.length) return L('本周可租 ', 'This week ') + thisWk.map(d => d === t ? L('今天', 'today') : wd(d)).join(' ');
+  return L(`${md(open[0])} ${wd(open[0])} 起可租`, `Free from ${md(open[0])} ${wd(open[0])}`);
+}
 const seenCards = new Set();
 function cardHTML(l){
   const t = todayStr(), guest = isGuest(), when = curWhen(), span = when ? W.span(when.from, when.to) : null;
   const hasPrice = hasNum(l.price), wkend = hasPrice && hasNum(l.price_weekend) && Number(l.price_weekend) !== Number(l.price);
-  const days = (l.available_days || []).filter(d => d >= (when ? when.from : t));   // 选了日子：从那天开始列
   const day1 = span && span.length === 1 ? span[0] : null, total = span && span.length > 1 && hasPrice ? span.reduce((a, d) => a + Number(priceOn(l, d)), 0) : null;
-  const price = guest ? `<span class="gc-pu">${L('登录后看价格', 'Sign in for price')}</span>`
-    : hasPrice ? `<span class="gc-p">${money(l, day1 ? priceOn(l, day1) : l.price)}</span><span class="gc-pu">${L('/天', '/day')}</span>` : `<span class="gc-pu">${L('价格再聊', 'Price to discuss')}</span>`;
-  const meta = guest ? (l.area ? `<div class="gc-meta"><span>${esc(l.area)}</span></div>` : '')
-    : `<div class="gc-meta"><span class="who">${esc(l.nickname || '')}</span>${l.city ? `<span>${esc(l.city)}</span>` : ''}${l._mi != null ? `<span>${esc(distLabel(l._mi, l._approx))}</span>` : ''}</div>`;
-  const dayRow = guest ? `<p class="gc-hint">${L('登录后看可租日期', 'Sign in to see open dates')}</p>`
-    : days.length ? `<div class="gc-days">${days.slice(0, 5).map(d => dayChip(d, span ? (span.includes(d) ? 'on' : 'ol') : '')).join('')}${days.length > 5 ? `<span class="gc-more">${L(`还有 ${days.length - 5} 天`, `${days.length - 5} more days`)}</span>` : ''}</div>` : '';
-  const cta = guest ? `<button class="btn or gc-cta" data-login>${L('登录预约', 'Sign in to book')}</button>`
-    : l.is_mine ? `<a class="btn gc-cta" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : `<button class="btn or gc-cta" data-book="${esc(l.id)}">${T_BOOK()}</button>`;
-  const shareBtn = `<button type="button" class="btn btn-share" data-share="${esc(l.id)}" aria-label="${L('分享到群', 'Share')}">${SHARE_IC}<span>${L('分享', 'Share')}</span></button>`;
+  const who = guest ? (l.area ? `<p class="tk-who">${esc(l.area)}</p>` : '')
+    : `<p class="tk-who"><b>${esc(l.nickname || '')}</b>${l.city ? ` · ${esc(l.city)}` : ''}${l._mi != null ? ` · ${esc(distLabel(l._mi, l._approx))}` : ''}</p>`;
+  const days = guest ? L('登录后看哪天能借', 'Sign in to see open days') : tkDays(l, when, t);
+  const price = guest ? `<p class="tk-pu">${L('登录后<br>看价格', 'Sign in<br>for price')}</p>`
+    : hasPrice ? `<p class="tk-p">${money(l, day1 ? priceOn(l, day1) : l.price)}</p><p class="tk-pu">${L('USD / 天', 'USD / day')}</p>${total != null ? `<p class="tk-pu">${L(`${span.length} 天共 `, `${span.length} days `)}${money(l, total)}</p>` : wkend && !day1 ? `<p class="tk-pu">${L('周末 ', 'Wknd ')}${money(l, l.price_weekend)}</p>` : ''}`
+    : `<p class="tk-pu">${L('价格<br>私聊', 'Price to<br>discuss')}</p>`;
+  const cta = guest ? `<button class="btn or tk-go" data-login>${L('登录', 'Sign in')}</button>`
+    : l.is_mine ? `<a class="btn tk-go" href="#/edit/${esc(l.id)}">${L('编辑', 'Edit')}</a>` : `<button class="btn or tk-go" data-book="${esc(l.id)}">${T_BOOK()}</button>`;
   const fresh = !seenCards.has(l.id); seenCards.add(l.id);   // 只有第一次出现的卡片浮上来，重画时不再放
-  return `<article class="gc${fresh ? ' rise' : ''}" data-g="${gKey(l.pass_brand)}" data-lid="${esc(l.id)}">
-    <div class="gc-top">${iconOf(l)}<div class="grow"><h3 class="gc-name">${esc(itemName(l))}</h3><span class="gc-tags">${genBadge(l)}</span></div><div class="gc-price">${price}</div></div>
-    ${!guest && span && span.length > 1 ? `<p class="gc-total">${total != null ? L(`这 ${span.length} 天一共 `, `${span.length} days: `) + `<span class="mono">${money(l, total)}</span>` : L('价格私聊', 'Price to discuss')}</p>` : ''}
-    ${!guest && wkend && !day1 ? `<p class="gc-wk">${L('周末', 'Weekends')} <span class="mono">${money(l, l.price_weekend)}</span>${L('/天', '/day')}</p>` : ''}
-    ${l.notes ? `<p class="gc-note">${esc(l.notes)}</p>` : ''}
-    ${guest ? '' : resortsRow(l)}${meta}${dayRow}<div class="gc-foot">${cta}${shareBtn}</div></article>`;
+  return `<article class="gc tk${fresh ? ' rise' : ''}" data-g="${gKey(l.pass_brand)}" data-lid="${esc(l.id)}">
+    <div class="tk-main"><h3 class="tk-h"><span class="gc-name">${esc(itemName(l))}</span><span class="gc-tags">${genBadge(l)}</span></h3>
+      ${l.notes ? `<p class="tk-note">${esc(l.notes)}</p>` : ''}${days ? `<p class="tk-days">${days}</p>` : ''}${who}</div>
+    <div class="tk-stub"><div class="tk-price">${price}</div>${cta}</div></article>`;
 }
 const T_BOOK = () => L('预约', 'Book'), T_CLOSE = () => L('收起', 'Close');
 const T_HOLD = () => L('等待回复，48小时内有效', 'Waiting for a reply, open for 48 hours');   // §security (puppy)

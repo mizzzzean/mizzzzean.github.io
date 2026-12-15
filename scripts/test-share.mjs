@@ -90,9 +90,12 @@ for (const [name, opts, theme, noShare] of runs) {
   const ctx = await browser.newContext({ ...opts, acceptDownloads: true }); await block(ctx); await ctx.addInitScript(stub, !!noShare);
   await ctx.addInitScript(t => { try { if (t === 'frost') localStorage.setItem('bim_theme', 'frost'); } catch {} }, theme);
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
-  await signIn(page); await page.goto(base + '/#/find?near=seattle-wa'); await page.waitForSelector('#list .gc [data-share]'); await page.waitForTimeout(600);
-  // 1 tap on a card's 分享
-  await page.locator('#list .gc [data-share]').first().click(); await page.waitForSelector('dialog.shs[open]'); await page.waitForTimeout(700);
+  // Ian 2026-12-14：找雪具卡片上不再有「分享」，单件分享在「我的租赁 → 我借出的」里
+  await signIn(page); await page.goto(base + '/#/find?near=seattle-wa'); await page.waitForSelector('#list .gc'); ok(!(await page.locator('#list .gc [data-share]').count()), `${name}: 找雪具卡片上没有「分享」`);
+  await page.goto(base + '/#/rentals'); await page.waitForTimeout(1200); { const segO = page.locator('.seg button').nth(1); if (await segO.count()) { await segO.click(); await page.waitForTimeout(500); } }
+  await page.waitForSelector('[data-share-mine]'); await page.waitForTimeout(400);
+  // 1 tap on 我的雪具's 分享
+  await page.locator('[data-share-mine]').first().click(); await page.waitForSelector('dialog.shs[open]'); await page.waitForTimeout(700);
   let st = await sheetState(page);
   const lines = (st.copied[0] || '').split('\n');
   ok(st.open && st.copied.length === 1 && /#\/i\/[A-Za-z0-9_-]+$/.test(lines[lines.length - 1]) && /^https?:\/\//.test(lines[lines.length - 1]) && st.text === st.copied[0] && st.done && st.btn === '复制好了',
