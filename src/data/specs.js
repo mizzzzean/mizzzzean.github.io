@@ -272,5 +272,6 @@ if (!DEMO) [['create', 0, null], ['update', 1, null], ['adminCreate', 1, 'admin'
 /* ===== end §specs ===== */
 /* ===== end §size ===== */
 { const raw = api.myAlerts.bind(api); api.myAlerts = async () => ((await raw()) || []).filter(a => GEAR[a.pass_product]); }
-const refreshDot = force => { if (!session) { pendN = 0; return; } if (!force && Date.now() - pendAt < 30000) return; pendAt = Date.now(); api.myListings().catch(() => {}); };
+const refreshDot = force => { if (!session) { pendN = 0; return; } if (!force && Date.now() - pendAt < 30000) return; pendAt = Date.now(); api.myListings().catch(() => {});
+  api.myBookings().then(bs => w2SetReplies(w2Replies(bs))).catch(() => {}); };   // 我发出的预约，对方回复了没
 

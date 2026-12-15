@@ -1,0 +1,23 @@
+/* §w2 book（2026-12-15 用户流程修复）：带按钮的提示、预约框的错误位置、底栏「我的租赁」小红点、提醒和想租的人 */
+/* 带按钮的提示：提示本身不挡点击，只有按钮能点 */
+.w2-toast{display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;max-width:calc(100% - 24px);z-index:60}
+.w2-toast > span{flex:1;min-width:0;line-height:1.35}
+.w2-toast button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:var(--r-ctl);background:var(--orange);color:var(--orange-ink);font:inherit;font-weight:var(--fw-ui);cursor:pointer}
+.w2-toast.show button{pointer-events:auto}
+.w2-toast button:focus-visible{outline:2px solid var(--bg);outline-offset:2px}
+/* 预约框：「先写去哪滑」写在发送按钮上面，一眼看得到 */
+.bkd .dlg-foot{flex-wrap:wrap}
+.bkd .dlg-foot .w2-bkerr{flex:0 0 100%;order:-1;margin:0}
+.bkd .dlg-foot .w2-bkerr:empty{display:none}
+/* 底栏「我的租赁」：有人等你回复、或对方回复了你 */
+.dock .tb a.w2-dot::after{content:"";position:absolute;top:7px;left:calc(50% + 7px);width:10px;height:10px;border-radius:var(--r-round);background:var(--dot);border:2px solid var(--card);box-sizing:content-box;pointer-events:none}
+/* 有货提醒：几天 */
+.w2-al-days{display:flex;align-items:center;gap:8px}
+.w2-al-days input{flex:1 1 0;min-width:0;width:0}
+.w2-al-days span{color:var(--muted)}
+.w2-al-where{margin:-4px 0 12px}
+.w2-al-hit{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:4px 0 8px;border-radius:var(--r-ctl);background:var(--orange-soft);color:var(--ink)}
+.w2-al-hit span{flex:1;min-width:0}
+a.mid.w2-al-go{color:inherit;text-decoration:none}
+/* 想租的人：那天已经挂着了 */
+.w2-wish-on{color:var(--ink);font-weight:var(--fw-ui)}
