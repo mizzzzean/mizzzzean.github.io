@@ -286,3 +286,22 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .pk-rad-track button[aria-checked=true]{color:var(--ink);font-weight:700}
 @media (pointer:coarse){ .pk-rad-track button{min-height:34px} }
 /* ===== end §quiet radius ===== */
+/* ===== §original look (puppy) ===== Ian 2026-12-14：登录页、顶栏的山、顶栏日期都照原网站（main）的简约样子。删掉这一段 + scene.js 的 RIDGE_LINE 就回到之前 */
+/* 一条细山脊线（原网站的 RIDGE），代替密集的山和树 */
+.ridge-line{color:var(--band-muted);opacity:.6;pointer-events:none}
+.ridge-line svg{display:block;width:100%;height:40px}
+.band > .ridge-line{margin:0 0 4px!important} .band > .ridge-line svg{height:22px}   /* Ian：表头太长，压矮 */
+.band .wstrip{margin:0 0 4px} .band .wk{min-height:32px}
+.si .ridge-line svg{height:48px} .si .ridge-line{margin:20px 0 4px;opacity:.7}
+@media (max-height:760px){ .si .ridge-line svg{height:36px} .si .ridge-line{margin:10px 0 0} }
+@media (max-height:620px){ .si .ridge-line{display:none} }
+/* 登录页：原网站的深色输入框（在墨绿底上） */
+.si input[type=text],.si input[type=email]{background:var(--band-tile);border-color:var(--band-line);color:var(--band-ink)}
+.si input:focus{border-color:var(--orange);box-shadow:none}
+.si input::placeholder{color:var(--band-muted)}
+/* 顶栏的日期：像原网站的分类标签，平的字，选中的那天下面一条橙线，不再一格一格的块 */
+.dt{background:transparent;min-height:46px;padding:2px 0 5px;border-radius:0;gap:0}
+.dt-ind{top:auto;height:3px;border-radius:2px}
+.dt.inr{background:transparent;box-shadow:inset 0 -3px 0 var(--orange)}
+.dt[aria-pressed=true]{color:var(--band-ink)} .dt[aria-pressed=true] b{color:var(--orange)} .dt[aria-pressed=true] :is(small,i,.snow){color:var(--band-ink)}   /* 橙底去掉了，选中那天的字不能再是深色 */
+/* ===== end §original look ===== */

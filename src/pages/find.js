@@ -5,7 +5,7 @@ const filters = { brand:'all', gender:'all', size:'all', resort:'', from:'', to:
 const RS_AREA = { slc:{ a:40.76, o:-111.89, mi:100, re:/salt lake|slc|alta|snowbird|brighton|solitude|park city|deer valley|snowbasin|powder mountain|sundance/i },
   den:{ a:39.74, o:-104.99, mi:130, re:/denver|eldora|vail|breck|keystone|copper|winter park|loveland|arapahoe|beaver creek|steamboat|aspen|snowmass/i } };
 const RS_PICKS = [{ v:'Crystal Mountain', n:() => 'Crystal' }, { v:'Stevens Pass', n:() => 'Stevens' }, { v:'The Summit at Snoqualmie', n:() => 'Snoqualmie' },
-  { v:'area:slc', n:() => L('盐湖城的雪场', 'Salt Lake City resorts') }, { v:'area:den', n:() => L('Denver 的雪场', 'Denver resorts') }];
+  { v:'area:slc', n:() => L('盐湖城', 'Salt Lake City') }, { v:'area:den', n:() => 'Denver' }];
 const rsPick = v => { const z = /^area:/.test(v) && RS_AREA[v.slice(5)]; if (!z) return n => n === v;
   return n => { const r = globalThis.Resorts?.get?.(n); if (r && r.a != null) { const k = Math.PI / 180; return 3958.8 * Math.hypot((r.o - z.o) * k * Math.cos((r.a + z.a) / 2 * k), (r.a - z.a) * k) <= z.mi; } return z.re.test(n); }; };
 let cache = null;

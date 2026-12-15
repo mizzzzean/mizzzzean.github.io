@@ -100,7 +100,9 @@ const Scene = (() => {
   new MutationObserver(() => document.querySelectorAll('.scene[data-scene]').forEach(mount)).observe(document.documentElement, { childList: true, subtree: true });
   return { html: (mode, id) => `<div class="scene" data-scene="${mode}" aria-hidden="true"><canvas class="sc-cv"${id ? ` id="${id}"` : ''}></canvas></div>` };
 })();
-const sceneHTML = (mode, id) => Scene.html(mode, id);
+// Ian 2026-12-14「表头下面的山太密集了……我要简约派的」：顶栏（band）和登录页（strip）只画原网站那条细山脊线；首页大场景（full、intro）照旧
+const RIDGE_LINE = '<div class="ridge-line" aria-hidden="true"><svg viewBox="0 0 400 56" preserveAspectRatio="none"><path d="M0 52 L46 30 L70 38 L118 8 L150 26 L176 18 L214 44 L250 22 L282 32 L318 4 L352 28 L376 20 L400 34" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path d="M118 8 L106 14 L118 13 L128 17 Z M318 4 L306 11 L318 10 L329 13 Z" fill="currentColor"/></svg></div>';
+const sceneHTML = (mode, id) => mode === 'band' || mode === 'strip' ? RIDGE_LINE : Scene.html(mode, id);
 /* ===== end §scene ===== */
 function openIntro({ again = false, now = false } = {}){
   if (!session || document.querySelector('dialog.intro')) return;
