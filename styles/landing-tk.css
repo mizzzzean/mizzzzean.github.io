@@ -1,0 +1,17 @@
+/* ===== §landing ticket (puppy) ===== 搜索卡 = 票根（Ian 2026-12-15：「A 改成 C 的票根风格」）。删掉这个文件和 landing.js 的新 searchCardHTML 就回到之前 */
+.lp-card.lp-tk{padding:20px}
+.lp-tk .lp-title{margin:0 0 14px;font-size:var(--fs-18);line-height:1.25}
+.lp-tear{position:relative;margin:18px -20px 16px;border-top:2px dashed var(--line-strong)}
+.lp-tear::before,.lp-tear::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--band)}
+.lp-tear::before{left:-11px} .lp-tear::after{right:-11px}
+.lp-pills{display:flex;gap:8px;flex-wrap:wrap}
+.lp-pill svg:not(.fbar-cv){width:16px;height:16px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:var(--icon-sw-bold);stroke-linecap:round;stroke-linejoin:round}
+.lp-pill .wr-v{color:var(--ink);font-weight:inherit}
+.lp-pill[aria-expanded=true]{border-color:var(--ink)}
+.lp-stub .wfold > div{padding-top:0}
+.lp-stub .wfold.open > div{padding-top:var(--sp-3)}
+.lp-stub .pk-rad{margin-top:0}
+.lp-tk .lp-what{margin-top:var(--sp-3)}
+.lp-tk .lp-what-o{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;padding:0;margin:0}
+.lp-tk #lpGo{margin-top:var(--sp-4)}
+/* ===== end §landing ticket ===== */

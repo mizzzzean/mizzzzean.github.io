@@ -7,17 +7,25 @@ const HOME_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 
 const LP_FLAKE = '<svg class="lp-flake" viewBox="0 0 24 24" aria-hidden="true">' + [0, 60, 120].map(a => `<path transform="rotate(${a} 12 12)" d="M12 2.5v19M9.5 4.5l2.5 2.5 2.5-2.5M9.5 19.5l2.5-2.5 2.5 2.5"/>`).join('') + '</svg>';
 const WHAT_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
 const whatOpts = () => [['all', L('都看', 'Anything')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])];
+const LP_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
+const LP_CV = '<svg class="fbar-cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
+// 搜索卡 = 票根（Ian 2026-12-15 选「A 改成 C 的票根风格」）：上半 标题 + 地点框；虚线撕口；下半 两颗胶囊（英里、哪几天）、种类、搜索。
+// 英里点开是原来那排 1/5/10/25/50/100（和「在 X 方圆 N 英里内取雪具」那句话），日子点开是原来的日历
 function searchCardHTML(saved, when, gear = 'all'){
-  return `<div class="lp-card">
-      <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>').replace(/\s*❄️/, LP_FLAKE)}</h1>
+  const r = radiusOf(saved);
+  return `<div class="lp-card lp-tk">
+      <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>').replace(/\s*❄️/, '')}</h1>
       ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('城市或邮编', 'City or ZIP') })}
       <div class="home-fold"><div id="homeSlot"></div></div>
-      ${radiusHTML(radiusOf(saved), saved ? cityName(saved) : '')}
-      <button type="button" class="wr" id="whenRow" aria-expanded="false" aria-controls="whenFold">${WR_CAL_IC}<span>${L('哪几天要租', 'Which days you need it')}</span><span class="wr-v${when ? ' set' : ''}" id="whenVal">${when ? esc(whenText(when)) : L('随便哪天', 'Any day')}</span></button>
-      <div class="wfold" id="whenFold"><div><div id="whenCal"></div><button type="button" class="linkbtn wclear" id="whenClear">${L('不选了', 'Clear days')}</button></div></div>
-      <div class="lp-what"><p class="lp-what-l" id="lpWhatL">${WHAT_IC}<span>${L('找什么', 'What you need')}</span><small>${L('可以不选', 'Optional')}</small></p>
-        <div class="lp-what-o" role="radiogroup" aria-labelledby="lpWhatL">${whatOpts().map(([v, n]) => `<button type="button" role="radio" data-what="${v}" aria-checked="${v === gear}" tabindex="${v === gear ? 0 : -1}">${esc(n)}</button>`).join('')}</div></div>
-      <button class="btn or block" id="lpGo" ${saved ? '' : 'disabled'}>${L('搜索', 'Search')}</button>
+      <div class="lp-tear" aria-hidden="true"></div>
+      <div class="lp-stub">
+        <div class="lp-pills"><button type="button" class="fbar-pill lp-pill" id="radPill" aria-expanded="false" aria-controls="radFold">${LP_PIN}<span id="radPillV">${L(`${r} 英里`, `${r} mi`)}</span>${LP_CV}</button>
+          <button type="button" class="fbar-pill lp-pill" id="whenRow" aria-expanded="false" aria-controls="whenFold">${WR_CAL_IC}<span class="wr-v${when ? ' set' : ''}" id="whenVal">${when ? esc(whenText(when)) : L('随便哪天', 'Any day')}</span>${LP_CV}</button></div>
+        <div class="wfold" id="radFold"><div>${radiusHTML(r, saved ? cityName(saved) : '')}</div></div>
+        <div class="wfold" id="whenFold"><div><div id="whenCal"></div><button type="button" class="linkbtn wclear" id="whenClear">${L('不选了', 'Clear days')}</button></div></div>
+        <div class="lp-what"><div class="lp-what-o" role="radiogroup" aria-label="${L('找什么（可以不选）', 'What you need (optional)')}">${whatOpts().map(([v, n]) => `<button type="button" role="radio" data-what="${v}" aria-checked="${v === gear}" tabindex="${v === gear ? 0 : -1}">${esc(n)}</button>`).join('')}</div></div>
+        <button class="btn or block" id="lpGo" ${saved ? '' : 'disabled'}>${L('搜索', 'Search')}</button>
+      </div>
       <p class="sr-only" id="lpLive" aria-live="polite"></p>
     </div>`;
 }
@@ -39,7 +47,8 @@ function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   $('.lp-what-o').onkeydown = e => { const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault();
     const i = whatBtns.findIndex(b => b.dataset.what === what), n = whatBtns[(i + d + whatBtns.length) % whatBtns.length]; setWhat(n.dataset.what); n.focus(); };
   const input = $('#where'), go = $('#lpGo'), row = $('#whenRow'), fold = $('#whenFold'), val = $('#whenVal'), live = $('#lpLive');
-  bindRadius($('.lp-card'), r => { if (choice) choice.r = r; const w = getWhere(); if (w && choice && w.q === choice.q) setWhere(Object.assign(w, { r })); });
+  bindRadius($('.lp-card'), r => { $('#radPillV').textContent = L(`${r} 英里`, `${r} mi`); if (choice) choice.r = r; const w = getWhere(); if (w && choice && w.q === choice.q) setWhere(Object.assign(w, { r })); });
+  { const rp = $('#radPill'), rf = $('#radFold'); rp.onclick = () => { const on = !rf.classList.contains('open'); rf.classList.toggle('open', on); rp.setAttribute('aria-expanded', String(on)); }; }   // 英里胶囊：点开 / 收起那一排
   const ready = () => { const t = input.value.trim(); go.disabled = !(choice || /^\d{5}$/.test(t) || (t && Places.isReady() && Places.search(t).length)); };
   // Dates: the calendar unfolds inside the card (rows 0fr → 1fr); the card itself never jumps
   const clearBtn = $('#whenClear');
