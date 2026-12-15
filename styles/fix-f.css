@@ -1,1 +1,41 @@
 /* ===== §audit fix F (puppy) ===== 设计审查 2026-12-14 第 F 类（见 _manager/AUDIT-design.md）。删掉这个文件和 index.html 里那一行就回到之前 */
+
+/* F-1 地点下拉（首页 #where、「换个地方」弹窗、发布页交接地点都是这一个）：
+   每一行的字都从输入框里打字的那条边开始（框的 2px 边 + 44px 左内边距），小图标放在放大镜那一列。
+   找雪场的 .rp-list 框不一样，不动它 */
+.pk-list:not(.rp-list){--pk-text:calc(var(--bw-key) + 44px - var(--bw) - 6px)}   /* 字离列表内边的距离 */
+.pk-list:not(.rp-list) .pk-opt{padding-left:calc(var(--pk-text) - 3px)}         /* 减去选中时那条 3px 橙边 */
+.pk-list:not(.rp-list) :is(.pk-head,.pk-note){padding-left:var(--pk-text)}
+/* 图标 18px，中心对着放大镜（框左 12px 起、20px 宽），字还是落在同一条边上 */
+.pk-list:not(.rp-list) .pk-opt > :is(svg,.pk-spin):first-child{margin-left:calc(13px - var(--bw) - 6px - 3px - var(--pk-text) + 3px);margin-right:calc(var(--pk-text) + var(--bw) + 6px - 31px - var(--sp-2))}
+/* 首页下拉底下的圆角比搜索按钮大，按钮的橙色从两个角露出来：圆角跟输入框一样 */
+.pk:has(#where) .pk-list{border-radius:var(--r-ctl)}
+
+/* F-2 「换个地方」弹窗：范围那条和上面的列表一样宽（原来最宽 320px，大屏右边空一截） */
+.fp-sheet #fpRad .pk-rad-track{max-width:none}
+
+/* F-3 发布页同意那一行：勾选框贴着表单的左边，整行够手指点（44px）；
+   给底部按钮条让的位置挪到卡片外面，卡片底下不再空一大块 */
+.pf-agree{align-items:center;min-height:44px;padding-block:10px}
+.pf-agree input{margin:0}
+#lf.lf-page{padding-bottom:var(--sp-5)}
+.pf-shell-page{padding-bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
+
+/* F-4 发布页大屏：底部按钮条和上面的内容一样宽（左边对着表单卡，右边对着预览卡） */
+@media (min-width:760px){
+  .lf-page .savebar{padding-left:32px;padding-right:32px}
+  .lf-page .savebar .in{max-width:calc(820px - 64px)}
+}
+
+/* F-5 隐私页：正文和标题同一条左边，离顶上的绿色带远一点；最后的 © 那段和正文分开 */
+.policy{padding:var(--sp-4) 0 30px}
+.policy p.mt-5.copy{margin-top:var(--sp-5);padding-top:12px;border-top:var(--bw) solid var(--line)}
+
+/* F-6 登录页：「登录」「输入 6 位验证码」和下面那句提示，跟输入框之间留 8px；
+   左上回首页、右上 EN 都是 44px，回首页用跟别处一样的箭头 */
+.si .si-step .title{margin-bottom:var(--sp-2)}
+.si .si-step .title + .hint{margin-bottom:var(--sp-2)}
+.si .si-step .title:has(+ .hint){margin-bottom:0}
+.si-home{width:44px;height:44px;min-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.si-home svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round;stroke-linejoin:round}
+.si .si-lang .me.lg{min-width:44px;height:44px}
