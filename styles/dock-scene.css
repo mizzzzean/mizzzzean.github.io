@@ -277,3 +277,10 @@ html.vt-route .scene[data-scene=full]{view-transition-name:scene}
 @media (max-height:760px){.si .scene{height:44px;margin:10px -4px 0}}
 @media (max-height:620px){.si .scene{display:none}}
 /* ===== end §intro and §music ===== */
+/* ===== §solo plus (puppy) ===== 只有一个 ＋（Ian 2026-12-14）。形状：html[data-fab=square] 方形（圆角），默认圆形 */
+.dock.dock-solo{left:auto;right:calc(16px + env(safe-area-inset-right,0px));transform:none;width:auto;pointer-events:none}
+.dock.dock-solo .fab{pointer-events:auto;width:60px;height:60px}
+.dock.dock-solo .fab svg{width:28px;height:28px}
+html[data-fab=square] .dock.dock-solo .fab{border-radius:var(--r-8)}
+@media (min-width:760px){.dock.dock-solo{right:24px}}
+/* ===== end §solo plus ===== */

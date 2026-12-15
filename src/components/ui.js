@@ -215,14 +215,10 @@ function setDock(i){
   const key = [lang, session?.uid || '', profile.avatar || ''].join('|');
   if (key !== dockKey || !$('.dock', slot)) {
     dockKey = key;
-    const tab = h => session ? h : '#/signin?next=' + encodeURIComponent(h);
-    slot.innerHTML = `<nav class="dock" aria-label="${L('主要页面', 'Main pages')}"><div class="tb"><span class="tb-ind" aria-hidden="true"></span>
-      <a href="#/find">${DOCK_ICON.find}<span>${L('找雪具', 'Find gear')}</span></a>
-      <a class="tb-new" href="#/new"><b aria-hidden="true">${DOCK_ICON.plus}</b><span>${L('借出去', 'Lend')}</span></a></div></nav>`;
+    // Ian 2026-12-14：不要底部导航了（「我的」「我的租赁」在右上角头像里），只留一个单独的 ＋，点了发布要出租的东西
+    slot.innerHTML = `<nav class="dock dock-solo" aria-label="${L('发布', 'Post')}"><a class="fab" href="#/new" aria-label="${L('把我的雪具借出去', 'Lend out my gear')}">${DOCK_ICON.plus}</a></nav>`;
   }
-  slot.hidden = false; if (session) refreshDot();   // 有人等回复时，红点一进来就在
-  const tb = $('.tb', slot); tb.style.setProperty('--i', i); tb.classList.toggle('none', i < 0);
-  tb.querySelectorAll(':scope > a').forEach((a, k) => k === i ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  slot.hidden = false; if (session) refreshDot();
 }
 function setBar(which){ setDock(which ? currentDockIndex() ?? 0 : null); }   // 旧名字，留给还没改的地方
 /* round 2：换页像原生 app 一样左右滑。tab 顺序 找雪具 → 我的租赁 → 我的；更深的页面从右边进、从左边回。
