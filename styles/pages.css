@@ -320,4 +320,12 @@ body{overflow-x:clip}
 .grp-h .grp-share{margin-left:auto;align-self:center;min-height:34px;padding:4px 12px;font-size:var(--fs-8)}
 .grp-h .grp-share svg{width:16px;height:16px}
 /* 只换地方的小弹窗 */
-.fp-sheet .pk-list{max-height:40vh}
+.fp-sheet .pk-list{position:static;max-height:none;overflow:visible;box-shadow:none;margin-top:var(--sp-2)}   /* 只让弹窗自己滚，列表不再单独一条滚动条（Ian：两个滚轮） */
+/* 编辑资料：头像小一点，旁边铅笔；点了才展开选头像（Ian 2026-12-14） */
+.ed-av{position:relative;flex:none} .ed-top .pf-av{width:64px;height:64px;font-size:var(--fs-21);cursor:pointer}
+.ed-pen{right:-6px;bottom:-6px;width:28px;height:28px;border-color:var(--card);background:var(--orange);color:var(--orange-ink)}
+.ed-pen.on{background:var(--ink);color:var(--card)}
+.ed-avp .fold-in > *{margin-top:var(--sp-3)}
+.ed-top{margin-bottom:var(--sp-4)} .ed-top .field{margin:0}
+/* 顶栏日期上面的「本周 · 12 月」放在正中间（Ian 2026-12-14） */
+.band .wk-l{text-align:center}   /* 没有「选几天」了：‹ 月份 ›，月份正中 */

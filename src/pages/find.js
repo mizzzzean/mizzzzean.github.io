@@ -231,7 +231,7 @@ function drawWhen(base1, dir){
       <small>${d === t ? `<span class="snow">${SNOWFLAKE}</span>${L('今天', 'Today')}` : wd(d)}</small><b class="mono">${parseYmd(d).getDate()}</b><i>${past || guest ? '' : n ? L(`${n} 件`, `${n}`) : '—'}</i></button>`; }).join('');
   let strip = $('.wstrip', slot);
   if (!strip) {
-    slot.innerHTML = `<div class="wstrip"><div class="wk"><button type="button" class="wk-b" data-wk="-1" aria-label="${L('上一周', 'Previous week')}">‹</button><b class="wk-l"></b>${W.hasSheet() ? `<button type="button" class="linkbtn wk-pick">${L('选几天', 'Pick days')}</button>` : ''}<button type="button" class="wk-b" data-wk="1" aria-label="${L('下一周', 'Next week')}">›</button></div>
+    slot.innerHTML = `<div class="wstrip"><div class="wk"><button type="button" class="wk-b" data-wk="-1" aria-label="${L('上一周', 'Previous week')}">‹</button><b class="wk-l"></b><button type="button" class="wk-b" data-wk="1" aria-label="${L('下一周', 'Next week')}">›</button></div>
       <div class="dts"><span class="dt-ind" hidden></span><div class="dts-in"></div></div></div>`;
     strip = $('.wstrip', slot);
     strip.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => shiftWeek(Number(b.dataset.wk)));

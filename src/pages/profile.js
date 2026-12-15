@@ -77,12 +77,12 @@ async function viewMe(){
   $('#pfOut').onclick = signOut;
 
   // ---- 编辑资料 ----
-  const editProfile = () => {
+  const editProfile = (e) => { const avFirst = !!(e && e.currentTarget && e.currentTarget.classList && e.currentTarget.classList.contains('pc-edit'));   // 资料卡上头像的铅笔 → 打开时直接展开选头像
     let avatar = profile.avatar || '', ski = profile.ride === 'ski' || profile.ride === 'both', sb = profile.ride === 'snowboard' || profile.ride === 'both', level = profile.level || '';
     const sh = dialogSheet(L('编辑资料', 'Edit profile'), '', `
-      <div class="ed-top"><div><div class="pf-av" id="edAv"></div></div>
+      <div class="ed-top"><div class="ed-av"><div class="pf-av" id="edAv"></div><button type="button" class="pc-edit ed-pen" id="edAvBtn" aria-expanded="false" aria-controls="edAvp" aria-label="${L('换头像', 'Change picture')}">${PENCIL}</button></div>
         <div class="grow"><div class="m-0 field"><label for="pfName">${L('你的名字', 'Your name')}</label><input type="text" id="pfName" maxlength="30" value="${esc(displayName())}"></div></div></div>
-      ${avatarPickHTML(avatar, initial())}
+      <div class="fold ed-avp" id="edAvp"><div class="fold-in">${avatarPickHTML(avatar, initial())}</div></div>
       <div class="field"><label>${L('你滑什么？', 'What do you ride?')}</label><div class="opts">${optHTML('data-r', 'snowboard', L('单板', 'Snowboard'), sb)}${optHTML('data-r', 'ski', L('双板', 'Ski'), ski)}</div><span class="hint">${L('两个都滑就都选。', 'Pick both if both are true.')}</span></div>
       <div class="field"><label>${L('段位（选填）', 'Rank (optional)')}</label><div class="chips">${LEVELS.map(x => `<button type="button" class="pill ${level===x[0]?'on':''}" data-lv="${x[0]}">${L(x[1], x[2])}</button>`).join('')}</div></div>
       ${placeField({ id:'pfBase', value: profile.base || '' })}
@@ -94,6 +94,9 @@ async function viewMe(){
       sh.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === 'ski' ? ski : sb));
       saveBtn.hidden = nameEl.value.trim() === displayName() && rideVal() === (profile.ride || '') && level === (profile.level || '') && baseEl.value.trim() === (profile.base || '');
       sh.querySelectorAll('[data-lv]').forEach(b => b.classList.toggle('on', b.dataset.lv === level)); };
+    const avp = $('#edAvp', sh), avBtn = $('#edAvBtn', sh);   // 铅笔：展开 / 收起选头像
+    const setAvp = on => { avp.classList.toggle('open', on); avBtn.setAttribute('aria-expanded', String(on)); avBtn.classList.toggle('on', on); };
+    avBtn.onclick = () => setAvp(!avp.classList.contains('open')); $('#edAv', sh).onclick = () => setAvp(true); if (avFirst) setAvp(true);
     paint(); nameEl.oninput = () => { paint(); pick.initial(([...(nameEl.value.trim() || displayName())][0] || '?').toUpperCase()); }; baseEl.oninput = paint;
     sh.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (b.dataset.r === 'ski') ski = !ski; else sb = !sb; paint(); });
     sh.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { level = level === b.dataset.lv ? '' : b.dataset.lv; paint(); });
@@ -101,7 +104,7 @@ async function viewMe(){
     const saveAvatar = async () => { err.textContent = '';
       try { await api.saveProfile(displayName(), avatar, profile.ride || '', profile.base || ''); setProfile({ ...profile, name:displayName(), avatar }); toast(L('头像已更新', 'Picture updated')); }
       catch (ex) { err.textContent = emsg(ex.message); } paintCard(); paint(); };
-    const pick = bindAvatarPick(sh, (v, ex, from) => { if (ex) return err.textContent = emsg(ex.message); avatar = v; avMorph(from, $('#edAv', sh), () => paint()); saveAvatar(); });   // §avatars
+    const pick = bindAvatarPick(sh, (v, ex, from) => { if (ex) return err.textContent = emsg(ex.message); avatar = v; avMorph(from, $('#edAv', sh), () => paint()); saveAvatar(); setTimeout(() => setAvp(false), 350); });   // §avatars；选好就收起
     saveBtn.onclick = async () => { const name = nameEl.value.trim();
       if (!name) return err.textContent = L('名字不能空着', 'Name cannot be empty');
       try { await api.saveProfile(name, avatar, rideVal(), baseEl.value.trim()); if (level !== (profile.level || '')) await api.setLevel(level); setProfile({ ...profile, name, avatar, ride:rideVal(), base:baseEl.value.trim(), level }); toast(L('已保存', 'Saved')); paintCard(); closeSheet(); }
