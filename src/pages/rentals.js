@@ -216,7 +216,6 @@ function mineListHTML(mine){
     const av = days.filter(d => d.status === 'available' && d.day >= t).length, pe = days.filter(d => d.status === 'pending').length, bo = days.filter(d => d.status === 'booked').length;
     return `<div class="cp card" data-editpass="${esc(l.id)}" role="button" tabindex="0">
       <div class="row1"><div><span class="prod">${esc(itemName(l))}</span><span class="gc-tags">${genBadge(l)}${l.status === 'hidden' ? `<span class="badge h">${L('已下架', 'Hidden')}</span>` : ''}</span></div><div class="mine-acts"><button type="button" class="btn sm btn-share" data-share-mine="${esc(l.id)}">${SHARE_IC}<span>${L('分享', 'Share')}</span></button><span class="btn sm">${L('编辑', 'Edit')}</span></div></div>
-      <div class="mine-name">${esc(l.nickname || '')}</div>
       <div class="mine-stats"><span>${L('未来可租', 'Open days')} <b>${av}</b>${L(' 天', '')}</span>${pe ? `<span class="badge p">${L(`${pe} 天等你同意`, `${pe} waiting for your yes`)}</span>` : ''}${bo ? `<span>${L('已预约', 'Booked')} <b>${bo}</b>${L(' 天', '')}</span>` : ''}</div></div>`; }).join('')
     : `<div class="ta-c card"><div class="title">${L('还没发布过雪具', 'No gear posted yet')}</div><p class="mt-1 mb-3 sub">${L('发布一件，挂出你用不上的日子。', 'Post one and mark the days you are not using it.')}</p><a class="btn or" href="#/new">${L('＋ 发布雪具', '＋ Post gear')}</a></div>`;
 }

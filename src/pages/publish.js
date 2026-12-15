@@ -28,7 +28,7 @@ function formHTML(l, mode){
     <section class="lf-s lf-panel" id="specSec" hidden><h3>${L('规格', 'Specs')}</h3><p class="hint mt-0" hidden>${L('带 * 的要填，别人靠这些判断合不合适', 'Fields with * are needed; renters use them to check the fit')}</p><div id="specBox">${specFieldsHTML(specKind(l.pass_brand, l.item_icon), specsOf(l))}</div></section>
     <section class="lf-s"><h3><label for="price">${L('价格', 'Price')}</label></h3>
       <select name="currency" id="currency" class="sr-only" tabindex="-1" aria-hidden="true"><option ${l.currency !== 'RMB' ? 'selected' : ''}>USD</option><option ${l.currency === 'RMB' ? 'selected' : ''}>RMB</option></select>
-      <div class="pf-price">${pfSeg('data-cur', [['USD', '$'], ['RMB', '¥']], l.currency === 'RMB' ? 'RMB' : 'USD', L('币种', 'Currency'), 'pf-cur')}<input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" value="${l.price ?? ''}"><span class="pf-unit">${L('/天', '/day')}</span></div>
+      <div class="pf-price">${pfSeg('data-cur', [['USD', '$'], ['RMB', '¥']], l.currency === 'RMB' ? 'RMB' : 'USD', L('币种', 'Currency'), 'pf-cur')}<input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" placeholder="${L('例如 15', 'e.g. 15')}" value="${l.price ?? ''}"><span class="pf-unit">${L('/天', '/day')}</span></div>
       <p class="hint mb-0">${L('不填就是价格私聊', 'Leave it empty to agree on a price in chat')}</p>
     </section>
     <section class="lf-s"><h3>${L('在哪交接', 'Where to hand it off')}</h3>
@@ -45,7 +45,7 @@ function formHTML(l, mode){
     </section>
     <section class="lf-s"><h3>${L('怎么联系你', 'How to reach you')}</h3>
       <div class="mt-0 field"><label for="nick">${L('称呼', 'Display name')}</label><input type="text" id="nick" name="nickname" maxlength="30" value="${esc(l.nickname)}"></div>
-      <div class="field"><label id="ctcL">${L('联系方式', 'Contact')}<b class="req" aria-hidden="true"> *</b></label><div class="pf-rows" role="group" aria-labelledby="ctcL">${contacts().map(([k, name]) => `<label class="pf-row" for="c_${k}"><span>${name}</span><input type="text" id="c_${k}" name="${k}" maxlength="60" value="${esc(l[k])}"></label>`).join('')}</div>
+      <div class="field"><label id="ctcL">${L('联系方式', 'Contact')}<b class="req" aria-hidden="true"> *</b></label><div class="pf-rows" role="group" aria-labelledby="ctcL">${contacts().map(([k, name]) => `<label class="pf-row" for="c_${k}"><span>${name}</span><input type="text" id="c_${k}" name="${k}" maxlength="60" placeholder="${({ wechat:L('微信号', 'WeChat ID'), instagram:L('@用户名', '@username'), xhs:L('小红书号', 'RedNote ID') })[k] || ''}" value="${esc(l[k])}"></label>`).join('')}</div>
         <p class="hint mb-0">${L('至少留一个。你同意了预约，对方才看得到。', 'Leave at least one. People see it only after you accept their booking.')}</p></div>
       <div class="field mb-0"><label>${L('i 人还是 e 人', 'Introvert or extrovert')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></label>${pfSeg('data-vibe', [['i', L('i 人', 'Introvert')], ['e', L('e 人', 'Extrovert')], ['', L('不说', 'Skip')]], l.vibe || '', L('i 人还是 e 人', 'Introvert or extrovert'))}</div>
     </section>
