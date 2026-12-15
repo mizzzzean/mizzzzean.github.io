@@ -258,7 +258,7 @@ function dataLanded(ms = 400){
     mo.observe(document.getElementById('app'), { childList:true, subtree:true }); const t = setTimeout(() => { mo.disconnect(); res(); }, ms); });
 }
 // 箭头和动画同一个方向（Ian 2026-12-14）：越深越往右。找雪具 0 → 我的 1 → 我的租赁 2 → 发布 / 隐私 / 登录等 3；落地页在找雪具左边一点（地点块变形用）
-const navRank = h => h === '' ? -1 : h === 'find' ? 0 : h === 'me' ? 1 : h === 'rentals' || h === 'mine' ? 2 : 3;
+const navRank = h => h === '' ? -1 : h === 'find' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'new' ? 2 : h === 'me' ? 3 : 4;   // 跟底部导航条一样从左到右：找雪具 → 我的租赁 → 借出去 → 我的；带 data-dir 的链接（「我的租赁 ›」卡、「‹ 我的」）按箭头走
 // 链接自己说往哪边：data-dir="back"（‹ 返回）、"fwd"（带 → 的卡片）、"up"（＋，没有箭头，从下面升上来）。只管紧接着的那一次换页
 let navHint = null, navHintAt = 0;
 const navHintSet = d => { navHint = d || null; navHintAt = Date.now(); };

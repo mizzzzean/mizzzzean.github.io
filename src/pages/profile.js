@@ -30,7 +30,7 @@ function openSheet(title, sub, inner){
 const optHTML = (attr, val, label, on) => `<button type="button" class="opt ${on ? 'on' : ''}" ${attr}="${val}"><span>${label}</span><i></i></button>`;
 
 async function viewMe(){
-  setDock(currentDockIndex() ?? -1);
+  setDock(3);
   const app = $('#app');
   app.innerHTML = band(`<a class="back" href="#/find">‹ ${L('找雪具', 'Find gear')}</a><h1>${L('我的', 'Me')}</h1>`)   /* 没有底部导航了：从「我的」回找雪具 */ + `${demoNote()}
     <section class="pcard">${RIDGE}
@@ -38,7 +38,7 @@ async function viewMe(){
         <div class="min0"><div class="pc-name" id="pcName"></div><div class="pc-chips" id="pcChips"></div></div></div>
       <button type="button" class="linkbtn pc-link" data-edit>${L('编辑资料', 'Edit profile')}</button>
     </section>
-    <a class="pf-rent rise" href="#/rentals"><span class="pf-rent-ic" aria-hidden="true">${DOCK_ICON.rent}</span><span class="pf-rent-tx"><b>${L('我的租赁', 'My rentals')}</b><small>${pendN ? L(`${pendN} 个预约等你回复`, `${pendN} waiting for your reply`) : L('我租的、我借出的', 'What I rent and what I lend')}</small></span><i class="me-dot pf-rent-dot" ${pendN ? '' : 'hidden'}></i><span class="pf-rent-go" aria-hidden="true">›</span></a>
+    <a class="pf-rent rise" href="#/rentals" data-dir="fwd"><span class="pf-rent-ic" aria-hidden="true">${DOCK_ICON.rent}</span><span class="pf-rent-tx"><b>${L('我的租赁', 'My rentals')}</b><small>${pendN ? L(`${pendN} 个预约等你回复`, `${pendN} waiting for your reply`) : L('我租的、我借出的', 'What I rent and what I lend')}</small></span><i class="me-dot pf-rent-dot" ${pendN ? '' : 'hidden'}></i><span class="pf-rent-go" aria-hidden="true">›</span></a>
 
     <section class="ms sm2"><div class="ms-h"><h2>${L('有货提醒我', 'Gear alerts')}</h2><span id="alCnt"></span></div>
       <p class="hint">${L('想要的那天还没有？设个提醒，有人挂出来就告诉你。', 'Nothing on the day you want? Set an alert and we tell you when one opens up.')}</p>
