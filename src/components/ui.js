@@ -194,7 +194,9 @@ const band = inner => `<header class="band">${topHTML()}${(inner || '').replace(
 const RIDGE = `<svg class="ridge" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 L46 30 L70 38 L118 8 L150 26 L176 18 L214 44 L250 22 L282 32 L318 4 L352 28 L376 20 L400 34" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M118 8 L106 14 L118 13 L128 17 Z M318 4 L306 11 L318 10 L329 13 Z" fill="currentColor"/></svg>`;
 // 去登录，登录完回到 next（默认这一页）。回到的就是这一页时用 replace：登录页顶替这一条历史，登录后再被 next 顶替，后退不会绕回登录页（审查 W2 nav-1 / newcomer-7）
 // （从这一页去、登录完回到这一页加点东西，比如找雪具卡片上的「登录」带着那件：replace 传 true）
+let routeN = 0, siCold = '';   // routeN：这次打开网站以来换了几页（main.js 的 route 数）；siCold：从第一页就被送去登录的那个 next（登录页 ‹ 没有上一页可回）
 function goSignIn(next, replace){ cache = null; const h = next || location.hash || '#/'; if (/^#\/?signin/.test(h)) return route();
+  siCold = routeN <= 1 ? h : '';
   const to = '#/signin?next=' + encodeURIComponent(h); if (replace || h === (location.hash || '#/')) location.replace(to); else location.hash = to; }
 function bindTop(){
   const lb = $('#loginBtn'); if (lb) lb.onclick = () => goSignIn();

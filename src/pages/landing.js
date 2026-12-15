@@ -12,7 +12,7 @@ const anyDayText = () => isGuest() ? L('登录后能按日子找', 'Sign in to p
 function searchCardHTML(saved, when, gear = 'all'){
   return `<div class="lp-card">
       <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>').replace(/\s*❄️/, LP_FLAKE)}</h1>
-      ${isGuest() ? `<p class="lp-what-is">${L('跟附近的雪友借雪具，按天算钱。', 'Borrow gear from riders nearby, by the day.')}</p>` : ''}
+      ${isGuest() ? `<p class="lp-what-is">${SITE_COPY.what()}</p>` : ''}
       ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('城市或邮编', 'City or ZIP') })}
       <div class="home-fold"><div id="homeSlot"></div></div>
       ${radiusHTML(radiusOf(saved), saved ? cityName(saved) : '')}

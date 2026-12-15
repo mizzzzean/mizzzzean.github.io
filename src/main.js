@@ -31,7 +31,7 @@ function route(){
   const di = currentDockIndex();
   document.documentElement.dataset.nav = raw === lastRouteKey ? 'still' : di != null && lastDock != null && di !== lastDock ? (di > lastDock ? 'fwd' : 'back') : 'rise';   // same page again (e.g. EN/中文): no entrance
   lastRouteKey = raw;
-  lastDock = di;
+  lastDock = di; routeN++;
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
   window.scrollTo(0, 0);
   routeTo(h, params);
@@ -44,7 +44,7 @@ document.addEventListener('click', e => { const a = e.target.closest?.('a[href^=
 const routeInner = route;
 // 浏览器的后退 / 前进：每一条历史记录记一个号（bimI）。号变小 = 后退，从左边进来；变大 = 前进，从右边进来（Ian 2026-12-14）
 // 点链接也会先来一个 popstate，但那时 state 是空的：那是新的一页，不是在历史里走
-let navIdx = history.state?.bimI ?? 0, navPop = null, navPopAt = 0, findPop = false;
+let navIdx = history.state?.bimI ?? 0, navPop = null, navPopAt = 0, findPop = false, routePop = null;
 addEventListener('popstate', e => { const i = e.state?.bimI; if (i == null) { navPop = null; return; }
   navPop = i < navIdx ? 'back' : i > navIdx ? 'fwd' : null; navPopAt = Date.now(); navIdx = i; });
 const navStamp = () => { if (history.state?.bimI != null) return; try { history.replaceState({ ...(history.state || {}), bimI: ++navIdx }, ''); } catch {} };
@@ -55,7 +55,7 @@ route = function(){
   const a = from == null ? null : rk(from, to), b = rk(to, from);
   const search = navSearch; navSearch = false;   // §find summary：「换地方 / 换日子 →」列表 → 搜索卡片，箭头往右就从右边进来，摘要卡变成搜索卡片
   const pop = Date.now() - navPopAt < 1000 ? navPop : null; navPop = null; navStamp();
-  findPop = !!pop && to === 'find';   // 后退 / 前进到 #/find：就是当时那张搜索卡片，别再跳回列表
+  findPop = !!pop && to === 'find'; routePop = pop;   // 后退 / 前进到 #/find：就是当时那张搜索卡片，别再跳回列表
   const hint = navHintTake();
   const dir = pop || (search ? 'fwd' : hint === 'up' || hint === 'fwd' || hint === 'back' ? hint : a == null || a === b ? 'rise' : b > a ? 'fwd' : 'back');
   const run = () => { routeInner(); document.documentElement.dataset.nav = dir; };
@@ -72,7 +72,8 @@ function routeTo(h, params){
   if (h.startsWith('privacy')) { if (guestAreaOn === null) checkGuestArea().then(on => { if (on && routePath() === 'privacy') viewPrivacy(); }); return viewPrivacy(); }
   if (h.startsWith('admin')) return viewAdmin(h.slice(6) || '');
   if (h === 'signin') { if (session) { location.replace('#' + safeNext(params.get('next')).slice(1)); return; } return viewSignIn(params.get('next')); }
-  if (!session && /^(mine|rentals|new|me|edit\/)/.test(h)) return goSignIn(location.hash, true);   // 没登录：先登录，登录完回来（登录页顶替这一条，后退回到上一页，不会又被弹回登录页）
+  if (!session && /^(mine|rentals|new|me|edit\/)/.test(h)) { if (routePop === 'back' && routeN > 1) return history.back();   // 退出登录后按后退：要登录的页面直接跳过，不弹登录页
+    return goSignIn(location.hash, true); }   // 没登录：先登录，登录完回来（登录页顶替这一条，后退回到上一页，不会又被弹回登录页）
   if (h === 'rentals' || h.startsWith('mine')) return viewRentals();
   if (h.startsWith('me')) return viewMe();
   if (h.startsWith('new')) return viewNew();

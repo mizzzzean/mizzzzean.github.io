@@ -93,10 +93,10 @@ async function viewFind(params = new URLSearchParams()){
   const near = params.get('near'); if (near) { const w = Places.search(near, { limit:1 })[0]; if (w) setWhere(w); }
   focusItemId = params.get('item') || ''; findFresh = false;
   bookAfter = !isGuest() && params.get('book') === '1' ? focusItemId : '';
-  if (!isGuest()) store.sset('bim_held', null);
   const gear = params.get('gear'); if (gear && GEAR[gear]) filters.brand = gear; else if (near) filters.brand = 'all';   // 网址里的「找什么」；搜索时没选 = 都看
   seenCards.clear();
-  const w = W.fromParams(params) || W.get(); filters.from = w ? w.from : ''; filters.to = w ? w.to : '';   // 日子：网址里的优先，其次上次存的
+  const held = !isGuest() && !params.get('from') ? findHeld() : null; if (held) W.set(held); if (!isGuest()) store.sset('bim_held', null);   // 游客「先不限日子看看」时留着的日子，登录后（从哪儿登录的都算）还用
+  const w = W.fromParams(params) || held || W.get(); filters.from = w ? w.from : ''; filters.to = w ? w.to : '';   // 日子：网址里的优先，其次上次存的
   stripWk = filters.from ? weekOf(filters.from) : 0;
   setDock(0);
   const app = $('#app');
@@ -107,7 +107,7 @@ async function viewFind(params = new URLSearchParams()){
   bindTop();
   drawFindSum(params);   // §find bar：现在搜的地方、日子 + 雪具种类、筛选
   if (cache && cache.length) renderFind();   // 换语言、回到这一页：先用手上的数据画出来，不出骨架卡片
-  try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { $('#list').innerHTML = `<div class="empty"><p>${esc(emsg(e.message))}</p></div>`; return; }
+  try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch (e) { bookAfter = ''; $('#list').innerHTML = `<div class="empty"><p>${esc(emsg(e.message))}</p></div>`; return; }
   if (w && !params.get('from')) writeWhenUrl();
   findFresh = true; renderFind();
 }
@@ -162,7 +162,10 @@ function renderFind(){
   const mn = $('#fsumMn'), nOn = (filters.gender !== 'all') + (filters.size !== 'all') + !!filters.resort;   // 「筛选」里选了几个
   if (mn) { mn.hidden = !nOn; mn.textContent = nOn; } const fb = $('#fbarFilter'); if (fb) fb.classList.toggle('on', !!nOn);
   const clr = $('#fbarClear'); if (clr) clr.hidden = !nOn;
-  lastBase1 = base1; drawWhen(base1, drawWhenDir); drawFindSum.paint?.();
+  // 日子条上每天的件数、日子面板的小点、没货时推荐的日子：也只数范围内的，跟「能借的 · N」对得上
+  const g1 = groupNear(base1, getWhere()), in1 = g1.some(g => g.key !== 'all') ? new Set(g1.filter(g => g.key === 'close').flatMap(g => g.items.map(l => l.id))) : null;
+  const base1r = in1 ? base1.filter(l => in1.has(l.id)) : base1;
+  lastBase1 = base1r; drawWhen(base1r, drawWhenDir); drawFindSum.paint?.();
   const groups = groupNear(base, getWhere());
   const grouped = groups.some(g => g.key !== 'all');
   const nIn = grouped ? groups.filter(g => g.key === 'close').reduce((a, g) => a + g.items.length, 0) : base.length;   // 件数只数范围内的（审查 W2 borrower-6）
@@ -175,7 +178,7 @@ function renderFind(){
   $('#list').innerHTML = guestDates ? `<div class="empty rise">${gIcon(filters.brand === 'all' ? 'snowboard' : filters.brand)}<h3>${L(`${esc(W.text(when))} 哪些能借，登录后才看得到`, `Sign in to see what is free on ${esc(W.text(when))}`)}</h3>
       <p class="mt-1 mb-0 sub">${L('登录以后，只列出这几天每一天都能借的。', 'Once you sign in, only gear that is free on every one of these days is listed.')}</p>
       <div class="row mt-3"><button type="button" class="btn or" data-login>${L('登录看这几天', 'Sign in')}</button><button type="button" class="btn" data-anyday>${L('先不限日子看看', 'Browse without dates')}</button></div></div>`
-    : base.length ? findGroupsHTML(groups, guest) : emptyFind(when, base1, span);
+    : base.length ? findGroupsHTML(groups, guest) : emptyFind(when, base1r, span);
   const anyB = $('#list [data-anyday]'); if (anyB) anyB.onclick = () => { store.sset('bim_held', JSON.stringify(curWhen())); setDates(null); };   // 日子先存着，登录后还用
   // 登录：登录页顶替这一条历史；卡片上的「登录」带着那一件，登录完直接打开它的预约框
   $('#app').querySelectorAll('[data-login]').forEach(b => b.onclick = () => goSignIn(findSignNext(b.closest('.gc')?.dataset.lid), true));
@@ -212,7 +215,7 @@ const findGroupsHTML = (groups, guest) => { const gs = groups.filter(g => g.item
   const n = grouped ? gs.filter(g => g.key === 'close').reduce((a, g) => a + g.items.length, 0) : gs.reduce((a, g) => a + g.items.length, 0);
   const title = g => g.key === 'far' ? L(`超出 ${r} 英里`, `Beyond ${r} mi`) : g.title;
   const head = grouped && !n ? `<div class="empty">${gIcon(filters.brand === 'all' ? 'goggles' : filters.brand)}<h3>${L(`${r} 英里内还没人出借`, `Nothing within ${r} mi yet`)}</h3>
-      <div class="row mt-3">${RADII.filter(x => x > r && x >= 50).map(x => `<button type="button" class="btn sm" data-rad="${x}">${L(`看 ${x} 英里内`, `Within ${x} mi`)}</button>`).join('')}${guest ? '' : `<button type="button" class="btn sm" data-alert>${L('设个提醒', 'Set an alert')}</button>`}</div></div>`
+      <div class="row mt-3">${RADII.filter(x => x > r && x >= 50).map(x => `<button type="button" class="btn sm" data-rad="${x}">${L(`看 ${x} 英里内`, `Within ${x} mi`)}</button>`).join('')}</div></div>`
     : `<h2 class="grp-h">${grouped || !guest ? L('能借的', 'Available') : L('各地能借的', 'Available everywhere')}<span class="n">· ${L(`${n} 件`, `${n}`)}</span></h2>`;
   return head + gs.map(g => (g.key === 'all' || g.key === 'close' ? '' : `<h3 class="grp-h grp-sub">${esc(title(g))}<span class="n">· ${L(`${g.items.length} 件`, `${g.items.length}`)}</span></h3>`) + g.items.map(cardHTML).join('')).join(''); };
 /* ===== §find dates (puppy) ===== 找雪具的日子：一周日子条（左右滑）、几天的日子条换成一个日期块、按日子筛选、空的时候怎么办 */
