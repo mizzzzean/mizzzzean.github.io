@@ -200,7 +200,7 @@ function bindTop(){
 }
 /* ===== §dock (puppy) ===== 浮动导航：找雪具 / 借出去（Ian 2026-12-14：「我的」改成右上角的头像，「我的租赁」放进「我的」页里）。只画一次，换页只改 --i 和 aria-current，指示块才能滑 */
 const routePath = () => location.hash.replace(/^#\/?/, '').split('?')[0];
-function currentDockIndex(){ const h = routePath(); return h === 'find' || h === '' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'new' ? 2 : h === 'me' ? -1 : null; }   // -1：「我的」「我的租赁」也有导航，但两格都不亮（Ian 2026-12-14：我的租赁放进「我的」里）
+function currentDockIndex(){ const h = routePath(); return h === 'find' || h === '' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'new' ? 2 : h === 'me' ? 3 : null; }   // -1：「我的」「我的租赁」也有导航，但两格都不亮（Ian 2026-12-14：我的租赁放进「我的」里）
 const DOCK_ICON = {
   find: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
   rent: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
@@ -222,7 +222,8 @@ function setDock(i, mode = ''){   // mode 'landing'：首页（搜索卡）底�
     slot.innerHTML = `<nav class="dock dock-bar" aria-label="${L('主要页面', 'Main pages')}"><div class="tb"><span class="tb-ind" aria-hidden="true"></span>
       <a href="#/find">${DOCK_ICON.find}<span>${L('找雪具', 'Find gear')}</span></a>
       <a href="${tab('#/rentals')}">${DOCK_ICON.rent}<span>${L('我的租赁', 'My rentals')}</span></a>
-      <a class="tb-new" href="#/new"><b aria-hidden="true">${DOCK_ICON.plus}</b><span>${L('借出去', 'Lend')}</span></a></div></nav>`;
+      <a class="tb-new" href="#/new"><b aria-hidden="true">${DOCK_ICON.plus}</b><span>${L('借出去', 'Lend')}</span></a>
+      <a href="${tab('#/me')}">${profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : DOCK_ICON.me}<span>${L('我的', 'Me')}</span></a></div></nav>`;
   }
   slot.hidden = false; if (session) refreshDot();
   const tb = $('.tb', slot); if (tb) { tb.style.setProperty('--i', i); tb.classList.toggle('none', i < 0); tb.querySelectorAll(':scope > a').forEach((a, k) => k === i ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); }

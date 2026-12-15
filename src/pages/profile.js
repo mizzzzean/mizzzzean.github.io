@@ -30,7 +30,7 @@ function openSheet(title, sub, inner){
 const optHTML = (attr, val, label, on) => `<button type="button" class="opt ${on ? 'on' : ''}" ${attr}="${val}"><span>${label}</span><i></i></button>`;
 
 async function viewMe(){
-  setDock(currentDockIndex() ?? -1);
+  setDock(3);
   const app = $('#app');
   app.innerHTML = band(`<a class="back" href="#/find">‹ ${L('找雪具', 'Find gear')}</a><h1>${L('我的', 'Me')}</h1>`)   /* 没有底部导航了：从「我的」回找雪具 */ + `${demoNote()}
     <section class="pcard">${RIDGE}
@@ -329,7 +329,7 @@ const ITEM_ICON_SET = (() => {
     I('sled', '雪橇', 'Sled', SKY, `<path d="M14 64q2 8 12 8h50q8 0 10-10" ${S(5, '#C9762C')}/><path d="M28 64v-8M68 64v-8" ${S(4, '#C9762C')}/><rect x="18" y="46" width="62" height="12" rx="6" fill="#E8483A"/><path d="M80 52q8-2 6-14" ${S(5, '#E8483A')}/><path d="M26 50h46" ${S(2.4, '#FF9C90')}/>`),
     I('actioncam', '运动相机', 'Action cam', LILAC, `<rect x="22" y="28" width="52" height="40" rx="9" fill="#3B4252"/><path d="M22 52h52v7a9 9 0 0 1-9 9H31a9 9 0 0 1-9-9z" fill="#2A2F3B"/><circle cx="54" cy="46" r="13" fill="#23293A"/><circle cx="54" cy="46" r="8" fill="#5BA7E0"/><circle cx="51" cy="43" r="2.4" fill="${W}"/><rect x="28" y="34" width="12" height="6" rx="2" fill="#E8483A"/><path d="M40 68v10h16V68" fill="#5A6878"/>`),
     I('radio', '对讲机', 'Radio', BUTTER, `<path d="M62 8v18" ${S(5, '#3B4252')}/><rect x="30" y="22" width="38" height="62" rx="9" fill="#FF8A3C"/><path d="M49 22h10a9 9 0 0 1 9 9v44a9 9 0 0 1-9 9H49z" fill="#E0701E"/><rect x="36" y="30" width="26" height="14" rx="3" fill="#BFE6E0"/><path d="M38 54h22M38 61h22M38 68h22" ${S(3, '#B85A14')}/>`),
-    I('card', '卡片', 'Card', SKY, `<g transform="rotate(-10 48 48)"><rect x="16" y="26" width="64" height="44" rx="8" fill="#3A7BD5"/><rect x="16" y="26" width="64" height="44" rx="8" fill="#FFFFFF" transform="translate(-3 -3)"/><path d="M22 54h26M22 61h18" ${S(3.4, '#BCD7EE')}/>${flake(62, 42, 10, '#3A7BD5')}</g>`),
+    I('card', '卡套', 'Card holder', SKY, `<g transform="rotate(-10 48 48)"><rect x="16" y="26" width="64" height="44" rx="8" fill="#3A7BD5"/><rect x="16" y="26" width="64" height="44" rx="8" fill="#FFFFFF" transform="translate(-3 -3)"/><path d="M22 54h26M22 61h18" ${S(3.4, '#BCD7EE')}/>${flake(62, 42, 10, '#3A7BD5')}</g>`),
     I('other', '其他', 'Something else', ROSE, `<path d="M20 38l28-12 28 12v34L48 84 20 72z" fill="#D9A15E"/><path d="M48 50l28-12v34L48 84z" fill="#BF8443"/><path d="M20 38l28 12 28-12" fill="none"/><path d="M20 38l28 12v34L20 72z" fill="#E6B576"/><path d="M34 32l28 12v10" ${S(5, '#F4E3C3')}/><path d="M20 38l-6 10 28 12 6-10zM76 38l6 10-28 12-6-10z" fill="#E6B576"/>`),
   ]);
 })();

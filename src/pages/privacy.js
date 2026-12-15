@@ -65,7 +65,7 @@ const POLICY = () => L([
   ['Changes and contact', [`When this page changes, we update it and the date above. Questions go to ${CONTACT_EMAIL}.`]],
 ]);
 function viewPrivacy(){
-  setDock(null);
+  setDock(-1);   // 导航条每页都在（Ian 2026-12-14）
   setTimeout(() => { const bk = $('#app .band .back'); if (bk) bk.onclick = e => { if (navPrev != null && navPrev !== 'privacy') { e.preventDefault(); history.back(); } }; }, 0);   // ‹返回 回到刚才那页
   $('#app').innerHTML = band(`<a class="back" href="#/">‹ ${L('返回', 'Back')}</a><h1>${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</h1><p class="sub">${L('最后更新：2026 年 12 月 8 日', 'Last updated December 8, 2026')}</p>`)
     + `<div class="policy">${POLICY().map(([h, ps]) => `${h ? `<h2>${h}</h2>` : ''}${ps.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}<p class="mt-5 copy">${COPY()}</p></div>`;

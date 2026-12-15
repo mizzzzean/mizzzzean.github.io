@@ -25,7 +25,7 @@ function formHTML(l, mode){
       <div class="field"><label>${L('男款还是女款', "Men's or women's")}</label>${pfSeg('data-gender', [['m', L('男款', "Men's")], ['f', L('女款', "Women's")], ['', L('都能用', 'Either')]], l.gender || '', L('男款还是女款', "Men's or women's"))}</div>
       <div class="field mb-0"><label for="notes">${L('说两句', 'A few words')}<span class="sp-opt">${L('（选填）', ' (optional)')}</span></label><textarea id="notes" name="notes" rows="3" maxlength="500">${esc(l.notes)}</textarea></div>
     </section>
-    <section class="lf-s lf-panel" id="specSec" hidden><h3>${L('规格', 'Specs')}</h3><p class="hint mt-0">${L('带 * 的要填，别人靠这些判断合不合适', 'Fields with * are needed; renters use them to check the fit')}</p><div id="specBox">${specFieldsHTML(specKind(l.pass_brand, l.item_icon), specsOf(l))}</div></section>
+    <section class="lf-s lf-panel" id="specSec" hidden><h3>${L('规格', 'Specs')}</h3><p class="hint mt-0" hidden>${L('带 * 的要填，别人靠这些判断合不合适', 'Fields with * are needed; renters use them to check the fit')}</p><div id="specBox">${specFieldsHTML(specKind(l.pass_brand, l.item_icon), specsOf(l))}</div></section>
     <section class="lf-s"><h3><label for="price">${L('价格', 'Price')}</label></h3>
       <select name="currency" id="currency" class="sr-only" tabindex="-1" aria-hidden="true"><option ${l.currency !== 'RMB' ? 'selected' : ''}>USD</option><option ${l.currency === 'RMB' ? 'selected' : ''}>RMB</option></select>
       <div class="pf-price">${pfSeg('data-cur', [['USD', '$'], ['RMB', '¥']], l.currency === 'RMB' ? 'RMB' : 'USD', L('币种', 'Currency'), 'pf-cur')}<input type="number" name="price" id="price" min="0" step="1" inputmode="numeric" value="${l.price ?? ''}"><span class="pf-unit">${L('/天', '/day')}</span></div>
@@ -247,7 +247,7 @@ const T_SURE_DEL = () => L('再点一次确认删除', 'Tap again to delete');
 let justPosted = null;
 function viewNew(){
   document.documentElement.dataset.nav = 'up';   // 从 ＋ 往上浮出来
-  setDock(null);
+  setDock(2);   // 导航条每页都在，发布页亮「借出去」（Ian 2026-12-14）
   const app = $('#app');
   app.innerHTML = band(`<a class="back" href="#/rentals">‹ ${L('我的租赁', 'My rentals')}</a><h1>${L('发布雪具', 'Post gear')}</h1><p class="sub">${L('选物品、留联系方式、点可租的日期。', 'Pick the item, leave a contact, tap the open dates.')}</p>`) + formHTML(null, 'new');
   bindTop();
