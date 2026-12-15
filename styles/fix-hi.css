@@ -13,9 +13,8 @@ body.lp .app.app:not(.nobar){padding-bottom:0}
 body.lp .app.app:not(.nobar) .lp-foot{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
 @media (min-width:760px){ body.lp .app.app:not(.nobar) .lp-foot{padding-bottom:100px !important} }
 
-/* —— 「点一下就有音乐」：气泡放在音乐键左边、同一行，不再往下盖住「本周 · 12 月」和翻周箭头（点一下页面就消失） —— */
-[data-music-btn]::before{top:50%;right:calc(100% + 6px);transform:translateY(-50%) translateX(4px)}
-.mus-hint [data-music-btn]::before{transform:translateY(-50%)}
+/* —— 「点一下就有音乐」：找雪具页顶上有周标签时，气泡折成两行、变窄，落在周标签和「下一周」箭头之间 —— */
+html:has(.wstrip) [data-music-btn]::before{right:-8px;white-space:normal;width:4em;padding:5px 6px;text-align:center;line-height:1.25;border-radius:var(--r-ctl)}
 
 /* —— 换地方：和「哪几天要租」一样，手机上是从底部出来的面板，标题条和关闭键也一样 —— */
 .sheet-bg:has(.fp-sheet){-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -39,6 +38,7 @@ body.lp .app.app:not(.nobar) .lp-foot{padding-bottom:calc(88px + env(safe-area-i
 /* —— 我的租赁：日期一栏放得下「12/18–19」，单日和连着几天一样大 —— */
 .rq{grid-template-columns:76px 1fr}
 .rq-date b,.rq-date b.long{font-size:var(--fs-13);letter-spacing:-.02em}
+.rq-date b.long{white-space:normal}                            /* 跨月的「11/30–12/1」放不下就在「–」后面折行，字不变小 */
 
 /* —— 有货提醒我：下面那排设置和上面一样隔 24px —— */
 .rows{margin-top:24px}
@@ -47,7 +47,6 @@ body.lp .app.app:not(.nobar) .lp-foot{padding-bottom:calc(88px + env(safe-area-i
 .lf-head + .lf-s,.lf-head + .lf-s[hidden] + .lf-s{margin-top:0;border-top:0}   /* 顶上不再是两条线中间夹一条空白 */
 .sp-ang{column-gap:20px}                                         /* 「前 __°」和「后 __°」两组分开 */
 .pf-price{min-height:52px;padding:0 16px 0 3px;box-sizing:border-box}
-.pf-price .pf-seg button{min-height:40px}
 .pf-price input[type=number]{min-height:46px;font-size:var(--fs-17)}
 .pf-row{padding-left:12px}                                       /* 「微信」和上面称呼框里的字对齐 */
 .pf-price + .hint{margin-top:8px}                                /* 提示字离上面的框一律 8px */
