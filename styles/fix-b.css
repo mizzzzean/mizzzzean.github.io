@@ -1,1 +1,9 @@
 /* ===== §audit fix B (puppy) ===== 设计审查 2026-12-14 第 B 类（见 _manager/AUDIT-design.md）。删掉这个文件和 index.html 里那一行就回到之前 */
+
+/* B1/B2/B3 物品头像：profile.js 的 ITEM_ICON_SET 改成 24 格线条（svg.iil），在 .gi 里自动用 base.css 的橙线 + 浅橙圆角方块。
+   发布页的选择网格 .iip-i 以前是彩色圆底，这里换成同一个方块（avMorph 的飞行副本也带 .iip-i，所以不写成 .iip 的子选择器） */
+.iip-i{display:grid;place-items:center;border-radius:var(--r-ctl);background:var(--g-other);color:var(--g-other-ink)}
+.iip-i svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round}
+
+/* B4 落地页标题的雪花：橙色线条，和字一样高，不再撑高那一行 */
+.lp-title .lp-flake{display:inline-block;width:.78em;height:.78em;vertical-align:-.04em;margin-left:.12em;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
