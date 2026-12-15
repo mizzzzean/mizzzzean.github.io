@@ -332,3 +332,20 @@ body{overflow-x:clip}
 /* 周六周日不再标橙色（Ian 2026-12-14：「是啥意思，不要」）；今天的小雪花照旧 */
 .dt.we small{color:var(--band-muted)}
 .wc-wd .we{color:var(--muted)} .wc-d.we{background:transparent}   /* 日历里的周末也不另外上色 */
+/* ===== §top bar slim (puppy) ===== Ian 2026-12-14 iPhone：「EN 和音乐键过于臃肿」「头像旁边两个橘色半圆」「没有居中」
+   - 头像：任何顶栏里都是正圆、图片铺满（之前首页顶栏的 .lp-top .me 给了它 0 8px 内边距和 36px 高，图片被挤窄，两边露出橙色底）
+   - EN、音乐：没有边框的小字 / 小图标，点的范围仍然够大（::after 往外扩）
+   - 顶栏左右边距 = 下面卡片的边距（16px），整排看起来居中 */
+.top-r .me.av,.lp-top .top-r .me.av,.band .top-r .me.av{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;border:0;overflow:hidden}
+.top-r .me.av:has(img){background:var(--card)}
+.top-r .me.av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.top-r .me.lg,.top-r [data-music-btn]{border-color:transparent;background:transparent;min-width:30px;height:30px;padding:0 4px;opacity:.85}
+.top-r .me.lg{font-size:var(--fs-7);letter-spacing:.06em}
+.top-r [data-music-btn] svg{width:18px;height:18px}
+.top-r .me.lg::after,.top-r [data-music-btn]::after{content:"";position:absolute;inset:-7px}
+.top-r .me.lg,.top-r [data-music-btn]{position:relative}
+@media (hover:hover) and (pointer:fine){.top-r .me.lg:hover,.top-r [data-music-btn]:hover{opacity:1;background:var(--band-tile)}}
+.lp-top{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (max-width:420px){.lp-top{padding-left:16px;padding-right:16px}}
+.lp-top{align-self:stretch;width:100%;box-sizing:border-box}   /* 顶栏铺满：BeforeItMelts 对齐卡片左边，头像对齐卡片右边 */
+/* ===== end §top bar slim ===== */
