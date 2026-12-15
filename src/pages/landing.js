@@ -162,8 +162,9 @@ function trip(h){
         el.classList.add(cls);
         // 「搜索 →」带箭头：地图淡出时，列表从右边进来（和别的往前翻页一样），前几张卡片再错开一点
         setTimeout(() => { if (!prefersMotion()) return; const ease = 'cubic-bezier(.2,.8,.2,1)';
-          document.querySelectorAll('#app > :not(.band)').forEach(e => e.animate([{ opacity: 0, transform: 'translateX(32px)' }, { opacity: 1, transform: 'none' }], { duration: durMs('--dur-calm'), easing: ease, fill: 'backwards' }));
-          document.querySelectorAll('#list .gc').forEach((g, i) => { if (i < 4) g.animate([{ transform: 'translateX(24px)' }, { transform: 'none' }], { duration: durMs('--dur-calm'), delay: i * 40, easing: ease, fill: 'backwards' }); }); }, last * .5);
+          // 只给「起点」：终点是元素自己的样子（悬浮的 #fsumMini 平时是藏着的，不能被动画顶出来）；固定定位的不动
+          [...document.querySelectorAll('#app > :not(.band)')].filter(e => getComputedStyle(e).position !== 'fixed').forEach(e => e.animate([{ opacity: 0, transform: 'translateX(32px)', offset: 0 }], { duration: durMs('--dur-calm'), easing: ease }));
+          document.querySelectorAll('#list .gc').forEach((g, i) => { if (i < 4) g.animate([{ transform: 'translateX(24px)', offset: 0 }], { duration: durMs('--dur-calm'), delay: i * 40, easing: ease, fill: 'backwards' }); }); }, last * .7);   // 地图快淡完时再进来
         last ? setTimeout(end, last) : end();
       }, quick);
       live.textContent = L(`找到 ${found} 件`, `Found ${found}`);

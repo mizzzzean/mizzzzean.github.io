@@ -190,7 +190,7 @@ const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt
 const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${musicBtn()}${session ? meBtnHTML() : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
 // 「我的」头像在右上角（Ian 2026-12-14：个人图标放右上角，底部导航不再有「我的」）
 const meBtnHTML = () => `<span class="me-w"><a class="me av" id="meBtn" href="#/me" aria-label="${L('我的', 'Me')}"${['me', 'rentals', 'mine'].includes(routePath()) ? ' aria-current="page"' : ''}>${avatarHTML()}</a><i class="me-dot" id="meDot" ${pendN ? '' : 'hidden'}></i></span>`;   // 小红点：有人等你回复（以前在底部「我的租赁」上）
-const band = inner => `<header class="band">${topHTML()}${(inner || '').replace(/<a class="back"(?![^>]*data-dir)/g, '<a class="back" data-dir="back"')}${sceneHTML('band')}</header>`;   // 「‹ …」都是往回：data-dir=back   // 细山脊线在顶栏最下面
+const band = inner => `<header class="band">${topHTML()}${(inner || '').replace(/<a class="back"(?![^>]*data-dir)/g, '<a class="back" data-dir="back"')}${sceneHTML('band')}</header>`;   // 细山脊线在顶栏最下面；「‹ …」都是往回：data-dir=back
 const RIDGE = `<svg class="ridge" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 L46 30 L70 38 L118 8 L150 26 L176 18 L214 44 L250 22 L282 32 L318 4 L352 28 L376 20 L400 34" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M118 8 L106 14 L118 13 L128 17 Z M318 4 L306 11 L318 10 L329 13 Z" fill="currentColor"/></svg>`;
 function bindTop(){
   const lb = $('#loginBtn'); if (lb) lb.onclick = toSignIn;
