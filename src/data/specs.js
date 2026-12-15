@@ -103,8 +103,8 @@ const MTN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l6.5-11 4
 const resortsOf = l => (Array.isArray(l.resorts) ? l.resorts : []).filter(Boolean);
 const rsLabel = n => { try { return globalThis.Resorts?.label?.(n) || n; } catch { return n; } };   // helper 1 的 Resorts：中文时显示中文名
 const resortsRow = (l, cls = 'gc-rs') => { const r = resortsOf(l); if (!r.length) return '';
-  const names = r.slice(0, 2).map(x => esc(rsLabel(x))).join(' · ') + (r.length > 2 ? L(` 等 ${r.length} 个`, ` +${r.length - 2}`) : '');
-  return `<p class="${cls}">${MTN}<span>${L('只能在 ', 'Only at ')}<b>${names}</b>${L(' 用', '')}</span></p>`; };
+  const names = r.slice(0, 2).map(x => esc(rsLabel(x))).join(' · ') + (r.length > 2 ? L(` 等\u00a0${r.length}\u00a0个`, ` +${r.length - 2}`) : '');
+  return `<p class="${cls}">${MTN}<span>${L('只能在 ', 'Only at ')}<b>${names}</b>${L('\u00a0用', '')}</span></p>`; };
 const resortSearch = q => { try { const r = globalThis.Resorts?.search?.(q) || []; return (Array.isArray(r) ? r : []).map(x => typeof x === 'string' ? x : x?.n || x?.name).filter(Boolean); } catch { return []; } };
 function resortsFieldHTML(list){
   return `<div class="field" id="rsF"><label for="rsIn">${L('只能在哪些雪场用（选填）', 'Only for these resorts (optional)')}</label>

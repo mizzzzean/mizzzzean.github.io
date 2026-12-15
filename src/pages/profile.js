@@ -337,7 +337,7 @@ const ITEM_ICONS = Object.fromEntries(Object.entries(ITEM_ICON_SET).map(([k, v])
 const ITEM_ICON_NAMES = Object.fromEntries(Object.entries(ITEM_ICON_SET).map(([k, v]) => [k, [v.zh, v.en]]));
 function itemIconPickerHTML(cur){
   return `<div class="iip" role="radiogroup" aria-label="${L('物品头像', 'Item icon')}">${Object.entries(ITEM_ICON_SET).map(([k, v]) =>
-    `<button type="button" role="radio" class="iip-t" data-icon="${k}" aria-checked="${cur === k}"><span class="iip-i">${v.svg}</span><small>${esc(L(v.zh, v.en))}</small></button>`).join('')}</div>`;
+    `<button type="button" role="radio" class="iip-t" data-icon="${k}" aria-checked="${cur === k}" aria-label="${esc(L(v.zh, v.en))}" title="${esc(L(v.zh, v.en))}"><span class="iip-i">${v.svg}</span><small aria-hidden="true">${esc(L(v.zh, v.en).replace(/\s*[（(].*$/, ''))}</small></button>`).join('')}</div>`;
 }
 function bindItemIconPicker(root, onPick, target){
   root.querySelectorAll('.iip [data-icon]').forEach(b => b.onclick = () => {

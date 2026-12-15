@@ -313,7 +313,7 @@ function cardHTML(l){
   const shareBtn = `<button type="button" class="btn btn-share" data-share="${esc(l.id)}" aria-label="${L('分享到群', 'Share')}">${SHARE_IC}<span>${L('分享', 'Share')}</span></button>`;
   const fresh = !seenCards.has(l.id); seenCards.add(l.id);   // 只有第一次出现的卡片浮上来，重画时不再放
   return `<article class="gc${fresh ? ' rise' : ''}" data-g="${gKey(l.pass_brand)}" data-lid="${esc(l.id)}">
-    <div class="gc-top">${iconOf(l)}<div class="grow"><h3 class="gc-name">${esc(itemName(l))}</h3>${genBadge(l)}</div><div class="gc-price">${price}</div></div>
+    <div class="gc-top">${iconOf(l)}<div class="grow"><h3 class="gc-name">${esc(itemName(l))}</h3><span class="gc-tags">${genBadge(l)}</span></div><div class="gc-price">${price}</div></div>
     ${!guest && span && span.length > 1 ? `<p class="gc-total">${total != null ? L(`这 ${span.length} 天一共 `, `${span.length} days: `) + `<span class="mono">${money(l, total)}</span>` : L('价格私聊', 'Price to discuss')}</p>` : ''}
     ${!guest && wkend && !day1 ? `<p class="gc-wk">${L('周末', 'Weekends')} <span class="mono">${money(l, l.price_weekend)}</span>${L('/天', '/day')}</p>` : ''}
     ${l.notes ? `<p class="gc-note">${esc(l.notes)}</p>` : ''}
