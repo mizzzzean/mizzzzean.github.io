@@ -96,7 +96,7 @@ function goFind(h, when, gear = 'all'){
   filters.brand = GEAR[gear] ? gear : 'all';   // 找什么 → 列表的雪具筛选、网址、雷达的件数
   const rr = document.querySelector('.lp-card .pk-rad-track [aria-checked=true]'); h = Object.assign({}, h, { r: rr ? +rr.dataset.rad : radiusOf(h) });
   const play = tripWanted(h); setWhere(h); setWhen(when || null);
-  if (play) trip(h); else location.hash = findHref(h, getWhen(), filters.brand);
+  if (play) trip(h); else { navHintSet('fwd'); location.hash = findHref(h, getWhen(), filters.brand); }   // 「搜索 →」：列表从右边进来
 }
 /* ===== end §landing ===== */
 /* ===== §trip (puppy) ===== 选好地点后：雪地美国地图 → 飞过去 → 雷达扫一圈 → 淡出到列表（约 3 秒，点一下或按任意键跳过） */
@@ -160,7 +160,10 @@ function trip(h){
       el.classList.add('beat1');
       setTimeout(() => {
         el.classList.add(cls);
-        setTimeout(() => { if (!prefersMotion()) return; document.querySelectorAll('#list .gc').forEach((g, i) => { if (i < 4) g.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: durMs('--dur-brisk'), delay: i * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); }); }, last * .5);
+        // 「搜索 →」带箭头：地图淡出时，列表从右边进来（和别的往前翻页一样），前几张卡片再错开一点
+        setTimeout(() => { if (!prefersMotion()) return; const ease = 'cubic-bezier(.2,.8,.2,1)';
+          document.querySelectorAll('#app > :not(.band)').forEach(e => e.animate([{ opacity: 0, transform: 'translateX(32px)' }, { opacity: 1, transform: 'none' }], { duration: durMs('--dur-calm'), easing: ease, fill: 'backwards' }));
+          document.querySelectorAll('#list .gc').forEach((g, i) => { if (i < 4) g.animate([{ transform: 'translateX(24px)' }, { transform: 'none' }], { duration: durMs('--dur-calm'), delay: i * 40, easing: ease, fill: 'backwards' }); }); }, last * .5);
         last ? setTimeout(end, last) : end();
       }, quick);
       live.textContent = L(`找到 ${found} 件`, `Found ${found}`);

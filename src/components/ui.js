@@ -190,7 +190,7 @@ const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt
 const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${musicBtn()}${session ? meBtnHTML() : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
 // 「我的」头像在右上角（Ian 2026-12-14：个人图标放右上角，底部导航不再有「我的」）
 const meBtnHTML = () => `<span class="me-w"><a class="me av" id="meBtn" href="#/me" aria-label="${L('我的', 'Me')}"${['me', 'rentals', 'mine'].includes(routePath()) ? ' aria-current="page"' : ''}>${avatarHTML()}</a><i class="me-dot" id="meDot" ${pendN ? '' : 'hidden'}></i></span>`;   // 小红点：有人等你回复（以前在底部「我的租赁」上）
-const band = inner => `<header class="band">${topHTML()}${inner || ''}${sceneHTML('band')}</header>`;   // 细山脊线在顶栏最下面
+const band = inner => `<header class="band">${topHTML()}${(inner || '').replace(/<a class="back"(?![^>]*data-dir)/g, '<a class="back" data-dir="back"')}${sceneHTML('band')}</header>`;   // 「‹ …」都是往回：data-dir=back   // 细山脊线在顶栏最下面
 const RIDGE = `<svg class="ridge" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 L46 30 L70 38 L118 8 L150 26 L176 18 L214 44 L250 22 L282 32 L318 4 L352 28 L376 20 L400 34" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M118 8 L106 14 L118 13 L128 17 Z M318 4 L306 11 L318 10 L329 13 Z" fill="currentColor"/></svg>`;
 function bindTop(){
   const lb = $('#loginBtn'); if (lb) lb.onclick = toSignIn;
@@ -216,7 +216,7 @@ function setDock(i){
   if (key !== dockKey || !$('.dock', slot)) {
     dockKey = key;
     // Ian 2026-12-14：不要底部导航了（「我的」「我的租赁」在右上角头像里），只留一个单独的 ＋，点了发布要出租的东西
-    slot.innerHTML = `<nav class="dock dock-solo" aria-label="${L('发布', 'Post')}"><a class="fab" href="#/new" aria-label="${L('把我的雪具租出去', 'Lend out my gear')}"><span class="fab-l" aria-hidden="true">${L('租出去', 'Lend gear')}</span>${DOCK_ICON.plus}</a></nav>`;
+    slot.innerHTML = `<nav class="dock dock-solo" aria-label="${L('发布', 'Post')}"><a class="fab" href="#/new" data-dir="up" aria-label="${L('把我的雪具租出去', 'Lend out my gear')}"><span class="fab-l" aria-hidden="true">${L('租出去', 'Lend gear')}</span>${DOCK_ICON.plus}</a></nav>`;
   }
   slot.hidden = false; if (session) refreshDot();
 }
@@ -249,7 +249,13 @@ function dataLanded(ms = 400){
     if (ok()) return res(); const mo = new MutationObserver(() => { if (ok()) { mo.disconnect(); clearTimeout(t); res(); } });
     mo.observe(document.getElementById('app'), { childList:true, subtree:true }); const t = setTimeout(() => { mo.disconnect(); res(); }, ms); });
 }
-const navRank = h => h === '' ? -1 : h === 'find' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'me' ? 2 : h === 'new' ? 'up' : 3;
+// 箭头和动画同一个方向（Ian 2026-12-14）：越深越往右。找雪具 0 → 我的 1 → 我的租赁 2 → 发布 / 隐私 / 登录等 3；落地页在找雪具左边一点（地点块变形用）
+const navRank = h => h === '' ? -1 : h === 'find' ? 0 : h === 'me' ? 1 : h === 'rentals' || h === 'mine' ? 2 : 3;
+// 链接自己说往哪边：data-dir="back"（‹ 返回）、"fwd"（带 → 的卡片）、"up"（＋，没有箭头，从下面升上来）。只管紧接着的那一次换页
+let navHint = null, navHintAt = 0;
+const navHintSet = d => { navHint = d || null; navHintAt = Date.now(); };
+const navHintTake = () => { const d = Date.now() - navHintAt < 1000 ? navHint : null; navHint = null; return d; };
+document.addEventListener('click', e => navHintSet(e.target.closest?.('[data-dir]')?.dataset.dir), true);
 let navFrom = null, navPrev = null;
 // 已经在找雪具列表上再点「找雪具」：停在列表（Ian 2026-12-12：只有「换地方 / 换日子」那几个入口才回搜索卡片）
 document.addEventListener('click', e => { const a = e.target.closest?.('.dock .tb a[href="#/find"]'); if (!a || routePath() !== 'find' || !$('#list')) return;

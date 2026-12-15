@@ -29,7 +29,7 @@ function viewSignIn(next){
           <form id="f2"><div class="field"><input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" aria-label="${L('6 位验证码', '6-digit code')}" maxlength="6"></div>
           <button class="btn or block" id="go">${L('登录', 'Sign in')}</button><div class="err" id="err"></div></form>
           <p class="hint mt-2 mb-0">${DEMO ? L('预览模式：随便输 6 位数字就行。', 'Preview mode: any 6 digits work.') : ''} <button class="linkbtn" id="backEmail">${L('换个邮箱 / 重新发送', 'Change email / resend')}</button></p>`;
-    app.innerHTML = `<div class="si"><a class="me si-home" href="#/" aria-label="${L('回首页', 'Back to home')}">‹</a><div class="si-lang">${langBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${sceneHTML('strip')}
+    app.innerHTML = `<div class="si"><a class="me si-home" href="#/" data-dir="back" aria-label="${L('回首页', 'Back to home')}">‹</a><div class="si-lang">${langBtn()}</div><div class="si-word" role="heading" aria-level="1">BeforeItMelts</div>${sceneHTML('strip')}
         <p class="si-tag">${SLOGAN()}</p><p class="si-def"><b>${SITE_COPY.head()}</b>${SITE_COPY.sub()}</p>${demoNote()}
         <div class="si-steps"><div class="si-step ${move}">${step === 'email' ? emailH : codeH}</div><div class="si-ghost${move ? ' leaving ' + (move === 'si-fwd' ? 'to-l' : 'to-r') : ''}" aria-hidden="true" inert>${(step === 'email' ? codeH : emailH).replace(/\sid="[^"]*"/g, '')}</div></div>
         <p class="si-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
