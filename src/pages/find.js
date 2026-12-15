@@ -15,7 +15,8 @@ let cache = null;
 let navSearch = false;   // main.js 读它：这次换页是「回到搜索卡片」
 const FB_CHEV = '<svg class="fbar-cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
 const fbSp = n => /[\x00-\x7f]$/.test(n) ? n + ' ' : n;   // 「98105 附近」、「西雅图附近」
-const placeShort = w => w ? L(`${fbSp(cityName(w))}附近 · ${radiusOf(w)} 英里`, `Near ${cityName(w)} · ${radiusOf(w)} mi`) : L('选个地方', 'Pick a place');
+const placeShort = w => { if (!w) return L('选个地方', 'Pick a place'); const n = cityName(w);   // 「用我现在的位置」可能没有名字：写「我附近」
+  return n ? L(`${fbSp(n)}附近 · ${radiusOf(w)} 英里`, `Near ${n} · ${radiusOf(w)} mi`) : L(`我附近 · ${radiusOf(w)} 英里`, `Near me · ${radiusOf(w)} mi`); };
 const whenShort = when => !when ? L('哪天都行', 'Any day') : when.from === when.to ? L(`${md(when.from)} ${wd(when.from)}`, `${wd(when.from)} ${md(when.from)}`) : W.text(when).split(/，|, /)[0];   // 几天：只写「12/21–23」，几天一眼看得出
 const fbarPills = () => { const w = getWhere(), when = curWhen();
   return `<button type="button" class="fbar-pill${w ? '' : ' empty'}" data-edit="place" aria-label="${esc(L('换个地方：', 'Change place: ') + placeShort(w))}"><i class="fbar-ic">${PIN}</i><span>${esc(placeShort(w))}</span>${FB_CHEV}</button>`
@@ -184,8 +185,10 @@ function renderFind(){
     $('#homeAl').onclick = () => alertSheet(null, filters.brand, filters.from, filters.gender);
   }
 }
-// 列表标题：不再写范围（范围在搜索条的地方胶囊里），只写「能借的 · N 件」；远一点的、没写地方的照旧分开
-const findGroupsHTML = groups => groups.filter(g => g.items.length).map(g => `<h2 class="grp-h">${esc(g.key === 'all' || g.key === 'close' ? L('能借的', 'Available') : g.title)}<span class="n">· ${L(`${g.items.length} 件`, `${g.items.length}`)}</span></h2>` + g.items.map(cardHTML).join('')).join('');
+// 列表标题：不再写范围（范围在搜索条的地方胶囊里）。最上面一个「能借的 · N 件」（N = 全部）；远一点的、没写地方的照旧分开，小标题写它自己几件
+const findGroupsHTML = groups => { const gs = groups.filter(g => g.items.length), n = gs.reduce((a, g) => a + g.items.length, 0), many = gs.length > 1;
+  return `<h2 class="grp-h">${L('能借的', 'Available')}<span class="n">· ${L(`${n} 件`, `${n}`)}</span></h2>`
+    + gs.map(g => (g.key === 'all' || g.key === 'close' ? '' : `<h3 class="grp-h grp-sub">${esc(g.title)}${many ? `<span class="n">· ${L(`${g.items.length} 件`, `${g.items.length}`)}</span>` : ''}</h3>`) + g.items.map(cardHTML).join('')).join(''); };
 /* ===== §find dates (puppy) ===== 找雪具的日子：一周日子条（左右滑）、几天的日子条换成一个日期块、按日子筛选、空的时候怎么办 */
 // 用 Dev A 的 §when；还没合进来时用下面这几行本地的（同样的存法 bim_when）
 const W = {

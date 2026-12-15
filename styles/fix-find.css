@@ -48,3 +48,6 @@ html.vt-place .fbar{view-transition-name:place}
 /* 列表标题的件数：「能借的 · 5 件」 */
 #list .grp-h .n{font-size:var(--fs-10);font-weight:var(--fw-ui)}
 #list>.empty:first-child,#list>.rise.empty:first-child{margin-top:var(--sp-3)}
+/* 远一点的 / 没写地方的：比「能借的」小一号 */
+#list .grp-sub{margin-top:var(--sp-5);font-size:var(--fs-11);color:var(--muted)}
+#list .grp-sub::before{width:7px;height:7px;background:var(--line-strong)}
