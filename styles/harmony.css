@@ -35,3 +35,10 @@ html .seg .seg-ind{background:var(--card);border:var(--bw-key) solid var(--line-
 /* inside-14 底部的小链接统一：13px、够大的点击范围 */
 footer.legal a,.lp-links a,.pf-foot a,.pf-foot .linkbtn{font-size:var(--fs-8);font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:3px}
 /* ===== end §harmony ===== */
+/* 顶栏日期小方块照 Ian 手机上那版（2026-12-15）：小字星期、大号粗体日期、「2件」；过去的日子没有方框、淡一点；‹ 翻不动时不画框 */
+.dt{gap:2px;padding:8px 0 7px;min-height:66px}
+.dt small{font-size:var(--fs-4);color:var(--band-muted)}
+.dt b{font-size:var(--fs-17);font-weight:800;line-height:1.1;font-family:var(--display)}
+.dt i{font-size:var(--fs-4);color:var(--band-muted)}
+.dt.past{background:transparent;opacity:.45}
+.wk-b:disabled{border-color:transparent;background:transparent}

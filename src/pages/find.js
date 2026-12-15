@@ -237,10 +237,10 @@ function drawWhen(base1, dir){
   // 月份只在最上面写一次（跨月写「12 月 – 1 月」），下面每格只写几号（Ian 2026-12-12）
   const m0 = parseYmd(days[0]).getMonth(), m6 = parseYmd(days[6]).getMonth(), mName = m => L(`${m + 1} 月`, MONTHS[m].slice(0, 3));
   const mon = m0 === m6 ? mName(m0) : `${mName(m0)} – ${mName(m6)}`;
-  const label = multi ? W.text(when) : (stripWk === 0 ? L('本周', 'This week') + ' · ' : stripWk === 1 ? L('下周', 'Next week') + ' · ' : '') + mon;
+  const label = multi ? W.text(when) : (stripWk === 0 ? L('本周 ', 'This week ') : stripWk === 1 ? L('下周 ', 'Next week ') : '') + `${md(days[0])}–${md(days[6])}`;   // Ian 2026-12-15：照手机上那版写「本周 12/14–12/20」
   const tiles = days.map(d => { const past = d < t, n = past || guest ? 0 : count(d), dd = parseYmd(d).getDay(), we = dd === 0 || dd === 6;
     return `<button type="button" class="dt${past ? ' past' : ''}${!past && !n && !guest ? ' zero' : ''}${we ? ' we' : ''}${inR(d) ? ' inr' : ''}" data-day="${d}" ${past ? 'disabled' : ''} aria-pressed="${!!when && (when.from === d || inR(d))}" aria-label="${md(d)} ${wd(d)}${d === t ? L('，今天', ', today') : ''}${past ? '' : L(`，${n} 件`, `, ${n} available`)}">
-      <small>${d === t ? `<span class="snow">${SNOWFLAKE}</span>${L('今天', 'Today')}` : wd(d)}</small><b class="mono">${parseYmd(d).getDate()}</b><i>${past || guest ? '' : n ? L(`${n} 件`, `${n}`) : '—'}</i></button>`; }).join('');
+      <small>${d === t ? L('今天', 'Today') : wd(d)}</small><b class="mono">${parseYmd(d).getDate()}</b><i>${past || guest ? '' : n ? L(`${n}件`, `${n}`) : '—'}</i></button>`; }).join('');
   let strip = $('.wstrip', slot);
   if (!strip) {
     slot.innerHTML = `<div class="wstrip"><div class="wk"><button type="button" class="wk-b" data-wk="-1" aria-label="${L('上一周', 'Previous week')}">‹</button><b class="wk-l"></b><button type="button" class="wk-b" data-wk="1" aria-label="${L('下一周', 'Next week')}">›</button></div>
