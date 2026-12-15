@@ -308,3 +308,10 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 /* 右上角的「我的」头像：在「我的」页时加一圈橙色 */
 .me.av{background:var(--orange);border-color:var(--orange);color:var(--orange-ink);font-weight:800}
 .me.av[aria-current=page]{box-shadow:0 0 0 2px var(--band),0 0 0 4px var(--orange)}
+/* 「我的」页里的「我的租赁」入口（Ian 2026-12-14：我的租赁放进 profile，不在底部导航） */
+.pf-rent{position:relative;display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-3) 0 0;padding:var(--sp-4);border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-card);background:var(--card);color:var(--ink);text-decoration:none}
+.pf-rent-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-6);background:var(--orange-soft);color:var(--accent-text)}
+.pf-rent-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round}
+.pf-rent-tx{flex:1;min-width:0;display:grid;gap:2px} .pf-rent-tx b{font-size:var(--fs-14)} .pf-rent-tx small{color:var(--muted);font-size:var(--fs-8)}
+.pf-rent-go{font-size:var(--fs-18);color:var(--muted)} .pf-rent .pf-rent-dot{position:static;flex:none}
+@media (hover:hover) and (pointer:fine){.pf-rent:hover{border-color:var(--focus)}}

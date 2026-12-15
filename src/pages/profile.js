@@ -38,6 +38,7 @@ async function viewMe(){
         <div class="min0"><div class="pc-name" id="pcName"></div><div class="pc-chips" id="pcChips"></div></div></div>
       <button type="button" class="linkbtn pc-link" data-edit>${L('编辑资料', 'Edit profile')}</button>
     </section>
+    <a class="pf-rent rise" href="#/rentals"><span class="pf-rent-ic" aria-hidden="true">${DOCK_ICON.rent}</span><span class="pf-rent-tx"><b>${L('我的租赁', 'My rentals')}</b><small>${pendN ? L(`${pendN} 个预约等你回复`, `${pendN} waiting for your reply`) : L('我租的、我借出的', 'What I rent and what I lend')}</small></span><i class="me-dot pf-rent-dot" ${pendN ? '' : 'hidden'}></i><span class="pf-rent-go" aria-hidden="true">›</span></a>
 
     <section class="ms sm2"><div class="ms-h"><h2>${L('有货提醒我', 'Gear alerts')}</h2><span id="alCnt"></span></div>
       <p class="hint">${L('想要的那天还没有？设个提醒，有人挂出来就告诉你。', 'Nothing on the day you want? Set an alert and we tell you when one opens up.')}</p>
@@ -55,7 +56,7 @@ async function viewMe(){
     </div>
     <p class="me-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
     <p class="mt-3 me-foot"><button class="linkbtn" id="pfOut">${L('退出登录', 'Sign out')}</button></p>`;
-  bindTop();
+  bindTop(); if (session) refreshDot(true);   // 「我的租赁」入口上的「几个预约等你回复」
 
   let painted = false;
   const paintCard = () => {

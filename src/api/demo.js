@@ -157,7 +157,8 @@ const api = DEMO ? demoApi : realApi;
 // 头像右上角的小红点：自己的雪具里有人申请预约、还没点同意
 let pendN = 0, pendAt = 0;
 const setDot = mine => { const t = todayStr(); pendN = (mine || []).reduce((a, l) => a + (l.days || []).filter(d => d.status === 'pending' && d.day >= t).length, 0); pendAt = Date.now();
-  document.querySelectorAll('#meDot,.tb .dot').forEach(e => e.hidden = !pendN); };
+  document.querySelectorAll('#meDot,.tb .dot,.pf-rent-dot').forEach(e => e.hidden = !pendN);
+  const rs = document.querySelector('.pf-rent-tx small'); if (rs) rs.textContent = pendN ? L(`${pendN} 个预约等你回复`, `${pendN} waiting for your reply`) : L('我租的、我借出的', 'What I rent and what I lend'); };
 // 只显示雪具，不显示旧雪卡。数据库跑了 202612091010_retire_pass_items 以后，服务器本来就不返回雪卡，这几行什么也不做；
 // 在她的数据库跑这个迁移之前留着当保险，跑完以后也可以留着。/ Gear-only filter: a no-op once the pass migration has run.
 { const raw = api.myListings.bind(api); api.myListings = async () => { const r = ((await raw()) || []).filter(isGear); setDot(r); return r; }; }
