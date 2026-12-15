@@ -1,0 +1,4 @@
+/* §w2 发布草稿：发布页顶上一行「接着填上次没发的 · 重新开始」 */
+.pf-draft{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin:var(--sp-3) 0 0;padding:6px 6px 6px 14px;border-radius:var(--r-pill);background:var(--orange-soft);color:var(--ink);font-weight:700;font-size:var(--fs-10)}
+.pf-draft .linkbtn{flex:none;min-height:36px;padding:0 10px}
+@media (pointer:coarse){.pf-draft .linkbtn{min-height:44px}}
