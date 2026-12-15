@@ -298,6 +298,6 @@ html[data-fab=square] .dock.dock-solo .fab{border-radius:var(--r-8)}
 .dock.dock-bar .tb{grid-template-columns:repeat(3,1fr);background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
 .dock.dock-bar .tb-ind{width:calc((100% - 12px)/3)}
 /* 四格：找雪具 | 我的租赁 | ＋ 借出去 | 我的（Ian 2026-12-14） */
-.dock.dock-bar .tb{grid-template-columns:repeat(4,1fr)} .dock.dock-bar .tb-ind{width:calc((100% - 12px)/4)}
+.dock.dock-bar .tb{grid-template-columns:repeat(3,1fr)} .dock.dock-bar .tb-ind{width:calc((100% - 12px)/3)}   /* 三格：找雪具 | 我的租赁 | 我的（Ian 2026-12-15 去掉「借出去」） */
 /* 发布页底部的「发布」条放在导航条上面 */
 .app:not(.nobar) ~ .savebar,.app:not(.nobar) .savebar,body:has(#barSlot:not([hidden])) .savebar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}

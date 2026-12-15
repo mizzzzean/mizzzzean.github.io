@@ -30,7 +30,7 @@ function openSheet(title, sub, inner){
 const optHTML = (attr, val, label, on) => `<button type="button" class="opt ${on ? 'on' : ''}" ${attr}="${val}"><span>${label}</span><i></i></button>`;
 
 async function viewMe(){
-  setDock(3);
+  setDock(2);
   const app = $('#app');
   app.innerHTML = band(`<a class="back" href="#/find">‹ ${L('找雪具', 'Find gear')}</a><h1>${L('我的', 'Me')}</h1>`)   /* 没有底部导航了：从「我的」回找雪具 */ + `${demoNote()}
     <section class="pcard">${RIDGE}

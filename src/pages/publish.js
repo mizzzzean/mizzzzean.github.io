@@ -247,7 +247,7 @@ const T_SURE_DEL = () => L('再点一次确认删除', 'Tap again to delete');
 let justPosted = null;
 function viewNew(){
   document.documentElement.dataset.nav = 'up';   // 从 ＋ 往上浮出来
-  setDock(2);   // 导航条每页都在，发布页亮「借出去」（Ian 2026-12-14）
+  setDock(-1);   // 导航条每页都在；发布页三格都不亮（「借出去」不在导航条上了，Ian 2026-12-15）
   const app = $('#app');
   app.innerHTML = band(`<a class="back" href="#/rentals">‹ ${L('我的租赁', 'My rentals')}</a><h1>${L('发布雪具', 'Post gear')}</h1><p class="sub">${L('选物品、留联系方式、点可租的日期。', 'Pick the item, leave a contact, tap the open dates.')}</p>`) + formHTML(null, 'new');
   bindTop();
