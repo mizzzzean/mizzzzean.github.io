@@ -187,7 +187,9 @@ const BIMMusic = (() => {
 const NOTE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="m-off" d="M3 3l18 18"/></svg>`;
 const musicBtn = () => `<button class="me th" data-music-btn aria-pressed="${BIMMusic.isPlaying()}" aria-label="${L('背景音乐', 'Background music')}" title="${L('背景音乐', 'Background music')}" data-hint="${L('点一下就有音乐', 'Tap for music')}">${NOTE_ICON}</button>`;
 const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
-const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session ? '' : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
+const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session ? meBtnHTML() : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
+// 「我的」头像在右上角（Ian 2026-12-14：个人图标放右上角，底部导航不再有「我的」）
+const meBtnHTML = () => `<a class="me av" id="meBtn" href="#/me" aria-label="${L('我的', 'Me')}"${routePath() === 'me' ? ' aria-current="page"' : ''}>${avatarHTML()}</a>`;
 const band = inner => `<header class="band">${topHTML()}${inner || ''}${sceneHTML('band')}</header>`;   // 细山脊线在顶栏最下面
 const RIDGE = `<svg class="ridge" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 L46 30 L70 38 L118 8 L150 26 L176 18 L214 44 L250 22 L282 32 L318 4 L352 28 L376 20 L400 34" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M118 8 L106 14 L118 13 L128 17 Z M318 4 L306 11 L318 10 L329 13 Z" fill="currentColor"/></svg>`;
 function bindTop(){
@@ -196,9 +198,9 @@ function bindTop(){
   document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => setTheme(document.documentElement.dataset.theme !== 'frost'));   // §frost theme
   document.querySelectorAll('[data-music-btn]').forEach(b => b.onclick = () => BIMMusic.toggle());   // §music
 }
-/* ===== §dock (puppy) ===== 浮动导航：找雪具 / 我的租赁 / 我的 / 借出去（Ian 2026-12-14：＋ 不要在框外单独一个圆，收进导航里当第四格）。只画一次，换页只改 --i 和 aria-current，指示块才能滑 */
+/* ===== §dock (puppy) ===== 浮动导航：找雪具 / 我的租赁 / 借出去（Ian 2026-12-14：＋ 收进导航；「我的」改成右上角的头像）。只画一次，换页只改 --i 和 aria-current，指示块才能滑 */
 const routePath = () => location.hash.replace(/^#\/?/, '').split('?')[0];
-function currentDockIndex(){ const h = routePath(); return h === 'find' || h === '' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'me' ? 2 : h === 'new' ? 3 : null; }
+function currentDockIndex(){ const h = routePath(); return h === 'find' || h === '' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'new' ? 2 : h === 'me' ? -1 : null; }   // -1：「我的」页也有导航，但三格都不亮
 const DOCK_ICON = {
   find: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
   rent: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
@@ -217,11 +219,10 @@ function setDock(i){
     slot.innerHTML = `<nav class="dock" aria-label="${L('主要页面', 'Main pages')}"><div class="tb"><span class="tb-ind" aria-hidden="true"></span>
       <a href="#/find">${DOCK_ICON.find}<span>${L('找雪具', 'Find gear')}</span></a>
       <a href="${tab('#/rentals')}">${DOCK_ICON.rent}<span>${L('我的租赁', 'My rentals')}</span><i class="dot" ${pendN ? '' : 'hidden'}></i></a>
-      <a href="${tab('#/me')}">${profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : DOCK_ICON.me}<span>${L('我的', 'Me')}</span></a>
       <a class="tb-new" href="#/new"><b aria-hidden="true">${DOCK_ICON.plus}</b><span>${L('借出去', 'Lend')}</span></a></div></nav>`;
   }
   slot.hidden = false; if (session) refreshDot();   // 有人等回复时，红点一进来就在
-  const tb = $('.tb', slot); tb.style.setProperty('--i', i);
+  const tb = $('.tb', slot); tb.style.setProperty('--i', i); tb.classList.toggle('none', i < 0);
   tb.querySelectorAll(':scope > a').forEach((a, k) => k === i ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
 function setBar(which){ setDock(which ? currentDockIndex() ?? 0 : null); }   // 旧名字，留给还没改的地方

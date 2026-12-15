@@ -305,3 +305,6 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .dt.inr{background:transparent;box-shadow:inset 0 -3px 0 var(--orange)}
 .dt[aria-pressed=true]{color:var(--band-ink)} .dt[aria-pressed=true] b{color:var(--orange)} .dt[aria-pressed=true] :is(small,i,.snow){color:var(--band-ink)}   /* 橙底去掉了，选中那天的字不能再是深色 */
 /* ===== end §original look ===== */
+/* 右上角的「我的」头像：在「我的」页时加一圈橙色 */
+.me.av{background:var(--orange);border-color:var(--orange);color:var(--orange-ink);font-weight:800}
+.me.av[aria-current=page]{box-shadow:0 0 0 2px var(--band),0 0 0 4px var(--orange)}

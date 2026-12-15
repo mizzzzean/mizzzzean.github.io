@@ -26,7 +26,8 @@ function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   const signHref = '#/signin?next=' + encodeURIComponent(inFind ? '#/find' : '#/');
   $('#app').innerHTML = `${sceneHTML('full', inFind ? '' : 'snow')}
     <header class="lp-top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session
-      ? (inFind ? '' : `<a class="me lp-go" href="#/find">${L('去找雪具', 'Find gear')}</a>`) : `<a class="me lp-go" href="${signHref}">${L('登录', 'Sign in')}</a>`}</div></header>
+      ? meBtnHTML() :   // 登录后：右上角是「我的」头像（底部导航已有「找雪具」，不再放「去找雪具」）
+      `<a class="me lp-go" href="${signHref}">${L('登录', 'Sign in')}</a>`}</div></header>
     ${searchCardHTML(saved, when, what)}
     ${inFind ? '' : `<footer class="lp-foot">${demoNote()}<div class="lp-links"><a href="#/new">${L('我有雪具想借出去', 'I have gear to lend')}</a><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></div></footer>`}`;
   bindTop();

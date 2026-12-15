@@ -30,7 +30,7 @@ function openSheet(title, sub, inner){
 const optHTML = (attr, val, label, on) => `<button type="button" class="opt ${on ? 'on' : ''}" ${attr}="${val}"><span>${label}</span><i></i></button>`;
 
 async function viewMe(){
-  setDock(currentDockIndex() ?? 2);
+  setDock(currentDockIndex() ?? -1);
   const app = $('#app');
   app.innerHTML = band(`<h1>${L('我的', 'Me')}</h1>`) + `${demoNote()}
     <section class="pcard">${RIDGE}
