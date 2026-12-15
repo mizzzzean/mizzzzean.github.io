@@ -116,17 +116,20 @@ for (const [name, opts, theme, noShare] of runs) {
     ok(/复制好了/.test(st.hint) && st.done, `${name}: 发给朋友 refused → falls back to copying ("${st.hint}")`);
     await page.evaluate(() => { window.__shareFail = false; });
     await closeSheet(page);
-    // 分享清单
-    await page.locator('#fsumShare').click(); await page.waitForSelector('dialog.shs[open]'); await page.waitForTimeout(600); st = await sheetState(page);
-    ok(st.copied.length >= 3 && /#\/find\?near=/.test(st.copied[st.copied.length - 1]) && st.title === '分享清单', `${name}: 分享清单 → copies the list text with the list link, sheet "${st.title}"`);
-    if (theme === 'her') await page.screenshot({ path: join(out, `sheet-390-list-${theme}.png`) });
-    await closeSheet(page);
     // 我的雪具
     await page.goto(base + '/#/rentals'); await page.waitForTimeout(1200);
     const mine = page.locator('[data-share-mine]');
     if (await mine.count()) { const n0 = (await sheetState(page)).copied.length; await mine.first().click(); await page.waitForSelector('dialog.shs[open]'); await page.waitForTimeout(500); st = await sheetState(page);
       ok(st.open && st.copied.length === n0 + 1 && /#\/i\//.test(st.copied[n0]), `${name}: 我的雪具 分享 → same flow (text copied, sheet open)`); await closeSheet(page); }
     else ok(false, `${name}: no 我的雪具 share button found`);
+    // 分享清单：Ian 2026-12-14 起只在「我借出的 → 我的雪具」里，分享自己挂出来的雪具
+    ok(!(await page.goto(base + '/#/find').then(() => page.waitForTimeout(800)).then(() => page.locator('#fsumShare').count())), `${name}: 找雪具页没有「分享清单」`);
+    await page.goto(base + '/#/rentals'); await page.waitForTimeout(1200);
+    const segO = page.locator('.seg button').nth(1); if (await segO.count()) { await segO.click(); await page.waitForTimeout(500); }
+    await page.locator('#shareMine').click(); await page.waitForSelector('dialog.shs[open]'); await page.waitForTimeout(600); st = await sheetState(page);
+    ok(st.copied.length >= 1 && /#\/find/.test(st.copied[st.copied.length - 1]) && /件雪具可以借/.test(st.copied[st.copied.length - 1]) && st.title === '分享清单', `${name}: 我借出的 → 分享清单 → copies my list text, sheet "${st.title}"`);
+    if (theme === 'her') await page.screenshot({ path: join(out, `sheet-390-list-${theme}.png`) });
+    await closeSheet(page);
   }
   if (name === 'android-no-share') ok(!st.send, `${name}: no navigator.share → no 发给朋友 button; copy + picture still there`);
   if (name === 'wechat') { ok(!st.send && /粘贴/.test(st.hint), `WeChat: same sheet, hint "${st.hint}"; long-press the picture to send it`);

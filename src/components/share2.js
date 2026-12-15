@@ -179,8 +179,8 @@ function listTitle(n){
     pre = when.from >= addDays(sat, -1) && (when.to || when.from) <= sun ? L('这周末', 'This weekend') : W.text(when); }
   return { pre, place, line1: [pre, place ? L(`在 ${place} 方圆 ${radiusOf(w)} 英里内`, `within ${radiusOf(w)} miles of ${place}`) : ''].filter(Boolean).join(' ') || L('附近', 'Nearby'), line2: L(`${n} 件可借`, `${n} to borrow`) };
 }
-function drawListPoster(items){
-  const Wd = 600, P = 32, pal = sh2Pal('list'), url = shortListUrl(), show = items.slice(0, 6), n = items.length, T = listTitle(n);
+function drawListPoster(items, o = {}){
+  const Wd = 600, P = 32, pal = sh2Pal('list'), url = o.url || shortListUrl(), show = items.slice(0, 6), n = items.length, T = o.title || listTitle(n);
   const cols = 2, tw = (Wd - 2 * P - 14) / cols, th = 104, rows = Math.ceil(show.length / cols) || 0;
   const HB = 212;
   let H = HB + 24 + rows * (th + 14) + (n > show.length ? 30 : 0) + 22 + 280 + P;
@@ -226,7 +226,7 @@ function itemText(l, url){
 function listText(items, url, T){
   const counts = {}; for (const it of items) { const k = gKey(it.pass_brand); counts[k] = (counts[k] || 0) + 1; }
   const sum = GEAR_KEYS.filter(k => counts[k]).map(k => `${gearName(k)} ${counts[k]}`).join(L('、', ', '));
-  const head = L(`${T.line1}有 ${items.length} 件雪具可借`, `${items.length} pieces of gear to borrow ${T.line1.replace(/^./, c => c.toLowerCase())}`);
+  const head = T.head || L(`${T.line1}有 ${items.length} 件雪具可借`, `${items.length} pieces of gear to borrow ${T.line1.replace(/^./, c => c.toLowerCase())}`);
   return [head, sum, url].filter(Boolean).join('\n');
 }
 
@@ -292,9 +292,9 @@ function shareItem(l){
   const url = shortItemUrl(l), text = itemText(l, url), p = drawItemPoster(l);
   return shareSheet({ canvas: p.canvas, text, url, name: `beforeitmelts-${gKey(l.pass_brand)}.png`, title: L('发给朋友', 'Share') });
 }
-function shareCurrentList(items){
+function shareCurrentList(items, o = {}){   // o.title / o.url：「我借出的」分享我自己的雪具时用
   const list = Array.isArray(items) ? items : [];
-  const p = drawListPoster(list);
+  const p = drawListPoster(list, o);
   return shareSheet({ canvas: p.canvas, text: listText(list, p.url, p.title), url: p.url, name: 'beforeitmelts-list.png', title: L('分享清单', 'Share the list') });
 }
 // warm the icons when a list or the rentals page is drawn (cheap; a Set of Image objects)

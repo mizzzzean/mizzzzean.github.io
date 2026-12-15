@@ -84,7 +84,7 @@ async function viewRentals(settleKey){
     ? (all.r.length ? grp(L('等对方回复', 'Waiting for reply'), R.wait) + grp(L('已同意', 'Accepted'), R.ok) + grp(L('没约成', "Didn't work out"), R.gone) + grp(L('以前的', 'Earlier'), R.past, false)
       : `<div class="empty mt-4 rise">${gIcon('snowboard')}<h3>${L('还没有预约', 'No requests yet')}</h3><a class="btn or mt-3" href="#/find">${L('去找雪具', 'Find gear')}</a></div>`)
     : grp(L('等你回复', 'Waiting for you'), O.wait) + grp(L('已借出', 'Lent out'), O.ok) + grp(L('没约成', "Didn't work out"), O.gone) + grp(L('以前的', 'Earlier'), O.past, false)
-      + `<section class="rq-g rise"><h2 class="grp-h">${L('我的雪具', 'My gear')}<span class="n">${mine.length}</span></h2><div id="myGear">${mineListHTML(mine)}</div></section><section class="rq-g" id="wishSec" hidden><h2 class="grp-h">${L('想租的人', 'People looking')}</h2><p class="hint">${L('这些人设了提醒，想租你这类雪具。把那天挂成可租，他们就会收到邮件。', 'These people set an alert for gear like yours. Mark that day open and they get an email.')}</p><div id="wishList"></div></section>`;
+      + `<section class="rq-g rise"><h2 class="grp-h">${L('我的雪具', 'My gear')}<span class="n">${mine.length}</span>${mine.some(l => l.status !== 'hidden') ? `<button type="button" class="btn btn-share sm grp-share" id="shareMine">${SHARE_IC}<span>${L('分享清单', 'Share list')}</span></button>` : ''}</h2><div id="myGear">${mineListHTML(mine)}</div></section><section class="rq-g" id="wishSec" hidden><h2 class="grp-h">${L('想租的人', 'People looking')}</h2><p class="hint">${L('这些人设了提醒，想租你这类雪具。把那天挂成可租，他们就会收到邮件。', 'These people set an alert for gear like yours. Mark that day open and they get an email.')}</p><div id="wishList"></div></section>`;
   const items = [...all.r, ...all.o];
   const draw = dir => {
     const P = $('#rPanel'); P.innerHTML = panel();
@@ -96,6 +96,9 @@ async function viewRentals(settleKey){
     if (rSide === 'o' && mine.length) {
       P.querySelectorAll('[data-editpass]').forEach(c => { c.onclick = e => { if (e.target.closest('[data-share-mine]')) return; editSheet(c.dataset.editpass); }; c.onkeydown = e => { if (e.key === 'Enter' && e.target === c) editSheet(c.dataset.editpass); }; });
       P.querySelectorAll('[data-share-mine]').forEach(b => b.onclick = e => { e.stopPropagation(); shareItem(mine.find(x => String(x.id) === b.dataset.shareMine)); });
+      // 分享清单：分享我自己挂出来的雪具（Ian 2026-12-14：只放在「我借出的」里，不在找雪具页）
+      const sm = $('#shareMine', P); if (sm) sm.onclick = () => { const on = mine.filter(l => l.status !== 'hidden'), n = on.length;
+        shareCurrentList(on, { url: `${shareBaseOrigin()}/#/find`, title: { line1: L('我在 BeforeItMelts 上借出的雪具', 'My gear on BeforeItMelts'), line2: L(`${n} 件可借`, `${n} to borrow`), head: L(`我在 BeforeItMelts 上有 ${n} 件雪具可以借`, `I have ${n} pieces of gear to lend on BeforeItMelts`) } }); };
       api.myWishes().then(ws => { ws = ws || []; const w = $('#wishSec'); if (!w) return; w.hidden = !ws.length;
         $('#wishList').innerHTML = ws.length ? `<div class="wcard">${ws.map(x => `<div class="bkrow"><div class="mid"><span class="dt2">${fmtDay(x.day)}</span><b>${L('想租', 'Wants ')}${esc(gearName(x.pass_product))}</b>${x.gender ? ` <span class="badge gd">${GEN(x.gender)}</span>` : ''}${(a => (a.size ? ` <span class="badge gd sz">${esc(sizeText(a.size, x.pass_product))}</span>` : '') + (a.rest ? `<small>${esc(a.rest)}</small>` : ''))(alertSizeOf(x.intro))}</div></div>`).join('')}</div>` : ''; }).catch(() => {});
     }

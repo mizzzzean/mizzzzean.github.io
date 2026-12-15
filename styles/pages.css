@@ -316,3 +316,8 @@ html{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--band-muted) 70
 body{overflow-x:clip}
 ::-webkit-scrollbar{width:6px;height:6px;background:transparent} ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--band-muted) 70%,transparent);border-radius:3px}
+/* 「我借出的 → 我的雪具」标题右边的「分享清单」 */
+.grp-h .grp-share{margin-left:auto;align-self:center;min-height:34px;padding:4px 12px;font-size:var(--fs-8)}
+.grp-h .grp-share svg{width:16px;height:16px}
+/* 只换地方的小弹窗 */
+.fp-sheet .pk-list{max-height:40vh}
