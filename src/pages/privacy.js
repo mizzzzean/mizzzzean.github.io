@@ -5,9 +5,9 @@ const POLICY = () => L([
   ['', ['这一页说清楚 BeforeItMelts 存了什么、谁能看到、数据去了哪里、怎么删掉。']],
   ['我们存什么', [
     '账户：你的邮箱。用 Google 登录时，Google 会把你的名字、邮箱和头像给我们，我们拿不到你的 Google 密码。',
-    '个人资料：你填的名字、上传的头像、单板还是双板、段位、常驻城市和 zip code（选填）。头像会被裁成小图，照片里的位置信息不会保留。',
+    '个人资料：你填的名字、上传的头像、单板还是双板、段位、常驻城市和 zip&nbsp;code（选填）。头像会被裁成小图，照片里的位置信息不会保留。',
     ...(AI_ON ? ['AI 助手钥匙：我们只存一份打乱后的指纹，存不下钥匙本身。'] : []),
-    '你发布的雪具：物品类型、称呼、联系方式（微信、Instagram、小红书）、价格、交接城市和 zip code、备注、可租日期。',
+    '你发布的雪具：物品类型、称呼、联系方式（微信、Instagram、小红书）、价格、交接城市和 zip&nbsp;code、备注、可租日期。',
     '预约：你约了哪几天、给对方留的话。',
     '提醒：你想要的物品类型和日期。',
     '举报：你举报了哪一条和写的原因，最多保留一年。',
@@ -36,9 +36,9 @@ const POLICY = () => L([
   ['', ['This page says what BeforeItMelts keeps, who can see it, where the data goes and how to remove it.']],
   ['What we keep', [
     'Account: your email address. If you sign in with Google, Google gives us your name, email and picture. We never receive your Google password.',
-    'Profile: the name you enter, the picture you upload, whether you ski or snowboard, and an optional home city and zip code. The picture is cropped to a small image and any location stored in the photo is not kept.',
+    'Profile: the name you enter, the picture you upload, whether you ski or snowboard, and an optional home city and zip&nbsp;code. The picture is cropped to a small image and any location stored in the photo is not kept.',
     ...(AI_ON ? ['AI assistant key: we keep only a scrambled fingerprint of it, never the key itself.'] : []),
-    'Gear you post: item type, display name, contacts (WeChat, Instagram, RedNote), price, handoff city and zip code, notes and open dates.',
+    'Gear you post: item type, display name, contacts (WeChat, Instagram, RedNote), price, handoff city and zip&nbsp;code, notes and open dates.',
     'Bookings: the days you asked for and the note you left.',
     'Alerts: the item type and day you asked to be told about.',
     'Reports: which post you reported and the reason you wrote, kept for up to a year.',

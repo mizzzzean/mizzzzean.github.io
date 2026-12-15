@@ -1,0 +1,37 @@
+/* ===== §harmony (puppy) ===== 三技能 iPhone 审查（apple-design / design-taste / frontend-design，2026-12-15，_manager/AUDIT-skills.md）里只动样式的几条。
+   删掉这个文件和 index.html 里那一行就回到之前 */
+/* entry-1 登录页底部别被导航条盖住，能滚到底 */
+body.signin .app{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+@media (max-height:760px){.si .ridge-line svg{height:24px}}
+/* entry-8 每页的 BeforeItMelts 一样大 */
+.lp-top .word,.band .word{font-size:var(--fs-13)}
+@media (max-width:380px){.lp-top .word,.band .word{font-size:var(--fs-12)}}
+/* entry-9 登录页右上 EN、左上返回：和其他页一样没有框 */
+.si-lang .me,.si-home{border-color:transparent}
+/* entry-12 首页底部「预览模式」：看得清，和其他页一样的浅橙条 */
+.lp-foot .demo{background:var(--orange-soft);color:var(--accent-text);border:0;border-radius:var(--r-ctl);padding:8px 12px}
+/* entry-13 「借出去」的字和另外三格齐 */
+.tb a.tb-new b{height:22px;width:28px}
+/* entry-15 「点一下就有音乐」提示：奶白底，离开卡片一点 */
+[data-music-btn]::before{background:var(--card);color:var(--ink);border:var(--bw) solid var(--line)}
+/* entry-14 / inside-2 装到主屏幕时状态栏透明（index.html 改成 black-translucent），登录页让出刘海 */
+.si{padding-top:calc(14px + env(safe-area-inset-top,0px))} .si-home,.si-lang{top:env(safe-area-inset-top,0px)}
+/* inside-1 / inside-3 发布条：底部安全区不重复算；和导航条一样圆角、同样的边距 */
+.app:not(.nobar) .savebar,body:has(#barSlot:not([hidden])) .savebar{padding-bottom:10px;left:12px;right:12px;width:auto;border:var(--bw) solid var(--line);border-radius:var(--r-card)}
+/* inside-5 分段按钮：选中统一成奶白底 + 深色边（橙色只留给主要按钮） */
+html .seg .seg-ind{background:var(--card);border:var(--bw-key) solid var(--line-strong)} html .seg button[aria-selected=true]{color:var(--ink)}
+/* inside-6 小标题前的菱形统一橙色 */
+.rq-g .grp-h::before{background:var(--mark)}
+/* inside-7 找雪具顶部：胶囊、种类、筛选同一种样子 */
+.fbar-pill,.fbar .chips button,.fbar-flt,.fsum-tabs button{min-height:38px;font-size:var(--fs-8);font-weight:600;border-color:var(--line-strong)}
+/* inside-9 上一周 / 下一周按钮点的范围够大 */
+.wk-b{position:relative} .wk-b::after{content:"";position:absolute;inset:-4px}
+/* inside-11 发布页的规格、租借规则不再是框里套框，和别的段落左边对齐 */
+.lf-panel{margin:var(--sp-5) 20px 0;padding:var(--sp-4) 0 0;background:transparent;border:0;border-top:var(--bw) solid var(--line);border-radius:0}
+/* inside-12 价格框和别的输入框一样高、一样大的字 */
+.pf-price{min-height:52px} .pf-price input[type=number]{min-height:44px;font-size:var(--fs-13);font-weight:600}
+/* inside-13 联系方式：标签和输入同一条基线 */
+.pf-row span{font-size:var(--fs-10);line-height:24px;min-width:96px} .pf-row input{line-height:24px} .pf-row input::placeholder{font-weight:400}
+/* inside-14 底部的小链接统一：13px、够大的点击范围 */
+footer.legal a,.lp-links a,.pf-foot a,.pf-foot .linkbtn{font-size:var(--fs-8);font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:3px}
+/* ===== end §harmony ===== */
