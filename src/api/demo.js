@@ -105,7 +105,7 @@ const demoApi = (() => {
       hit.forEach(x => Object.assign(x, { status:'pending', booked_by:u, booker_email:session.email, note:String(note || '').slice(0, 200), booked_at:now(), expires_at, request_id }));
       save(all); return wait({ request_id, expires_at }); },
     async myBookings(){ const u = me(); const out = [];
-      load().forEach(l => l.days.forEach(d => { if ((d.status === 'booked' || d.status === 'pending') && d.booked_by === u) out.push({ listing_id:l.id, day:d.day, status:d.status, note:d.note, expires_at:d.status === 'pending' ? d.expires_at || null : null, request_id:d.request_id || null, pass_brand:l.pass_brand, pass_product:l.pass_product, nickname:l.nickname, city:l.city, price:l.price, price_weekend:l.price_weekend, currency:l.currency, rules:l.rules || [], return_city:l.return_city || null, pickup_slot:l.pickup_slot || '', return_slot:l.return_slot || '', ...(d.status === 'booked' ? { wechat:l.wechat, instagram:l.instagram, xhs:l.xhs } : {}) }); }));
+      load().forEach(l => l.days.forEach(d => { if ((d.status === 'booked' || d.status === 'pending') && d.booked_by === u) out.push({ listing_id:l.id, day:d.day, status:d.status, note:d.note, expires_at:d.status === 'pending' ? d.expires_at || null : null, request_id:d.request_id || null, pass_brand:l.pass_brand, pass_product:l.pass_product, gender:l.gender || '', size:l.size || '', specs:l.specs || null, nickname:l.nickname, city:l.city, price:l.price, price_weekend:l.price_weekend, currency:l.currency, rules:l.rules || [], return_city:l.return_city || null, pickup_slot:l.pickup_slot || '', return_slot:l.return_slot || '', ...(d.status === 'booked' ? { wechat:l.wechat, instagram:l.instagram, xhs:l.xhs } : {}) }); }));
       return wait(out.sort((a,b) => a.day.localeCompare(b.day))); },
     async cancelBooking(id, day){ const u = me(); const all = load(); const l = all.find(x => x.id === id); const d = l && l.days.find(x => x.day === day && (x.status === 'booked' || x.status === 'pending'));
       if (!d || (d.booked_by !== u && l.owner !== u)) throw new Error('找不到这个预约');
@@ -154,12 +154,24 @@ const demoApi = (() => {
   };
 })();
 const api = DEMO ? demoApi : realApi;
-// 头像右上角的小红点：自己的雪具里有人申请预约、还没点同意
-let pendN = 0, pendAt = 0;
-const setDot = mine => { const t = todayStr(); pendN = (mine || []).reduce((a, l) => a + (l.days || []).filter(d => d.status === 'pending' && d.day >= t).length, 0); pendAt = Date.now();
+// 头像右上角的小红点：自己的雪具里有人申请预约、还没点同意；或者我发出去的预约对方回复了（同意 / 没同意），我还没看
+// 按预约算（一个预约选了两天也只算一个），和「我的租赁」里的卡片数一样
+let pendN = 0, pendAt = 0, w2Own = 0, w2Rep = 0;
+const w2DotText = () => w2Own && w2Rep ? L(`${w2Own} 个等你回复 · ${w2Rep} 个有回复了`, `${w2Own} waiting for you · ${w2Rep} replied`)
+  : w2Own ? L(`${w2Own} 个预约等你回复`, `${w2Own} waiting for your reply`) : w2Rep ? L(`${w2Rep} 个预约有回复了`, `${w2Rep} ${w2Rep === 1 ? 'request has' : 'requests have'} a reply`) : L('我租的、我借出的', 'What I rent and what I lend');
+function w2PaintDot(){ pendN = w2Own + w2Rep;
   document.querySelectorAll('#meDot,.tb .dot,.pf-rent-dot').forEach(e => e.hidden = !pendN);
-  const rs = document.querySelector('.pf-rent-tx small'); if (rs) rs.textContent = pendN ? L(`${pendN} 个预约等你回复`, `${pendN} waiting for your reply`) : L('我租的、我借出的', 'What I rent and what I lend'); };
+  document.querySelectorAll('.dock .tb a[href$="#/rentals"], .dock .tb a[href$="%2Frentals"]').forEach(a => a.classList.toggle('w2-dot', !!pendN));
+  const rs = document.querySelector('.pf-rent-tx small'); if (rs) rs.textContent = w2DotText(); }
+const setDot = mine => { const t = todayStr(), ks = new Set();
+  (mine || []).forEach(l => (l.days || []).forEach(d => { if (d.status === 'pending' && d.day >= t) ks.add(d.request_id || l.id + (d.booker_email || d.day)); }));
+  w2Own = ks.size; pendAt = Date.now(); w2PaintDot(); };
+function w2SetReplies(n){ w2Rep = n || 0; w2PaintDot(); }
 // 只显示雪具，不显示旧雪卡。数据库跑了 202612091010_retire_pass_items 以后，服务器本来就不返回雪卡，这几行什么也不做；
 // 在她的数据库跑这个迁移之前留着当保险，跑完以后也可以留着。/ Gear-only filter: a no-op once the pass migration has run.
 { const raw = api.myListings.bind(api); api.myListings = async () => { const r = ((await raw()) || []).filter(isGear); setDot(r); return r; }; }
 ['listPublic', 'listGuest', 'myBookings'].forEach(k => { const raw = api[k].bind(api); api[k] = async (...a) => ((await raw(...a)) || []).filter(isGear); });
+// 在「我的租赁」里改过、下架过的那件：重画时回到那张卡（见 rentals.js w2Edit）；保存 / 删除以后由 route() 重画，编辑窗的关闭就不用再画一次
+{ const up = api.update.bind(api), rm = api.remove.bind(api);
+  api.update = async (id, ...a) => { const r = await up(id, ...a); if (typeof w2Edit === 'object') Object.assign(w2Edit, { id, at:Date.now(), open:null }); return r; };
+  api.remove = async (id, ...a) => { const r = await rm(id, ...a); if (typeof w2Edit === 'object') Object.assign(w2Edit, { id:null, open:null }); return r; }; }

@@ -347,18 +347,22 @@ function bookDialog(l, card, when){
   if (when && W.span(when.from, when.to).every(d => open.has(d))) pick = { from:when.from, to:when.to };
   const tags = sizeBadge(l) + (l.gender ? `<span class="badge gd">${GEN(l.gender)}</span>` : '');   // 规格和男女放在物主 / 价格这一行，不压到「选日子」
   const meta = `<div class="gc-meta bkd-meta"><span class="who">${esc(l.nickname || '')}</span>${l.city ? `<span>${esc(l.city)}</span>` : ''}${l._mi != null ? `<span>${esc(distLabel(l._mi, l._approx))}</span>` : ''}<span class="bkd-tags">${tags}</span>${hasNum(l.price) ? `<span class="grow"></span><span><span class="mono bkd-p">${money(l, l.price)}</span>${L('/天', '/day')}</span>` : ''}</div>`;
+  // 去哪滑：必填（标 *）；只能在一个雪场用就先填好，几个的话放进提示里；选了雪场筛选也先填上
+  const rsList = resortsOf(l), rs0 = rsList.length === 1 ? rsLabel(rsList[0]) : filters.resort && (!rsList.length || rsList.includes(filters.resort)) ? rsLabel(filters.resort) : '';
+  const rsPh = rsList.length > 1 ? rsList.slice(0, 2).map(rsLabel).join(' / ') + (rsList.length > 2 ? '…' : '') : L('比如 Stevens Pass', 'e.g. Stevens Pass');
   const body = `${meta}${resortsRow(l, 'gc-rs bkd-rs')}
     <h3 class="bkd-h">${L('选日子', 'Pick days')}</h3><p class="hint mb-2">${L('选连着的几天，只借一天就点一下', 'Pick days in a row, or tap once for one day')}</p>
     <div class="bkd-cal" id="bkCal"></div>
-    <div class="field mt-4"><label for="bkResort">${L('去哪滑', 'Where are you riding')}</label><input type="text" id="bkResort" maxlength="40"></div>
+    <div class="field mt-4"><label for="bkResort">${L('去哪滑', 'Where are you riding')}<b class="req" aria-hidden="true"> *</b></label><input type="text" id="bkResort" maxlength="40" required aria-required="true" placeholder="${esc(rsPh)}" value="${esc(rs0)}"></div>
     <div class="field"><label for="bkNote">${L('留句话', 'Add a note')}</label><input type="text" id="bkNote" maxlength="150"></div>
     <p class="hint">${L('提交后对方会收到邮件。对方同意了才算数，同意后你就能看到联系方式。', 'They get an email. It counts once they say yes, and then you can see how to reach them.')}</p>
-    <div class="row mt-2"><span class="grow"></span><button type="button" class="linkbtn mute" data-rp>${L('举报', 'Report')}</button></div>
-    <div class="err" id="bkErr" role="alert"></div>`;
-  const foot = `<div class="bkd-sum" id="bkSum"></div><button type="button" class="btn or" id="bkGo" disabled>${L('发送预约', 'Send request')}</button>`;
-  let el, close;   // 卡片「长」成预约对话框（View Transitions）；不支持时照旧打开
+    <div class="row mt-2"><span class="grow"></span><button type="button" class="linkbtn mute" data-rp>${L('举报', 'Report')}</button></div>`;
+  // 出错的话写在「发送预约」旁边（以前在对话框最底下，被底栏挡住，看不见为什么没发出去）
+  const foot = `<p class="err w2-bkerr" id="bkErr" role="alert"></p><div class="bkd-sum" id="bkSum"></div><button type="button" class="btn or" id="bkGo" disabled>${L('发送预约', 'Send request')}</button>`;
+  let el, close, rel = null;   // 卡片「长」成预约对话框（View Transitions）；不支持时照旧打开
   const build = () => {
-    ({ el, close } = openDialog({ title: itemName(l), body, foot, blocking:true, cls:'bkd', onDismiss: () => backToCard() }));
+    ({ el, close } = openDialog({ title: itemName(l), body, foot, blocking:true, cls:'bkd', onDismiss: () => backToCard(), onClose: () => { if (rel) rel(); } }));
+    rel = w2DlgHist(el, () => backToCard());   // 手机的「后退」先关预约框
     el.dataset.g = gKey(l.pass_brand); $('.dlg-head', el).insertAdjacentHTML('afterbegin', iconOf(l));
     const cal = $('#bkCal', el), go = $('#bkGo', el), err = $('#bkErr', el);
     const days = () => pick ? W.span(pick.from, pick.to) : [];
@@ -379,12 +383,17 @@ function bookDialog(l, card, when){
     $('[data-rp]', el).onclick = () => reportSheet(l);
     go.onclick = async () => {
       const resort = $('#bkResort', el).value.trim(), words = $('#bkNote', el).value.trim();
-      if (!resort) { err.textContent = L('写一下去哪里滑雪吧', 'Tell them where you are riding'); $('#bkResort', el).focus(); return; }
+      const ri = $('#bkResort', el);
+      if (!resort) { err.textContent = L('先写去哪滑', 'Say where you are riding first'); ri.scrollIntoView({ block:'center', behavior: prefersMotion() ? 'smooth' : 'auto' }); ri.focus({ preventScroll:true }); return; }
+      // 这件只能在某几个雪场用，写的不是那几个：提醒一次，再点就照样发
+      const low = x => String(x || '').toLowerCase().replace(/\s+/g, ''), hit = !rsList.length || rsList.some(x => [x, rsLabel(x)].some(n => low(n).includes(low(resort)) || low(resort).includes(low(n))));
+      if (!hit && go.dataset.w2warned !== resort) { go.dataset.w2warned = resort; err.textContent = L(`这件只能在 ${rsList.map(rsLabel).join('、')} 用，确定的话再点一次`, `This one is only for ${rsList.map(rsLabel).join(', ')}. Tap again if you are sure`); return; }
       err.textContent = ''; go.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = L('发送中…', 'Sending…');
-      try { const res = await api.book(l.id, days(), L('去 ', 'Going to ') + resort + (words ? '；' + words : '')); cache = null;
+      try { const ds = days(), res = await api.book(l.id, ds, L('去 ', 'Going to ') + resort + (words ? '；' + words : '')); cache = null;
+        w2NoteSent(l, ds, res);   // 记下来：被拒绝、过期了，「没约成」里也有；对方回复了头像上有小红点
         const sent = res && res.expires_at ? T_HOLD() : L('已提交，等对方同意', 'Sent. Waiting for a yes');   // 服务器给了有效期（迁移跑过了）才说 48 小时
-        await backToCard(); toast(DEMO ? sent + L('（预览模式不会真的发邮件）', ' (preview mode sends no real email)') : sent);
-        replay($('.tb a:nth-of-type(2) svg'), 'hop');
+        await backToCard(); w2Toast(DEMO ? sent + L('（预览模式不会真的发邮件）', ' (preview mode sends no real email)') : sent, L('查看我的预约', 'See my request'), () => { rSide = 'r'; location.hash = '#/rentals'; });
+        replay($('.tb a:nth-of-type(2) svg'), 'hop');   // 底栏「我的租赁」轻轻一跳：预约在那里
         try { cache = isGuest() ? await api.listGuest() : await api.listPublic(); } catch {}
         if (cache && $('#list')) (vtOK() ? moveCards(() => renderFind()) : renderFind()); }
       catch (ex) { err.textContent = emsg(ex.message); go.removeAttribute('aria-busy'); go.textContent = L('发送预约', 'Send request'); go.disabled = !pick; } };
@@ -401,7 +410,7 @@ function bookDialog(l, card, when){
 /* ===== §report (puppy) ===== */
 // 举报：只有管理员看得到，被举报的人不知道是谁（隐私政策里写过）
 function reportSheet(l){
-  const sh = dialogSheet(L('举报这件', 'Report this'), L('只有管理员能看到，对方不会知道是谁举报的。', 'Only the admin sees this. They are not told who sent it.'), `
+  const sh = w2Sheet(L('举报这件', 'Report this'), L('只有管理员能看到，对方不会知道是谁举报的。', 'Only the admin sees this. They are not told who sent it.'), `
     <div class="field"><label for="rpWhy">${L('原因', 'Reason')}</label><textarea id="rpWhy" rows="3" maxlength="300"></textarea></div>
     <button class="btn or block" id="rpGo" data-foot>${L('提交举报', 'Send report')}</button><div class="err" id="rpErr" role="alert"></div>`);
   const go = $('#rpGo', sh);
@@ -412,20 +421,49 @@ function reportSheet(l){
     catch (ex) { $('#rpErr', sh).textContent = emsg(ex.message); go.disabled = false; } };
 }
 /* ===== end §report ===== */
+// §w2 book：提醒记着当时在哪找（数据库里没有地方这一栏，先存在这台手机上，点提醒就按那里搜）
+const w2AlKey = (b, g, d) => `${b}|${g || ''}|${d}`;
+const w2AlGet = () => { try { return JSON.parse(localStorage.getItem('bim_alert_where:' + (session && session.uid)) || '{}') || {}; } catch { return {}; } };
+const w2AlertWhere = a => w2AlGet()[w2AlKey(a.pass_product, a.gender, a.day)] || null;
+const w2AlertHref = (a, w) => { const x = w || getWhere(); return x && x.q ? findHref(x, { from:a.day, to:a.day }, a.pass_product) : ''; };
 function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? b0 : 'snowboard', gender = g0 === 'm' || g0 === 'f' ? g0 : ''; const day0 = d0 && d0 >= tomorrowStr() ? d0 : tomorrowStr();
-    const sh = dialogSheet(L('有货了告诉我', 'Tell me when one opens'), L('说说你想要什么。有合适的挂出来，就发邮件告诉你。', 'Say what you are looking for. When something fits, we email you.'), `
+    const to0 = !done && d0 && filters.from === d0 && filters.to && filters.to > day0 ? filters.to : '';   // 从找雪具几天的搜索过来：几天都带上
+    const where = getWhere(), wl = where ? (where.label || where.q) : '';
+    const sh = w2Sheet(L('有货了告诉我', 'Tell me when one opens'), L('说说你想要什么。有合适的挂出来，就发邮件告诉你。', 'Say what you are looking for. When something fits, we email you.'), `
       <div class="field"><label for="alGear">${L('想租什么', 'What do you need')}</label><select id="alGear" class="inp">${GEAR_KEYS.filter(k => k !== 'other').map(k => `<option value="${k}" ${brand === k ? 'selected' : ''}>${gearName(k)}</option>`).join('')}</select></div>
       <div class="field"><label>${L('男 / 女', 'Men / Women')}</label><div class="cols-3 opts">${optHTML('data-g', 'm', GEN('m'), gender === 'm')}${optHTML('data-g', 'f', GEN('f'), gender === 'f')}${optHTML('data-g', '', L('都行', 'Either'), gender === '')}</div></div>
       <div class="field" id="alSize"><div id="alSizeBox">${sizeInputHTML(brand)}</div><span class="hint">${L('提醒还是按雪具和日子发；尺码会写在你的介绍前面，出租人一眼能看到', 'Alerts still go by gear and day; the size goes at the start of your note so owners see it')}</span></div>
-      <div class="field"><label for="alDay">${L('哪一天', 'Which day')}</label><input type="date" id="alDay" min="${tomorrowStr()}" value="${day0}"></div>
+      <div class="field"><label for="alDay">${L('哪几天', 'Which days')}</label><div class="w2-al-days"><input type="date" id="alDay" min="${tomorrowStr()}" value="${day0}"><span>${L('到', 'to')}</span><input type="date" id="alTo" min="${tomorrowStr()}" value="${to0}" aria-label="${L('到哪天（选填）', 'Until (optional)')}"></div><span class="hint">${L('只要一天，后面空着就行', 'For one day, leave the second one empty')}</span></div>
+      ${wl ? `<p class="hint w2-al-where">${L(`在 ${esc(wl)} 附近`, `Near ${esc(wl)}`)}</p>` : ''}
       <div class="field"><label for="alIntro">${L('自我介绍（选填）', 'About you (optional)')}</label><input type="text" id="alIntro" maxlength="150"><span class="hint">${L('出租人能看到这句话，看不到你的名字和邮箱。', 'Owners can read this line. They cannot see your name or email.')}</span></div>
+      <div id="alHit"></div>
       <button class="btn or block" id="alGo" data-foot>${L('保存提醒', 'Save alert')}</button><div class="err" id="alErr"></div>`);
     const alSz = bindSizeInput($('#alSizeBox', sh), () => brand);   // §size
-    $('#alGear', sh).onchange = e => { brand = e.target.value; alSz.redraw(); };
-    sh.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gender = b.dataset.g; sh.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); });
-    $('#alGo', sh).onclick = async () => { const day = $('#alDay', sh).value;
+    const unChk = () => { delete sh.dataset.w2chk; $('#alHit', sh).innerHTML = ''; $('#alGo', sh).textContent = L('保存提醒', 'Save alert'); };
+    $('#alGear', sh).onchange = e => { brand = e.target.value; alSz.redraw(); unChk(); };
+    ['#alDay', '#alTo'].forEach(q => $(q, sh).addEventListener('change', unChk));
+    sh.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gender = b.dataset.g; sh.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); unChk(); });
+    // 那几天已经有能借的：先说一声，给个「去看看」；再点才设提醒
+    const already = async span => { let list = cache; if (!list || isGuest()) { try { list = await api.listPublic(); } catch { return []; } }
+      const near = l => { if (!where || !Places.isReady() || !l.city) return true; const p = Places.locate(l.city); return !p || miles(where.lat, where.lng, p.lat, p.lng) <= radiusOf(where); };
+      return (list || []).filter(l => !l.is_mine && l.pass_brand === brand && (!gender || !l.gender || l.gender === gender) && span.some(d => (l.available_days || []).includes(d)) && near(l)); };
+    $('#alGo', sh).onclick = async () => { const day = $('#alDay', sh).value, to = $('#alTo', sh).value || day; $('#alErr', sh).textContent = '';
       if (!day) return $('#alErr', sh).textContent = L('先选一天', 'Pick a day first');
+      if (to < day) return $('#alErr', sh).textContent = L('后面那天要在前面那天之后', 'The second day must come after the first');
+      const span = W.span(day, to); if (span.length > 14) return $('#alErr', sh).textContent = L('一次最多 14 天', 'Up to 14 days at a time');
       const z = sizeValue($('#alSizeBox', sh), brand); if (z === null) return $('#alErr', sh).textContent = L('长度写 60 到 220 之间的数字（厘米）', 'Length: a number from 60 to 220 (cm)');
+      const ck = [brand, gender, day, to].join('|');
+      if (sh.dataset.w2chk !== ck) { sh.dataset.w2chk = ck; const hit = await already(span);
+        if (hit.length) { const d1 = span.find(d => hit.some(l => (l.available_days || []).includes(d)));
+          $('#alHit', sh).innerHTML = `<div class="w2-al-hit"><span>${L(`${md(d1)} 已经有 ${hit.length} 件${gearName(brand)}可以借`, `${hit.length} ${gearName(brand).toLowerCase()} already free on ${md(d1)}`)}</span><a class="btn sm or" href="${esc(where && where.q ? findHref(where, { from:d1, to:d1 }, brand) : '#/find')}">${L('去看看', 'Take a look')}</a></div>`;
+          $('#alHit a', sh).onclick = async e => { e.preventDefault(); const h = e.currentTarget.getAttribute('href'); await closeDlg(sh); await sh._w2p; location.hash = h; };
+          $('#alHit', sh).scrollIntoView({ block:'nearest', behavior: prefersMotion() ? 'smooth' : 'auto' });
+          $('#alGo', sh).textContent = L('还是设提醒', 'Set the alert anyway'); return; } }
       const intro = ((z ? `[尺码 ${z}] ` : '') + $('#alIntro', sh).value.trim()).slice(0, 150);
-      try { await api.addAlert(brand, day, gender, intro); await closeDlg(sh); toast(DEMO ? L('提醒已设好（预览模式不会真的发邮件）', 'Alert set (preview mode sends no real email)') : L('提醒已设好', 'Alert set')); if (done) done(); }
+      try { let n = 0; for (const d of span) { try { await api.addAlert(brand, d, gender, intro); n++; } catch (ex) { if (span.length === 1 || !/已经有了|already/.test(ex.message)) throw ex; } }
+        if (where && where.q) { const m = w2AlGet(); span.forEach(d => { m[w2AlKey(brand, gender, d)] = { q:where.q, label:wl, lat:where.lat, lng:where.lng, r:where.r }; }); try { localStorage.setItem('bim_alert_where:' + session.uid, JSON.stringify(m)); } catch {} }
+        await closeDlg(sh);
+        const msg = done ? L('提醒设好了', 'Alert set') : L('提醒设好了，在「我的」里能看到和删掉', 'Alert set. You can see and remove it under Me');
+        done ? toast(DEMO ? msg + L('（预览模式不会真的发邮件）', ' (preview mode sends no real email)') : msg) : w2Toast(msg, L('去看看', 'Open'), () => { location.hash = '#/me'; });
+        if (done) done(); }
       catch (ex) { $('#alErr', sh).textContent = emsg(ex.message); } }; }

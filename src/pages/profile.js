@@ -38,7 +38,7 @@ async function viewMe(){
         <div class="min0"><div class="pc-name" id="pcName"></div><div class="pc-chips" id="pcChips"></div></div></div>
       <button type="button" class="linkbtn pc-link" data-edit>${L('编辑资料', 'Edit profile')}</button>
     </section>
-    <a class="pf-rent rise" href="#/rentals" data-dir="fwd"><span class="pf-rent-ic" aria-hidden="true">${DOCK_ICON.rent}</span><span class="pf-rent-tx"><b>${L('我的租赁', 'My rentals')}</b><small>${pendN ? L(`${pendN} 个预约等你回复`, `${pendN} waiting for your reply`) : L('我租的、我借出的', 'What I rent and what I lend')}</small></span><i class="me-dot pf-rent-dot" ${pendN ? '' : 'hidden'}></i><span class="pf-rent-go" aria-hidden="true">›</span></a>
+    <a class="pf-rent rise" href="#/rentals" data-dir="fwd"><span class="pf-rent-ic" aria-hidden="true">${DOCK_ICON.rent}</span><span class="pf-rent-tx"><b>${L('我的租赁', 'My rentals')}</b><small>${w2DotText()}</small></span><i class="me-dot pf-rent-dot" ${pendN ? '' : 'hidden'}></i><span class="pf-rent-go" aria-hidden="true">›</span></a>
 
     <section class="ms sm2"><div class="ms-h"><h2>${L('有货提醒我', 'Gear alerts')}</h2><span id="alCnt"></span></div>
       <p class="hint">${L('想要的那天还没有？设个提醒，有人挂出来就告诉你。', 'Nothing on the day you want? Set an alert and we tell you when one opens up.')}</p>
@@ -58,7 +58,8 @@ async function viewMe(){
     </div>
     <p class="me-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
     <p class="mt-3 me-foot"><button class="linkbtn" id="pfOut">${L('退出登录', 'Sign out')}</button></p>`;
-  bindTop(); if (session) refreshDot(true);
+  bindTop(); if (session) refreshDot(true); w2BackLink('find');
+  $('.pf-rent').addEventListener('click', () => { if (w2Own) rSide = 'o'; else if (w2Rep) rSide = 'r'; });   // 有人等你回复 → 我借出的；对方回复了你 → 我租的
   $('#pfFrost').onchange = e => setTheme(e.target.checked);   // Frost 主题（以前是顶栏的雪花按钮）   // 「我的租赁」入口上的「几个预约等你回复」
 
   let painted = false;
@@ -116,7 +117,7 @@ async function viewMe(){
   // ---- 提醒 ----
   const drawAlerts = async () => { let as = []; try { as = await api.myAlerts(); } catch {}
     $('#alCnt').textContent = L(`${as.length} 个提醒`, `${as.length} ${as.length === 1 ? 'alert' : 'alerts'}`);
-    $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => `<div class="bkrow rise">${gIcon(a.pass_product)}<div class="mid"><span class="dt2">${mdy(a.day)}</span><b>${esc(gearName(a.pass_product) || a.pass_product || '')}</b>${a.gender ? ` <span class="badge gd">${GEN(a.gender)}</span>` : ''}${(x => (x.size ? ` <span class="badge gd sz">${esc(sizeText(x.size, a.pass_product))}</span>` : '') + (x.rest ? `<small>${esc(x.rest)}</small>` : ''))(alertSizeOf(a.intro))}${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}</div><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`).join('')}</div>` : '';
+    $('#alList').innerHTML = as.length ? `<div class="wcard">${as.map(a => { const w = w2AlertWhere(a), go = w2AlertHref(a, w); return `<div class="bkrow rise">${gIcon(a.pass_product)}<${go ? `a class="mid w2-al-go" href="${esc(go)}" data-dir="fwd"` : 'div class="mid"'}><span class="dt2">${mdy(a.day)}</span><b>${esc(gearName(a.pass_product) || a.pass_product || '')}</b>${a.gender ? ` <span class="badge gd">${GEN(a.gender)}</span>` : ''}${(x => (x.size ? ` <span class="badge gd sz">${esc(sizeText(x.size, a.pass_product))}</span>` : '') + (x.rest ? `<small>${esc(x.rest)}</small>` : ''))(alertSizeOf(a.intro))}${a.notified ? ` <span class="badge g">${L('已通知', 'Sent')}</span>` : ''}${w ? `<small>${esc(L(`${w.label || w.q} 附近`, `Near ${w.label || w.q}`))}</small>` : ''}</${go ? 'a' : 'div'}><button class="linkbtn" data-al="${esc(a.id)}">${L('删除', 'Remove')}</button></div>`; }).join('')}</div>` : '';
     $('#alList').querySelectorAll('[data-al]').forEach(b => b.onclick = async () => { try { await api.deleteAlert(b.dataset.al); const row = b.closest('.bkrow'); row.classList.add('leaving'); setTimeout(drawAlerts, durMs('--dur-quick')); } catch (ex) { toast(emsg(ex.message)); } }); };
   $('#alNew').onclick = () => alertSheet(drawAlerts);
   drawAlerts();
