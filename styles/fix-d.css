@@ -1,1 +1,5 @@
 /* ===== §audit fix D (puppy) ===== 设计审查 2026-12-14 第 D 类（见 _manager/AUDIT-design.md）。删掉这个文件和 index.html 里那一行就回到之前 */
+/* D1/D2：搜索按钮不再 sticky 浮在日历和「找什么」上面，手机和桌面都老老实实待在卡片最底下（覆盖 pages.css §landing 的 position:sticky） */
+body .lp-card #lpGo{position:static}
+/* home-11 第 2 点：地点下拉框盖住搜索按钮时，下拉框圆角外会露出一点橙色。给下拉框垫一层往下偏的卡片底色（只往下和两侧多出一点，不碰上面的输入框），把圆角外那条边盖掉 */
+.lp-card .pk-list{box-shadow:0 8px 0 4px var(--card),var(--shadow-2)}
