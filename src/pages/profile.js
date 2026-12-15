@@ -51,12 +51,15 @@ async function viewMe(){
     <div class="rows">
       <label class="rowi sw"><span class="ri-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg></span><span class="grow"><b>${L('邮件通知', 'Email notifications')}</b><small>${L('有人想约你的雪具、对方同意了你、提醒的东西出现时发给你。', 'When someone asks for your gear, when your request is accepted, or when something fits your alert.')} ${esc(session.email || '')}</small></span>
         <input type="checkbox" id="pfMail" ${profile.email_on === false ? '' : 'checked'}><i></i></label>
+      <label class="rowi sw"><span class="ri-ic" aria-hidden="true">${SNOWFLAKE}</span><span class="grow"><b>${L('Frost 主题', 'Frost theme')}</b><small>${L('冰蓝色的配色，换个心情', 'An icy blue look')}</small></span>
+        <input type="checkbox" id="pfFrost" ${document.documentElement.dataset.theme === 'frost' ? 'checked' : ''}><i></i></label>
       <div class="rowi"><span class="ri-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5"/></svg></span><b class="grow">${L('语言', 'Language')}</b><button class="btn sm" data-lang>${L('English', '中文')}</button></div>
       <div class="rowi"><span class="ri-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></span><b class="grow">${L('再看一遍介绍', 'Show the intro again')}</b><button class="btn sm" id="introAgain">${L('打开', 'Open')}</button></div>
     </div>
     <p class="me-foot"><a href="#/privacy">${L('隐私政策和免责声明', 'Privacy policy and disclaimer')}</a></p>
     <p class="mt-3 me-foot"><button class="linkbtn" id="pfOut">${L('退出登录', 'Sign out')}</button></p>`;
-  bindTop(); if (session) refreshDot(true);   // 「我的租赁」入口上的「几个预约等你回复」
+  bindTop(); if (session) refreshDot(true);
+  $('#pfFrost').onchange = e => setTheme(e.target.checked);   // Frost 主题（以前是顶栏的雪花按钮）   // 「我的租赁」入口上的「几个预约等你回复」
 
   let painted = false;
   const paintCard = () => {

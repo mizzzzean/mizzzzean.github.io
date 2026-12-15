@@ -187,7 +187,7 @@ const BIMMusic = (() => {
 const NOTE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="m-off" d="M3 3l18 18"/></svg>`;
 const musicBtn = () => `<button class="me th" data-music-btn aria-pressed="${BIMMusic.isPlaying()}" aria-label="${L('背景音乐', 'Background music')}" title="${L('背景音乐', 'Background music')}" data-hint="${L('点一下就有音乐', 'Tap for music')}">${NOTE_ICON}</button>`;
 const avatarHTML = () => profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : esc(initial());
-const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session ? meBtnHTML() : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
+const topHTML = () => `<div class="top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${musicBtn()}${session ? meBtnHTML() : isGuest() ? `<button class="me" id="loginBtn">${L('登录', 'Sign in')}</button>` : ''}</div></div>`;
 // 「我的」头像在右上角（Ian 2026-12-14：个人图标放右上角，底部导航不再有「我的」）
 const meBtnHTML = () => `<span class="me-w"><a class="me av" id="meBtn" href="#/me" aria-label="${L('我的', 'Me')}"${['me', 'rentals', 'mine'].includes(routePath()) ? ' aria-current="page"' : ''}>${avatarHTML()}</a><i class="me-dot" id="meDot" ${pendN ? '' : 'hidden'}></i></span>`;   // 小红点：有人等你回复（以前在底部「我的租赁」上）
 const band = inner => `<header class="band">${topHTML()}${inner || ''}${sceneHTML('band')}</header>`;   // 细山脊线在顶栏最下面

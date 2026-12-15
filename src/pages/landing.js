@@ -25,7 +25,7 @@ function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   const saved = getWhere(); let choice = saved, when = getWhen(), what = typeof filters === 'object' && GEAR[filters.brand] ? filters.brand : 'all';
   const signHref = '#/signin?next=' + encodeURIComponent(inFind ? '#/find' : '#/');
   $('#app').innerHTML = `${sceneHTML('full', inFind ? '' : 'snow')}
-    <header class="lp-top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${themeBtn()}${musicBtn()}${session
+    <header class="lp-top"><a class="word" href="#/">BeforeItMelts</a><div class="top-r">${langBtn()}${musicBtn()}${session
       ? meBtnHTML() :   // 登录后：右上角是「我的」头像（底部导航已有「找雪具」，不再放「去找雪具」）
       `<a class="me lp-go" href="${signHref}">${L('登录', 'Sign in')}</a>`}</div></header>
     ${searchCardHTML(saved, when, what)}

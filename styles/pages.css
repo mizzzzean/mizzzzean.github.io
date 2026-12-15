@@ -299,14 +299,10 @@ html:has(#trip) .dock{z-index:41;animation:bim-dock-fade var(--dur-mid) var(--ea
 .si input[type=text],.si input[type=email]{background:var(--band-tile);border-color:var(--band-line);color:var(--band-ink)}
 .si input:focus{border-color:var(--orange);box-shadow:none}
 .si input::placeholder{color:var(--band-muted)}
-/* 顶栏的日期：像原网站的分类标签，平的字，选中的那天下面一条橙线，不再一格一格的块 */
-.dt{background:transparent;min-height:46px;padding:2px 0 5px;border-radius:0;gap:0}
-.dt-ind{top:auto;height:3px;border-radius:2px}
-.dt.inr{background:transparent;box-shadow:inset 0 -3px 0 var(--orange)}
-.dt[aria-pressed=true]{color:var(--band-ink)} .dt[aria-pressed=true] b{color:var(--orange)} .dt[aria-pressed=true] :is(small,i,.snow){color:var(--band-ink)}   /* 橙底去掉了，选中那天的字不能再是深色 */
+/* 顶栏的日期：Ian 后来说还是要一格一格的方块（之前的样子），所以这里不改 .dt */
 /* ===== end §original look ===== */
 /* 右上角的「我的」头像：在「我的」页时加一圈橙色 */
-.me.av{background:var(--orange);border-color:var(--orange);color:var(--orange-ink);font-weight:800}
+.me.av{background:var(--orange);border-color:var(--orange);color:var(--orange-ink);font-weight:800;width:46px;height:46px;min-width:46px;font-size:var(--fs-15)}   /* Ian：右上角「我的」大一点 */
 .me.av[aria-current=page]{box-shadow:0 0 0 2px var(--band),0 0 0 4px var(--orange)}
 /* 「我的」页里的「我的租赁」入口（Ian 2026-12-14：我的租赁放进 profile，不在底部导航） */
 .pf-rent{position:relative;display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-3) 0 0;padding:var(--sp-4);border:var(--bw-key) solid var(--line-strong);border-radius:var(--r-card);background:var(--card);color:var(--ink);text-decoration:none}
