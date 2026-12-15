@@ -247,6 +247,7 @@ function bindForm(root, l, mode, onSubmit){
     return { brand:st.brand, gearName:v('#gearName'), gender:st.gender, vibe:st.vibe, icon:st.icon || '', currency:f.currency.value, price:f.price.value, notes:f.notes.value,
       city:cityIn?.value || '', near:nearIn?.value || '', nickname:f.nickname.value, wechat:f.wechat.value, instagram:f.instagram.value, xhs:f.xhs.value,
       days:[...st.days.keys()].sort(), size: !sz ? '' : sz.matches('input') ? sz.value : sz.querySelector('.on')?.dataset.sz || '', specs, resorts:rsPeek(),
+      specRaw:Object.fromEntries([...root.querySelectorAll('#specBox input[data-sp]')].filter(i => i.value).map(i => [i.dataset.sp, i.value])),   // 还没填对的数字也留着
       trip: tf ? { rules:v('#rulesText'), retOther:!!g('#retOther')?.checked, retCity:v('#retCity'), pickup:slot('pickup'), ret:slot('return') } : null, agree:!!g('#agree')?.checked }; };
   return { snap };
 }
@@ -260,9 +261,9 @@ const DRAFT_DAYS = 30;
 function draftRead(){ const k = draftKey(); if (!k) return null;
   try { const d = JSON.parse(localStorage.getItem(k) || 'null'); if (!d || d.v !== 1 || Date.now() - d.at > DRAFT_DAYS * 864e5) return null; return d; } catch { return null; } }
 function draftClear(){ const k = draftKey(); if (k) try { localStorage.removeItem(k); } catch {} }
-let draftLive = null;   // 正在填的发布页：{ form, snap, dirty }
-function draftFlush(){ const d = draftLive; if (!d || !d.dirty || !d.form.isConnected) return; const k = draftKey(); if (!k) return;
-  try { localStorage.setItem(k, JSON.stringify({ v:1, at:Date.now(), ...d.snap() })); d.dirty = false; } catch {} }
+let draftLive = null;   // 正在填的发布页：{ form, snap, base }；base = 刚打开时的样子，没改过就不存
+function draftFlush(){ const d = draftLive; if (!d || !d.snap || !d.form.isConnected) return; const k = draftKey(); if (!k) return;
+  try { const s = JSON.stringify(d.snap()); if (s === d.base) return; localStorage.setItem(k, JSON.stringify({ v:1, at:Date.now(), ...JSON.parse(s) })); d.base = s; } catch {} }
 addEventListener('hashchange', draftFlush); addEventListener('pagehide', draftFlush);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') draftFlush(); });
 // 草稿 → formHTML 认得的那件雪具
@@ -277,6 +278,7 @@ function draftToListing(d){
 function draftFinish(app, d){
   const ro = $('#retOther', app); if (ro && d.trip?.retOther && !ro.checked) { ro.checked = true; $('#retF', app)?.classList.add('open'); }
   const ag = $('#agree', app); if (ag && d.agree) ag.checked = true;
+  Object.entries(d.specRaw || {}).forEach(([k, v]) => { const i = app.querySelector(`#specBox input[data-sp="${CSS.escape(k)}"]`); if (i && !i.value) i.value = v; });
 }
 let newFrom = null, newScroll = 0;   // 从哪页点进发布页的；发布页滚到哪了（切语言时回到原处）
 addEventListener('scroll', () => { if (draftLive?.form.isConnected) newScroll = scrollY; }, { passive:true });
@@ -321,21 +323,17 @@ function viewNew(){
     + (d && !again ? `<div class="pf-draft" role="status"><span>${L('接着填上次没发的', 'Picked up your unposted draft')}</span><button type="button" class="linkbtn" id="pfDraftNew">${L('重新开始', 'Start over')}</button></div>` : '')
     + formHTML(l, 'new');
   bindTop(); newBack(app);
-  const live = { form:$('#lf', app), snap:null, dirty:false }; let saveT = 0;
+  const live = { form:$('#lf', app), snap:null, base:null }; let saveT = 0;
   live.snap = bindForm(app, l, 'new', async (data, days, website) => { justPosted = await api.create(data, days, website); cache = null; rSide = 'o';
     draftLive = null; draftClear(); location.replace('#/rentals'); }).snap;   // 发出去了：草稿清掉；后退不再回到填过的表单。不弹提示：新卡片在「我借出的」里轻轻一跳就够了
   if (d) draftFinish(app, d);
+  try { live.base = JSON.stringify(live.snap()); } catch {}
   draftLive = live;
-  const touch = () => { live.dirty = true; clearTimeout(saveT); saveT = setTimeout(draftFlush, 250); };
-  ['input', 'change'].forEach(ev => live.form.addEventListener(ev, touch)); live.form.addEventListener('click', e => { if (e.target.closest('button, [role=radio], [data-day]')) touch(); });
+  const touch = () => { clearTimeout(saveT); saveT = setTimeout(draftFlush, 250); };   // 存不存看内容有没有变（地点选单、选雪场这些是代码填的值，也算）
+  ['input', 'change', 'click', 'keyup'].forEach(ev => live.form.addEventListener(ev, touch));
   $('#pfDraftNew', app)?.addEventListener('click', () => { draftLive = null; draftClear(); viewNew(); window.scrollTo(0, 0); });
-  live.form.addEventListener('focusin', e => { if (e.target.id) newFocusId = e.target.id; });
-  const fid = again && newFocusId && document.getElementById(newFocusId);
-  if (fid) requestAnimationFrame(() => fid.scrollIntoView({ block:'center' }));   // 切中英文：回到刚才在填的那一栏（两种语言高度不一样）
-  else if (again && y) requestAnimationFrame(() => window.scrollTo(0, y));
-  if (!again) newFocusId = '';
+  if (again && y) requestAnimationFrame(() => window.scrollTo(0, y));   // 切中英文：停在原来的位置
 }
-let newFocusId = '';
 /* 编辑雪具：在「我」页上弹出的小窗，保存后回到「我」页 */
 async function editSheet(id){
   let l; try { l = (await api.myListings()).find(x => x.id === id); } catch (e) { toast(emsg(e.message)); return; }
