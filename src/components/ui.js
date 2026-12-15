@@ -216,7 +216,7 @@ function setDock(i){
   if (key !== dockKey || !$('.dock', slot)) {
     dockKey = key;
     // Ian 2026-12-14：不要底部导航了（「我的」「我的租赁」在右上角头像里），只留一个单独的 ＋，点了发布要出租的东西
-    slot.innerHTML = `<nav class="dock dock-solo" aria-label="${L('发布', 'Post')}"><a class="fab" href="#/new" aria-label="${L('把我的雪具借出去', 'Lend out my gear')}">${DOCK_ICON.plus}</a></nav>`;
+    slot.innerHTML = `<nav class="dock dock-solo" aria-label="${L('发布', 'Post')}"><a class="fab" href="#/new" aria-label="${L('把我的雪具租出去', 'Lend out my gear')}"><span class="fab-l" aria-hidden="true">${L('租出去', 'Lend gear')}</span>${DOCK_ICON.plus}</a></nav>`;
   }
   slot.hidden = false; if (session) refreshDot();
 }

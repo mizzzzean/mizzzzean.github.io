@@ -32,7 +32,7 @@ function fsumFiltersHTML(){
     <div class="fsum-mp${fsumMoreOpen ? ' open' : ''}" id="fsumMoreP"${fsumMoreOpen ? '' : ' inert'}><div class="fsum-mp-in"><div class="fsum-fr"><span class="fsum-fl">${L('男 / 女', 'Fit')}</span><div class="gtabs" id="gtabs"></div></div><div class="fsum-fr fsum-rs"><span class="fsum-fl">${L('雪场', 'Resort')}</span><div class="gtabs rtabs" id="rtabs"></div></div><div class="gtabs stabs" id="stabs" hidden></div></div></div></div>`;
 }
 // 两行本身也能点：点地方 → 搜索卡片的地点框；点日子 → 搜索卡片的日历（「不止一种办法回去」）
-const FSUM_ED = () => `<span class="fsum-ed" aria-hidden="true">${L('改', 'Edit')}</span>`;
+const FSUM_ED = () => `<span class="fsum-ed" aria-hidden="true">${L('更换', 'Change')}</span>`;
 const fsumRows = (place, days) => `<button type="button" class="fsum-r" data-edit="place" aria-label="${L('换地方', 'Change place')}"><i class="fsum-ic">${PIN}</i><p>${place}</p>${FSUM_ED()}</button>
       <button type="button" class="fsum-r" data-edit="dates" aria-label="${L('换日子', 'Change dates')}"><i class="fsum-ic">${CAL_IC}</i><p>${days}</p>${FSUM_ED()}</button>`;
 // 往下滑、摘要卡看不见时，顶上滑下来一条小胶囊：现在搜的地方和日子 +「换」，点了回搜索卡片

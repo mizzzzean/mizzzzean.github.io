@@ -284,3 +284,10 @@ html.vt-route .scene[data-scene=full]{view-transition-name:scene}
 html[data-fab=square] .dock.dock-solo .fab{border-radius:var(--r-8)}
 @media (min-width:760px){.dock.dock-solo{right:24px}}
 /* ===== end §solo plus ===== */
+/* ＋ 的悬停反馈（电脑，Ian 2026-12-14）：变大一点，左边展开「租出去」，让人知道是干什么的 */
+.dock.dock-solo .fab{position:relative;transition:transform var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.fab-l{position:absolute;right:calc(100% + 10px);top:50%;transform:translate(8px,-50%);white-space:nowrap;padding:8px 14px;border-radius:var(--r-pill);background:var(--ink);color:var(--band-ink);font:var(--fw-ui) var(--fs-10)/1 var(--display);opacity:0;pointer-events:none;transition:opacity var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
+@media (hover:hover) and (pointer:fine){
+  .dock.dock-solo .fab:hover,.dock.dock-solo .fab:focus-visible{transform:scale(1.12);box-shadow:0 10px 24px rgba(255,90,31,.45)}
+  .dock.dock-solo .fab:hover .fab-l,.dock.dock-solo .fab:focus-visible .fab-l{opacity:1;transform:translate(0,-50%) scale(.893)}
+}
