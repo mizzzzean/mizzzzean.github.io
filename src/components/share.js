@@ -101,15 +101,15 @@ function drawShareCardCanvas({ kind, tag, title, subtitle, price, pills, note, f
   const ctx = c.getContext('2d');
   const frost = document.documentElement.dataset.theme === 'frost';
 
-  // Background
+  // Background（绿橙主题：只用墨绿、橙色、奶白，Ian 2026-12-14）
   const pal = {
-    snowboard: { band: frost ? '#0E2E52' : '#1F5C4A', accent: '#E85D2A', soft: '#FCE8DF' },
-    ski:       { band: frost ? '#123A66' : '#244F6B', accent: '#2D6A9F', soft: '#E3F0FA' },
-    pants:     { band: frost ? '#24305A' : '#4D3C6B', accent: '#7B56A8', soft: '#EFE8FA' },
-    goggles:   { band: frost ? '#144452' : '#1E5B63', accent: '#1F8A96', soft: '#DFF4F6' },
-    other:     { band: frost ? '#3B2F4A' : '#6B4226', accent: '#C2571A', soft: '#FDEBD9' },
-    list:      { band: frost ? '#0B2340' : '#184A3B', accent: '#E85D2A', soft: '#FCE8DF' },
-  }[kind] || { band: '#184A3B', accent: '#E85D2A', soft: '#FCE8DF' };
+    snowboard: { band: frost ? '#0E2E52' : '#1E4D3A', accent: '#E85D2A', soft: '#FFE6C7' },
+    ski:       { band: frost ? '#123A66' : '#1E4D3A', accent: frost ? '#2D6A9F' : '#E85D2A', soft: frost ? '#E3F0FA' : '#FFE6C7' },
+    pants:     { band: frost ? '#24305A' : '#1E4D3A', accent: frost ? '#7B56A8' : '#E85D2A', soft: frost ? '#EFE8FA' : '#FFE6C7' },
+    goggles:   { band: frost ? '#144452' : '#1E4D3A', accent: frost ? '#1F8A96' : '#E85D2A', soft: frost ? '#DFF4F6' : '#FFE6C7' },
+    other:     { band: frost ? '#3B2F4A' : '#1E4D3A', accent: frost ? '#C2571A' : '#E85D2A', soft: frost ? '#FDEBD9' : '#FFE6C7' },
+    list:      { band: frost ? '#0B2340' : '#1E4D3A', accent: '#E85D2A', soft: '#FFE6C7' },
+  }[kind] || { band: '#1E4D3A', accent: '#E85D2A', soft: '#FFE6C7' };
 
   const rrect = (x, y, w, h, r) => {
     ctx.beginPath();

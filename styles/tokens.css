@@ -73,6 +73,19 @@
   --shadow-sheet:0 24px 80px rgba(15,42,32,.15), 0 4px 16px rgba(15,42,32,.08);
 }
 /* ===== end §her theme refined ===== */
+/* ===== §three colours (puppy) =====
+   Ian 2026-12-14：绿橙主题里只用墨绿、橙色、奶白，字是深色（近黑）。不要粉色、蓝色、紫色之类的。
+   原来偏粉的浅橙换成真的浅橙；雪具类型不再各有颜色（蓝、紫、黄、绿），都用浅橙底 + 深橙字；红点和错误提示用橙色。
+   冰雪主题（frost）不受影响。删掉这一段就回到原来的颜色。 */
+:root:not([data-theme="frost"]){
+  --orange-soft:#FFE6C7; --orange-tint:#FFC98F; --vibe:var(--accent-text); --vibe-soft:var(--orange-soft);
+  --g-snowboard:var(--orange-soft); --g-snowboard-ink:var(--accent-text); --g-ski:var(--orange-soft); --g-ski-ink:var(--accent-text);
+  --g-pants:var(--orange-soft); --g-pants-ink:var(--accent-text); --g-goggles:var(--orange-soft); --g-goggles-ink:var(--accent-text);
+  --g-other:var(--orange-soft); --g-other-ink:var(--accent-text);
+  --ok-soft:#DDE8DE; --danger:#A3330A; --st-gone:var(--soft); --st-gone-ink:var(--danger);
+  --dot:var(--orange); --band-err:var(--orange-tint);
+}
+/* ===== end §three colours ===== */
 @media (prefers-reduced-motion:reduce){:root,:root[data-theme]{--dur-fast:0s;--dur-quick:0s;--dur-sheet:0s;--dur-snow:0s;--dur-brisk:0s;--dur-mid:0s;--dur-calm:0s;--dur-slow:0s;--dur-spin:0s;--dur-breathe:0s} *,*::before,*::after,::backdrop{animation-delay:0s!important;transition-delay:0s!important}}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
