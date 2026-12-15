@@ -1,6 +1,13 @@
 /* ===== §9 Find page (找雪具) ===== */
 /* ================= 找雪具 ================= */
 const filters = { brand:'all', gender:'all', size:'all', resort:'', from:'', to:'' };   // size: §size (puppy)
+// 雪场筛选的选项（Ian 2026-12-14）。地区 = 离那座城不远的雪场（有坐标就按英里算，没有就看名字）
+const RS_AREA = { slc:{ a:40.76, o:-111.89, mi:100, re:/salt lake|slc|alta|snowbird|brighton|solitude|park city|deer valley|snowbasin|powder mountain|sundance/i },
+  den:{ a:39.74, o:-104.99, mi:130, re:/denver|eldora|vail|breck|keystone|copper|winter park|loveland|arapahoe|beaver creek|steamboat|aspen|snowmass/i } };
+const RS_PICKS = [{ v:'Crystal Mountain', n:() => 'Crystal' }, { v:'Stevens Pass', n:() => 'Stevens' }, { v:'The Summit at Snoqualmie', n:() => 'Snoqualmie' },
+  { v:'area:slc', n:() => L('盐湖城的雪场', 'Salt Lake City resorts') }, { v:'area:den', n:() => L('Denver 的雪场', 'Denver resorts') }];
+const rsPick = v => { const z = /^area:/.test(v) && RS_AREA[v.slice(5)]; if (!z) return n => n === v;
+  return n => { const r = globalThis.Resorts?.get?.(n); if (r && r.a != null) { const k = Math.PI / 180; return 3958.8 * Math.hypot((r.o - z.o) * k * Math.cos((r.a + z.a) / 2 * k), (r.a - z.a) * k) <= z.mi; } return z.re.test(n); }; };
 let cache = null;
 
 /* §find summary (puppy)：列表最上面一张彩色卡片，写清楚现在搜的地方、范围和日子；按钮回到搜索卡片（带着现在的地方和日子） */
@@ -22,7 +29,7 @@ function fsumFiltersHTML(){
   return `<div class="fsum-f"><div class="fsum-fr fsum-rad"><span class="fsum-fl" aria-hidden="true">${L('范围', 'Radius')}</span><div id="radSlot"></div></div>
     <div class="tabs fsum-tabs" id="tabs" aria-label="${L('雪具种类', 'Gear type')}"></div>
     <div class="fsum-mr"><button type="button" class="fsum-more" id="fsumMore" aria-expanded="${fsumMoreOpen}" aria-controls="fsumMoreP"><span>${L('更多筛选', 'More filters')}</span><b class="fsum-mn" id="fsumMn" hidden></b><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button><span class="near-n" id="lh"></span></div>
-    <div class="fsum-mp${fsumMoreOpen ? ' open' : ''}" id="fsumMoreP"${fsumMoreOpen ? '' : ' inert'}><div class="fsum-mp-in"><div class="fsum-fr"><span class="fsum-fl">${L('男 / 女', 'Fit')}</span><div class="gtabs" id="gtabs"></div></div><div class="gtabs stabs" id="stabs" hidden></div></div></div></div>`;
+    <div class="fsum-mp${fsumMoreOpen ? ' open' : ''}" id="fsumMoreP"${fsumMoreOpen ? '' : ' inert'}><div class="fsum-mp-in"><div class="fsum-fr"><span class="fsum-fl">${L('男 / 女', 'Fit')}</span><div class="gtabs" id="gtabs"></div></div><div class="fsum-fr fsum-rs"><span class="fsum-fl">${L('雪场', 'Resort')}</span><div class="gtabs rtabs" id="rtabs"></div></div><div class="gtabs stabs" id="stabs" hidden></div></div></div></div>`;
 }
 // 两行本身也能点：点地方 → 搜索卡片的地点框；点日子 → 搜索卡片的日历（「不止一种办法回去」）
 const FSUM_ED = () => `<span class="fsum-ed" aria-hidden="true">${L('改', 'Edit')}</span>`;
@@ -101,15 +108,12 @@ function renderFind(){
   const base0 = cache.filter(l => (filters.brand === 'all' || l.pass_brand === filters.brand) && (filters.gender === 'all' || !l.gender || l.gender === filters.gender));
   const sizes = filters.brand === 'all' ? [] : [...new Set(base0.map(mainSpec).filter(Boolean))].sort(sizeSort);   // §size：选了一种雪具才有，选项 = 这些雪具里真有的尺码
   if (!sizes.includes(filters.size)) filters.size = 'all';
-  // §resorts：选项 = 这些雪具里真写了的雪场（选别的筛不出东西），离搜的地方近的排前面（helper 1 的 Resorts.near）
-  const rsNear = (() => { try { const w = getWhere(), R = globalThis.Resorts; if (!w || w.lat == null || !R) return [];
-    if (R.isReady && !R.isReady()) { R.load?.().then(() => { if ($('#list')) renderFind(); }).catch(() => {}); return []; }
-    return (R.near?.(w.lat, w.lng, 500, 80) || []).map(x => typeof x === 'string' ? x : x?.n || x?.name).filter(Boolean); } catch { return []; } })();
-  const rk = n => { const i = rsNear.indexOf(n); return i < 0 ? 999 : i; };
-  const rsOpts = [...new Set(base0.flatMap(resortsOf))].sort((a, b) => rk(a) - rk(b) || rsLabel(a).localeCompare(rsLabel(b)));
+  // §resorts：雪场筛选只留几个大的（Ian 2026-12-14）：Crystal、Stevens、Snoqualmie，加上盐湖城、Denver 一带的雪场；选项只写名字，不重复「能在…用」
+  const rsOpts = RS_PICKS.map(o => o.v), RZ = globalThis.Resorts;
+  if (RZ && RZ.isReady && !RZ.isReady()) RZ.load?.().then(() => { if ($('#list')) renderFind(); }).catch(() => {});   // 地区按坐标算，雪场表到了再画一次
   if (!rsOpts.includes(filters.resort)) filters.resort = '';
   // 日子之外的筛选（雪具、男女、尺码）先做；日子条上的数字就从这里数，点哪天看到的件数和数字一样
-  const base1 = base0.filter(l => (filters.size === 'all' || mainSpec(l) === filters.size) && (!filters.resort || !resortsOf(l).length || resortsOf(l).includes(filters.resort)) && (guest || (l.available_days || []).some(d => d >= t)));
+  const base1 = base0.filter(l => (filters.size === 'all' || mainSpec(l) === filters.size) && (!filters.resort || !resortsOf(l).length || resortsOf(l).some(rsPick(filters.resort))) && (guest || (l.available_days || []).some(d => d >= t)));
   // 再按日子：一天 = 那天有空；几天 = 每一天都有空（中间断开的不算）。
   // 游客拿不到日期，没法核对：选了日子就不列东西（Ian 2026-12-12：断开的不能被看成能借），请他登录或先不限日子
   const guestDates = guest && !!span;
@@ -119,12 +123,14 @@ function renderFind(){
   $('#tabs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { filters.brand = b.dataset.b; writeWhenUrl(); renderFind(); });
   $('#gtabs').innerHTML = [['all', L('全部', 'All')],['m', GEN('m')],['f', GEN('f')]].map(([v,n]) => `<button class="${filters.gender===v?'on':''}" data-g="${v}">${n}</button>`).join('');
   $('#gtabs').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filters.gender = b.dataset.g; renderFind(); });
-  const st = $('#stabs'); st.hidden = !sizes.length && !rsOpts.length;   // §size / §resorts：有选项才出现
+  const st = $('#stabs'); st.hidden = !sizes.length;   // §size / §resorts：有选项才出现
   st.innerHTML = (sizes.length ? `<label class="fsel${filters.size !== 'all' ? ' on' : ''}"><span>${L('尺码', 'Size')}</span><select id="szSel">${[['all', L('全部', 'All')], ...sizes.map(z => [z, z])].map(([v, n]) => `<option value="${esc(v)}" ${filters.size === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : '')
-    + (rsOpts.length ? `<label class="fsel${filters.resort ? ' on' : ''}"><span>${L('雪场', 'Resort')}</span><select id="rsSel"><option value="">${L('都行', 'Any')}</option>${rsOpts.map(r => `<option value="${esc(r)}" ${filters.resort === r ? 'selected' : ''}>${esc(L(`能在 ${rsLabel(r)} 用`, `Usable at ${rsLabel(r)}`))}</option>`).join('')}</select></label>` : '');
-  const szS = $('#szSel'), rsS = $('#rsSel');
+    + '';
+  // 雪场：和「男 / 女」一样是一排按钮（Ian 2026-12-14：墨绿底选中，跟网站的配色走）
+  $('#rtabs').innerHTML = [{ v:'', n:() => L('都行', 'Any') }, ...RS_PICKS].map(o => `<button type="button" class="${filters.resort === o.v ? 'on' : ''}" data-rs="${esc(o.v)}" aria-pressed="${filters.resort === o.v}">${esc(o.n())}</button>`).join('');
+  $('#rtabs').querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { filters.resort = b.dataset.rs; renderFind(); });
+  const szS = $('#szSel');
   if (szS) szS.onchange = () => { filters.size = szS.value; renderFind(); };
-  if (rsS) rsS.onchange = () => { filters.resort = rsS.value; renderFind(); };
   const mn = $('#fsumMn'), nOn = (filters.gender !== 'all') + (filters.size !== 'all') + !!filters.resort;   // 「更多筛选」里选了几个
   if (mn) { mn.hidden = !nOn; mn.textContent = nOn; }
   lastBase1 = base1; drawWhen(base1, drawWhenDir); drawFindSum.paint?.();

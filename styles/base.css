@@ -275,6 +275,7 @@ svg[stroke="currentColor"][stroke-width="2"],svg [stroke="currentColor"][stroke-
 .fsum-mp.open{grid-template-rows:1fr;margin-top:0;opacity:1}
 .fsum-mp-in{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);min-height:0;overflow:hidden;padding:0 2px}
 .fsum-mp .gtabs{margin:0}
+.fsum-rs{align-items:flex-start;margin-top:var(--sp-2)} .fsum-rs .fsum-fl{padding-top:10px} .rtabs{flex-wrap:wrap}
 .fsum-mp .gtabs button{border-width:var(--bw);border-color:var(--fs-tint)} .fsum-mp .gtabs button.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
 .fsum-mp .stabs{display:flex;gap:var(--sp-2);margin:0}
 .fsum-mp .stabs[hidden]{display:none}
