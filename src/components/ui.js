@@ -208,17 +208,23 @@ const DOCK_ICON = {
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
 };
 let dockKey = '';
-function setDock(i){
+function setDock(i, mode = ''){   // mode 'landing'：首页（搜索卡）底部是「找雪具 | 我的租赁」导航条，不放 ＋（Ian 2026-12-14：来出租的人也要一眼看到入口）
   const slot = $('#barSlot'), app = $('#app'); if (!slot) return;
+  if (!mode && document.body.classList.contains('lp')) mode = 'landing';   // 别处（登录后刷新头像等）再调 setDock 时也认得出是首页
   app.classList.toggle('nobar', i == null);
   if (i == null) { slot.hidden = true; return; }
-  const key = [lang, session?.uid || '', profile.avatar || ''].join('|');
+  const key = [lang, session?.uid || '', profile.avatar || '', mode].join('|');
   if (key !== dockKey || !$('.dock', slot)) {
     dockKey = key;
     // Ian 2026-12-14：不要底部导航了（「我的」「我的租赁」在右上角头像里），只留一个单独的 ＋，点了发布要出租的东西
-    slot.innerHTML = `<nav class="dock dock-solo" aria-label="${L('发布', 'Post')}"><a class="fab" href="#/new" aria-label="${L('把我的雪具租出去', 'Lend out my gear')}"><span class="fab-l" aria-hidden="true">${L('租出去', 'Lend gear')}</span>${DOCK_ICON.plus}</a></nav>`;
+    const tab = h => session ? h : '#/signin?next=' + encodeURIComponent(h);
+    if (mode === 'landing') slot.innerHTML = `<nav class="dock dock-two" aria-label="${L('主要页面', 'Main pages')}"><div class="tb"><span class="tb-ind" aria-hidden="true"></span>
+      <a href="#/find" aria-current="page">${DOCK_ICON.find}<span>${L('找雪具', 'Find gear')}</span></a>
+      <a href="${tab('#/rentals')}">${DOCK_ICON.rent}<span>${L('我的租赁', 'My rentals')}</span></a></div></nav>`;
+    else slot.innerHTML = `<nav class="dock dock-solo" aria-label="${L('发布', 'Post')}"><a class="fab" href="#/new" aria-label="${L('把我的雪具租出去', 'Lend out my gear')}"><span class="fab-l" aria-hidden="true">${L('租出去', 'Lend gear')}</span>${DOCK_ICON.plus}</a></nav>`;
   }
   slot.hidden = false; if (session) refreshDot();
+  const tb = $('.tb', slot); if (tb) tb.style.setProperty('--i', 0);
 }
 function setBar(which){ setDock(which ? currentDockIndex() ?? 0 : null); }   // 旧名字，留给还没改的地方
 /* round 2：换页像原生 app 一样左右滑。tab 顺序 找雪具 → 我的租赁 → 我的；更深的页面从右边进、从左边回。

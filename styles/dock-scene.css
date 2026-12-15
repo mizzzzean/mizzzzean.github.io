@@ -291,3 +291,6 @@ html[data-fab=square] .dock.dock-solo .fab{border-radius:var(--r-8)}
   .dock.dock-solo .fab:hover,.dock.dock-solo .fab:focus-visible{transform:scale(1.12);box-shadow:0 10px 24px rgba(255,90,31,.45)}
   .dock.dock-solo .fab:hover .fab-l,.dock.dock-solo .fab:focus-visible .fab-l{opacity:1;transform:translate(0,-50%) scale(.893)}
 }
+/* 首页的「找雪具 | 我的租赁」导航条：实心底，后面的字不透出来（Ian 2026-12-14） */
+.dock.dock-two{width:min(calc(100vw - 32px),360px)}
+.dock.dock-two .tb{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;height:60px}
