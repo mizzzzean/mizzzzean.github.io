@@ -76,9 +76,9 @@ html:has(dialog[open]){overflow:hidden}
 /* ===== end §dialog ===== */
 /* ===== §dock (puppy) ===== 浮动的三格导航 + 单独的 ＋；指示块靠 --i 滑动，不用量尺寸 */
 .dock{position:fixed;z-index:30;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),480px);display:flex;align-items:center;gap:8px;animation:bim-dock-in var(--dur-calm) var(--ease) both}
-.tb{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);height:64px;padding:6px;border-radius:var(--r-10);background:var(--card);border:var(--bw) solid var(--line);box-shadow:var(--shadow-3)}
+.tb{position:relative;flex:1;display:grid;grid-template-columns:repeat(4,1fr);height:64px;padding:6px;border-radius:var(--r-10);background:var(--card);border:var(--bw) solid var(--line);box-shadow:var(--shadow-3)}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tb{background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}}
-.tb-ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:var(--r-7);background:var(--orange-soft);box-shadow:inset 0 0 0 var(--bw) var(--orange-tint);transform:translateX(calc(var(--i,0)*100%));transition:transform var(--dur-mid) var(--ease)}
+.tb-ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:var(--r-7);background:var(--orange-soft);box-shadow:inset 0 0 0 var(--bw) var(--orange-tint);transform:translateX(calc(var(--i,0)*100%));transition:transform var(--dur-mid) var(--ease)}
 .tb a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:var(--r-7);text-decoration:none;color:var(--muted);font:var(--fw-ui) var(--fs-6)/1.2 var(--display);transition:color var(--dur-fast) var(--ease)}
 .tb a svg,.tb a img{width:22px;height:22px} .tb a svg{fill:none;stroke:currentColor;stroke-width:var(--icon-sw);stroke-linecap:round;stroke-linejoin:round} .tb a img{border-radius:50%;object-fit:cover}
 .tb a[aria-current=page]{color:var(--accent-text)}
@@ -90,6 +90,9 @@ html:has(dialog[open]){overflow:hidden}
 .tb .dot:not([hidden]){animation:bim-fade var(--dur-mid) var(--ease)}
 .dock .fab{flex:none;width:56px;height:56px;border-radius:50%;background:var(--orange);color:var(--orange-ink);box-shadow:var(--shadow-accent);display:grid;place-items:center;transition:transform var(--dur-fast) var(--ease)} .dock .fab:active{transform:scale(.94)}
 .dock .fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:var(--icon-sw-bold);stroke-linecap:round}
+/* 第四格「借出去」：橙色小方块里一个 ＋，和另外三格在同一个框里（Ian 2026-12-14） */
+.tb a.tb-new b{display:grid;place-items:center;width:28px;height:24px;border-radius:var(--r-4);background:var(--orange);color:var(--orange-ink)}
+.tb a.tb-new b svg{width:16px;height:16px;stroke-width:var(--icon-sw-bold)} .tb a.tb-new{color:var(--ink)}
 @media (min-width:760px){.dock{bottom:24px}}
 @keyframes bim-dock-in{from{opacity:0;transform:translate(-50%,16px)}}
 /* 换页的动画：往右的 tab 从右边滑进来，往左从左边，其他页面轻轻浮上来 */

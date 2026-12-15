@@ -196,9 +196,9 @@ function bindTop(){
   document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => setTheme(document.documentElement.dataset.theme !== 'frost'));   // §frost theme
   document.querySelectorAll('[data-music-btn]').forEach(b => b.onclick = () => BIMMusic.toggle());   // §music
 }
-/* ===== §dock (puppy) ===== 浮动三格导航：找雪具 / 我的租赁 / 我的，加一个单独的 ＋。只画一次，换页只改 --i 和 aria-current，指示块才能滑 */
+/* ===== §dock (puppy) ===== 浮动导航：找雪具 / 我的租赁 / 我的 / 借出去（Ian 2026-12-14：＋ 不要在框外单独一个圆，收进导航里当第四格）。只画一次，换页只改 --i 和 aria-current，指示块才能滑 */
 const routePath = () => location.hash.replace(/^#\/?/, '').split('?')[0];
-function currentDockIndex(){ const h = routePath(); return h === 'find' || h === '' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'me' ? 2 : null; }
+function currentDockIndex(){ const h = routePath(); return h === 'find' || h === '' ? 0 : h === 'rentals' || h === 'mine' ? 1 : h === 'me' ? 2 : h === 'new' ? 3 : null; }
 const DOCK_ICON = {
   find: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
   rent: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
@@ -217,8 +217,8 @@ function setDock(i){
     slot.innerHTML = `<nav class="dock" aria-label="${L('主要页面', 'Main pages')}"><div class="tb"><span class="tb-ind" aria-hidden="true"></span>
       <a href="#/find">${DOCK_ICON.find}<span>${L('找雪具', 'Find gear')}</span></a>
       <a href="${tab('#/rentals')}">${DOCK_ICON.rent}<span>${L('我的租赁', 'My rentals')}</span><i class="dot" ${pendN ? '' : 'hidden'}></i></a>
-      <a href="${tab('#/me')}">${profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : DOCK_ICON.me}<span>${L('我的', 'Me')}</span></a></div>
-      <a class="fab" href="#/new" aria-label="${L('发布雪具', 'Post gear')}">${DOCK_ICON.plus}</a></nav>`;
+      <a href="${tab('#/me')}">${profile.avatar ? `<img src="${esc(profile.avatar)}" alt="">` : DOCK_ICON.me}<span>${L('我的', 'Me')}</span></a>
+      <a class="tb-new" href="#/new"><b aria-hidden="true">${DOCK_ICON.plus}</b><span>${L('借出去', 'Lend')}</span></a></div></nav>`;
   }
   slot.hidden = false; if (session) refreshDot();   // 有人等回复时，红点一进来就在
   const tb = $('.tb', slot); tb.style.setProperty('--i', i);
