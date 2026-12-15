@@ -134,7 +134,7 @@ async function viewRentals(settleKey){
   const all = { r:[...R.wait, ...R.ok, ...R.gone, ...R.past], o:[...O.wait, ...O.ok, ...O.gone, ...O.past] };
   // 分段：有雪具才显示；有人等我回复时默认看「我的雪具」
   const unseen = w2Replies(bs);
-  if (rSide == null || !mine.length || (unseen && !settleKey && !w2Edit.id)) rSide = mine.length && O.wait.length && !unseen ? 'o' : 'r';   // 对方回复了还没看：先看「我租的」
+  if (rSide == null || !mine.length || (unseen && rFirst && !settleKey && !w2Edit.id && !justPosted)) rSide = mine.length && O.wait.length && !unseen ? 'o' : 'r';   // 对方回复了还没看：先看「我租的」
   const seg = $('#rSeg'); seg.classList.remove('seg-wait'); seg.hidden = !mine.length;
   seg.innerHTML = `<span class="seg-ind" aria-hidden="true"></span>` + [['r', L('我租的', 'Renting'), all.r.length], ['o', L('我借出的', 'Lending'), all.o.length]].map(([k, n, c]) => `<button type="button" role="tab" aria-selected="${rSide === k}" data-side="${k}">${n}<span class="n">${c}</span></button>`).join('');
   seg.style.setProperty('--i', rSide === 'o' ? 1 : 0);
@@ -256,6 +256,7 @@ function openTrip(r, side, card){
   const build = () => {
     ({ el, close } = openDialog({ title: r.item, body: body.replace(' style-free', ''), foot, cls:'trip-d', onDismiss: () => back(), onClose: () => { relP = rel ? rel() : Promise.resolve(); } }));
     rel = w2DlgHist(el, () => back());   // 手机的「后退」先关详情，留在我的租赁
+    el.querySelectorAll('.dlg-foot a[href]').forEach(x => x.onclick = async e => { e.preventDefault(); const h = x.getAttribute('href'); await close(); await relP; location.hash = h; });   // 先关详情、退掉那条历史，再换页
     const ed = $('[data-w2-edit]', el); if (ed) ed.onclick = async () => { await close(); await relP; w2EditSheet(r.listing_id); };   // 就在这一页改，关上还是我借出的
     el.dataset.g = g; $('.dlg-head', el).insertAdjacentHTML('afterbegin', iconOf(l));
     Places.ready().then(() => { const box = $('#tdMap', el); if (!box) return; const m = tripMap(l.city ? Places.locate(l.city) : null); box.innerHTML = m; box.hidden = !m; }).catch(() => {});

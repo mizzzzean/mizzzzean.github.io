@@ -456,7 +456,7 @@ function alertSheet(done, b0, d0, g0){ let brand = GEAR[b0] && b0 !== 'other' ? 
       if (sh.dataset.w2chk !== ck) { sh.dataset.w2chk = ck; const hit = await already(span);
         if (hit.length) { const d1 = span.find(d => hit.some(l => (l.available_days || []).includes(d)));
           $('#alHit', sh).innerHTML = `<div class="w2-al-hit"><span>${L(`${md(d1)} 已经有 ${hit.length} 件${gearName(brand)}可以借`, `${hit.length} ${gearName(brand).toLowerCase()} already free on ${md(d1)}`)}</span><a class="btn sm or" href="${esc(where && where.q ? findHref(where, { from:d1, to:d1 }, brand) : '#/find')}">${L('去看看', 'Take a look')}</a></div>`;
-          $('#alHit a', sh).onclick = () => closeDlg(sh);
+          $('#alHit a', sh).onclick = async e => { e.preventDefault(); const h = e.currentTarget.getAttribute('href'); await closeDlg(sh); await sh._w2p; location.hash = h; };
           $('#alHit', sh).scrollIntoView({ block:'nearest', behavior: prefersMotion() ? 'smooth' : 'auto' });
           $('#alGo', sh).textContent = L('还是设提醒', 'Set the alert anyway'); return; } }
       const intro = ((z ? `[尺码 ${z}] ` : '') + $('#alIntro', sh).value.trim()).slice(0, 150);

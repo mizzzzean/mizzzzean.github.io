@@ -21,3 +21,4 @@
 a.mid.w2-al-go{color:inherit;text-decoration:none}
 /* 想租的人：那天已经挂着了 */
 .w2-wish-on{color:var(--ink);font-weight:var(--fw-ui)}
+.dock .tb a.w2-dot[aria-current]::after{background:var(--ink);border-color:var(--orange)}   /* 在橙色的当前格上，用深色点 */
