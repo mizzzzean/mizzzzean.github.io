@@ -9,7 +9,7 @@ const splitCity = c => { c = String(c || ''); const m = c.match(/^(.*\S)\s*[（(
 const pfSeg = (attr, opts, cur, label, cls = '') => `<div class="pf-seg ${cls}" role="radiogroup" aria-label="${esc(label)}">${opts.map(([v, n]) =>
   `<button type="button" role="radio" class="${cur === v ? 'on' : ''}" aria-checked="${cur === v}" ${attr}="${esc(v)}">${n}</button>`).join('')}</div>`;
 function formHTML(l, mode){
-  l = l || { pass_brand:'snowboard', pass_product:'', gender:'', currency:'USD', nickname: mode === 'new' ? displayName() : '', city: mode === 'new' ? (profile.base || '') : '' };
+  l = l || { pass_brand:'snowboard', pass_product:'', gender:'', currency:'USD', nickname: mode === 'new' ? displayName() : '', city: mode === 'new' ? (profile.base || '') : '', vibe: mode === 'new' ? introVibe() : '' };
   const isNew = mode === 'new' || mode === 'admin-new', page = mode !== 'edit', cp = splitCity(l.city);
   const lfName = l.pass_brand === 'other' ? (l.pass_product || gearName('other')) : gearName(l.pass_brand);
   const types = GEAR_KEYS.map(k => `<button type="button" role="radio" class="pf-type${l.pass_brand === k ? ' on' : ''}" data-g="${k}" data-type="${k}" aria-checked="${l.pass_brand === k}">${gIcon(k)}<span>${k === 'other' ? L('其他', 'Other') : gearName(k)}</span></button>`).join('');
@@ -129,7 +129,7 @@ function bindForm(root, l, mode, onSubmit){
   bindTripCard(root);   // §trip details
   const isNew = mode === 'new' || mode === 'admin-new';
   const st = {
-    brand: GEAR[l?.pass_brand] ? l.pass_brand : 'snowboard', gender: l?.gender || '', vibe: l?.vibe || '',
+    brand: GEAR[l?.pass_brand] ? l.pass_brand : 'snowboard', gender: l?.gender || '', vibe: l ? (l.vibe || '') : mode === 'new' ? introVibe() : '',
     days: new Map((l?.days || []).filter(d => d.status === 'available').map(d => [d.day, d])),
     booked: new Map((l?.days || []).filter(d => d.status === 'booked' || d.status === 'pending').map(d => [d.day, d])),
   };
@@ -241,7 +241,73 @@ function bindForm(root, l, mode, onSubmit){
     catch (ex) { fail(ex.message || '提交失败'); }
     finally { btn.disabled = false; btn.textContent = isNew ? L('发布', 'Post') : L('保存', 'Save'); }
   };
+  // §w2 草稿：把现在填的都读出来（不检查），存草稿、看有没有改过都用它
+  const snap = () => { const g = id => $(id, root), v = id => g(id)?.value ?? '', sz = g('#sizeIn'), tf = g('#tripF'), slot = k => tf?.querySelector(`[data-slots="${k}"] .on`)?.dataset.v || '';
+    let specs = {}; try { specs = readSpecs(g('#specBox'), spc.kind()); } catch {}
+    return { brand:st.brand, gearName:v('#gearName'), gender:st.gender, vibe:st.vibe, icon:st.icon || '', currency:f.currency.value, price:f.price.value, notes:f.notes.value,
+      city:cityIn?.value || '', near:nearIn?.value || '', nickname:f.nickname.value, wechat:f.wechat.value, instagram:f.instagram.value, xhs:f.xhs.value,
+      days:[...st.days.keys()].sort(), size: !sz ? '' : sz.matches('input') ? sz.value : sz.querySelector('.on')?.dataset.sz || '', specs, resorts:rsPeek(),
+      specRaw:Object.fromEntries([...root.querySelectorAll('#specBox input[data-sp]')].filter(i => i.value).map(i => [i.dataset.sp, i.value])),   // 还没填对的数字也留着
+      trip: tf ? { rules:v('#rulesText'), retOther:!!g('#retOther')?.checked, retCity:v('#retCity'), pickup:slot('pickup'), ret:slot('return') } : null, agree:!!g('#agree')?.checked }; };
+  return { snap };
 }
+
+/* ===== §w2 发布草稿 =====
+   发布页填到一半：每次改动都存一份草稿（localStorage，按账号分开）。后退再前进、切中英文、关掉再开，回来都还在；发出去以后清掉。
+   编辑小窗：打开时多记一条历史，手机上后退 = 关小窗，留在原来那页；改了没保存就先提醒一次。 */
+const introVibe = () => typeof savedVibe === 'function' ? savedVibe() : '';   // 开头选的 i 人 / e 人
+const draftKey = () => session?.uid ? 'bim_post_draft:' + session.uid : '';
+const DRAFT_DAYS = 30;
+function draftRead(){ const k = draftKey(); if (!k) return null;
+  try { const d = JSON.parse(localStorage.getItem(k) || 'null'); if (!d || d.v !== 1 || Date.now() - d.at > DRAFT_DAYS * 864e5) return null; return d; } catch { return null; } }
+function draftClear(){ const k = draftKey(); if (k) try { localStorage.removeItem(k); } catch {} }
+let draftLive = null;   // 正在填的发布页：{ form, snap, base }；base = 刚打开时的样子，没改过就不存
+function draftFlush(){ const d = draftLive; if (!d || !d.snap || !d.form.isConnected) return; const k = draftKey(); if (!k) return;
+  try { const s = JSON.stringify(d.snap()); if (s === d.base) return; localStorage.setItem(k, JSON.stringify({ v:1, at:Date.now(), ...JSON.parse(s) })); d.base = s; } catch {} }
+addEventListener('hashchange', draftFlush); addEventListener('pagehide', draftFlush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') draftFlush(); });
+// 草稿 → formHTML 认得的那件雪具
+function draftToListing(d){
+  const t = d.trip || {};
+  return { pass_brand: GEAR[d.brand] ? d.brand : 'snowboard', pass_product: d.brand === 'other' ? d.gearName || '' : '', gender:d.gender || '', vibe:d.vibe || '', currency: d.currency === 'RMB' ? 'RMB' : 'USD',
+    price: d.price ?? '', notes:d.notes || '', nickname:d.nickname ?? '', city: d.near ? `${d.city}（${d.near}）` : d.city || '', wechat:d.wechat || '', instagram:d.instagram || '', xhs:d.xhs || '',
+    item_icon:d.icon || '', size:d.size || '', specs:d.specs || {}, resorts:d.resorts || [], rules: t.rules ? [t.rules] : [], return_city: t.retOther ? t.retCity || '' : '', pickup_slot:t.pickup || '', return_slot:t.ret || '',
+    days:(d.days || []).map(day => ({ day, status:'available' })) };
+}
+// formHTML 画不出来的几样（「在别的地方还」开着但没写地方、已经勾了同意）
+function draftFinish(app, d){
+  const ro = $('#retOther', app); if (ro && d.trip?.retOther && !ro.checked) { ro.checked = true; $('#retF', app)?.classList.add('open'); }
+  const ag = $('#agree', app); if (ag && d.agree) ag.checked = true;
+  Object.entries(d.specRaw || {}).forEach(([k, v]) => { const i = app.querySelector(`#specBox input[data-sp="${CSS.escape(k)}"]`); if (i && !i.value) i.value = v; });
+}
+let newFrom = null, newScroll = 0;   // 从哪页点进发布页的；发布页滚到哪了（切语言时回到原处）
+addEventListener('scroll', () => { if (draftLive?.form.isConnected) newScroll = scrollY; }, { passive:true });
+function newBack(app){
+  const bk = $('.band .back', app); if (!bk) return;
+  bk.onclick = e => { if (newFrom != null && newFrom !== 'signin' && newFrom !== 'new' && history.length > 1) { e.preventDefault(); draftFlush(); history.back(); } };   // 回到刚才那页；直接打开的发布页去找雪具
+}
+// 编辑小窗和后退：打开时 pushState 一条同地址的记录；后退就关小窗。✕ / 保存 / 删除关的，自己把那条记录退掉
+let editPop = null;
+function editHist(sh, snap){
+  if (editPop) removeEventListener('popstate', editPop);
+  let base = ''; setTimeout(() => { try { base = JSON.stringify(snap()); } catch {} }, 0);
+  if (!history.state?.bimSheet) try { history.pushState({ ...(history.state || {}), bimSheet:'edit' }, ''); } catch {}
+  let warned = false;
+  editPop = () => {
+    if (!sh.isConnected) { removeEventListener('popstate', editPop); editPop = null; return; }
+    if (history.state?.bimSheet) return;
+    let dirty = false; try { dirty = !!base && JSON.stringify(snap()) !== base; } catch {}
+    if (dirty && !warned) { warned = true; try { history.pushState({ ...(history.state || {}), bimSheet:'edit' }, ''); } catch {} toast(L('还没保存，再按一次返回就不要了', 'Not saved yet. Go back again to drop the changes')); return; }
+    removeEventListener('popstate', editPop); editPop = null; sh.dataset.popped = '1'; closeDlg(sh);
+  };
+  addEventListener('popstate', editPop);
+}
+function editHistDone(sh){
+  if (editPop) { removeEventListener('popstate', editPop); editPop = null; }
+  if (sh.dataset.popped) return;
+  if (history.state?.bimSheet) history.back();
+}
+/* ===== end §w2 发布草稿 ===== */
 
 const T_SURE_DEL = () => L('再点一次确认删除', 'Tap again to delete');
 let justPosted = null;
@@ -249,9 +315,24 @@ function viewNew(){
   document.documentElement.dataset.nav = 'up';   // 从 ＋ 往上浮出来
   setDock(-1);   // 导航条每页都在；发布页三格都不亮（「借出去」不在导航条上了，Ian 2026-12-15）
   const app = $('#app');
-  app.innerHTML = band(`<a class="back" href="#/rentals">‹ ${L('我的租赁', 'My rentals')}</a><h1>${L('发布雪具', 'Post gear')}</h1><p class="sub">${L('选物品、留联系方式、点可租的日期。', 'Pick the item, leave a contact, tap the open dates.')}</p>`) + formHTML(null, 'new');
-  bindTop();
-  bindForm(app, null, 'new', async (data, days, website) => { justPosted = await api.create(data, days, website); cache = null; rSide = 'o'; location.hash = '#/rentals'; });   // 不弹提示：新卡片在「我借出的」里轻轻一跳就够了
+  draftFlush();   // 切语言时旧的表单还在，先存下来
+  const again = navPrev === 'new', y = newScroll;   // 同一页重画（切中英文）
+  if (!again) newFrom = navPrev;
+  const d = draftRead(), l = d ? draftToListing(d) : null;
+  app.innerHTML = band(`<a class="back" href="#/find">‹ ${L('返回', 'Back')}</a><h1>${L('发布雪具', 'Post gear')}</h1><p class="sub">${L('选物品、留联系方式、点可租的日期。', 'Pick the item, leave a contact, tap the open dates.')}</p>`)
+    + (d && !again ? `<div class="pf-draft" role="status"><span>${L('接着填上次没发的', 'Picked up your unposted draft')}</span><button type="button" class="linkbtn" id="pfDraftNew">${L('重新开始', 'Start over')}</button></div>` : '')
+    + formHTML(l, 'new');
+  bindTop(); newBack(app);
+  const live = { form:$('#lf', app), snap:null, base:null }; let saveT = 0;
+  live.snap = bindForm(app, l, 'new', async (data, days, website) => { justPosted = await api.create(data, days, website); cache = null; rSide = 'o';
+    draftLive = null; draftClear(); location.replace('#/rentals'); }).snap;   // 发出去了：草稿清掉；后退不再回到填过的表单。不弹提示：新卡片在「我借出的」里轻轻一跳就够了
+  if (d) draftFinish(app, d);
+  try { live.base = JSON.stringify(live.snap()); } catch {}
+  draftLive = live;
+  const touch = () => { clearTimeout(saveT); saveT = setTimeout(draftFlush, 250); };   // 存不存看内容有没有变（地点选单、选雪场这些是代码填的值，也算）
+  ['input', 'change', 'click', 'keyup'].forEach(ev => live.form.addEventListener(ev, touch));
+  $('#pfDraftNew', app)?.addEventListener('click', () => { draftLive = null; draftClear(); viewNew(); window.scrollTo(0, 0); });
+  if (again && y) requestAnimationFrame(() => window.scrollTo(0, y));   // 切中英文：停在原来的位置
 }
 /* 编辑雪具：在「我」页上弹出的小窗，保存后回到「我」页 */
 async function editSheet(id){
@@ -259,9 +340,10 @@ async function editSheet(id){
   if (!l) { toast(emsg('找不到这件东西')); return; }
   document.querySelectorAll('dialog.dlg.edit-dlg').forEach(d => { try { d.close(); } catch {} d.remove(); });   // 重新打开时换掉旧的
   const back = () => closeDlg(sh).then(() => route());
-  const sh = dialogSheet(l.nickname || brandName(l), esc(brandName(l)) + ' · ' + (l.status === 'hidden' ? L('已下架，别人看不到。', 'Hidden. Nobody else can see it.') : L('正在展示中。', 'Showing now.')), `<div class="edit-in">${formHTML(l, 'edit')}</div>`, { cls:'wide edit-dlg lf-dlg', blocking:true });
+  const sh = dialogSheet(l.nickname || brandName(l), esc(brandName(l)) + ' · ' + (l.status === 'hidden' ? L('已下架，别人看不到。', 'Hidden. Nobody else can see it.') : L('正在展示中。', 'Showing now.')), `<div class="edit-in">${formHTML(l, 'edit')}</div>`, { cls:'wide edit-dlg lf-dlg', blocking:true, onClose: () => editHistDone(sh) });
   sh.dataset.g = gKey(l.pass_brand); $('.dlg-head', sh)?.insertAdjacentHTML('afterbegin', iconOf(l)); const h2 = $('.dlg-head h2', sh); if (h2) h2.textContent = itemName(l);   // §post layout：和预约对话框一样的彩色头
-  bindForm(sh, l, 'edit', async (data, days) => { await api.update(id, data, days); cache = null; await back(); toast(L('已保存', 'Saved')); });
+  const { snap } = bindForm(sh, l, 'edit', async (data, days) => { await api.update(id, data, days); cache = null; await back(); toast(L('已保存', 'Saved')); });
+  editHist(sh, snap);
   $('#toggleStatus', sh).onclick = async () => { await api.setStatus(id, l.status === 'hidden' ? 'active' : 'hidden'); cache = null; toast(l.status === 'hidden' ? L('已上架', 'Showing again') : L('已下架', 'Hidden')); editSheet(id); };
   $('#delBtn', sh).onclick = async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = T_SURE_DEL(); return; }
     await api.remove(id); cache = null; toast(L('已删除', 'Deleted')); back(); };
