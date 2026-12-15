@@ -35,8 +35,12 @@ function route(){
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
   window.scrollTo(0, 0);
   routeTo(h, params);
-  maybeIntro();
+  if (!bookAfter) maybeIntro();   // 登录回来正要预约：先让他把预约发出去，介绍等下一页再说
 }
+// 「登录」链接回到的就是这一页时，登录页顶替这一条历史（和 goSignIn 一样），后退不会绕回来
+document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#/signin?next="]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  let n = ''; try { n = decodeURIComponent(a.getAttribute('href').slice(14)); } catch {}
+  if (n && n === (location.hash || '#/')) { e.preventDefault(); location.replace(a.getAttribute('href')); } });
 const routeInner = route;
 // 浏览器的后退 / 前进：每一条历史记录记一个号（bimI）。号变小 = 后退，从左边进来；变大 = 前进，从右边进来（Ian 2026-12-14）
 // 点链接也会先来一个 popstate，但那时 state 是空的：那是新的一页，不是在历史里走
@@ -68,28 +72,39 @@ function routeTo(h, params){
   if (h.startsWith('privacy')) { if (guestAreaOn === null) checkGuestArea().then(on => { if (on && routePath() === 'privacy') viewPrivacy(); }); return viewPrivacy(); }
   if (h.startsWith('admin')) return viewAdmin(h.slice(6) || '');
   if (h === 'signin') { if (session) { location.replace('#' + safeNext(params.get('next')).slice(1)); return; } return viewSignIn(params.get('next')); }
-  if (!session && /^(mine|rentals|new|me|edit\/)/.test(h)) return toSignIn();   // 没登录：先登录，登录完回来
+  if (!session && /^(mine|rentals|new|me|edit\/)/.test(h)) return goSignIn(location.hash, true);   // 没登录：先登录，登录完回来（登录页顶替这一条，后退回到上一页，不会又被弹回登录页）
   if (h === 'rentals' || h.startsWith('mine')) return viewRentals();
   if (h.startsWith('me')) return viewMe();
   if (h.startsWith('new')) return viewNew();
   if (h.startsWith('edit/')) { const id = decodeURIComponent(h.slice(5)); try { history.replaceState(history.state, '', location.pathname + location.search + '#/me'); } catch {} viewMe(); return editSheet(id); }
   if (h === 'find') {   // 找雪具: back to the same list within 5 minutes of the last search or touch there; later, the search card pre-filled
-    if (params.get('near') || params.get('item')) { findMark(); return viewFind(params); }   // a search or an explicit/shared link: straight to its list
+    if (params.get('near') || params.get('item')) {   // a search or an explicit/shared link: straight to its list
+      const k = findPop && findKept();   // 后退 / 前进回到上次那张列表：读出当时滚到哪（要在 findMark 之前读）
+      // 登录回来要预约的那件（item + book=1）：只用这一次，先从网址里拿掉，不然「找雪具」和后退会一次次重开预约框
+      if (params.get('book') || params.get('held')) { const q = new URLSearchParams(params); if (q.get('book')) q.delete('item'); q.delete('book'); q.delete('held');
+        try { history.replaceState(history.state, '', location.pathname + location.search + '#/find' + (q.toString() ? '?' + q : '')); } catch {} }
+      if (k && k.href === location.hash) return findBack(k, params);
+      findMark(); return viewFind(params);
+    }
     const k = !findPop && findKept(); if (!k) return viewLanding(params, { inFind: true });   // the card reads the saved place, radius and dates
     try { history.replaceState(history.state, '', location.pathname + location.search + k.href); } catch {}
-    findQuietUntil = Date.now() + 600;
-    // scroll back once the list is tall enough (cards may still be landing); stop as soon as they touch anything
-    let moved = false; const stop = () => { moved = true; }; ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(e => addEventListener(e, stop, { once: true, capture: true, passive: true }));
-    const until = performance.now() + 1500;
-    const back = () => { if (!k.y || moved || routePath() !== 'find') return;
-      const c = k.a && document.querySelectorAll('#list .gc')[k.a[0]];
-      const d = c ? c.getBoundingClientRect().top - k.a[1] : k.y - scrollY;   // the same card at the same height, else the same pixel offset
-      if (Math.abs(d) > 2) window.scrollBy(0, d);
-      if (performance.now() < until) requestAnimationFrame(back); };   // keep it there while the list settles
-    const p = viewFind(new URLSearchParams(k.href.split('?')[1] || '')); back(); p.then(back);   // drawn from the cache at once; again when fresh data lands
-    return p;
+    return findBack(k, new URLSearchParams(k.href.split('?')[1] || ''));
   }
   return viewLanding(params);   // #/ 和不认识的地址
+}
+// 回到上次那张列表，并滚回当时的位置（「找雪具」和浏览器后退都走这里）
+function findBack(k, params){
+  findQuietUntil = Date.now() + 600;
+  // scroll back once the list is tall enough (cards may still be landing); stop as soon as they touch anything
+  let moved = false; const stop = () => { moved = true; }; ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(e => addEventListener(e, stop, { once: true, capture: true, passive: true }));
+  const until = performance.now() + 1500;
+  const back = () => { if (!k.y || moved || routePath() !== 'find') return;
+    const c = k.a && document.querySelectorAll('#list .gc')[k.a[0]];
+    const d = c ? c.getBoundingClientRect().top - k.a[1] : k.y - scrollY;   // the same card at the same height, else the same pixel offset
+    if (Math.abs(d) > 2) window.scrollBy(0, d);
+    if (performance.now() < until) requestAnimationFrame(back); };   // keep it there while the list settles
+  const p = viewFind(params); back(); p.then(back);   // drawn from the cache at once; again when fresh data lands
+  return p;
 }
 /* 浏览器会把旧页面存 10 分钟。这里每次打开都问一下线上的版本号，不一样就换一个地址重新加载，绕开旧的存货 */
 async function checkBuild(){
@@ -119,6 +134,6 @@ async function boot(){
   route();
   checkBuild(); document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkBuild(); refreshDot(); } });
   refreshDot(true);
-  if (session) loadProfile().then(() => { const b = $('#meBtn'); if (b) b.innerHTML = avatarHTML(); setDock(currentDockIndex()); maybeIntro(); });
+  if (session) loadProfile().then(() => { const b = $('#meBtn'); if (b) b.innerHTML = avatarHTML(); setDock(currentDockIndex()); if (!bookAfter) maybeIntro(); });
 }
 boot();

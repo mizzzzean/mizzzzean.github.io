@@ -7,13 +7,16 @@ const HOME_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 
 const LP_FLAKE = '<svg class="lp-flake" viewBox="0 0 24 24" aria-hidden="true">' + [0, 60, 120].map(a => `<path transform="rotate(${a} 12 12)" d="M12 2.5v19M9.5 4.5l2.5 2.5 2.5-2.5M9.5 19.5l2.5-2.5 2.5 2.5"/>`).join('') + '</svg>';
 const WHAT_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
 const whatOpts = () => [['all', L('都看', 'Anything')], ...GEAR_KEYS.map(k => [k, k === 'other' ? L('其他', 'Other') : gearName(k)])];
+// 游客：按日子找要登录（数据库不给游客看日子），日子那一行先说清楚，别等搜完才看到那堵墙（审查 W2 newcomer-3）
+const anyDayText = () => isGuest() ? L('登录后能按日子找', 'Sign in to pick days') : L('随便哪天', 'Any day');
 function searchCardHTML(saved, when, gear = 'all'){
   return `<div class="lp-card">
       <h1 class="lp-title" id="lpTitle">${esc(SITE_COPY.where()).replace('？', '<span class="lp-q">？</span>').replace(/\s*❄️/, LP_FLAKE)}</h1>
+      ${isGuest() ? `<p class="lp-what-is">${L('跟附近的雪友借雪具，按天算钱。', 'Borrow gear from riders nearby, by the day.')}</p>` : ''}
       ${pickerHTML({ id: 'where', labelledby: 'lpTitle', value: saved ? placeText(saved) : '', placeholder: L('城市或邮编', 'City or ZIP') })}
       <div class="home-fold"><div id="homeSlot"></div></div>
       ${radiusHTML(radiusOf(saved), saved ? cityName(saved) : '')}
-      <button type="button" class="wr" id="whenRow" aria-expanded="false" aria-controls="whenFold">${WR_CAL_IC}<span>${L('哪几天要租', 'Which days you need it')}</span><span class="wr-v${when ? ' set' : ''}" id="whenVal">${when ? esc(whenText(when)) : L('随便哪天', 'Any day')}</span></button>
+      <button type="button" class="wr" id="whenRow" aria-expanded="false" aria-controls="whenFold">${WR_CAL_IC}<span>${L('哪几天要租', 'Which days you need it')}</span><span class="wr-v${when ? ' set' : ''}" id="whenVal">${when ? esc(whenText(when)) : anyDayText()}</span></button>
       <div class="wfold" id="whenFold"><div><div id="whenCal"></div><button type="button" class="linkbtn wclear" id="whenClear">${L('不选了', 'Clear days')}</button></div></div>
       <div class="lp-what"><p class="lp-what-l" id="lpWhatL">${WHAT_IC}<span>${L('找什么', 'What you need')}</span><small>${L('可以不选', 'Optional')}</small></p>
         <div class="lp-what-o" role="radiogroup" aria-labelledby="lpWhatL">${whatOpts().map(([v, n]) => `<button type="button" role="radio" data-what="${v}" aria-checked="${v === gear}" tabindex="${v === gear ? 0 : -1}">${esc(n)}</button>`).join('')}</div></div>
@@ -43,7 +46,7 @@ function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   const ready = () => { const t = input.value.trim(); go.disabled = !(choice || /^\d{5}$/.test(t) || (t && Places.isReady() && Places.search(t).length)); };
   // Dates: the calendar unfolds inside the card (rows 0fr → 1fr); the card itself never jumps
   const clearBtn = $('#whenClear');
-  const showWhen = () => { val.classList.remove('set'); void val.offsetWidth; val.textContent = when ? whenText(when) : L('随便哪天', 'Any day'); val.classList.toggle('set', !!when); clearBtn.hidden = !when; };
+  const showWhen = () => { val.classList.remove('set'); void val.offsetWidth; val.textContent = when ? whenText(when) : anyDayText(); val.classList.toggle('set', !!when); clearBtn.hidden = !when; };
   clearBtn.hidden = !when;
   const cal = WhenCal.mount($('#whenCal'), { from: when && when.from, to: when && when.to, onChange: w => { when = w; showWhen(); }, onEsc: () => setFold(false) });
   let folded = true;
@@ -59,7 +62,7 @@ function viewLanding(params = new URLSearchParams(), { inFind = false } = {}){
   }
   row.onclick = () => setFold(folded);
   $('#whenClear').onclick = () => { when = null; cal.set(null); showWhen(); };
-  const placed = h => { choice = h; radiusPlace($('.lp-card'), cityName(h)); ready(); input.blur(); setFold(true, { focusCal: !matchMedia('(pointer:coarse)').matches }); };
+  const placed = h => { choice = h; radiusPlace($('.lp-card'), cityName(h)); ready(); input.blur(); if (!isGuest()) setFold(true, { focusCal: !matchMedia('(pointer:coarse)').matches }); else go.focus({ preventScroll: true }); };   // 游客：日历不自己打开（选了日子也要登录才看得到）
   const pk = bindPicker(input, { here: true, featured: true, onPick: placed, onChange: () => { choice = null; ready(); } });
   input.addEventListener('input', () => { if (!input.value.trim()) radiusPlace($('.lp-card'), ''); });
   go.onclick = async () => {   // Search = the chosen place (else the top row for what is typed) and the days, if any
@@ -208,7 +211,7 @@ function trip(h){
       const ping = (x, y) => { if (!dotsG.isConnected) return; const c = put('trip-halo ping', x, y); dotsG.insertBefore(c, dotsG.firstChild); c.addEventListener('animationend', () => c.remove(), { once: true }); };
       // listings still loading are added when they arrive (passes already gone are skipped)
       const place = pts => {
-        cap.textContent = pts === null ? L('登录后能看到哪些离你近', 'Sign in to see which ones are near you') : L(`附近 ${found} 件`, `${found} nearby`);
+        cap.textContent = pts === null ? L('登录后才分得出远近', 'Sign in to see how far each one is') : L(`附近 ${found} 件`, `${found} nearby`);   // 游客没有地方：不说「附近」
         for (const p of pts || []) {
           const x = p.lng * k, y = -p.lat, far = Math.hypot(x - cx, y - cy) > R;
           const b = (Math.atan2(x - cx, -(y - cy)) * 180 / Math.PI + 360) % 360;
